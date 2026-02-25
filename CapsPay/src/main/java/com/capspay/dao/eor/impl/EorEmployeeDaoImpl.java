@@ -298,6 +298,13 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
+    public Integer getSymmetryTaxIdByDeductionType(Integer deductionTypeId) {
+		logger.info("EorEmployeeDaoImpl -> getSymmetryTaxIdByDeductionType for deductionTypeId: " + deductionTypeId);
+		Integer symmetryTaxId = sessionTemplate.selectOne("eorEmployeeSqlMap.getSymmetryTaxIdByDeductionType", deductionTypeId);
+		return symmetryTaxId;
+    }
+
+    @Override
     public EorEmployeeDeduction saveOrUpdateEorEmployeeDeduction(EorEmployeeDeduction eorEmployeeDeduction) {
 		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeDeduction");
 		eorEmployeeDeduction = entityManager.merge(eorEmployeeDeduction);

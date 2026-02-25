@@ -3056,12 +3056,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 
 			// Validate Zero Net Check against Pretax deductions
-			if(eorEmployeeDeductionDto.getIsZeroNet() == 1 && isValidNumber(eorEmployeeDeductionDto.getEorEmployeeId(), true)) {
-				boolean hasPretaxDeductions = employeeHasPretaxDeductions(
-					eorEmployeeDeductionDto.getEorEmployeeId(),
-					eorEmployeeDeductionDto.getEorEmployeeDeductionId()
-				);
-				if(hasPretaxDeductions) {
+			// Zero Net Check should NOT be allowed for Pretax 401K, 403B, 457, and S125 (Pretax Insurance)
+			if(eorEmployeeDeductionDto.getIsZeroNet() == 1 && isValidNumber(eorEmployeeDeductionDto.getDeductionTypeId(), true)) {
+				boolean isCurrentDeductionPretax = isDeductionTypePretax(eorEmployeeDeductionDto.getDeductionTypeId());
+				if(isCurrentDeductionPretax) {
 					errorMessage += errorMessage.length() > 0
 						? " | " + ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR
 						: ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR;
@@ -3080,28 +3078,42 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 
-	private boolean employeeHasPretaxDeductions(Integer eorEmployeeId, Integer currentDeductionId) throws Exception {
-		logger.info("EorEmployeeServiceImpl -> employeeHasPretaxDeductions");
+	/**
+	 * Check if a deduction type is pretax (401K, 403B, 457, or S125)
+	 * Pretax deductions should NOT allow Zero Net Check
+	 * @param deductionTypeId The deduction type ID to check
+	 * @return true if the deduction is pretax, false otherwise
+	 */
+	private boolean isDeductionTypePretax(Integer deductionTypeId) {
+		logger.info("EorEmployeeServiceImpl -> isDeductionTypePretax for deductionTypeId: " + deductionTypeId);
 
 		try {
-			if (eorEmployeeId == null || eorEmployeeId <= 0) {
+			if (deductionTypeId == null || deductionTypeId <= 0) {
 				return false;
 			}
 
-			// Use optimized SQL query to count pretax deductions
-			Integer count = eorEmployeeDao.countPretaxDeductions(eorEmployeeId, currentDeductionId);
-			boolean hasPretax = count != null && count > 0;
+			// Get the Symmetry_Tax_Id for this deduction type
+			Integer symmetryTaxId = eorEmployeeDao.getSymmetryTaxIdByDeductionType(deductionTypeId);
 
-			if (hasPretax) {
-				logger.info("Employee " + eorEmployeeId + " has " + count + " pretax deduction(s)");
+			if (symmetryTaxId == null) {
+				logger.info("No Symmetry_Tax_Id found for deductionTypeId: " + deductionTypeId);
+				return false;
 			}
 
-			return hasPretax;
+			// Check if this is a pretax deduction
+			// Symmetry_Tax_Id: 1=S125, 2=Pretax 401K, 3=Pretax 403B, 4=Pretax 457
+			// Roth 401K (6) and Roth 403B (7) are post-tax and should NOT block Zero Net Check
+			boolean isPretax = (symmetryTaxId == 1 || symmetryTaxId == 2 || symmetryTaxId == 3 || symmetryTaxId == 4);
+
+			logger.info("DeductionTypeId " + deductionTypeId + " has Symmetry_Tax_Id: " + symmetryTaxId +
+				", isPretax: " + isPretax);
+
+			return isPretax;
 
 		} catch (Exception e) {
-			logger.error("Exception in employeeHasPretaxDeductions for eorEmployeeId: " + eorEmployeeId +
+			logger.error("Exception in isDeductionTypePretax for deductionTypeId: " + deductionTypeId +
 				" - " + e.getMessage());
-			throw e;
+			return false;
 		}
 	}
 

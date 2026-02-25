@@ -3797,7 +3797,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				calculateByCmb.setDisabled(true);
 			}
 
-			// Check if employee has pretax deductions and disable Zero Net Check accordingly
+			// Check and disable Zero Net Check for pretax deductions
 			me.checkAndDisableZeroNetCheckForPretax();
 		}
 	},
@@ -3877,7 +3877,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				me.lookupReference('rfHighlyCompensated').setValue(0);
 			}
 
-			// Check if employee has pretax deductions and disable Zero Net Check accordingly
+			// Check and disable Zero Net Check for pretax deductions
 			me.checkAndDisableZeroNetCheckForPretax();
 		} else {
 			me.lookupReference('wireTemplateId').hide();
@@ -3939,13 +3939,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		// Get current deduction being edited
 		var currentDeductionId = me.lookupReference('eorEmployeeDeductionForm').getValues().eorEmployeeDeductionId;
+		var currentDeductionTypeId = me.lookupReference('deductionTypeCombo').getValue();
 
 		console.log('ZERO NET CHECK: ============ STARTING CHECK ============');
 		console.log('ZERO NET CHECK: Current deduction ID:', currentDeductionId);
-
-		// Get all deductions from the grid store (already loaded in memory)
-		var gridStore = me.lookupReference('eorEmployeeDeductionGrid').getStore();
-		var hasPretaxDeduction = false;
+		console.log('ZERO NET CHECK: Current deduction type ID:', currentDeductionTypeId);
 
 		// Pretax deductions that disable Zero Net Check:
 		// - Symmetry_Tax_Id = 1: S125 Pretax Insurance
@@ -3955,67 +3953,52 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		// NOTE: Roth 401(k) (6) and Roth 403(b) (7) are post-tax and should NOT disable Zero Net Check
 		var pretaxSymmetryTaxIds = [1, 2, 3, 4];
 
-		console.log('ZERO NET CHECK: Grid store count:', gridStore.getCount());
+		var isCurrentDeductionPretax = false;
+		var currentSymmetryTaxId = null;
 
-		if (gridStore.getCount() === 0) {
-			console.log('ZERO NET CHECK: Grid is empty, enabling checkbox');
-			rfZeroNetCheck.setDisabled(false);
-			rfZeroNetCheck.setFieldLabel('Zero Net Check');
-			return;
+		// OPTION 1: Check if current deduction is in the grid (editing existing deduction)
+		if (currentDeductionId) {
+			var gridStore = me.lookupReference('eorEmployeeDeductionGrid').getStore();
+			var currentRecord = gridStore.findRecord('eorEmployeeDeductionId', currentDeductionId);
+
+			if (currentRecord) {
+				currentSymmetryTaxId = currentRecord.get('symmetryTaxId');
+				console.log('ZERO NET CHECK: Found current deduction in grid, symmetryTaxId:', currentSymmetryTaxId);
+
+				if (currentSymmetryTaxId !== null && currentSymmetryTaxId !== undefined) {
+					isCurrentDeductionPretax = pretaxSymmetryTaxIds.indexOf(currentSymmetryTaxId) !== -1;
+				}
+			}
 		}
 
-		// Check ALL active deductions in the grid
-		var deductionCount = 0;
-		var pretaxCount = 0;
-		gridStore.each(function(record) {
-			deductionCount++;
-			var dedId = record.get('eorEmployeeDeductionId');
-			var isActive = record.get('isActive');
-			var symmetryTaxId = record.get('symmetryTaxId');
-			var deductionType = record.get('deductionType');
+		// OPTION 2: Check if deduction type is selected (new deduction or changing type)
+		if (!isCurrentDeductionPretax && currentDeductionTypeId) {
+			var deductionTypeStore = me.lookupReference('deductionTypeCombo').getStore();
+			var deductionTypeRecord = deductionTypeStore.findRecord('deductionTypeId', currentDeductionTypeId);
 
-			console.log('ZERO NET CHECK: [' + deductionCount + '] Deduction:', deductionType,
-				'| ID:', dedId,
-				'| Active:', isActive,
-				'| SymmetryTaxId:', symmetryTaxId,
-				'| Type:', typeof symmetryTaxId);
+			if (deductionTypeRecord) {
+				currentSymmetryTaxId = deductionTypeRecord.get('symmetryTaxId');
+				console.log('ZERO NET CHECK: Found deduction type in store, symmetryTaxId:', currentSymmetryTaxId);
 
-			// Skip inactive deductions
-			if (!isActive || isActive == 0) {
-				console.log('ZERO NET CHECK:     -> SKIPPED (inactive)');
-				return true; // continue to next record
-			}
-
-			// Check if this is a pretax deduction (S125, Pretax 401K/403B/457)
-			if (symmetryTaxId !== null && symmetryTaxId !== undefined) {
-				var isPretax = pretaxSymmetryTaxIds.indexOf(symmetryTaxId) !== -1;
-				console.log('ZERO NET CHECK:     -> isPretax?', isPretax, '(checking if', symmetryTaxId, 'is in', pretaxSymmetryTaxIds, ')');
-
-				if (isPretax) {
-					hasPretaxDeduction = true;
-					pretaxCount++;
-					console.log('ZERO NET CHECK:     -> *** FOUND PRETAX! ***');
-					return false; // break the loop
+				if (currentSymmetryTaxId !== null && currentSymmetryTaxId !== undefined) {
+					isCurrentDeductionPretax = pretaxSymmetryTaxIds.indexOf(currentSymmetryTaxId) !== -1;
 				}
-			} else {
-				console.log('ZERO NET CHECK:     -> symmetryTaxId is NULL or UNDEFINED - cannot determine if pretax');
 			}
-		});
+		}
 
 		console.log('ZERO NET CHECK: ============ SUMMARY ============');
-		console.log('ZERO NET CHECK: Total deductions checked:', deductionCount);
-		console.log('ZERO NET CHECK: Pretax deductions found:', pretaxCount);
-		console.log('ZERO NET CHECK: Final hasPretaxDeduction:', hasPretaxDeduction);
+		console.log('ZERO NET CHECK: Current symmetryTaxId:', currentSymmetryTaxId);
+		console.log('ZERO NET CHECK: Is current deduction pretax?', isCurrentDeductionPretax);
 
-		if (hasPretaxDeduction) {
-			// Employee has pretax deductions - disable Zero Net Check
-			console.log('ZERO NET CHECK: RESULT -> DISABLING checkbox');
+		if (isCurrentDeductionPretax) {
+			// Current deduction IS pretax - disable Zero Net Check
+			console.log('ZERO NET CHECK: RESULT -> DISABLING checkbox (current deduction is pretax)');
 			rfZeroNetCheck.setDisabled(true);
 			rfZeroNetCheck.setValue(0);
-			rfZeroNetCheck.setFieldLabel('Zero Net Check (Disabled - Pretax deductions exist)');
+			rfZeroNetCheck.setFieldLabel('Zero Net Check (Disabled - Pretax deduction)');
 		} else {
-			// Employee does not have pretax deductions - enable Zero Net Check
-			console.log('ZERO NET CHECK: RESULT -> ENABLING checkbox');
+			// Current deduction is NOT pretax - enable Zero Net Check
+			console.log('ZERO NET CHECK: RESULT -> ENABLING checkbox (current deduction is NOT pretax)');
 			rfZeroNetCheck.setDisabled(false);
 			rfZeroNetCheck.setFieldLabel('Zero Net Check');
 		}

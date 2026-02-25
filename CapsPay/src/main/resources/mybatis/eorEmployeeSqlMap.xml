@@ -528,6 +528,18 @@
 		       </if>
     </select>
 
+    <select id="getSymmetryTaxIdByDeductionType" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		<!-- Get Symmetry_Tax_Id for a specific deduction type -->
+		<!-- Used to determine if a deduction is pretax (1, 2, 3, 4) or post-tax (6, 7) -->
+		SELECT dc.Symmetry_Tax_Id
+		FROM   Capspay.Pr_Deduction_Type dt WITH (NOLOCK)
+		INNER JOIN Capspay.Pr_Deduction_Class dc WITH (NOLOCK)
+		       ON dc.Deduction_Class_Id = dt.Deduction_Class_Id
+		       AND dc.Is_Deleted = 0
+		WHERE  dt.Deduction_Type_Id = #{deductionTypeId}
+		       AND dt.Is_Deleted = 0
+    </select>
+
     <select id="getEorEmployeeDirectDepositListByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
 		SELECT  ROW_NUMBER() OVER(ORDER BY ePay.Sequence ASC) AS sequence,
 		        ePay.eor_employee_payment_id AS eorEmployeePaymentId,
