@@ -47,12 +47,13 @@ class EorEmployeeServiceImplZeroNetCheckTest {
     class ValidateEorEmployeeDeductionsTests {
 
         @Test
-        @DisplayName("Should allow Zero Net Check when employee has NO pretax deductions")
+        @DisplayName("Should allow Zero Net Check when current deduction is NOT pretax")
         void testValidate_NoPretaxDeductions_ShouldAllow() {
             // Arrange
             setupCommonMocks();
             EorEmployeeDeductionDto deductionDto = createDeductionDto(null, 123, 1);
-            when(eorEmployeeDao.countPretaxDeductions(eq(123), isNull())).thenReturn(0);
+            // Mock: Current deduction has symmetryTaxId = 6 (Roth 401K - post-tax, NOT pretax)
+            when(eorEmployeeDao.getSymmetryTaxIdByDeductionType(eq(100))).thenReturn(6);
 
             // Act - Should not throw exception related to pretax
             try {
@@ -64,16 +65,17 @@ class EorEmployeeServiceImplZeroNetCheckTest {
             }
 
             // Assert
-            verify(eorEmployeeDao, times(1)).countPretaxDeductions(123, null);
+            verify(eorEmployeeDao, times(1)).getSymmetryTaxIdByDeductionType(100);
         }
 
         @Test
-        @DisplayName("Should block Zero Net Check when employee has Pretax 401K")
+        @DisplayName("Should block Zero Net Check when current deduction is Pretax 401K")
         void testValidate_WithPretax401K_ShouldBlock() {
             // Arrange
             setupCommonMocks();
             EorEmployeeDeductionDto deductionDto = createDeductionDto(null, 456, 1);
-            when(eorEmployeeDao.countPretaxDeductions(eq(456), isNull())).thenReturn(1);
+            // Mock: Current deduction has symmetryTaxId = 2 (Pretax 401K)
+            when(eorEmployeeDao.getSymmetryTaxIdByDeductionType(eq(100))).thenReturn(2);
 
             // Act
             Exception exception = assertThrows(Exception.class, () -> {
@@ -82,17 +84,18 @@ class EorEmployeeServiceImplZeroNetCheckTest {
 
             // Assert
             assertTrue(exception.getMessage().contains(ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR),
-                "Should contain pretax error message when employee has Pretax 401K");
-            verify(eorEmployeeDao, times(1)).countPretaxDeductions(456, null);
+                "Should contain pretax error message when current deduction is Pretax 401K");
+            verify(eorEmployeeDao, times(1)).getSymmetryTaxIdByDeductionType(100);
         }
 
         @Test
-        @DisplayName("Should block Zero Net Check when employee has S125 (Pretax Insurance)")
+        @DisplayName("Should block Zero Net Check when current deduction is S125 (Pretax Insurance)")
         void testValidate_WithS125_ShouldBlock() {
             // Arrange
             setupCommonMocks();
             EorEmployeeDeductionDto deductionDto = createDeductionDto(null, 789, 1);
-            when(eorEmployeeDao.countPretaxDeductions(eq(789), isNull())).thenReturn(1);
+            // Mock: Current deduction has symmetryTaxId = 1 (S125 - Pretax Insurance)
+            when(eorEmployeeDao.getSymmetryTaxIdByDeductionType(eq(100))).thenReturn(1);
 
             // Act
             Exception exception = assertThrows(Exception.class, () -> {
@@ -101,49 +104,51 @@ class EorEmployeeServiceImplZeroNetCheckTest {
 
             // Assert
             assertTrue(exception.getMessage().contains(ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR),
-                "Should contain pretax error message when employee has S125");
-            verify(eorEmployeeDao, times(1)).countPretaxDeductions(789, null);
+                "Should contain pretax error message when current deduction is S125");
+            verify(eorEmployeeDao, times(1)).getSymmetryTaxIdByDeductionType(100);
         }
 
         @Test
-        @DisplayName("Should allow Zero Net Check when employee only has Roth 401K (post-tax)")
+        @DisplayName("Should allow Zero Net Check when current deduction is Roth 401K (post-tax)")
         void testValidate_WithOnlyRoth401K_ShouldAllow() {
             // Arrange
             setupCommonMocks();
             EorEmployeeDeductionDto deductionDto = createDeductionDto(null, 999, 1);
-            when(eorEmployeeDao.countPretaxDeductions(eq(999), isNull())).thenReturn(0); // Roth is not counted
+            // Mock: Current deduction has symmetryTaxId = 6 (Roth 401K - post-tax, NOT pretax)
+            when(eorEmployeeDao.getSymmetryTaxIdByDeductionType(eq(100))).thenReturn(6);
 
             // Act - Should not throw pretax exception
             try {
                 eorEmployeeService.validateEorEmployeeDeductions(deductionDto);
             } catch (Exception e) {
                 assertFalse(e.getMessage().contains(ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR),
-                    "Should allow Zero Net Check when only Roth 401K exists");
+                    "Should allow Zero Net Check when current deduction is Roth 401K");
             }
 
             // Assert
-            verify(eorEmployeeDao, times(1)).countPretaxDeductions(999, null);
+            verify(eorEmployeeDao, times(1)).getSymmetryTaxIdByDeductionType(100);
         }
 
         @Test
-        @DisplayName("Should exclude current deduction when editing existing deduction")
+        @DisplayName("Should check current deduction type when editing existing deduction")
         void testValidate_EditingExisting_ShouldExcludeCurrent() {
             // Arrange
             setupCommonMocks();
             Integer currentDeductionId = 888;
             EorEmployeeDeductionDto deductionDto = createDeductionDto(currentDeductionId, 123, 1);
-            when(eorEmployeeDao.countPretaxDeductions(eq(123), eq(currentDeductionId))).thenReturn(0);
+            // Mock: Current deduction has symmetryTaxId = 6 (Roth - post-tax, allowed)
+            when(eorEmployeeDao.getSymmetryTaxIdByDeductionType(eq(100))).thenReturn(6);
 
             // Act
             try {
                 eorEmployeeService.validateEorEmployeeDeductions(deductionDto);
             } catch (Exception e) {
                 assertFalse(e.getMessage().contains(ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR),
-                    "Should exclude current deduction from check");
+                    "Should allow when current deduction is not pretax");
             }
 
             // Assert
-            verify(eorEmployeeDao, times(1)).countPretaxDeductions(123, currentDeductionId);
+            verify(eorEmployeeDao, times(1)).getSymmetryTaxIdByDeductionType(100);
         }
 
         @Test
@@ -160,17 +165,18 @@ class EorEmployeeServiceImplZeroNetCheckTest {
                 // Ignore other validation errors
             }
 
-            // Assert - Should NOT call countPretaxDeductions
-            verify(eorEmployeeDao, never()).countPretaxDeductions(anyInt(), any());
+            // Assert - Should NOT call getSymmetryTaxIdByDeductionType when isZeroNet = 0
+            verify(eorEmployeeDao, never()).getSymmetryTaxIdByDeductionType(anyInt());
         }
 
         @Test
-        @DisplayName("Should handle multiple pretax deductions correctly")
+        @DisplayName("Should block when current deduction is Pretax 403B")
         void testValidate_MultiplePretaxDeductions_ShouldBlock() {
             // Arrange
             setupCommonMocks();
             EorEmployeeDeductionDto deductionDto = createDeductionDto(null, 555, 1);
-            when(eorEmployeeDao.countPretaxDeductions(eq(555), isNull())).thenReturn(3); // Multiple pretax
+            // Mock: Current deduction has symmetryTaxId = 3 (Pretax 403B)
+            when(eorEmployeeDao.getSymmetryTaxIdByDeductionType(eq(100))).thenReturn(3);
 
             // Act
             Exception exception = assertThrows(Exception.class, () -> {
@@ -179,8 +185,8 @@ class EorEmployeeServiceImplZeroNetCheckTest {
 
             // Assert
             assertTrue(exception.getMessage().contains(ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR),
-                "Should block when multiple pretax deductions exist");
-            verify(eorEmployeeDao, times(1)).countPretaxDeductions(555, null);
+                "Should block when current deduction is Pretax 403B");
+            verify(eorEmployeeDao, times(1)).getSymmetryTaxIdByDeductionType(100);
         }
 
         @Test
@@ -203,14 +209,14 @@ class EorEmployeeServiceImplZeroNetCheckTest {
     }
 
     @Test
-    @DisplayName("Test 1: Employee with NO pretax deductions - Zero Net Check should be ALLOWED")
+    @DisplayName("Test 1: Current deduction is NOT pretax - Zero Net Check should be ALLOWED")
     void testZeroNetCheck_NoPretaxDeductions_ShouldAllow() throws Exception {
         // Arrange
         setupCommonMocks();
         EorEmployeeDeductionDto deductionDto = createDeductionDto(null, 123, 1); // isZeroNet = 1
 
-        // Mock: Employee has 0 pretax deductions
-        when(eorEmployeeDao.countPretaxDeductions(eq(123), isNull())).thenReturn(0);
+        // Mock: Current deduction has symmetryTaxId = null or other (not pretax)
+        when(eorEmployeeDao.getSymmetryTaxIdByDeductionType(eq(100))).thenReturn(null);
 
         // Act - Should NOT throw exception (null means success)
         String result = eorEmployeeService.validateEorEmployeeDeductions(deductionDto);
@@ -218,21 +224,21 @@ class EorEmployeeServiceImplZeroNetCheckTest {
         // Assert - Should return null (no errors) or not contain pretax error
         if (result != null && result.length() > 0) {
             assertFalse(result.contains(ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR),
-                "Should not contain pretax error when employee has no pretax deductions");
+                "Should not contain pretax error when current deduction is not pretax");
         }
 
-        verify(eorEmployeeDao, times(1)).countPretaxDeductions(123, null);
+        verify(eorEmployeeDao, times(1)).getSymmetryTaxIdByDeductionType(100);
     }
 
     @Test
-    @DisplayName("Test 2: Employee with Pretax 401K - Zero Net Check should be BLOCKED")
+    @DisplayName("Test 2: Current deduction is Pretax 401K - Zero Net Check should be BLOCKED")
     void testZeroNetCheck_WithPretax401K_ShouldBlock() throws Exception {
         // Arrange
         setupCommonMocks();
         EorEmployeeDeductionDto deductionDto = createDeductionDto(null, 123, 1); // isZeroNet = 1
 
-        // Mock: Employee has 1 pretax deduction (Pretax 401K)
-        when(eorEmployeeDao.countPretaxDeductions(eq(123), isNull())).thenReturn(1);
+        // Mock: Current deduction has symmetryTaxId = 2 (Pretax 401K)
+        when(eorEmployeeDao.getSymmetryTaxIdByDeductionType(eq(100))).thenReturn(2);
 
         // Act
         Exception exception = assertThrows(Exception.class, () -> {
@@ -241,20 +247,19 @@ class EorEmployeeServiceImplZeroNetCheckTest {
 
         // Assert
         assertTrue(exception.getMessage().contains(ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR),
-            "Zero Net Check should be blocked when employee has Pretax 401K deduction");
-
-        verify(eorEmployeeDao, times(1)).countPretaxDeductions(123, null);
+            "Zero Net Check should be blocked when current deduction is Pretax 401K");
+        verify(eorEmployeeDao, times(1)).getSymmetryTaxIdByDeductionType(100);
     }
 
     @Test
-    @DisplayName("Test 3: Employee with S125 (Pretax Insurance) - Zero Net Check should be BLOCKED")
+    @DisplayName("Test 3: Current deduction is S125 (Pretax Insurance) - Zero Net Check should be BLOCKED")
     void testZeroNetCheck_WithS125_ShouldBlock() throws Exception {
         // Arrange
         setupCommonMocks();
         EorEmployeeDeductionDto deductionDto = createDeductionDto(null, 456, 1); // isZeroNet = 1
 
-        // Mock: Employee has 1 pretax deduction (S125)
-        when(eorEmployeeDao.countPretaxDeductions(eq(456), isNull())).thenReturn(1);
+        // Mock: Current deduction has symmetryTaxId = 1 (S125 - Pretax Insurance)
+        when(eorEmployeeDao.getSymmetryTaxIdByDeductionType(eq(100))).thenReturn(1);
 
         // Act
         Exception exception = assertThrows(Exception.class, () -> {
@@ -263,20 +268,20 @@ class EorEmployeeServiceImplZeroNetCheckTest {
 
         // Assert
         assertTrue(exception.getMessage().contains(ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR),
-            "Zero Net Check should be blocked when employee has S125 deduction");
+            "Zero Net Check should be blocked when current deduction is S125");
 
-        verify(eorEmployeeDao, times(1)).countPretaxDeductions(456, null);
+        verify(eorEmployeeDao, times(1)).getSymmetryTaxIdByDeductionType(100);
     }
 
     @Test
-    @DisplayName("Test 4: Employee with only Roth 401K (post-tax) - Zero Net Check should be ALLOWED")
+    @DisplayName("Test 4: Current deduction is Roth 401K (post-tax) - Zero Net Check should be ALLOWED")
     void testZeroNetCheck_WithOnlyRoth401K_ShouldAllow() throws Exception {
         // Arrange
         setupCommonMocks();
         EorEmployeeDeductionDto deductionDto = createDeductionDto(null, 789, 1); // isZeroNet = 1
 
-        // Mock: Employee has 0 pretax deductions (Roth is post-tax, not counted)
-        when(eorEmployeeDao.countPretaxDeductions(eq(789), isNull())).thenReturn(0);
+        // Mock: Current deduction has symmetryTaxId = 6 (Roth 401K - post-tax)
+        when(eorEmployeeDao.getSymmetryTaxIdByDeductionType(eq(100))).thenReturn(6);
 
         // Act - Should NOT throw exception (null means success)
         String result = eorEmployeeService.validateEorEmployeeDeductions(deductionDto);
@@ -284,22 +289,22 @@ class EorEmployeeServiceImplZeroNetCheckTest {
         // Assert - Should return null (no errors) or not contain pretax error
         if (result != null && result.length() > 0) {
             assertFalse(result.contains(ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR),
-                "Should not contain pretax error when employee only has Roth 401K (post-tax)");
+                "Should not contain pretax error when current deduction is Roth 401K (post-tax)");
         }
 
-        verify(eorEmployeeDao, times(1)).countPretaxDeductions(789, null);
+        verify(eorEmployeeDao, times(1)).getSymmetryTaxIdByDeductionType(100);
     }
 
     @Test
-    @DisplayName("Test 5: Editing existing deduction - Should exclude current deduction from check")
+    @DisplayName("Test 5: Editing existing deduction - Check current deduction type")
     void testZeroNetCheck_EditingExistingDeduction_ShouldExcludeCurrent() throws Exception {
         // Arrange
         setupCommonMocks();
         Integer currentDeductionId = 999;
         EorEmployeeDeductionDto deductionDto = createDeductionDto(currentDeductionId, 123, 1); // isZeroNet = 1
 
-        // Mock: When excluding current deduction, count = 0
-        when(eorEmployeeDao.countPretaxDeductions(eq(123), eq(currentDeductionId))).thenReturn(0);
+        // Mock: Current deduction has symmetryTaxId = 7 (Roth 403B - post-tax, allowed)
+        when(eorEmployeeDao.getSymmetryTaxIdByDeductionType(eq(100))).thenReturn(7);
 
         // Act - Should NOT throw exception (null means success)
         String result = eorEmployeeService.validateEorEmployeeDeductions(deductionDto);
@@ -307,10 +312,10 @@ class EorEmployeeServiceImplZeroNetCheckTest {
         // Assert - Should return null (no errors) or not contain pretax error
         if (result != null && result.length() > 0) {
             assertFalse(result.contains(ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR),
-                "Should not contain pretax error when current deduction is excluded");
+                "Should not contain pretax error when current deduction is Roth 403B");
         }
 
-        verify(eorEmployeeDao, times(1)).countPretaxDeductions(123, currentDeductionId);
+        verify(eorEmployeeDao, times(1)).getSymmetryTaxIdByDeductionType(100);
     }
 
     @Test
@@ -321,25 +326,25 @@ class EorEmployeeServiceImplZeroNetCheckTest {
         EorEmployeeDeductionDto deductionDto = createDeductionDto(null, 123, 0); // isZeroNet = 0
 
 
-        // Act & Assert - Should not call countPretaxDeductions
+        // Act & Assert - Should not call getSymmetryTaxIdByDeductionType
         try {
             eorEmployeeService.validateEorEmployeeDeductions(deductionDto);
         } catch (Exception e) {
             // May throw other validation errors, but should NOT check pretax
         }
 
-        verify(eorEmployeeDao, never()).countPretaxDeductions(anyInt(), anyInt());
+        verify(eorEmployeeDao, never()).getSymmetryTaxIdByDeductionType(anyInt());
     }
 
     @Test
-    @DisplayName("Test 7: Multiple pretax deductions - Zero Net Check should be BLOCKED")
+    @DisplayName("Test 7: Current deduction is Pretax 457 - Zero Net Check should be BLOCKED")
     void testZeroNetCheck_MultiplePretaxDeductions_ShouldBlock() throws Exception {
         // Arrange
         setupCommonMocks();
         EorEmployeeDeductionDto deductionDto = createDeductionDto(null, 999, 1); // isZeroNet = 1
 
-        // Mock: Employee has 3 pretax deductions (e.g., S125 + Pretax 401K + Pretax 403B)
-        when(eorEmployeeDao.countPretaxDeductions(eq(999), isNull())).thenReturn(3);
+        // Mock: Current deduction has symmetryTaxId = 4 (Pretax 457)
+        when(eorEmployeeDao.getSymmetryTaxIdByDeductionType(eq(100))).thenReturn(4);
 
         // Act
         Exception exception = assertThrows(Exception.class, () -> {
@@ -348,9 +353,9 @@ class EorEmployeeServiceImplZeroNetCheckTest {
 
         // Assert
         assertTrue(exception.getMessage().contains(ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR),
-            "Zero Net Check should be blocked when employee has multiple pretax deductions");
+            "Zero Net Check should be blocked when current deduction is Pretax 457");
 
-        verify(eorEmployeeDao, times(1)).countPretaxDeductions(999, null);
+        verify(eorEmployeeDao, times(1)).getSymmetryTaxIdByDeductionType(100);
     }
 
     /**
