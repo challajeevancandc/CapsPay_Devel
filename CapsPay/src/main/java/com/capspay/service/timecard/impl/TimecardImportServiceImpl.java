@@ -48,6 +48,7 @@ import com.capspay.utils.States;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -55,19 +56,13 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.GtnConstants.FLAT_CALCULATION;
 
 @Service
 
@@ -1416,11 +1411,77 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
                     }
                 } else {
-                    messageDto.getMessageList().add(
-                            new MessageDto(0, "EOR doesn’t exists for the Employee, Please add deductions after Matching the Employee")
-                    );
-                }
 
+                    deductionList = batchDeductionService.getDeductionTypeComboList(null, 0, null, null, null);
+
+                    for (ImportTimecardDeductionDto deduction : hourTimecardDto.getImportTimecardDeduction()) {
+
+                        Integer deductionTypeId = deduction.getDeductionTypeId();
+                        String deductionTypeName = deduction.getDeductionType();
+
+                        if (CommonUtil.nullCheck(deductionTypeId) == 0) {
+                            messageDto.getMessageList().add(
+                                    new MessageDto(1,
+                                            "The " + deductionTypeName +
+                                                    " received in Excel with '" + deduction.getRate() +
+                                                    "' is not Mapped, please verify")
+                            );
+                            continue;
+                        }
+
+                        DeductionType deductionType =
+                                commonDao.getEntityById(DeductionType.class, deductionTypeId);
+
+                        if (deductionType == null || CommonUtil.nullCheck(deductionType.getDeleted()) == 1) {
+                            messageDto.getMessageList().add(
+                                    new MessageDto(1,
+                                            deductionTypeName + " is not mapped, Please update the Deduction.")
+                            );
+                            continue;
+                        }
+
+                        if (!CollectionUtils.isEmpty(deductionList)) {
+                            boolean allowed = deductionList.stream()
+                                    .anyMatch(d -> Objects.equals(d.getDeductionTypeId(), deduction.getDeductionTypeId()));
+
+                            if (!allowed) {
+                                String label = CommonUtil.nullCheck(deduction.getDeductionType()).isEmpty()
+                                        ? "Deduction Type ID " + deduction.getDeductionTypeId()
+                                        : "Deduction Type " + deduction.getDeductionType();
+
+                                messageDto.getMessageList()
+                                        .add(new MessageDto(1, label + " is not allowed for Timecard"));
+                                continue;
+                            }
+                        }
+
+                        if (CommonUtil.nullCheck(deductionType.getIsAllowForTc()) == 0) {
+                            messageDto.getMessageList().add(
+                                    new MessageDto(1,
+                                            "The " + deduction.getDeductionType() + " is specified to not Allowed for TC")
+                            );
+                            continue;
+                        }
+
+                        TimecardDeductionDto timecardDeductionDto = new TimecardDeductionDto();
+                        timecardDeductionDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+                        timecardDeductionDto.setDeductionTypeId(deduction.getDeductionTypeId());
+                        timecardDeductionDto.setCalculateRate(CommonUtil.nullCheck(deduction.getRate()));
+                        timecardDeductionDto.setDeductionType(deductionType.getDeductionType());
+                        timecardDeductionDto.setDescription(deductionType.getDescription());
+                        timecardDeductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
+                        timecardDeductionDto.setCalculateBy(FLAT_CALCULATION);
+                        timecardDeductionDto.setCalculatedOn(FLAT_CALCULATION);
+                        timecardDeductionDto.setIsNotTaken(0);
+                        timecardDeductionDto.setIsOneTimeDeduction(1);
+                        timecardDeductionDto.setIsZeroNetCheck(0);
+                        timecardDeductionDto.setDeleted(0);
+                        timecardDeductionDto.setUpdateCount(0);
+                        timecardDeductionDto.setCreateDatetime(DateUtil.getFullDate());
+                        timecardDeductionDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+                        deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
+                    }
+                }
 
                 if (CommonUtil.nullCheck(messageDto.getTimecardHeaderId()) != 0 && messageDto.getMessageList() != null && !messageDto.getMessageList().isEmpty()) {
                     hourTimecardService.savetimecardMessage(messageDto);
