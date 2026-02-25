@@ -944,8 +944,8 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 					tax.setGeoCode(eorTax.getTaxGeoCode());
 					
 					tax.setIsEmployeeTax(eorTax.getTaxId().contains("-ER_") ? 0 : 1);
-					eorTaxList.forEach(a -> {
-						if (a.getTaxId().equals(eorTax.getTaxId())) {
+					NonSymEmpRecords.forEach(a -> {
+						if (a.equals(eorTax.getTaxId())) {
 							tax.setIsEmployeeTax(0);
 						}
 					});
