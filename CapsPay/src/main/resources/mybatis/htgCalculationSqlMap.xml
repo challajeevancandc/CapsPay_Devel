@@ -104,39 +104,38 @@
 		  workDayNum DESC 
 				
 	</select>
-	
-	<select id="getUniqueContractId" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT          
-			DISTINCT cont.contract_id AS contractId                
-		FROM            Capspay.Ax_union_local un WITH (NOLOCK)
+
+    <select id="getUniqueContractId" parameterType="java.util.Map" resultType="java.lang.Integer">
+        SELECT
+            DISTINCT cont.contract_id AS contractId
+        FROM            Capspay.Ax_union_local un WITH (NOLOCK)
 		INNER JOIN      Capspay.Hg_union_contract un_cont WITH (NOLOCK) ON un_cont.union_local_id = un.union_local_id
-		                                                     AND un_cont.is_deleted = 0
-		INNER JOIN      Capspay.Hg_contract cont WITH (NOLOCK) ON cont.contract_id = un_cont.contract_id
-		                                            AND cont.is_deleted = 0 AND cont.is_active = 1
-		INNER JOIN      Capspay.Hg_contract_type ct WITH (NOLOCK) ON ct.contract_type_id = cont.contract_type_id
-		                                               AND ct.is_deleted = 0
-		INNER JOIN      Capspay.Hg_schedule sched WITH (NOLOCK) ON un_cont.union_contract_id = sched.union_contract_id
-		                                             AND sched.is_deleted = 0
-		INNER JOIN      Capspay.Hg_schedule_occupation sched_occ WITH (NOLOCK) ON sched.schedule_id = sched_occ.schedule_id
-		                                                            AND sched_occ.is_active = 1
-		                                                            AND sched_occ.is_deleted = 0
-		INNER JOIN      Capspay.Hg_contract_work_location cont_work_loc WITH (NOLOCK) ON cont_work_loc.contract_id = cont.contract_id
-		                                                                   AND cont_work_loc.is_deleted = 0
-		LEFT JOIN Capspay.Cl_client_contract cl_cont WITH (NOLOCK) ON cl_cont.contract_id = cont.contract_id
-		                                                      AND cl_cont.is_deleted = 0
-		                                                      AND cl_cont.client_id = #{clientId}
-		LEFT OUTER JOIN Capspay.Cl_project_contract proj_cont WITH (NOLOCK) ON proj_cont.contract_id = cont.contract_id
-		                                                         AND proj_cont.is_deleted = 0
-		                                                         AND proj_cont.project_id = #{projectId}
-		WHERE           un.union_local_id = #{unionLocalId}
-		                AND cont_work_loc.location_id = #{locationId}
-		                AND sched_occ.occ_code = #{scheduleOccCode}
-		                AND ct.contract_type = #{contractType}
-		                AND un.is_deleted = 0
-		                AND (cl_cont.contract_id IS NOT NULL
-		                      OR proj_cont.contract_id IS NOT NULL)
-	
-	</select>
+            AND un_cont.is_deleted = 0
+            INNER JOIN      Capspay.Hg_contract cont WITH (NOLOCK) ON cont.contract_id = un_cont.contract_id
+            AND cont.is_deleted = 0 AND cont.is_active = 1
+            INNER JOIN      Capspay.Hg_contract_type ct WITH (NOLOCK) ON ct.contract_type_id = cont.contract_type_id
+            AND ct.is_deleted = 0
+            AND ct.contract_type = #{contractType}
+            INNER JOIN      Capspay.Hg_schedule sched WITH (NOLOCK) ON un_cont.union_contract_id = sched.union_contract_id
+            AND sched.is_deleted = 0
+            INNER JOIN      Capspay.Hg_schedule_occupation sched_occ WITH (NOLOCK) ON sched.schedule_id = sched_occ.schedule_id
+            AND sched_occ.is_active = 1
+            AND sched_occ.is_deleted = 0
+            AND sched_occ.occ_code = #{scheduleOccCode}
+            INNER JOIN      Capspay.Hg_contract_work_location cont_work_loc WITH (NOLOCK) ON cont_work_loc.contract_id = cont.contract_id
+            AND cont_work_loc.is_deleted = 0 AND cont_work_loc.location_id = #{locationId}
+            LEFT JOIN Capspay.Cl_client_contract cl_cont WITH (NOLOCK) ON cl_cont.contract_id = cont.contract_id
+            AND cl_cont.is_deleted = 0
+            AND cl_cont.client_id = #{clientId}
+            LEFT OUTER JOIN Capspay.Cl_project_contract proj_cont WITH (NOLOCK) ON proj_cont.contract_id = cont.contract_id
+            AND proj_cont.is_deleted = 0
+            AND proj_cont.project_id = #{projectId}
+        WHERE           un.union_local_id = #{unionLocalId}
+          AND un.is_deleted = 0
+          AND (cl_cont.contract_id IS NOT NULL
+           OR proj_cont.contract_id IS NOT NULL)
+
+    </select>
 	
 	<select id="getUniqueFeatureContractId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		SELECT     em.contract_id
@@ -147,223 +146,221 @@
 		WHERE      em.is_deleted = 0
 		           AND em.project_employee_id = #{projectEmployeeId};  
 	</select>
-	
-	<select id="getUniqueContractIdByHireLocations" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT          
-			DISTINCT cont.contract_id AS contractId                
-		FROM            Capspay.Ax_union_local un WITH (NOLOCK) 
+
+    <select id="getUniqueContractIdByHireLocations" parameterType="java.util.Map" resultType="java.lang.Integer">
+        SELECT
+            DISTINCT cont.contract_id AS contractId
+        FROM            Capspay.Ax_union_local un WITH (NOLOCK)
 		INNER JOIN      Capspay.Hg_union_contract un_cont WITH (NOLOCK) ON un_cont.union_local_id = un.union_local_id
-		                                                     AND un_cont.is_deleted = 0
-		INNER JOIN      Capspay.Hg_contract cont WITH (NOLOCK) ON cont.contract_id = un_cont.contract_id
-		                                            AND cont.is_deleted = 0 AND cont.is_active = 1
-		INNER JOIN      Capspay.Hg_contract_type ct WITH (NOLOCK) ON ct.contract_type_id = cont.contract_type_id
-		                                               AND ct.is_deleted = 0
-		INNER JOIN      Capspay.Hg_schedule sched WITH (NOLOCK) ON un_cont.union_contract_id = sched.union_contract_id
-		                                             AND sched.is_deleted = 0
-		INNER JOIN      Capspay.Hg_schedule_occupation sched_occ WITH (NOLOCK) ON sched.schedule_id = sched_occ.schedule_id
-		                                                            AND sched_occ.is_active = 1
-		                                                            AND sched_occ.is_deleted = 0	                                                            
-		INNER JOIN      Capspay.Hg_contract_work_location cont_work_loc WITH (NOLOCK) ON cont_work_loc.contract_id = cont.contract_id
-		                                                                   AND cont_work_loc.is_deleted = 0
-		INNER JOIN Capspay.Cl_client_contract cl_cont WITH (NOLOCK) ON cl_cont.contract_id = cont.contract_id
-		                                                      AND cl_cont.is_deleted = 0
-		                                                      AND cl_cont.client_id = #{clientId}
-		INNER JOIN CapsPay.Hg_Contract_Hire_Location cont_hloc WITH (NOLOCK) ON cont_hloc.contract_id = cont.contract_id AND cont_hloc.is_deleted = 0		                                                      
-		LEFT OUTER JOIN Capspay.Cl_project_contract proj_cont WITH (NOLOCK) ON proj_cont.contract_id = cont.contract_id
-		                                                         AND proj_cont.is_deleted = 0
-		                                                         AND proj_cont.project_id = #{projectId}
-		WHERE           (un.union_local_id = #{unionLocalId} OR un.union_id = #{unionId})
-		                AND cont_work_loc.location_id = #{locationId}
-		                AND sched_occ.occ_code = #{scheduleOccCode}
-		                AND ct.contract_type = #{contractType}
-		                AND un.is_deleted = 0
-		                AND cont_hloc.hire_location_id = #{hireLocationId}
-		                AND (cl_cont.contract_id IS NOT NULL
-		                      OR proj_cont.contract_id IS NOT NULL)
-	
-	</select>
-	
-	<select id="getContractInformation" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimeCardHtgDetails">
-		SELECT DISTINCT
-			hc.contract_name AS contractName,
-		    hc.Time_Rounding_Punch_Mins AS timeRoundingPunchMinutes,
-		    hc.Time_Rounding_Day_Mins AS timeRoundingDayMinutes,
-		    hc.ot_rounding_mins AS otRoundingMinutes,
-		    hc.Is_Gold_Time_Supported AS isGoldTimeSupported,
-		    hc.Is_Prev_Wk_Consec_Days AS isConsecutiveDayFromPreviousWeek,
-		    hc.Is_Sunday_Is_Day_7 AS isSundayDay7,
-		    hc.Travel_Hours_Max AS travelMaxHours,
-		    hc.Travel_Hours_Min AS travelMinHours,
-		    hc.Is_Half_Day_Allowed AS isHalfDayAllowed,
-		    hc.Is_Ndb_Allowed AS isNdbAllowed,
-		    hc.Is_Hire_Locations_Not_Required AS isDoesNotRequireHireLoacation,
-		    hs.Is_Exempt_Ind AS isExemptIndicator,
-		    hc.Is_Force_Prem_Ot_Based_10 AS isForcePremOtBasedOn10,
-		    hc.Is_Same_Bump_On_Premium_Day AS isSameBumpOnPremiumDays,
-		    hs.Is_Weekly_Ot AS isWeeklyOt,
-		    hs.Is_One_Idle_Breaks_Wk AS isOneIdleDayBreakWeek,
-		    hs.Is_On_Call_Ind AS isOnCallIndicator,
-		    hs.Is_On_Call_Pay_Same_As_Non_Exempt as isOnCallPaySameAsNonExempt,
-		    hs.Is_On_Call_Pay_Gold_Ot_Only AS isPayGoldOTOnly,
-		    hs.Is_On_Call_Pay_Mp AS isOnCallPayMp,
-		    hs.Is_On_Call_Pay_Np AS isOnCallPayNp,
-		    hs.Is_On_Call_Pay_Rv AS isOnCallPayRv,
-		    hs.Is_On_Call_Pay_Ld AS isOnCallPayLd,
-		    hs.Sum_To_Total AS sumToTotal,
-		    hs.Is_Scale_Ot_Ind AS isScaleOtIndicator,
-		    hs.Is_On_Call_Pay_Gold_Ot_Only AS isOnCallPayGoldOtOnly,
-		    hs.Is_Pay_At_Scale_Rate AS isPayAtScaleRate,
-		    huc.union_contract_id as unionContractId,
-		    hs.schedule_id as scheduleId,
-		    hso.schedule_occupation_id AS scheduleOccupationId,     
-		    hs.is_pay_prod_fee as isPayProdFee,
-		    hs.is_disallow_pay_hourly AS isDisAllowPayHourly,
+            AND un_cont.is_deleted = 0
+            INNER JOIN      Capspay.Hg_contract cont WITH (NOLOCK) ON cont.contract_id = un_cont.contract_id
+            AND cont.is_deleted = 0
+            AND cont.is_active = 1
+            INNER JOIN      Capspay.Hg_contract_type ct WITH (NOLOCK) ON ct.contract_type_id = cont.contract_type_id
+            AND ct.is_deleted = 0
+            AND ct.contract_type = #{contractType}
+            INNER JOIN      Capspay.Hg_schedule sched WITH (NOLOCK) ON un_cont.union_contract_id = sched.union_contract_id
+            AND sched.is_deleted = 0
+            INNER JOIN      Capspay.Hg_schedule_occupation sched_occ WITH (NOLOCK) ON sched.schedule_id = sched_occ.schedule_id
+            AND sched_occ.is_active = 1
+            AND sched_occ.is_deleted = 0
+            AND sched_occ.occ_code = #{scheduleOccCode}
+            INNER JOIN      Capspay.Hg_contract_work_location cont_work_loc WITH (NOLOCK) ON cont_work_loc.contract_id = cont.contract_id
+            AND cont_work_loc.is_deleted = 0
+            AND cont_work_loc.location_id = #{locationId}
+            INNER JOIN Capspay.Cl_client_contract cl_cont WITH (NOLOCK) ON cl_cont.contract_id = cont.contract_id
+            AND cl_cont.is_deleted = 0
+            AND cl_cont.client_id = #{clientId}
+            INNER JOIN CapsPay.Hg_Contract_Hire_Location cont_hloc WITH (NOLOCK) ON cont_hloc.contract_id = cont.contract_id
+            AND cont_hloc.is_deleted = 0
+            AND cont_hloc.hire_location_id = #{hireLocationId}
+            LEFT OUTER JOIN Capspay.Cl_project_contract proj_cont WITH (NOLOCK) ON proj_cont.contract_id = cont.contract_id
+            AND proj_cont.is_deleted = 0
+            AND proj_cont.project_id = #{projectId}
+        WHERE           (un.union_local_id = #{unionLocalId} OR un.union_id = #{unionId})
+          AND un.is_deleted = 0
+          AND (cl_cont.contract_id IS NOT NULL
+           OR proj_cont.contract_id IS NOT NULL)
+
+    </select>
+
+    <select id="getContractInformation" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimeCardHtgDetails">
+        SELECT DISTINCT
+            hc.contract_name AS contractName,
+            hc.Time_Rounding_Punch_Mins AS timeRoundingPunchMinutes,
+            hc.Time_Rounding_Day_Mins AS timeRoundingDayMinutes,
+            hc.ot_rounding_mins AS otRoundingMinutes,
+            hc.Is_Gold_Time_Supported AS isGoldTimeSupported,
+            hc.Is_Prev_Wk_Consec_Days AS isConsecutiveDayFromPreviousWeek,
+            hc.Is_Sunday_Is_Day_7 AS isSundayDay7,
+            hc.Travel_Hours_Max AS travelMaxHours,
+            hc.Travel_Hours_Min AS travelMinHours,
+            hc.Is_Half_Day_Allowed AS isHalfDayAllowed,
+            hc.Is_Ndb_Allowed AS isNdbAllowed,
+            hc.Is_Hire_Locations_Not_Required AS isDoesNotRequireHireLoacation,
+            hs.Is_Exempt_Ind AS isExemptIndicator,
+            hc.Is_Force_Prem_Ot_Based_10 AS isForcePremOtBasedOn10,
+            hc.Is_Same_Bump_On_Premium_Day AS isSameBumpOnPremiumDays,
+            hs.Is_Weekly_Ot AS isWeeklyOt,
+            hs.Is_One_Idle_Breaks_Wk AS isOneIdleDayBreakWeek,
+            hs.Is_On_Call_Ind AS isOnCallIndicator,
+            hs.Is_On_Call_Pay_Same_As_Non_Exempt as isOnCallPaySameAsNonExempt,
+            hs.Is_On_Call_Pay_Gold_Ot_Only AS isPayGoldOTOnly,
+            hs.Is_On_Call_Pay_Mp AS isOnCallPayMp,
+            hs.Is_On_Call_Pay_Np AS isOnCallPayNp,
+            hs.Is_On_Call_Pay_Rv AS isOnCallPayRv,
+            hs.Is_On_Call_Pay_Ld AS isOnCallPayLd,
+            hs.Sum_To_Total AS sumToTotal,
+            hs.Is_Scale_Ot_Ind AS isScaleOtIndicator,
+            hs.Is_On_Call_Pay_Gold_Ot_Only AS isOnCallPayGoldOtOnly,
+            hs.Is_Pay_At_Scale_Rate AS isPayAtScaleRate,
+            huc.union_contract_id as unionContractId,
+            hs.schedule_id as scheduleId,
+            hso.schedule_occupation_id AS scheduleOccupationId,
+            hs.is_pay_prod_fee as isPayProdFee,
+            hs.is_disallow_pay_hourly AS isDisAllowPayHourly,
             hs.is_disallow_pay_daily AS isDisAllowPayDaily,
             hs.is_disallow_pay_weekly AS isDisAllowPayWeekly,
             hs.is_disallow_hourly_guarantee AS isDisAllowPayHourlyGuarantee,
             hs.is_pay_short_week_studio AS isAllowPartialWorkWeek,
-            hc.is_non_union as isNonUnion,            
-    		hs.ot_hourly_cap AS otHourlyCap,
-    		hs.max_basic_hourly_rate AS maxBasicHourlyRate,
-    		hsr.hourly_scale_rate AS hourlyScaleRate,
-    		hsr.distant_hourly_scale_rate AS distantHourlyScaleRate,
-			hsr.hourly_scale_ot_rate AS hourlyScaleOtRate,
-			hsr.distant_scale_rate AS distantScaleRate,
-			hsr.distant_scale_rate AS distantScheduleScaleRate,
-			hsr.distant_hourly_scale_ot_rate AS distantScheduleScaleOtRate,
-			hsr.scale_prod_fee AS prodFee,
-			hsr.distant_scale_prod_fee AS distantProdFee,
-			hsr.scale_prod_fee_units AS prodFeeUnits,
-			hsr.benefit_hourly_scale_rate benefitHourlyScaleRate,
-			hs.timecard_type_id AS timecardTypeId,
-           	ttt.timecard_type AS timecardType,
-           	hc.Is_Ndb_Allowed AS isNdbAllowed,
-           	hc.Is_Hide_Drive_Time AS isHideDriveTime,
-           	hs.is_show_daily_rate AS isShowDailyRate,
-           	un.union_local_id AS unionLocalId,
-			hc.Is_Sick_Time_Accrual AS isSickTimeAccrual,
-		    ISNULL(hc.is_apply_producers_week, 0) as isOnProducerWeek,
-		    ISNULL(hc.Is_At_Scale, 0) AS isAtScale,
-		    hs.Guarantee_Days AS guaranteeDays,
-		    hs.Guarantee_Hrs AS guaranteeHrs
-		FROM CapsPay.Hg_Contract hc 
-		INNER JOIN CapsPay.Hg_Union_Contract huc WITH (NOLOCK) ON huc.Contract_Id = hc.Contract_Id
-		INNER JOIN Capspay.Ax_union_local un WITH (NOLOCK) ON huc.union_local_id = un.union_local_id
-		                                                     AND huc.is_deleted = 0
-		INNER JOIN CapsPay.Hg_Schedule hs WITH (NOLOCK) ON hs.Union_Contract_Id = huc.Union_Contract_Id
-		INNER JOIN CapsPay.Hg_Schedule_Occupation hso WITH (NOLOCK) ON hso.Schedule_Id = hs.Schedule_Id
-		INNER JOIN Capspay.Hg_contract_work_location cont_work_loc WITH (NOLOCK) ON cont_work_loc.contract_id = hc.contract_id 
-										AND cont_work_loc.is_deleted = 0
-		INNER JOIN Capspay.Hg_scale_rate hsr WITH (NOLOCK) ON hsr.schedule_occupation_id = hso.schedule_occupation_id
-                                        AND hsr.is_deleted = 0
-		INNER JOIN Capspay.Tc_timecard_type ttt WITH (NOLOCK) ON ttt.timecard_type_id = hs.timecard_type_id     
-		WHERE hc.Is_Deleted = 0 
-			AND hc.is_active = 1
-			AND huc.Is_Deleted = 0
-			AND hs.Is_Deleted = 0 
-			AND hso.Is_Deleted = 0
-			AND hso.Is_Active = 1			
-			AND (un.union_local_id = #{unionLocalId} OR un.union_id = #{unionId})
-	        AND cont_work_loc.location_id = #{locationId}
-	        AND hso.occ_code = #{scheduleOccCode}        
-	        AND un.is_deleted = 0
-	        AND hc.contract_id = #{contractId}
-            AND hsr.effective_date = (SELECT MAX(hsr2.effective_date) FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id AND  <![CDATA[hsr2.Effective_Date <= #{firstWorkDate}]]> ) 
-	</select>
-	
-	<select id="getFeatureContractInformation" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimeCardHtgDetails">
-		SELECT DISTINCT
-			hc.contract_name AS contractName,
-		    hc.Time_Rounding_Punch_Mins AS timeRoundingPunchMinutes,
-		    hc.Time_Rounding_Day_Mins AS timeRoundingDayMinutes,
-		    hc.ot_rounding_mins AS otRoundingMinutes,
-		    hc.Is_Gold_Time_Supported AS isGoldTimeSupported,
-		    hc.Is_Prev_Wk_Consec_Days AS isConsecutiveDayFromPreviousWeek,
-		    hc.Is_Sunday_Is_Day_7 AS isSundayDay7,
-		    hc.Travel_Hours_Max AS travelMaxHours,
-		    hc.Travel_Hours_Min AS travelMinHours,
-		    hc.Is_Half_Day_Allowed AS isHalfDayAllowed,
-		    hc.Is_Ndb_Allowed AS isNdbAllowed,
-		    hc.Is_Hire_Locations_Not_Required AS isDoesNotRequireHireLoacation,
-		    hc.Is_Force_Prem_Ot_Based_10 AS isForcePremOtBasedOn10,
-		    hc.Is_Same_Bump_On_Premium_Day AS isSameBumpOnPremiumDays,
-		    hs.Is_Exempt_Ind AS isExemptIndicator,
-		    hs.Is_Weekly_Ot AS isWeeklyOt,
-		    hs.Is_One_Idle_Breaks_Wk AS isOneIdleDayBreakWeek,
-		    hs.Is_On_Call_Ind AS isOnCallIndicator,
-		    hs.Is_On_Call_Pay_Same_As_Non_Exempt as isOnCallPaySameAsNonExempt,
-		    hs.Is_On_Call_Pay_Gold_Ot_Only AS isPayGoldOTOnly,
-		    hs.Is_On_Call_Pay_Mp AS isOnCallPayMp,
-		    hs.Is_On_Call_Pay_Np AS isOnCallPayNp,
-		    hs.Is_On_Call_Pay_Rv AS isOnCallPayRv,
-		    hs.Is_On_Call_Pay_Ld AS isOnCallPayLd,
-		    hs.Sum_To_Total AS sumToTotal,
-		    hs.Is_Scale_Ot_Ind AS isScaleOtIndicator,
-		    hs.Is_On_Call_Pay_Gold_Ot_Only AS isOnCallPayGoldOtOnly,
-		    hs.Is_Pay_At_Scale_Rate AS isPayAtScaleRate,
-		    huc.union_contract_id as unionContractId,
-		    hs.schedule_id as scheduleId,
-		    hso.schedule_occupation_id AS scheduleOccupationId,     
-		    hs.is_pay_prod_fee as isPayProdFee,
-		    hs.is_disallow_pay_hourly AS isDisAllowPayHourly,
+            hc.is_non_union as isNonUnion,
+            hs.ot_hourly_cap AS otHourlyCap,
+            hs.max_basic_hourly_rate AS maxBasicHourlyRate,
+            hsr.hourly_scale_rate AS hourlyScaleRate,
+            hsr.distant_hourly_scale_rate AS distantHourlyScaleRate,
+            hsr.hourly_scale_ot_rate AS hourlyScaleOtRate,
+            hsr.distant_scale_rate AS distantScaleRate,
+            hsr.distant_scale_rate AS distantScheduleScaleRate,
+            hsr.distant_hourly_scale_ot_rate AS distantScheduleScaleOtRate,
+            hsr.scale_prod_fee AS prodFee,
+            hsr.distant_scale_prod_fee AS distantProdFee,
+            hsr.scale_prod_fee_units AS prodFeeUnits,
+            hsr.benefit_hourly_scale_rate benefitHourlyScaleRate,
+            hs.timecard_type_id AS timecardTypeId,
+            ttt.timecard_type AS timecardType,
+            hc.Is_Hide_Drive_Time AS isHideDriveTime,
+            hs.is_show_daily_rate AS isShowDailyRate,
+            un.union_local_id AS unionLocalId,
+            hc.Is_Sick_Time_Accrual AS isSickTimeAccrual,
+            ISNULL(hc.is_apply_producers_week, 0) as isOnProducerWeek,
+            ISNULL(hc.Is_At_Scale, 0) AS isAtScale,
+            hs.Guarantee_Days AS guaranteeDays,
+            hs.Guarantee_Hrs AS guaranteeHrs
+        FROM CapsPay.Hg_Contract hc
+                 INNER JOIN CapsPay.Hg_Union_Contract huc WITH (NOLOCK) ON huc.Contract_Id = hc.Contract_Id AND huc.Is_Deleted = 0
+            INNER JOIN Capspay.Ax_union_local un WITH (NOLOCK) ON huc.union_local_id = un.union_local_id
+            AND un.is_deleted = 0
+            INNER JOIN CapsPay.Hg_Schedule hs WITH (NOLOCK) ON hs.Union_Contract_Id = huc.Union_Contract_Id
+            AND hs.Is_Deleted = 0
+            INNER JOIN CapsPay.Hg_Schedule_Occupation hso WITH (NOLOCK) ON hso.Schedule_Id = hs.Schedule_Id
+            AND hso.Is_Deleted = 0
+            AND hso.Is_Active = 1
+            AND hso.occ_code = #{scheduleOccCode}
+            INNER JOIN Capspay.Hg_contract_work_location cont_work_loc WITH (NOLOCK) ON cont_work_loc.contract_id = hc.contract_id
+            AND cont_work_loc.is_deleted = 0
+            AND cont_work_loc.location_id = #{locationId}
+            INNER JOIN Capspay.Hg_scale_rate hsr WITH (NOLOCK) ON hsr.schedule_occupation_id = hso.schedule_occupation_id
+            AND hsr.is_deleted = 0
+            INNER JOIN Capspay.Tc_timecard_type ttt WITH (NOLOCK) ON ttt.timecard_type_id = hs.timecard_type_id
+        WHERE hc.Is_Deleted = 0
+          AND hc.is_active = 1
+          AND hc.contract_id = #{contractId}
+          AND (un.union_local_id = #{unionLocalId} OR un.union_id = #{unionId})
+          AND hsr.effective_date = (SELECT MAX(hsr2.effective_date) FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id AND  <![CDATA[hsr2.Effective_Date <= #{firstWorkDate}]]> )
+    </select>
+
+    <select id="getFeatureContractInformation" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimeCardHtgDetails">
+        SELECT DISTINCT
+            hc.contract_name AS contractName,
+            hc.Time_Rounding_Punch_Mins AS timeRoundingPunchMinutes,
+            hc.Time_Rounding_Day_Mins AS timeRoundingDayMinutes,
+            hc.ot_rounding_mins AS otRoundingMinutes,
+            hc.Is_Gold_Time_Supported AS isGoldTimeSupported,
+            hc.Is_Prev_Wk_Consec_Days AS isConsecutiveDayFromPreviousWeek,
+            hc.Is_Sunday_Is_Day_7 AS isSundayDay7,
+            hc.Travel_Hours_Max AS travelMaxHours,
+            hc.Travel_Hours_Min AS travelMinHours,
+            hc.Is_Half_Day_Allowed AS isHalfDayAllowed,
+            hc.Is_Ndb_Allowed AS isNdbAllowed,
+            hc.Is_Hire_Locations_Not_Required AS isDoesNotRequireHireLoacation,
+            hc.Is_Force_Prem_Ot_Based_10 AS isForcePremOtBasedOn10,
+            hc.Is_Same_Bump_On_Premium_Day AS isSameBumpOnPremiumDays,
+            hs.Is_Exempt_Ind AS isExemptIndicator,
+            hs.Is_Weekly_Ot AS isWeeklyOt,
+            hs.Is_One_Idle_Breaks_Wk AS isOneIdleDayBreakWeek,
+            hs.Is_On_Call_Ind AS isOnCallIndicator,
+            hs.Is_On_Call_Pay_Same_As_Non_Exempt as isOnCallPaySameAsNonExempt,
+            hs.Is_On_Call_Pay_Gold_Ot_Only AS isPayGoldOTOnly,
+            hs.Is_On_Call_Pay_Mp AS isOnCallPayMp,
+            hs.Is_On_Call_Pay_Np AS isOnCallPayNp,
+            hs.Is_On_Call_Pay_Rv AS isOnCallPayRv,
+            hs.Is_On_Call_Pay_Ld AS isOnCallPayLd,
+            hs.Sum_To_Total AS sumToTotal,
+            hs.Is_Scale_Ot_Ind AS isScaleOtIndicator,
+            hs.Is_On_Call_Pay_Gold_Ot_Only AS isOnCallPayGoldOtOnly,
+            hs.Is_Pay_At_Scale_Rate AS isPayAtScaleRate,
+            huc.union_contract_id as unionContractId,
+            hs.schedule_id as scheduleId,
+            hso.schedule_occupation_id AS scheduleOccupationId,
+            hs.is_pay_prod_fee as isPayProdFee,
+            hs.is_disallow_pay_hourly AS isDisAllowPayHourly,
             hs.is_disallow_pay_daily AS isDisAllowPayDaily,
             hs.is_disallow_pay_weekly AS isDisAllowPayWeekly,
             hs.is_disallow_hourly_guarantee AS isDisAllowPayHourlyGuarantee,
             hs.is_pay_short_week_studio AS isAllowPartialWorkWeek,
-            hc.is_non_union as isNonUnion,            
-    		hs.ot_hourly_cap AS otHourlyCap,
-    		hs.max_basic_hourly_rate AS maxBasicHourlyRate,
-    		hsr.hourly_scale_rate AS hourlyScaleRate,
-    		hsr.distant_hourly_scale_rate AS distantHourlyScaleRate,
-			hsr.hourly_scale_ot_rate AS hourlyScaleOtRate,
-			hsr.distant_scale_rate AS distantScaleRate,
-			hsr.distant_scale_rate AS distantScheduleScaleRate,
-			hsr.distant_hourly_scale_ot_rate AS distantScheduleScaleOtRate,
-			hsr.scale_prod_fee AS prodFee,
-			hsr.distant_scale_prod_fee AS distantProdFee,
-			hsr.scale_prod_fee_units AS prodFeeUnits,
-			hsr.benefit_hourly_scale_rate benefitHourlyScaleRate,
-			hs.timecard_type_id AS timecardTypeId,
-           	ttt.timecard_type AS timecardType,
-           	hc.Is_Ndb_Allowed AS isNdbAllowed,
-           	hc.Is_Hide_Drive_Time AS isHideDriveTime,
-           	hs.is_show_daily_rate AS isShowDailyRate,
-           	un.union_local_id AS unionLocalId,
-			hc.Is_Sick_Time_Accrual AS isSickTimeAccrual,
-			ISNULL(hc.is_apply_producers_week, 0) as isOnProducerWeek,
-			ISNULL(hc.Is_At_Scale, 0) AS isAtScale,
-			hsr.Scale_Rate AS scaleRate,
-			hs.Guarantee_Days AS guaranteeDays,
-			hs.Guarantee_Hrs AS guaranteeHrs
-		FROM CapsPay.Hg_Contract hc 
-		INNER JOIN CapsPay.Hg_Union_Contract huc WITH (NOLOCK) ON huc.Contract_Id = hc.Contract_Id
-		INNER JOIN Capspay.Ax_union_local un WITH (NOLOCK) ON huc.union_local_id = un.union_local_id
-		                                                     AND huc.is_deleted = 0
-		INNER JOIN CapsPay.Hg_Schedule hs WITH (NOLOCK) ON hs.Union_Contract_Id = huc.Union_Contract_Id
-		INNER JOIN CapsPay.Hg_Schedule_Occupation hso WITH (NOLOCK) ON hso.Schedule_Id = hs.Schedule_Id
-		INNER JOIN Capspay.Hg_contract_work_location cont_work_loc WITH (NOLOCK) ON cont_work_loc.contract_id = hc.contract_id 
-										AND cont_work_loc.is_deleted = 0
-		INNER JOIN Capspay.Hg_scale_rate hsr WITH (NOLOCK) ON hsr.schedule_occupation_id = hso.schedule_occupation_id
-                                        AND hsr.is_deleted = 0
-		INNER JOIN Capspay.Tc_timecard_type ttt WITH (NOLOCK) ON ttt.timecard_type_id = hs.timecard_type_id  
-		INNER JOIN CapsPay.Em_Project_Employee epe ON epe.Schedule_Id = hs.Schedule_Id AND epe.Is_Deleted = 0  
-		INNER JOIN CapsPay.Em_Occupation em ON em.Project_Employee_Id = epe.Project_Employee_Id 
-					AND em.Schedule_Occupation_Id = hso.Schedule_Occupation_Id            
-					AND em.Is_Deleted = 0                                           
-		WHERE hc.Is_Deleted = 0 
-			AND hc.is_active = 1
-			AND huc.Is_Deleted = 0
-			AND hs.Is_Deleted = 0
-			AND un.is_deleted = 0 
-			AND hso.Is_Deleted = 0
-			AND hso.Is_Active = 1			
-			AND (un.union_local_id = #{unionLocalId} OR un.union_id = #{unionId})
-	        AND cont_work_loc.location_id = #{locationId}
-	        AND hso.occ_code = #{scheduleOccCode}        
-	        AND epe.project_employee_id = #{projectEmployeeId}
-	        AND hc.contract_id = #{contractId}
-            AND hsr.effective_date = (SELECT MAX(hsr2.effective_date) FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id AND <![CDATA[hsr2.Effective_Date <= #{firstWorkDate}]]>) 
-	</select>
+            hc.is_non_union as isNonUnion,
+            hs.ot_hourly_cap AS otHourlyCap,
+            hs.max_basic_hourly_rate AS maxBasicHourlyRate,
+            hsr.hourly_scale_rate AS hourlyScaleRate,
+            hsr.distant_hourly_scale_rate AS distantHourlyScaleRate,
+            hsr.hourly_scale_ot_rate AS hourlyScaleOtRate,
+            hsr.distant_scale_rate AS distantScaleRate,
+            hsr.distant_scale_rate AS distantScheduleScaleRate,
+            hsr.distant_hourly_scale_ot_rate AS distantScheduleScaleOtRate,
+            hsr.scale_prod_fee AS prodFee,
+            hsr.distant_scale_prod_fee AS distantProdFee,
+            hsr.scale_prod_fee_units AS prodFeeUnits,
+            hsr.benefit_hourly_scale_rate benefitHourlyScaleRate,
+            hs.timecard_type_id AS timecardTypeId,
+            ttt.timecard_type AS timecardType,
+            hc.Is_Hide_Drive_Time AS isHideDriveTime,
+            hs.is_show_daily_rate AS isShowDailyRate,
+            un.union_local_id AS unionLocalId,
+            hc.Is_Sick_Time_Accrual AS isSickTimeAccrual,
+            ISNULL(hc.is_apply_producers_week, 0) as isOnProducerWeek,
+            ISNULL(hc.Is_At_Scale, 0) AS isAtScale,
+            hsr.Scale_Rate AS scaleRate,
+            hs.Guarantee_Days AS guaranteeDays,
+            hs.Guarantee_Hrs AS guaranteeHrs
+        FROM CapsPay.Hg_Contract hc
+                 INNER JOIN CapsPay.Hg_Union_Contract huc WITH (NOLOCK) ON huc.Contract_Id = hc.Contract_Id
+            AND huc.Is_Deleted = 0
+            INNER JOIN Capspay.Ax_union_local un WITH (NOLOCK) ON huc.union_local_id = un.union_local_id
+            AND un.is_deleted = 0
+            INNER JOIN CapsPay.Hg_Schedule hs WITH (NOLOCK) ON hs.Union_Contract_Id = huc.Union_Contract_Id
+            AND hs.Is_Deleted = 0
+            INNER JOIN CapsPay.Hg_Schedule_Occupation hso WITH (NOLOCK) ON hso.Schedule_Id = hs.Schedule_Id
+            AND hso.Is_Deleted = 0
+            AND hso.Is_Active = 1
+            AND hso.occ_code = #{scheduleOccCode}
+            INNER JOIN Capspay.Hg_contract_work_location cont_work_loc WITH (NOLOCK) ON cont_work_loc.contract_id = hc.contract_id
+            AND cont_work_loc.is_deleted = 0
+            AND cont_work_loc.location_id = #{locationId}
+            INNER JOIN Capspay.Hg_scale_rate hsr WITH (NOLOCK) ON hsr.schedule_occupation_id = hso.schedule_occupation_id
+            AND hsr.is_deleted = 0
+            INNER JOIN Capspay.Tc_timecard_type ttt WITH (NOLOCK) ON ttt.timecard_type_id = hs.timecard_type_id
+            INNER JOIN CapsPay.Em_Project_Employee epe ON epe.Schedule_Id = hs.Schedule_Id
+            AND epe.Is_Deleted = 0
+            AND epe.project_employee_id = #{projectEmployeeId}
+            INNER JOIN CapsPay.Em_Occupation em ON em.Project_Employee_Id = epe.Project_Employee_Id
+            AND em.Schedule_Occupation_Id = hso.Schedule_Occupation_Id
+            AND em.Is_Deleted = 0
+        WHERE hc.Is_Deleted = 0
+          AND hc.is_active = 1
+          AND hc.contract_id = #{contractId}
+          AND (un.union_local_id = #{unionLocalId} OR un.union_id = #{unionId})
+          AND hsr.effective_date = (SELECT MAX(hsr2.effective_date) FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id AND <![CDATA[hsr2.Effective_Date <= #{firstWorkDate}]]>)
+    </select>
 	
 	<select id="getHtgCdRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgCdRule">
 		SELECT    TOP(1)      
