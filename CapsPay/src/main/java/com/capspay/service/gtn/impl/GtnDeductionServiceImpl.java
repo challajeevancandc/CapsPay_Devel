@@ -241,7 +241,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                         deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
                         deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
                         //deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
-                    //    gtnDeductionDto = this.calculateEorPayPeriodDeductions(gtnDeductionDto, invoiceGroupId, deductionDto);
+                        gtnDeductionDto = this.calculateEorPayPeriodDeductions(gtnDeductionDto, invoiceGroupId, deductionDto);
                         if (gtnDeductionDto.getIsNotTaken() == 0) {
 
                             // Calculating Deductions
@@ -344,6 +344,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
         }
         commonDao.saveAPILog("calculateGtnDeductions","getGtnDeductionList", "Returning Deduction List for : "+ invoiceGroupId,null);
     } catch (Exception e) {
+        logger.info("Exception Occured in calculateGtnDeductions for invoice group id : "+ invoiceGroupId+ " | Exception : "+ ExceptionUtils.getStackTrace(e));
         commonDao.saveAPILog("calculateGtnDeductions","Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e),null);
     }
         commonDao.saveAPILog("calculateGtnDeductions","calculateGtnDeductions", "Calculate Deductions Completed for invoice group id : "+ invoiceGroupId,null);
@@ -911,6 +912,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                 commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "getPayPeriodAndPayPeriodDate Details Completed : " + gtnDeductionDto.getEorEmployeeDeductionId(), null);
             }
         } catch (Exception e) {
+            logger.error("Error in calculateEorPayPeriodDeductions for EOR Employee Deduction Id : " + gtnDeductionDto.getEorEmployeeDeductionId() + " | Error : " + e.getMessage());
             commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "Error in calculateEorPayPeriodDeductions for EOR Employee Deduction Id : " + gtnDeductionDto.getEorEmployeeDeductionId() + " | Error : " + e.getMessage(), null);
         }
         return gtnDeductionDto;
@@ -998,6 +1000,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
             period.put("endPayPeriodDate", endPayPeriodDate.format(formatter));
              return period;
         } catch (Exception e) {
+            logger.info("Error in calculating rolling pay period: " + e.getMessage());
             commonDao.saveAPILog("calculateRollingPayPeriod", "Error in calculating rolling pay period", ExceptionUtils.getStackTrace(e), null);
         }
         return null;
