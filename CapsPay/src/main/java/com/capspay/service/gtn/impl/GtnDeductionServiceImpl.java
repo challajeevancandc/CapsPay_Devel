@@ -241,7 +241,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                         deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
                         deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
                         //deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
-                        gtnDeductionDto = this.calculateEorPayPeriodDeductions(gtnDeductionDto, invoiceGroupId, deductionDto);
+                    //    gtnDeductionDto = this.calculateEorPayPeriodDeductions(gtnDeductionDto, invoiceGroupId, deductionDto);
                         if (gtnDeductionDto.getIsNotTaken() == 0) {
 
                             // Calculating Deductions
