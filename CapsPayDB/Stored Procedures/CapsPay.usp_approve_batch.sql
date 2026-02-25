@@ -1470,7 +1470,7 @@ AND
 		  ---- union local id
         INSERT INTO @V_Error_Msg
         SELECT  DISTINCT
-            CONCAT('unionLocalId in gross lines is missing for the timecard', '  #', tch.Timecard_Header_Id, ' and payTypeCode ', tcg.Pay_Type_Code) AS error_message,
+            CONCAT('unionLocalId in gross line is missing for the timecard', '  #', tch.Timecard_Header_Id, ' and pay type code ', tcg.Pay_Type_Code, ' and work start date ', tcg.Work_Start_Date ) AS error_message,
             0
         FROM
             CapsPay.Tc_Timecard_Header tch
