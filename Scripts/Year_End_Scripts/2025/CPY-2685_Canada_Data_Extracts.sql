@@ -110,7 +110,18 @@ WHERE ps.Pay_Year = @P_Year
           )
       )
       AND ig.Is_Sent_To_Accounting = 1
-      AND (projloc.Country = 'CA');
+      AND (projloc.Country = 'CA')
+      AND NOT EXISTS
+(
+    SELECT 1
+    FROM CapsPay.Tc_Timecard_Header tcho
+        JOIN CapsPay.Ps_Pay_Sheet pso
+            ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id
+               AND pso.Is_Deleted = 0
+    WHERE tcho.Is_Deleted = 0
+          AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
+          AND pso.Pay_Year < @P_Year
+);
 
 DROP TABLE IF EXISTS #tax_timecards;
 SELECT emp.Eor_Employee_Id,
