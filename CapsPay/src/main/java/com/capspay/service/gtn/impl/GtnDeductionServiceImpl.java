@@ -943,7 +943,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                     if (hasPayPeriod == 1 && !"".equals(CommonUtil.nullCheck(anchorDateStr))) {
                         LocalDate anchorDate = LocalDate.parse(anchorDateStr, formatter);
                         long daysBetween = ChronoUnit.DAYS.between(anchorDate, timecardDate);
-                        long weeksOffset = Math.floorDiv(daysBetween, 7);
+                        long weeksOffset = Math.floorDiv(daysBetween, 7L);
                         startPayPeriodDate = anchorDate.plusWeeks(weeksOffset);
                         endPayPeriodDate = startPayPeriodDate.plusDays(6);
                         commonDao.saveAPILog("calculateRollingPayPeriod", "Check For EOR Deductions Rolling 2 ", "Calculate Rolling Period If case1 ", null);
@@ -961,7 +961,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                     if (hasPayPeriod == 1 && !"".equals(CommonUtil.nullCheck(anchorDateStr))) {
                         LocalDate anchorDate = LocalDate.parse(anchorDateStr, formatter);
                         long daysBetween = ChronoUnit.DAYS.between(anchorDate, timecardDate);
-                        long biWeekOffset = Math.floorDiv(daysBetween, 14);
+                        long biWeekOffset = Math.floorDiv(daysBetween, 14L);
                         startPayPeriodDate = anchorDate.plusWeeks(biWeekOffset * 2);
                         endPayPeriodDate = startPayPeriodDate.plusDays(13);
                     } else {
