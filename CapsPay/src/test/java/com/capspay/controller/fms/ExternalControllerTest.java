@@ -2612,6 +2612,7 @@ class ExternalControllerTest {
                         .content("{}"))
                 .andExpect(status().isOk());
     }
+
     @Test
     public void testSaveOrUpdateEorEmployeeW4StateV2_NullBody() throws Exception {
         mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeW4State")
