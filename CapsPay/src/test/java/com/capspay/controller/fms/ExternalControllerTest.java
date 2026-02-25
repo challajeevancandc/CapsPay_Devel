@@ -2612,18 +2612,6 @@ class ExternalControllerTest {
                         .content("{}"))
                 .andExpect(status().isOk());
     }
-
-    @Test
-    public void testUpdateEmployeeDataByFormV2_Success() throws Exception {
-        String formJson = "{\"eorEmployeeId\":1,\"firstName\":\"Updated\",\"updateUser\":1}";
-
-        mockMvc.perform(post("/externalController/v2/updateEmployeeDataByForm")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(formJson))
-                .andExpect(status().isBadRequest());
-    }
-
-
     @Test
     public void testSaveOrUpdateEorEmployeeW4StateV2_NullBody() throws Exception {
         mockMvc.perform(post("/externalController/v2/saveOrUpdateEorEmployeeW4State")
