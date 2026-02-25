@@ -2,8 +2,8 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_format VARCHAR(10) = 'RL-1',
-        @P_Eor_Id INT = 3,
+        @P_format VARCHAR(10) = 'T4',
+        @P_Eor_Id INT = 1,
         @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1.3978,
         @P_Raw_Data BIT = 0;
 
@@ -17,14 +17,18 @@ IF NOT (
        )
     RETURN;
 
-DROP TABLE IF EXISTS #tmp_details;
-SELECT emp.Eor_Employee_Id,
-       emp.Employee_Type_Id,
-       tax.Timecard_Header_Id,
-       pt.Tax_Type_Id,
-       tax.Amount_Calculated_On * @Us_To_CA_exchange_rate AS Amount_Calculated_On,
-       tax.Amount * @Us_To_CA_exchange_rate AS Amount
-INTO #tmp_details
+DROP TABLE IF EXISTS #timecards;
+CREATE TABLE #timecards
+(
+    Timecard_Header_Id BIGINT
+);
+
+INSERT INTO #timecards
+(
+    Timecard_Header_Id
+)
+SELECT DISTINCT
+       tch.Timecard_Header_Id
 FROM CapsPay.Ps_Pay_Sheet ps
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
@@ -32,6 +36,106 @@ FROM CapsPay.Ps_Pay_Sheet ps
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
+    JOIN CapsPay.Eo_Eor_Employee emp
+        ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
+           AND emp.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project_Location projloc
+        ON projloc.Project_Location_Id = tcg.Project_Location_Id
+           AND projloc.Is_Deleted = 0
+    LEFT JOIN CapsPay.Tc_Timecard_Header tcho
+        ON tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
+           AND tcho.Is_Deleted = 0
+    LEFT JOIN CapsPay.Ps_Pay_Sheet pso
+        ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id
+           AND pso.Is_Deleted = 0
+WHERE ps.Pay_Year = @P_Year
+      AND ig.Eor_Id = @P_Eor_Id
+      AND
+      (
+          (
+              @P_format = 'T4A'
+              AND emp.Employee_Type_Id = 2
+          )
+          OR
+          (
+              @P_format != 'T4A'
+              AND emp.Employee_Type_Id != 2
+          )
+      )
+      AND ig.Is_Sent_To_Accounting = 1
+      AND (projloc.Country = 'CA')
+      AND NOT EXISTS
+(
+    SELECT 1
+    FROM CapsPay.Tc_Timecard_Header tcho
+        JOIN CapsPay.Ps_Pay_Sheet pso
+            ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id
+               AND pso.Is_Deleted = 0
+    WHERE tcho.Is_Deleted = 0
+          AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
+          AND pso.Pay_Year < ps.Pay_Year
+);
+
+INSERT INTO #timecards
+(
+    Timecard_Header_Id
+)
+SELECT DISTINCT
+       tch.Timecard_Header_Id
+FROM CapsPay.Ps_Pay_Sheet ps
+    JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ig.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+           AND tch.Is_Deleted = 0
+    JOIN CapsPay.Eo_Eor_Employee emp
+        ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
+           AND emp.Is_Deleted = 0
+    JOIN CapsPay.Tc_Expense tcg
+        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project_Location projloc
+        ON projloc.Project_Location_Id = tcg.Project_Location_Id
+           AND projloc.Is_Deleted = 0
+WHERE ps.Pay_Year = @P_Year
+      AND ig.Eor_Id = @P_Eor_Id
+      AND
+      (
+          (
+              @P_format = 'T4A'
+              AND emp.Employee_Type_Id = 2
+          )
+          OR
+          (
+              @P_format != 'T4A'
+              AND emp.Employee_Type_Id != 2
+          )
+      )
+      AND ig.Is_Sent_To_Accounting = 1
+      AND (projloc.Country = 'CA');
+
+DROP TABLE IF EXISTS #tax_timecards;
+SELECT emp.Eor_Employee_Id,
+       emp.Employee_Type_Id,
+       tax.Timecard_Header_Id,
+       pt.Tax_Type_Id,
+       tax.Amount_Calculated_On * @Us_To_CA_exchange_rate AS Amount_Calculated_On,
+       tax.Amount * @Us_To_CA_exchange_rate AS Amount
+INTO #tax_timecards
+FROM #timecards t
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Timecard_Header_Id = t.Timecard_Header_Id
+           AND tch.Is_Deleted = 0
+    JOIN CapsPay.Ps_Pay_Sheet ps
+        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+           AND ps.Is_Deleted = 0
+    JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ig.Is_Deleted = 0
     JOIN CapsPay.Ps_Eor_Tax tax
         ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tax.Is_Deleted = 0
@@ -78,11 +182,17 @@ WHERE ps.Pay_Year = @P_Year
 
 DROP TABLE IF EXISTS #tch;
 SELECT DISTINCT
-       Timecard_Header_Id,
-       Eor_Employee_Id,
-       Employee_Type_Id
+       t.Timecard_Header_Id,
+       ps.Eor_Employee_Id,
+       ps.Employee_Type_Id
 INTO #tch
-FROM #tmp_details;
+FROM #timecards t
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Timecard_Header_Id = t.Timecard_Header_Id
+           AND tch.Is_Deleted = 0
+    JOIN CapsPay.Ps_Pay_Sheet ps
+        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+           AND ps.Is_Deleted = 0;
 
 DROP TABLE IF EXISTS #gross_details;
 CREATE TABLE #gross_details
@@ -230,10 +340,10 @@ FROM #gross_tch g
         ON tg.Timecard_Header_Id = g.Timecard_Header_Id;
 
 UPDATE g
-SET g.proration = CONVERT(DECIMAL(20, 2), g.G_Gross) / CONVERT(DECIMAL(20, 2), Timecard_Gross)
+SET g.proration = IIF(ISNULL(Timecard_Gross, 0.00) = 0.00,
+                      0.00,
+                      CONVERT(DECIMAL(20, 2), g.G_Gross) / CONVERT(DECIMAL(20, 2), Timecard_Gross))
 FROM #gross_tch g;
-
-
 
 DROP TABLE IF EXISTS #fit_tch;
 CREATE TABLE #fit_tch
@@ -249,7 +359,7 @@ INSERT INTO #fit_tch
 )
 SELECT t.Timecard_Header_Id,
        SUM(t.Amount) AS fit
-FROM #tmp_details t
+FROM #tax_timecards t
 WHERE t.Tax_Type_Id = 13319
 GROUP BY t.Timecard_Header_Id;
 
@@ -318,12 +428,17 @@ FROM
                ELSE
                    t.Amount
            END AS Amount
-    FROM #tmp_details t
+    FROM #tax_timecards t
     UNION ALL
     SELECT gt.Eor_Employee_Id,
            pt.Tax_Type_Id,
-           0,
-           gt.prorated_fit AS prorated_fit
+           CASE
+               WHEN gt.prorated_fit IS NULL THEN
+                   gt.Timecard_Gross
+               ELSE
+                   0
+           END,
+           ISNULL(gt.prorated_fit, 0.00) AS prorated_fit
     FROM #gross_tch gt
         JOIN CapsPay.Pr_Tax_Type pt
             ON gt.Work_State = pt.State
@@ -382,7 +497,7 @@ SELECT DISTINCT
        emp.Eor_Loan_Out_Corp_Id,
        t.Employee_Type_Id
 INTO #tmp
-FROM #tmp_details t
+FROM #tax_timecards t
     JOIN CapsPay.Eo_Eor_Employee emp
         ON emp.Eor_Employee_Id = t.Eor_Employee_Id
 WHERE EXISTS
@@ -790,8 +905,8 @@ BEGIN
     SELECT CONCAT(
                      3,
                      CONCAT(LEFT(@P_format, 5), IIF(LEN(@P_format) < 5, SPACE(5 - LEN(@P_format)), '')),
-                     RIGHT(REPLICATE('0', 13) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(13)), 13),
-                     RIGHT(REPLICATE('0', 13) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(13)), 13),
+                     RIGHT(REPLICATE('0', 13) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS BIGINT) AS VARCHAR(13)), 13),
+                     RIGHT(REPLICATE('0', 13) + CAST(CAST(t.incomeTax * 100 AS BIGINT) AS VARCHAR(13)), 13),
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
@@ -963,9 +1078,9 @@ BEGIN
                      REPLICATE(0, 15),
                      REPLICATE(0, 15),
                      REPLICATE(0, 15),
-                     RIGHT(REPLICATE('0', 15) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(15)), 15),
+                     RIGHT(REPLICATE('0', 15) + CAST(CAST(t.incomeTax * 100 AS BIGINT) AS VARCHAR(15)), 15),
                      REPLICATE(0, 15),
-                     RIGHT(REPLICATE('0', 15) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(15)), 15),
+                     RIGHT(REPLICATE('0', 15) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS BIGINT) AS VARCHAR(15)), 15),
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
@@ -1130,11 +1245,11 @@ BEGIN
     SELECT CONCAT(
                      3,
                      CONCAT(LEFT(@P_format, 5), IIF(LEN(@P_format) < 5, SPACE(5 - LEN(@P_format)), '')),
-                     RIGHT(REPLICATE('0', 12) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(12)), 12),
+                     RIGHT(REPLICATE('0', 12) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS BIGINT) AS VARCHAR(12)), 12),
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
-                     RIGHT(REPLICATE('0', 12) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(12)), 12),
+                     RIGHT(REPLICATE('0', 12) + CAST(CAST(t.incomeTax * 100 AS BIGINT) AS VARCHAR(12)), 12),
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
                      REPLICATE(0, 12),
