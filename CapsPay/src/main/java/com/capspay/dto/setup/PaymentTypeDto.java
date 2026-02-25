@@ -57,7 +57,7 @@ public class PaymentTypeDto implements Serializable {
 	private Integer isApplyAutoDeduction;
 
 	private Integer deductionTypeId;
-
+	private Integer isVacationAccrualTaken;
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
 	}
@@ -434,5 +434,13 @@ public class PaymentTypeDto implements Serializable {
 	}
 	public void setDeductionTypeId(Integer deductionTypeId) {
 		this.deductionTypeId = deductionTypeId;
+	}
+
+	public Integer getIsVacationAccrualTaken() {
+		return isVacationAccrualTaken;
+	}
+
+	public void setIsVacationAccrualTaken(Integer isVacationAccrualTaken) {
+		this.isVacationAccrualTaken = isVacationAccrualTaken;
 	}
 }

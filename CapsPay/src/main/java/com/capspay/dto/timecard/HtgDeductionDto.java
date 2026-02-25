@@ -101,6 +101,7 @@ public class HtgDeductionDto implements Serializable {
 
 	private Integer isAllow401KCatchUp;
     private Integer clientId;
+    private Integer isNotTakenForEorDeduction = 0;
 	
 	public String getDeductionType() {
 		return deductionType;
@@ -803,5 +804,12 @@ public class HtgDeductionDto implements Serializable {
     }
     public void setClientId(Integer clientId) {
         this.clientId = clientId;
+    }
+
+    public Integer getIsNotTakenForEorDeduction() {
+        return isNotTakenForEorDeduction;
+    }
+    public void setIsNotTakenForEorDeduction(Integer isNotTakenForEorDeduction) {
+        this.isNotTakenForEorDeduction = isNotTakenForEorDeduction;
     }
 }

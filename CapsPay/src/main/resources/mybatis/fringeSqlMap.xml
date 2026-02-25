@@ -456,7 +456,7 @@
 	
 	<select id="checkTimecardIsErrored" parameterType="java.lang.Long" resultType="java.lang.Integer">
 	
-		SELECT  tch.Is_Calc_Error AS isErrored
+		SELECT  ISNULL(tch.Is_Calc_Error,0) AS isErrored
 		FROM    CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) 
 		WHERE   tch.Timecard_Header_Id = #{timecardHeaderId}
 		        AND tch.Is_Deleted = 0;	

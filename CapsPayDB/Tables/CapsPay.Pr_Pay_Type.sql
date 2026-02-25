@@ -48,7 +48,8 @@ CREATE TABLE [CapsPay].[Pr_Pay_Type]
 [Is_Exclude_From_Vacation_Accruals] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Exclude_From_Vacation_Accruals] DEFAULT ((0)),
 [Is_Auto_Deduction_Default] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Auto_Deduction_Default] DEFAULT ((0)),
 [Is_Apply_Auto_Deduction] [bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Apply_Auto_Deduction] DEFAULT ((0)),
-[Deduction_Type_Id] [int] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Deduction_Type_Id] DEFAULT ((0))
+[Deduction_Type_Id] [int] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Deduction_Type_Id] DEFAULT ((0)),
+[Is_Vacation_Accrual_Taken][bit] NOT NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Vacation_Accrual_Taken] DEFAULT ((0))
 CONSTRAINT [PK_Pr_Pay_Type] PRIMARY KEY CLUSTERED
 (
 	[Pay_Type_Id] ASC

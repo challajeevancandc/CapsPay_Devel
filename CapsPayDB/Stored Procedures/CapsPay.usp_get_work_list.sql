@@ -40,7 +40,8 @@ AS
 												  AND ofc.Is_Deleted = 0
 			 WHERE  ccl.Coordinator_User_Id = @P_Coordinator_User_Id
 					AND ccl.Is_Deleted = 0
-					AND ( @P_Is_To_Include_Additional = 1 or ccl.Coordinator_Type = 'M' )
+					AND ( ccl.Coordinator_Type = 'M' 
+                          OR ( @P_Is_To_Include_Additional = 1 AND ccl.Coordinator_Type = 'A') )
 					)
 
 		SELECT @office = STUFF((SELECT   DISTINCT CONCAT(',', a.office)
@@ -86,8 +87,6 @@ AS
 				   addcoor.Coordinator_User_Id AS AdditionalCoordinatorUserId, 
                    coor.Coordinator_Type AS CoordinatorType, 
 				   addcoor.Coordinator_Type AS AdditionalCoordinatorType, 
-				   --coor.Coordinator_User_Id AS coordinatorUserId,
-				   --coor.Coordinator_Type AS CoordinatorType,
                    cl.Client_Id AS clientId,
                    cl.Client_Name AS clientName,
                    proj.Project_Id AS projectId,
@@ -177,8 +176,9 @@ AS
                                                              AND inv.Is_Deleted = 0
                    LEFT OUTER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                                                                   AND ig.Is_Deleted = 0
-				   INNER JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id=coor.Coordinator_User_Id
-															   AND usr.Office_Id = pb.Office_Id
+				   INNER JOIN CapsPay.Sys_Security_User usr ON usr.Office_Id = pb.Office_Id
+				                                               AND (usr.Security_User_Id=coor.Coordinator_User_Id 
+				                                                    OR usr.Security_User_Id=addcoor.Coordinator_User_Id)
 
 
      --LEFT JOIN CapsPay.Vi_Interface_Batch vb ON vb.Batch_Id = pb.Batch_Id AND vb.Is_Deleted=0  
@@ -209,10 +209,11 @@ AS
 				   AND ((@P_Office_Id IS NULL AND @P_Coordinator_User_Id IS NULL)
                         OR pb.Office_Id IN (SELECT * FROM officeIds) )
                    AND (@P_Coordinator_User_Id IS NULL
-                        OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
+                        OR coor.Coordinator_User_Id = @P_Coordinator_User_Id
+                        OR (@P_Is_To_Include_Additional = 1 AND addcoor.Coordinator_User_Id = @P_Coordinator_User_Id)
+                        )
 				   AND (@P_Check_Print_Date IS NULL
                         OR pb.Check_Print_Date = @P_Check_Print_Date)
-                   AND ( coor.Coordinator_Type = 'M'  OR (@P_Is_To_Include_Additional = 1 AND addcoor.Coordinator_Type = 'M') )
                    AND (@P_From_Due_Date IS NULL
 						OR (pb.Is_Internal_Use = 0 
 							AND pb.Due_Date IS NULL 
@@ -266,8 +267,6 @@ AS
 				   addcoor.Coordinator_User_Id AS AdditionalCoordinatorUserId,
                    coor.Coordinator_Type AS CoordinatorType,
 				   addcoor.Coordinator_Type AS AdditionalCoordinatorType,
-                   --coor.Coordinator_User_Id AS coordinatorUserId,
-				   --coor.Coordinator_Type AS CoordinatorType,
                    cl.Client_Id AS clientId,
                    cl.Client_Name AS clientName,
                    proj.Project_Id AS projectId,
@@ -384,10 +383,11 @@ AS
 				   AND ((@P_Office_Id IS NULL AND @P_Coordinator_User_Id IS NULL)
                         OR pb.Office_Id IN (SELECT * FROM officeIds) )
                    AND (@P_Coordinator_User_Id IS NULL
-                        OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
+                        OR coor.Coordinator_User_Id = @P_Coordinator_User_Id 
+                        OR (@P_Is_To_Include_Additional = 1 AND addcoor.Coordinator_User_Id = @P_Coordinator_User_Id)
+                        )
 				   AND (@P_Check_Print_Date IS NULL
                         OR pb.Check_Print_Date = @P_Check_Print_Date)
-                   AND ( coor.Coordinator_Type = 'M'  OR (@P_Is_To_Include_Additional = 1 AND addcoor.Coordinator_Type = 'M') )
                    AND (@P_From_Due_Date IS NULL
 						OR (pb.Is_Internal_Use = 0 
 							AND pb.Due_Date IS NULL 

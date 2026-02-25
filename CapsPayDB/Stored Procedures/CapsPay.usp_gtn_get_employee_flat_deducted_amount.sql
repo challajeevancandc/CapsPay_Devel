@@ -9,7 +9,6 @@ CREATE PROCEDURE CapsPay.usp_gtn_get_employee_flat_deducted_amount
     @P_Eor_Employee_Deduction_Id INT,
     @P_Pay_Period_Start_Date DATE,
     @P_Pay_Period_End_Date DATE,
-    @P_Client_Parent_Id INT,
     @P_Client_Id INT
 )
 AS
@@ -56,11 +55,6 @@ BEGIN
                   (
                       ISNULL(@P_Client_Id, 0) = 0
                       OR cl.Client_Id = @P_Client_Id
-                  )
-                  AND
-                  (
-                      ISNULL(@P_Client_Parent_Id, 0) = 0
-                      OR ISNULL(cl.Client_Parent_Id, cl.Client_Id) = @P_Client_Parent_Id
                   )
                   AND
                   (

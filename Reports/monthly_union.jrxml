@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="monthly_union" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="monthly_union" pageWidth="612" pageHeight="792" whenNoDataType="NoDataSection" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" isSummaryNewPage="true" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
 	<property name="ireport.zoom" value="1.771561000000002"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
@@ -90,6 +90,7 @@
 	<parameter name="pUserId" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pRptFmt" class="java.lang.String"/>
 	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_union_new
@@ -187,6 +188,10 @@
 	</variable>
 	<variable name="SumFringes" class="java.math.BigDecimal" resetType="Group" resetGroup="Summary" calculation="Sum">
 		<variableExpression><![CDATA[$F{fringe_amount}]]></variableExpression>
+	</variable>
+	<variable name="HasFringeData" class="java.lang.Integer" calculation="Sum">
+		<variableExpression><![CDATA[($F{fringe_description} != null && !$F{fringe_description}.trim().isEmpty()) ? 1 : 0]]></variableExpression>
+		<initialValueExpression><![CDATA[new Integer(0)]]></initialValueExpression>
 	</variable>
 	<group name="Aggregate" isStartNewPage="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by}]]></groupExpression>
@@ -293,9 +298,7 @@
 	</background>
 	<pageHeader>
 		<band height="89">
-			<printWhenExpression><![CDATA[$V{PAGE_NUMBER} == 1
-
-]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$V{PAGE_NUMBER} >= 1]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="3c03b20f-9c0b-4f26-9ed1-afd33f2eb34d" x="1" y="0" width="45" height="12"/>
 				<textElement markup="none">
@@ -852,15 +855,26 @@
 	</detail>
 	<summary>
 		<band height="420" splitType="Stretch">
+			<printWhenExpression><![CDATA[($P{pRptFmt} != null && $P{pRptFmt}.equalsIgnoreCase("PDF"))
+				|| (
+					$P{pRptFmt} != null
+					&& (
+						$P{pRptFmt}.equalsIgnoreCase("XLS")
+						|| $P{pRptFmt}.equalsIgnoreCase("XLSX")
+					)
+					&& ($V{HasFringeData} == null || $V{HasFringeData}.intValue() == 0)
+				)]]></printWhenExpression>
 			<staticText>
-				<reportElement uuid="2555eb53-fa53-49f3-b6a0-d5df4c946d98" x="0" y="0" width="540" height="20"/>
+				<reportElement uuid="2555eb53-fa53-49f3-b6a0-d5df4c946d98" x="-4" y="0" width="540" height="20"/>
 				<textElement textAlignment="Center">
 					<font size="12" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Summary]]></text>
 			</staticText>
 			<subreport>
-				<reportElement uuid="cd1d40d2-915c-48a1-b104-0314a6cf7369" x="0" y="30" width="426" height="43"/>
+				<reportElement uuid="cd1d40d2-915c-48a1-b104-0314a6cf7369" positionType="Float" x="8" y="84" width="426" height="43" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$V{HasFringeData} != null && $V{HasFringeData}.intValue() > 0]]></printWhenExpression>
+				</reportElement>
 				<subreportParameter name="P_Office">
 					<subreportParameterExpression><![CDATA[$P{pOffice} == null || $P{pOffice}.trim().isEmpty()
         ? null
@@ -901,6 +915,30 @@
 					<subreportParameterExpression><![CDATA[$P{pBatch_to} == null || $P{pBatch_to}.trim().isEmpty()
             ? null
             : Long.valueOf($P{pBatch_to})]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Union_Local_Id_From">
+					<subreportParameterExpression><![CDATA[$P{pUnionRange_from}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Union_Local_Id_To">
+					<subreportParameterExpression><![CDATA[$P{pUnionRange_to}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Contract_Id_From">
+					<subreportParameterExpression><![CDATA[$P{pContract_from}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Contract_Id_To">
+					<subreportParameterExpression><![CDATA[$P{pContract_to}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Work_State_From">
+					<subreportParameterExpression><![CDATA[$P{pWorkStateRange_from}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Work_State_To">
+					<subreportParameterExpression><![CDATA[$P{pWorkStateRange_to}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Rate_Group_From">
+					<subreportParameterExpression><![CDATA[$P{pRateGroup_from}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Rate_Group_To">
+					<subreportParameterExpression><![CDATA[$P{pRateGroup_to}]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Invoice_Date_From">
 					<subreportParameterExpression><![CDATA[$P{pInvoiceDate_from} == null || $P{pInvoiceDate_from}.trim().isEmpty()
@@ -967,20 +1005,47 @@
 				<subreportExpression><![CDATA["MonthlyUnion_summary_subreport.jasper"]]></subreportExpression>
 			</subreport>
 			<line>
-				<reportElement uuid="b25334cd-788a-4965-b62f-7db81bd2c7c9" x="1" y="300" width="535" height="1"/>
+				<reportElement uuid="b25334cd-788a-4965-b62f-7db81bd2c7c9" positionType="Float" x="1" y="235" width="539" height="1"/>
 			</line>
 			<staticText>
-				<reportElement uuid="cb6bf87d-ece3-447c-b7ea-b24d3e7314da" x="235" y="305" width="70" height="11"/>
+				<reportElement uuid="cb6bf87d-ece3-447c-b7ea-b24d3e7314da" positionType="Float" x="208" y="338" width="70" height="11"/>
 				<textElement textAlignment="Center">
 					<font size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[C R I T E R I A]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="5eb1505e-741d-4629-a546-37425b7fa82c" x="1" y="320" width="536" height="11"/>
+				<reportElement uuid="5eb1505e-741d-4629-a546-37425b7fa82c" x="4" y="397" width="536" height="11"/>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{parameters}]]></textFieldExpression>
 			</textField>
+			<staticText>
+				<reportElement uuid="6d174d85-ce89-4838-a36b-a1ae65d35b70" positionType="Float" x="0" y="23" width="540" height="20" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[($V{HasFringeData} == null || $V{HasFringeData}.intValue() == 0)
+						&& (
+							$P{pRptFmt} != null && (
+								$P{pRptFmt}.equalsIgnoreCase("PDF")
+								|| $P{pRptFmt}.equalsIgnoreCase("XLS")
+								|| $P{pRptFmt}.equalsIgnoreCase("XLSX")
+							)
+						)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No Fee Data Available]]></text>
+			</staticText>
 		</band>
 	</summary>
+	<noData>
+		<band height="50">
+			<staticText>
+				<reportElement uuid="4247cad6-a27f-4a31-a303-54fc03450b1b" x="2" y="30" width="538" height="20"/>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No Fee Data Available]]></text>
+			</staticText>
+		</band>
+	</noData>
 </jasperReport>

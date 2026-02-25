@@ -146,5 +146,8 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 	},{
 		name : 'deductionTypeId',
 		type : 'int'
+	},{
+		name : 'isVacationAccrualTaken',
+		type : 'int'
 	}]
 });

@@ -8,6 +8,9 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dao.common.CommonDao;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +33,9 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+    @Autowired
+    private CommonDao commonDao;
 
 	@Override
 	public Integer deleteBillingFeesForBillableDeduction(Long invoiceGroupId) {
@@ -159,45 +165,44 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	public Map<String, Object> getPayPeriodAndPayPeriodDate(Integer eorEmployeeDeductionId, Integer eorEmployeeId, Integer clientId)
 	{
 		try{
-			Map<String, Object> params = new HashMap<>();
-			params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
-			params.put("eorEmployeeId", eorEmployeeId);
+            ObjectMapper mapper = new ObjectMapper();
+			Map<String, Integer> checkParams = new HashMap<>();
+            checkParams.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
+            checkParams.put("eorEmployeeId", eorEmployeeId);
             Map<String, Object> getPayPeriodDetails = new HashMap<>();
-            getPayPeriodDetails = sessionTemplate.selectOne("gtnDeductionSqlMap.getPayPeriodAndPayPeriodDate", params);
+             getPayPeriodDetails = sessionTemplate.selectOne("gtnDeductionSqlMap.getPayPeriodAndPayPeriodDate", checkParams);
             if (getPayPeriodDetails != null && !getPayPeriodDetails.isEmpty()) {
-                return getPayPeriodDetails;
+                 return getPayPeriodDetails;
             } else {
                 getPayPeriodDetails = sessionTemplate.selectOne("gtnDeductionSqlMap.getClientPayPeriodDetails", clientId);
-            }
+                }
             return getPayPeriodDetails;
 		}catch (Exception e) {
-			logger.error("Error in getPayPeriodAndPayPeriodDate: ", e);
+            commonDao.saveAPILog("getPayPeriodAndPayPeriodDate","Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e),null);
 			return null;
 		}
 
 	}
 
 	@Override
-	public BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientParentId, Integer clientId){
+	public BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientId){
 		try{
+            ObjectMapper mapper = new ObjectMapper();
 			Map<String, Object> params  = new HashMap<String, Object>();
 			params.put("invoiceGroupId", invoiceGroupId);
 			params.put("eorEmployeeId", eorEmployeeId);
 			params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
 			params.put("startPayPeriodDate", startPayPeriodDate);
 			params.put("endPayPeriodDate", endPayPeriodDate);
-			params.put("clientParentId", clientParentId);
 			params.put("clientId", clientId);
-
-			return sessionTemplate.selectOne("gtnDeductionSqlMap.getEmployeeFlatDeductedAmount", params);
+            BigDecimal flatDeductedAmount;
+            commonDao.saveAPILog("getEmployeeFlatDeductedAmount","Params before execution", "params are : "+ mapper.writeValueAsString(params),null);
+            flatDeductedAmount = sessionTemplate.selectOne("gtnDeductionSqlMap.getEmployeeFlatDeductedAmount", params);
+            commonDao.saveAPILog("getEmployeeFlatDeductedAmount","Value received", "Result After query execution : " +flatDeductedAmount,null);
+			return flatDeductedAmount;
 		}catch (Exception e) {
-			logger.error("Error in getPayPeriodAndPayPeriodDate: ", e);
+            commonDao.saveAPILog("getEmployeeFlatDeductedAmount","Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e),null);
 			return null;
 		}
-	}
-
-	@Override
-	public Integer isCheckPerTimecard(Long batchId) {
-		return sessionTemplate.selectOne("gtnDeductionSqlMap.isCheckPerTimecard", batchId);
 	}
 }
