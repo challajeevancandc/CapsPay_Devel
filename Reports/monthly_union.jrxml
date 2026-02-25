@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="monthly_union" pageWidth="612" pageHeight="792" whenNoDataType="NoDataSection" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" isSummaryNewPage="true" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
 	<property name="ireport.zoom" value="1.771561000000002"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="723"/>
+	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -90,7 +90,7 @@
 	<parameter name="pUserId" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pRptFmt" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pRptFmt" class="java.lang.String"/>
 	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_union_new
@@ -298,7 +298,7 @@
 	</background>
 	<pageHeader>
 		<band height="89">
-			<printWhenExpression><![CDATA[$V{PAGE_NUMBER} == 1]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$V{PAGE_NUMBER} >= 1]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="3c03b20f-9c0b-4f26-9ed1-afd33f2eb34d" x="1" y="0" width="45" height="12"/>
 				<textElement markup="none">
@@ -915,6 +915,30 @@
 					<subreportParameterExpression><![CDATA[$P{pBatch_to} == null || $P{pBatch_to}.trim().isEmpty()
             ? null
             : Long.valueOf($P{pBatch_to})]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Union_Local_Id_From">
+					<subreportParameterExpression><![CDATA[$P{pUnionRange_from}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Union_Local_Id_To">
+					<subreportParameterExpression><![CDATA[$P{pUnionRange_to}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Contract_Id_From">
+					<subreportParameterExpression><![CDATA[$P{pContract_from}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Contract_Id_To">
+					<subreportParameterExpression><![CDATA[$P{pContract_to}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Work_State_From">
+					<subreportParameterExpression><![CDATA[$P{pWorkStateRange_from}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Work_State_To">
+					<subreportParameterExpression><![CDATA[$P{pWorkStateRange_to}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Rate_Group_From">
+					<subreportParameterExpression><![CDATA[$P{pRateGroup_from}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_Rate_Group_To">
+					<subreportParameterExpression><![CDATA[$P{pRateGroup_to}]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="P_Invoice_Date_From">
 					<subreportParameterExpression><![CDATA[$P{pInvoiceDate_from} == null || $P{pInvoiceDate_from}.trim().isEmpty()
