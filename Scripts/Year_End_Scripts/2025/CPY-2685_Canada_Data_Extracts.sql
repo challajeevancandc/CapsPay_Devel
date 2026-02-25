@@ -500,22 +500,11 @@ SELECT DISTINCT
        emp.Eor_Employee_Master_Id,
        t.Eor_Employee_Id,
        emp.Eor_Loan_Out_Corp_Id,
-       t.Employee_Type_Id
+       emp.Employee_Type_Id
 INTO #tmp
-FROM #tax_timecards t
+FROM #gross_tch t
     JOIN CapsPay.Eo_Eor_Employee emp
-        ON emp.Eor_Employee_Id = t.Eor_Employee_Id
-WHERE EXISTS
-(
-    SELECT 1
-    FROM CapsPay.Pr_Tax_Type pt
-    WHERE pt.Tax_Type_Id = t.Tax_Type_Id
-          AND
-          (
-              pt.Country = 'CA'
-              OR pt.Tax_Type_Id = 9074
-          )
-);
+        ON emp.Eor_Employee_Id = t.Eor_Employee_Id;
 
 DROP TABLE IF EXISTS #taxes;
 CREATE TABLE [#taxes]
@@ -673,7 +662,13 @@ FROM #tmp t
 
 IF (@P_Raw_Data = 1)
 BEGIN
-    SELECT c.SSN,
+    SELECT CASE
+               WHEN emp.Eor_Id = 1 THEN
+                   'CAPS'
+               ELSE
+                   'PAI'
+           END AS EOR,
+           c.SSN,
            c.recipientLastName,
            c.recipientFirstName,
            c.recipientInitial,
@@ -697,15 +692,27 @@ BEGIN
            c.contactAreaCode,
            c.contactTelephoneNumber,
            c.Eor_Employee_Id,
-           t.State,
-           t.grossTaxableForCAFIT AS wages,
-           t.incomeTax AS tax_with_held,
-           CONVERT(DECIMAL(20, 2), gt.prorated_fit) AS prorated_fit,
-           CONVERT(DECIMAL(20, 2), t.incomeTax + gt.prorated_fit) AS "pit+fit",
-           fit.Amount_Calculated_On AS fitwages,
-           fit.Amount AS fit_with_held
+           ISNULL(t.State, gst.Work_State) AS State,
+           ISNULL(t.grossTaxableForCAFIT, gst.gross) AS wages,
+           ISNULL(t.incomeTax, 0.00) AS tax_with_held,
+           CONVERT(DECIMAL(20, 2), ISNULL(gt.prorated_fit, 0.00)) AS prorated_fit,
+           CONVERT(DECIMAL(20, 2), ISNULL(t.incomeTax, 0.00) + ISNULL(gt.prorated_fit, 0.00)) AS "pit+fit",
+           ISNULL(fit.Amount_Calculated_On, 0.00) AS fitwages,
+           ISNULL(fit.Amount, 0.00) AS fit_with_held
     FROM #commonfields c
-        JOIN
+        JOIN CapsPay.Eo_Eor_Employee emp
+            ON emp.Eor_Employee_Id = c.Eor_Employee_Id
+        LEFT JOIN
+        (
+            SELECT Eor_Employee_Id,
+                   Work_State,
+                   SUM(G_Gross) AS gross
+            FROM #gross_tch
+            GROUP BY Eor_Employee_Id,
+                     Work_State
+        ) gst
+            ON gst.Eor_Employee_Id = c.Eor_Employee_Id
+        LEFT JOIN
         (
             SELECT Eor_Employee_Id,
                    pan,
@@ -715,6 +722,7 @@ BEGIN
             FROM #taxes
         ) AS t
             ON t.Eor_Employee_Id = c.Eor_Employee_Id
+               AND t.State = gst.Work_State
         LEFT JOIN CapsPay.Sys_Iso_Country iso
             ON c.foreignCountryName = iso.Iso
         LEFT JOIN #taxes_by_type fit
