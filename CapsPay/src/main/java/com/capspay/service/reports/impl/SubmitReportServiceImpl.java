@@ -1043,12 +1043,18 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		reportAudit.setException(auditRow.getException());
 		reportAudit.setError(auditRow.isError());
-		reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
+		try {
+			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
+		} catch (Exception auditEx) {
+			logger.error("AUDIT SAVE FAILED [buildJasperReport] reportId={} auditId={} cause={}",
+					reportAudit.getReportId(), reportAudit.getReportAuditId(),
+					ExceptionUtils.getRootCauseMessage(auditEx), auditEx);
+		}
 		return results;
 
 	}
-	
-	
+
+
 	private Map<String, String> buildCrystalReport(Map<String, String> parameters, ReportComboDto report, File baseDir,
 			boolean useOutPath) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -1454,7 +1460,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		reportAudit.setException(auditRow.getException());
 		reportAudit.setError(auditRow.isError());
-		reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
+		try {
+			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
+		} catch (Exception auditEx) {
+			logger.error("AUDIT SAVE FAILED [buildCrystalReport] reportId={} auditId={} cause={}",
+					reportAudit.getReportId(), reportAudit.getReportAuditId(),
+					ExceptionUtils.getRootCauseMessage(auditEx), auditEx);
+		}
 		commonDao.saveAPILog(methodName, "End", "Build Crystal Report Completed for: "+report.getReportName() ,  null);
 		return results;
 	}
@@ -1847,7 +1859,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		reportAudit.setException(auditRow.getException());
 		reportAudit.setError(auditRow.isError());
-		reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
+		try {
+			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
+		} catch (Exception auditEx) {
+			logger.error("AUDIT SAVE FAILED [buildStoredProcedureReport] reportId={} auditId={} cause={}",
+					reportAudit.getReportId(), reportAudit.getReportAuditId(),
+					ExceptionUtils.getRootCauseMessage(auditEx), auditEx);
+		}
 		return results;
 	 }
 

@@ -1230,12 +1230,14 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 		logger.info("report is going to set the value ");
 		}
 		catch (Exception e) {
-			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("AUDIT SAVE DAO FAILED reportGroupId={} reportId={} auditId={} cause={}",
+					auditRowDto.getReportGroupId(), auditRowDto.getReportId(),
+					auditRowDto.getReportAuditId(), ExceptionUtils.getRootCauseMessage(e), e);
 			commonDao.saveAPILog(methodName, "Reports fails due to "+auditRowDto.getReportGroupId(), "Exception Message : "+ ExceptionUtils.getStackTrace(e), null);
 		}
 		return auditRowDto;
 	}
-	
+
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updateInvoiceGroupStatus(final Long invoiceGroupId, final String status) throws Exception {
