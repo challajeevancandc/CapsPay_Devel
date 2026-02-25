@@ -45,12 +45,6 @@ FROM CapsPay.Ps_Pay_Sheet ps
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
-    LEFT JOIN CapsPay.Tc_Timecard_Header tcho
-        ON tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
-           AND tcho.Is_Deleted = 0
-    LEFT JOIN CapsPay.Ps_Pay_Sheet pso
-        ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id
-           AND pso.Is_Deleted = 0
 WHERE ps.Pay_Year = @P_Year
       AND ig.Eor_Id = @P_Eor_Id
       AND
@@ -76,7 +70,7 @@ WHERE ps.Pay_Year = @P_Year
                AND pso.Is_Deleted = 0
     WHERE tcho.Is_Deleted = 0
           AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
-          AND pso.Pay_Year < ps.Pay_Year
+          AND pso.Pay_Year < @P_Year
 );
 
 INSERT INTO #timecards
