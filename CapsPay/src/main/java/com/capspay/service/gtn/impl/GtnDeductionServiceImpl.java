@@ -242,6 +242,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                         deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
                         //deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
                         gtnDeductionDto = this.calculateEorPayPeriodDeductions(gtnDeductionDto, invoiceGroupId, deductionDto);
+                        commonDao.saveAPILog("calculateGtnDeductions", "After calculateEorPayPeriodDeductions ", "gtnDeductionDto isNot taken = "+gtnDeductionDto.getIsNotTaken(), null);
                         if (gtnDeductionDto.getIsNotTaken() == 0) {
 
                             // Calculating Deductions
@@ -920,14 +921,18 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
 
     private Map<String, String> calculateRollingPayPeriod(String payPeriod, String anchorDateStr, String timecardDateStr, Integer hasPayPeriod) throws Exception {
+        Map<String, String> period = new HashMap<>();
         try {
+
             commonDao.saveAPILog("calculateRollingPayPeriod", "Check For EOR Deductions", "Calculate Rolling Period Started", null);
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-            Map<String, String> period = new HashMap<>();
 
             if ("".equals(CommonUtil.nullCheck(timecardDateStr)) || "".equals(CommonUtil.nullCheck(payPeriod))) {
                 return null;
             }
+
+            commonDao.saveAPILog("calculateRollingPayPeriod", "Check For EOR Deductions Rolling 1 ", "Calculate Rolling Period Started", null);
+
 
             LocalDate timecardDate = LocalDate.parse(timecardDateStr, formatter);
             LocalDate startPayPeriodDate;
@@ -941,8 +946,11 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                         long weeksOffset = Math.floorDiv(daysBetween, 7);
                         startPayPeriodDate = anchorDate.plusWeeks(weeksOffset);
                         endPayPeriodDate = startPayPeriodDate.plusDays(6);
+                        commonDao.saveAPILog("calculateRollingPayPeriod", "Check For EOR Deductions Rolling 2 ", "Calculate Rolling Period If case1 ", null);
 
                     } else {
+                        commonDao.saveAPILog("calculateRollingPayPeriod", "Check For EOR Deductions Rolling 3 ", "Calculate Rolling Period else", null);
+
                         // Default Sun–Sat
                         startPayPeriodDate = timecardDate.with(DayOfWeek.SUNDAY);
                         endPayPeriodDate = startPayPeriodDate.plusDays(6);
@@ -992,6 +1000,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                     endPayPeriodDate = LocalDate.of(timecardDate.getYear(), 12, 31);
                     break;
                 default:
+                    commonDao.saveAPILog("calculateRollingPayPeriod", "Check For EOR Deductions Rolling 4 default ", "Calculate Rolling Period Default", null);
                     return null;
             }
             commonDao.saveAPILog("calculateRollingPayPeriod", "Check For EOR Deductions", "Calculated Switch case end", null);
