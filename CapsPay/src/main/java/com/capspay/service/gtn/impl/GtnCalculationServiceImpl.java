@@ -944,6 +944,11 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 					tax.setGeoCode(eorTax.getTaxGeoCode());
 					
 					tax.setIsEmployeeTax(eorTax.getTaxId().contains("-ER_") ? 0 : 1);
+					eorTaxList.forEach(a -> {
+						if (a.getTaxId().equals(eorTax.getTaxId())) {
+							tax.setIsEmployeeTax(0);
+						}
+					});
 					tax.setIsSupplementalPay(((eorTax.getTaxId().contains("-FIT-") || eorTax.getTaxId().contains("-SIT-")) && "SUPPLEMENTAL".equals(eorTax.getTaxPayType())) ? 1 : 0);
 					
 					if (!eorTax.getTaxId().startsWith("99-000-0000-")) {
