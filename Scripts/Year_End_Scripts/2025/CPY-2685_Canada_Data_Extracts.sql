@@ -662,90 +662,76 @@ FROM #tmp t
 
 IF (@P_Raw_Data = 1)
 BEGIN
-    SELECT CASE
-               WHEN emp.Eor_Id = 1 THEN
-                   'CAPS'
-               ELSE
-                   'PAI'
-           END AS EOR,
-           c.SSN,
-           c.recipientLastName,
-           c.recipientFirstName,
-           c.recipientInitial,
-           c.addrLine1,
-           c.addrLine2,
-           c.city,
-           c.countryIndicator,
-           c.stateOrProvince,
-           c.zip,
-           c.foreignProvince,
-           c.foreignPostalCode,
-           c.foreignCountryName,
-           c.payerName,
-           c.payerAddrLine1,
-           c.payerAddrLine2,
-           c.payerCity,
-           c.payerState,
-           c.payerZip,
-           c.employeeStatusCode,
-           c.employerContactName,
-           c.contactAreaCode,
-           c.contactTelephoneNumber,
-           c.Eor_Employee_Id,
-           ISNULL(t.State, gst.Work_State) AS State,
-           ISNULL(t.grossTaxableForCAFIT, gst.gross) AS wages,
-           ISNULL(t.incomeTax, 0.00) AS tax_with_held,
-           CONVERT(DECIMAL(20, 2), ISNULL(gt.prorated_fit, 0.00)) AS prorated_fit,
-           CONVERT(DECIMAL(20, 2), ISNULL(t.incomeTax, 0.00) + ISNULL(gt.prorated_fit, 0.00)) AS "pit+fit",
-           ISNULL(fit.Amount_Calculated_On, 0.00) AS fitwages,
-           ISNULL(fit.Amount, 0.00) AS fit_with_held
+    SELECT c.Eor_Employee_Id,
+                     CONCAT(
+                               LEFT(c.recipientLastName, 40),
+                               IIF(LEN(c.recipientLastName) < 40, SPACE(40 - LEN(c.recipientLastName)), '')
+                           ) AS recipientLastName,
+                     CONCAT(
+                               LEFT(c.recipientFirstName, 40),
+                               IIF(LEN(c.recipientFirstName) < 40, SPACE(40 - LEN(c.recipientFirstName)), '')
+                           ) AS recipientFirstName,
+                     CONCAT(
+                               LEFT(c.recipientInitial, 1),
+                               IIF(LEN(c.recipientInitial) < 1, SPACE(1 - LEN(c.recipientInitial)), '')
+                           ) AS recipientInitial,   
+                     CONCAT(LEFT(c.addrLine1, 40), IIF(LEN(c.addrLine1) < 40, SPACE(40 - LEN(c.addrLine1)), '')) AS addrLine1,
+                     IIF(c.addrLine2 = '',
+                         SPACE(40),
+                         CONCAT(LEFT(c.addrLine2, 40), IIF(LEN(c.addrLine2) < 40, SPACE(40 - LEN(c.addrLine2)), ''))) AS addrLine2,
+                     CONCAT(LEFT(c.city, 40), IIF(LEN(c.city) < 40, SPACE(40 - LEN(c.city)), '')) AS city,
+                     c.countryIndicator,
+                     CONCAT(
+                               LEFT(c.stateOrProvince, 2),
+                               IIF(LEN(c.stateOrProvince) < 2, SPACE(2 - LEN(c.stateOrProvince)), '')
+                           ) AS stateOrProvince,
+                     CONCAT(LEFT(c.zip, 10), IIF(LEN(c.zip) < 10, SPACE(10 - LEN(c.zip)), '')) AS zip,
+                     CONCAT(
+                               LEFT(c.foreignProvince, 23),
+                               IIF(LEN(c.foreignProvince) < 23, SPACE(23 - LEN(c.foreignProvince)), '')
+                           ) AS foreignProvince,
+                     CONCAT(
+                               LEFT(c.foreignPostalCode, 15),
+                               IIF(LEN(c.foreignPostalCode) < 15, SPACE(15 - LEN(c.foreignPostalCode)), '')
+                           ) AS foreignPostalCode,
+                     CONCAT(
+                               LEFT(ISNULL(iso.Country_Code, c.foreignCountryName), 40),
+                               IIF(LEN(ISNULL(iso.Country_Code, c.foreignCountryName)) < 40,
+                                   SPACE(40 - LEN(ISNULL(iso.Country_Code, c.foreignCountryName))),
+                                   '')
+                           ) AS foreignCountryName,
+                     CONCAT(LEFT(c.payerName, 40), IIF(LEN(c.payerName) < 40, SPACE(40 - LEN(c.payerName)), '')) AS payerName,
+                     CONCAT(
+                               LEFT(c.payerAddrLine1, 40),
+                               IIF(LEN(c.payerAddrLine1) < 40, SPACE(40 - LEN(c.payerAddrLine1)), '')
+                           ) AS payerAddrLine1,
+                     CONCAT(
+                               LEFT(c.payerAddrLine2, 40),
+                               IIF(LEN(c.payerAddrLine2) < 40, SPACE(40 - LEN(c.payerAddrLine2)), '')
+                           ) AS payerAddrLine2,
+                     CONCAT(LEFT(c.payerCity, 40), IIF(LEN(c.payerCity) < 40, SPACE(40 - LEN(c.payerCity)), '')) AS payerCity,
+                     CONCAT(LEFT(c.payerState, 2), IIF(LEN(c.payerState) < 2, SPACE(2 - LEN(c.payerState)), '')) AS payerState,
+                     CONCAT(LEFT(c.payerZip, 10), IIF(LEN(c.payerZip) < 10, SPACE(10 - LEN(c.payerZip)), '')) AS payerZip,
+                     c.employeeStatusCode,
+                     CONCAT(
+                               LEFT(c.employerContactName, 22),
+                               IIF(LEN(c.employerContactName) < 22, SPACE(22 - LEN(c.employerContactName)), '')
+                           ) AS employerContactName,
+                     c.contactAreaCode,
+                     CONCAT(
+                               LEFT(c.contactTelephoneNumber, 8),
+                               IIF(LEN(c.contactTelephoneNumber) < 8, SPACE(8 - LEN(c.contactTelephoneNumber)), '')
+                           ) AS contactTelephoneNumber,
+                     CONCAT(LEFT(@P_format, 5), IIF(LEN(@P_format) < 5, SPACE(5 - LEN(@P_format)), '')) AS formatType,
+                     CONCAT(LEFT(t.pan, 21), IIF(LEN(t.pan) < 21, SPACE(21 - LEN(t.pan)), '')) AS pan,
+                     CONCAT(LEFT(t.State, 3), IIF(LEN(t.State) < 3, SPACE(3 - LEN(t.State)), '')) AS province,
+                     RIGHT(REPLICATE('0', 10) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(10)), 10) AS Wages,
+                     RIGHT(REPLICATE('0', 10) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(10)), 10) incomeTax
     FROM #commonfields c
-        JOIN CapsPay.Eo_Eor_Employee emp
-            ON emp.Eor_Employee_Id = c.Eor_Employee_Id
-        LEFT JOIN
-        (
-            SELECT Eor_Employee_Id,
-                   Work_State,
-                   SUM(G_Gross) AS gross
-            FROM #gross_tch
-            GROUP BY Eor_Employee_Id,
-                     Work_State
-        ) gst
-            ON gst.Eor_Employee_Id = c.Eor_Employee_Id
-        LEFT JOIN
-        (
-            SELECT Eor_Employee_Id,
-                   pan,
-                   State,
-                   grossTaxableForCAFIT,
-                   incomeTax
-            FROM #taxes
-        ) AS t
+        JOIN #taxes t
             ON t.Eor_Employee_Id = c.Eor_Employee_Id
-               AND t.State = gst.Work_State
         LEFT JOIN CapsPay.Sys_Iso_Country iso
             ON c.foreignCountryName = iso.Iso
-        LEFT JOIN #taxes_by_type fit
-            ON fit.Eor_Employee_Id = c.Eor_Employee_Id
-               AND fit.Tax_Type_Id = 13319
-        LEFT JOIN
-        (
-            SELECT Eor_Employee_Id,
-                   Work_State,
-                   SUM(prorated_fit) AS prorated_fit
-            FROM #gross_tch
-            GROUP BY Eor_Employee_Id,
-                     Work_State
-        ) gt
-            ON gt.Eor_Employee_Id = c.Eor_Employee_Id
-               AND t.State = gt.Work_State
-    ORDER BY c.Eor_Employee_Id,
-             CASE
-                 WHEN t.State = 'fit' THEN
-                     'A'
-                 ELSE
-                     t.State
-             END;
     RETURN;
 END;
 
