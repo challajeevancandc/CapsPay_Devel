@@ -50,7 +50,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
 @Service(value = "PayCalcService")
-@RestController
 @PropertySource("file:///var/capspay/login.properties")
 public class PayCalcServiceImpl implements PayCalcService {
     private static final Logger logger = LoggerFactory.getLogger(PayCalcServiceImpl.class);
@@ -75,6 +74,8 @@ public class PayCalcServiceImpl implements PayCalcService {
     @Autowired
     CommonDao commonDao;
 
+    @Override
+    @Transactional (propagation = Propagation.REQUIRES_NEW)
     public Boolean calculateCanadaTaxes(Long invGrpId, Integer userId) {
         List<TaxableGrossDto> taxableGrossList = new ArrayList<>();
         Boolean returnStatus = false;
