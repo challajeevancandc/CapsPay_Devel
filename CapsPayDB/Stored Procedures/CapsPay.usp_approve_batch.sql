@@ -52,6 +52,9 @@ AS
       IF OBJECT_ID('tempdb..#tmp_sick_data') IS NOT NULL
         DROP TABLE #tmp_sick_data;
 
+	  IF OBJECT_ID('tempdb..#tmp_sick_accrual_rule') IS NOT NULL
+        DROP TABLE #tmp_sick_accrual_rule
+
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
 
@@ -412,13 +415,72 @@ AS
                               AND ISNULL(tch.timecard_type_id, 0) != 5
                               AND tch.batch_id = @P_Batch_Id) AS a;
 
-      -- #3435
+		SELECT *
+		INTO   #tmp_sick_accrual_rule
+		FROM   CapsPay.Sick_Time_Accrual_Rule scrle
+		WHERE  is_deleted = 0
+		AND scrle.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA SB 114','CA SB 114 VARIABLE','CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO',
+									'CA West Hollywood Uncompensated Leave','SF PUBLIC HEALTH EMERGENCY LEAVE','IL CHICAGO PAID LEAVE','IL CHICAGO PAID SICK LEAVE')
+				AND is_active = 1 
+
+		CREATE INDEX IX_#tmp_sick_accrual_rule_work_state
+		ON #tmp_sick_accrual_rule(state)
+		INCLUDE(City)
+
+		---Check for applicable city and state sick rules
+		SELECT  SUM(tcg.g_hours) AS sickhours,
+				cc.Client_Id,
+				tch.eor_employee_id,
+				sickRule.rule_id,					
+				tcg.timecard_header_id,
+				tcg.work_state
+		INTO   #tmp_sick_data
+		FROM   CapsPay.vw_tc_timecard_gross tcg
+		JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+												AND tch.is_deleted = 0
+		JOIN   CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+									AND pb.is_deleted = 0
+		JOIN   CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
+										AND cp.is_deleted = 0
+		JOIN   CapsPay.Cl_Client cc ON cc.client_id = cp.client_id
+										AND cc.is_deleted = 0
+		JOIN   CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
+										AND pt.is_deleted = 0
+		INNER JOIN CapsPay.Cl_Project cpl ON cpl.project_id = pb.project_id
+											AND cpl.is_deleted = 0
+		INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_id = cpl.project_id
+																	AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
+																	AND loc.is_deleted = 0
+		LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
+																				AND loc.zip BETWEEN map.zip_from AND map.zip_to
+																				AND (tcg.work_start_date >= map.effective_date)
+																				AND map.is_deleted = 0
+		LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
+													AND sickRule.is_deleted = 0
+													AND sickrule.is_active = 1
+													AND (isnull(sickRule.city, '') = isnull(map.city, '')
+													OR isnull(sickRule.city, '') = '')
+														
+		WHERE  tch.batch_id = @P_Batch_Id
+			AND pt.pay_type NOT IN ('680','681','682','675')
+			AND pt.Is_Sick_Pay=1
+			AND tcg.is_deleted = 0
+			AND cc.is_negative_sick_time_warning = 1
+		GROUP  BY
+		tcg.timecard_header_id,
+		tch.eor_employee_id,
+		cc.Client_Id,
+		sickRule.rule_id,
+		tcg.work_state;
+	
+	  ---If accrual exists for General sick time rule add general sick time rule to list
+	  INSERT INTO #tmp_sick_data		 
       SELECT SUM(tcg.g_hours) AS sickhours,
-             MAX(cc.client_id) AS clientId,
+             cc.Client_Id,
              tch.eor_employee_id,
+			 sickData.rule_id,
              tcg.timecard_header_id,
-             tcg.work_state
-      INTO   #tmp_sick_data
+			 ''
       FROM   CapsPay.vw_tc_timecard_gross tcg
       JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                AND tch.is_deleted = 0
@@ -430,54 +492,45 @@ AS
                                      AND cc.is_deleted = 0
       JOIN   CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                        AND pt.is_deleted = 0
+	  JOIN  CapsPay.Sick_Time_Accrual_Processed_Data sickData ON sickData.eor_employee_id = tch.eor_employee_id                                                     
+                                                     AND cc.Client_Id = sickData.client_id
+													 AND sickData.rule_id = 47
+													 AND sickData.is_deleted = 0										   
       WHERE  tch.batch_id = @P_Batch_Id
              AND pt.pay_type NOT IN ('680','681','682','675')
 			 AND pt.Is_Sick_Pay=1
              AND tcg.is_deleted = 0
              AND cc.is_negative_sick_time_warning = 1
       GROUP  BY
-        tcg.timecard_header_id,
-        tch.eor_employee_id,
-        tcg.work_state;
+			tcg.timecard_header_id,
+			tch.eor_employee_id,
+			cc.Client_Id,
+			sickData.rule_id;
+	  
+	  --SELECT *FROM #tmp_sick_data
 
       INSERT INTO @V_Error_Msg
-      SELECT DISTINCT CONCAT('isNegativeSickTime - Employee(s) - ', sick.ssn, ' has Negative Sick Time balance.') AS error_message,
+      SELECT DISTINCT CONCAT('Negative Sick Time Balances For Employee(s) - ', sick.ssn) AS error_message,
              1
-      FROM   (SELECT STUFF((SELECT DISTINCT   CONCAT(',', mstr.ssn)
+      FROM   (SELECT STUFF((SELECT DISTINCT   CONCAT('| ',mstr.Last_Name + ' ' + RIGHT(mstr.SSN, 4) + ' - ' + sr.Rule_Name)
                             FROM      #tmp_sick_data tmp
                             LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sickData ON sickData.eor_employee_id = tmp.eor_employee_id
-                                                                                           AND sickData.work_state = tmp.work_state
-                                                                                           AND clientid = sickData.client_id
+                                                                                           AND sickData.rule_id = tmp.Rule_Id
+                                                                                           AND tmp.Client_Id = sickData.client_id
+																						   AND sickData.is_deleted = 0
                             JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sickData.rule_id
-							 AND sr.Is_Deleted=0
+																	  AND sr.Is_Deleted=0
                             JOIN      CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tmp.eor_employee_id
                                                                      AND emp.is_deleted = 0
                             JOIN      CapsPay.Eo_Eor_Employee_Master mstr ON mstr.eor_employee_master_id = emp.eor_employee_master_id
                                                                              AND mstr.is_deleted = 0
-                            WHERE  sr.Rule_Name !='GENERAL SICK TIME' AND (ISNULL(sickData.total_sick_time_availble, 0)
+                            WHERE  (ISNULL(sickData.total_sick_time_availble, 0)
                                        + ISNULL(sickData.prev_year_sick_time_available, 0)) - (ISNULL(sickData.total_sick_time_taken, 0)
                                                                                                + tmp.sickhours) < 0
                             ORDER     BY
-                             CONCAT(',', mstr.ssn)
+                             CONCAT('| ',mstr.Last_Name + ' ' + RIGHT(mstr.SSN, 4) + ' - ' + sr.Rule_Name)
                             FOR XML PATH('')), 1, 1, '') AS ssn
-							 UNION SELECT STUFF((SELECT  DISTINCT  CONCAT(',', mstr.ssn)
-                            FROM      #tmp_sick_data tmp 
-                            LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sickData ON sickData.eor_employee_id = tmp.eor_employee_id
-                                                                                           --AND sickData.work_state = tmp.work_state
-                                                                                           AND clientid = sickData.client_id
-																					
-                            JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sickData.rule_id
-							 AND sr.Is_Deleted=0
-                            JOIN      CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tmp.eor_employee_id
-                                                                     AND emp.is_deleted = 0
-                            JOIN      CapsPay.Eo_Eor_Employee_Master mstr ON mstr.eor_employee_master_id = emp.eor_employee_master_id
-                                                                             AND mstr.is_deleted = 0
-                            WHERE   	   sr.Rule_Name='GENERAL SICK TIME' AND   (ISNULL(sickData.total_sick_time_availble, 0)
-                                       + ISNULL(sickData.prev_year_sick_time_available, 0)) - (ISNULL(sickData.total_sick_time_taken, 0)
-                                                                                               + tmp.sickhours) < 0
-                            ORDER     BY
-                             CONCAT(',', mstr.ssn)
-                            FOR XML PATH('')), 1, 1, '') AS ssn) AS sick
+							) AS sick
       WHERE  sick.ssn IS NOT NULL;
 	  
 	  INSERT INTO @V_Error_Msg
