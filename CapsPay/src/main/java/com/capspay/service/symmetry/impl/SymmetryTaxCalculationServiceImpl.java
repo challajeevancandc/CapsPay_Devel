@@ -901,7 +901,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		List<GtnCalculatedTaxData> calculateOtherStateSutaTax = calculatedTaxes.stream().filter(tax -> tax.getTaxId().endsWith("-000-0000-ER_SUTA-000")).collect(Collectors.toList());
 		calculateOtherStateSutaTax.forEach(calculatedTax -> {
 			if ((gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0)
-					&& getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).compareTo(BigDecimal.ZERO) >= 0) {
+					&& getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).compareTo(BigDecimal.ZERO) > 0) {
 
 				String taxDesc = gtnData.getApplicableTaxList().get("00-000-0000-ER_FUTA-SUP") + " - " + calculatedTax.getTaxId().substring(0, 2);
 				if (gtnData.getAdditionalSutaWages().add(calculatedTax.getTaxGrossSubjectWages()).compareTo(gtnData.getFutaSubjectWages()) < 0) {
@@ -943,7 +943,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		List<GtnCalculatedTaxData> calculateOtherStateSuta = calculatedTaxes.stream().filter(tax -> tax.getTaxId().endsWith("-000-0000-ER_SUTA-000")).collect(Collectors.toList());
 		calculateOtherStateSuta.forEach(calculatedTax -> {
 			if ((gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0)
-					&& getRateFcrBCR(gtnData, calculatedTax.getTaxId().substring(0, 2)).compareTo(BigDecimal.ZERO) >= 0) {
+					&& getRateFcrBCR(gtnData, calculatedTax.getTaxId().substring(0, 2)).compareTo(BigDecimal.ZERO) > 0) {
 
 				String bcrTaxDesc = gtnData.getApplicableTaxList().get("00-000-0000-ER_FUTA-SUP-BCR") + " - " + calculatedTax.getTaxId().substring(0, 2);
 				if (gtnData.getAdditionalBCRSutaWages().add(calculatedTax.getTaxGrossSubjectWages()).compareTo(gtnData.getFutaSubjectWages()) < 0) {
