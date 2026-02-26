@@ -566,6 +566,21 @@ WHERE
         
 
 			
+			
+    	UPDATE
+			ps
+	SET
+			ps.Paysheet_Vacation_Hours	  = 0.00,
+			ps.Paysheet_Vacation_Accrued  = 0.00,
+			ps.Vacation_Balance=ps.Vacation_Balance-cal.Flat_Units
+	FROM
+			CapsPay.Ps_Pay_Sheet ps
+		JOIN
+			#calcnumbers         cal
+				ON cal.Pay_Sheet_Id = ps.Pay_Sheet_Id
+					   AND ps.Is_Deleted = 0
+					   WHERE Paysheet_Vacation_Hours<=0 AND cal.Flat_Units IS NOT NULL
+					   AND Paysheet_Vacation_Accrued>0.00
 
 		IF  ( SELECT COUNT(ps.Pay_Sheet_Id)
 			  FROM
@@ -602,6 +617,6 @@ WHERE
 	     END 
 
 
-    
+	
 END;
 GO
