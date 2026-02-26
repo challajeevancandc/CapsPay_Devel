@@ -572,6 +572,7 @@ WHERE
 	SET
 			ps.Paysheet_Vacation_Hours	  = 0.00,
 			ps.Paysheet_Vacation_Accrued  = 0.00,
+            ps.Vacation_Accrued=ps.Vacation_Accrued-cal.Flat_Units,
 			ps.Vacation_Balance=ps.Vacation_Balance-cal.Flat_Units
 	FROM
 			CapsPay.Ps_Pay_Sheet ps
