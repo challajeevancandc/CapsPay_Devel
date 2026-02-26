@@ -48,6 +48,7 @@ public class DeductionTypeDto implements Serializable {
 	private String deductionTypeDescription;
     private Integer is401CatchUpEligible;
     private Integer isActive = 1;
+    private Integer symmetryTaxId;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -359,5 +360,13 @@ public class DeductionTypeDto implements Serializable {
 
     public void setIsActive(Integer isActive) {
         this.isActive = isActive;
+    }
+
+    public Integer getSymmetryTaxId() {
+        return symmetryTaxId;
+    }
+
+    public void setSymmetryTaxId(Integer symmetryTaxId) {
+        this.symmetryTaxId = symmetryTaxId;
     }
 }

@@ -84,6 +84,7 @@
 		            ELSE
 		              0
 		          END AS is401K,
+		          t2.symmetry_tax_id AS symmetryTaxId,
 		          CASE
 		            WHEN sul.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP' THEN
 		              1

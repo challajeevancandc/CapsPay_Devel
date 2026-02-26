@@ -85,7 +85,10 @@ Ext.define('CapsPay.model.setup.DeductionType', {
     }, {
         name: 'is401CatchUpEligible',
         type: 'int'
-    },{
+    }, {
+		name : 'symmetryTaxId',
+		type : 'int'
+	},{
 		name : 'deleted',
 		type : 'int'
 	}, {

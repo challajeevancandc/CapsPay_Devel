@@ -3796,6 +3796,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			else {
 				calculateByCmb.setDisabled(true);
 			}
+
+			// Check and disable Zero Net Check for pretax deductions
+			me.checkAndDisableZeroNetCheckForPretax();
 		}
 	},
 
@@ -3873,6 +3876,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				me.lookupReference('rfHighlyCompensated').hide();
 				me.lookupReference('rfHighlyCompensated').setValue(0);
 			}
+
+			// Check and disable Zero Net Check for pretax deductions
+			me.checkAndDisableZeroNetCheckForPretax();
 		} else {
 			me.lookupReference('wireTemplateId').hide();
 			me.lookupReference('rfAllow401KCatchUp').hide();
@@ -3920,6 +3926,83 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('rfHighlyCompensated').hide();
 			me.lookupReference('rfHighlyCompensated').setValue(0);
 		}
+	},
+
+	checkAndDisableZeroNetCheckForPretax : function() {
+		var me = this;
+		var rfZeroNetCheck = me.lookupReference('rfZeroNetCheck');
+
+		if (!rfZeroNetCheck) {
+			console.log('ZERO NET CHECK: rfZeroNetCheck not found');
+			return;
+		}
+
+		// Get current deduction being edited
+		var currentDeductionId = me.lookupReference('eorEmployeeDeductionForm').getValues().eorEmployeeDeductionId;
+		var currentDeductionTypeId = me.lookupReference('deductionTypeCombo').getValue();
+
+		console.log('ZERO NET CHECK: ============ STARTING CHECK ============');
+		console.log('ZERO NET CHECK: Current deduction ID:', currentDeductionId);
+		console.log('ZERO NET CHECK: Current deduction type ID:', currentDeductionTypeId);
+
+		// Pretax deductions that disable Zero Net Check:
+		// - Symmetry_Tax_Id = 1: S125 Pretax Insurance
+		// - Symmetry_Tax_Id = 2: Pretax 401(k)
+		// - Symmetry_Tax_Id = 3: Pretax 403(b)
+		// - Symmetry_Tax_Id = 4: Pretax 457
+		// NOTE: Roth 401(k) (6) and Roth 403(b) (7) are post-tax and should NOT disable Zero Net Check
+		var pretaxSymmetryTaxIds = [1, 2, 3, 4];
+
+		var isCurrentDeductionPretax = false;
+		var currentSymmetryTaxId = null;
+
+		// OPTION 1: Check if current deduction is in the grid (editing existing deduction)
+		if (currentDeductionId) {
+			var gridStore = me.lookupReference('eorEmployeeDeductionGrid').getStore();
+			var currentRecord = gridStore.findRecord('eorEmployeeDeductionId', currentDeductionId);
+
+			if (currentRecord) {
+				currentSymmetryTaxId = currentRecord.get('symmetryTaxId');
+				console.log('ZERO NET CHECK: Found current deduction in grid, symmetryTaxId:', currentSymmetryTaxId);
+
+				if (currentSymmetryTaxId !== null && currentSymmetryTaxId !== undefined) {
+					isCurrentDeductionPretax = pretaxSymmetryTaxIds.indexOf(currentSymmetryTaxId) !== -1;
+				}
+			}
+		}
+
+		// OPTION 2: Check if deduction type is selected (new deduction or changing type)
+		if (!isCurrentDeductionPretax && currentDeductionTypeId) {
+			var deductionTypeStore = me.lookupReference('deductionTypeCombo').getStore();
+			var deductionTypeRecord = deductionTypeStore.findRecord('deductionTypeId', currentDeductionTypeId);
+
+			if (deductionTypeRecord) {
+				currentSymmetryTaxId = deductionTypeRecord.get('symmetryTaxId');
+				console.log('ZERO NET CHECK: Found deduction type in store, symmetryTaxId:', currentSymmetryTaxId);
+
+				if (currentSymmetryTaxId !== null && currentSymmetryTaxId !== undefined) {
+					isCurrentDeductionPretax = pretaxSymmetryTaxIds.indexOf(currentSymmetryTaxId) !== -1;
+				}
+			}
+		}
+
+		console.log('ZERO NET CHECK: ============ SUMMARY ============');
+		console.log('ZERO NET CHECK: Current symmetryTaxId:', currentSymmetryTaxId);
+		console.log('ZERO NET CHECK: Is current deduction pretax?', isCurrentDeductionPretax);
+
+		if (isCurrentDeductionPretax) {
+			// Current deduction IS pretax - disable Zero Net Check
+			console.log('ZERO NET CHECK: RESULT -> DISABLING checkbox (current deduction is pretax)');
+			rfZeroNetCheck.setDisabled(true);
+			rfZeroNetCheck.setValue(0);
+			rfZeroNetCheck.setFieldLabel('Zero Net Check (Disabled - Pretax deduction)');
+		} else {
+			// Current deduction is NOT pretax - enable Zero Net Check
+			console.log('ZERO NET CHECK: RESULT -> ENABLING checkbox (current deduction is NOT pretax)');
+			rfZeroNetCheck.setDisabled(false);
+			rfZeroNetCheck.setFieldLabel('Zero Net Check');
+		}
+		console.log('ZERO NET CHECK: ============ END ============');
 	},
 
 	displayRestrictToClient : function(disp, isRestrictToClient) {
@@ -4163,6 +4246,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('clientCombo').reset();
 		me.refreshClientList();
 		me.hideTKFields();
+
+		// When clearing the form, ENABLE Zero Net Check (user can select it for new deduction)
+		// It will be disabled when they select a deduction type if employee has pretax deductions
+		var rfZeroNetCheck = me.lookupReference('rfZeroNetCheck');
+		if (rfZeroNetCheck) {
+			rfZeroNetCheck.setDisabled(false);
+			rfZeroNetCheck.setFieldLabel('Zero Net Check');
+		}
 	},
 
 	onDeleteEorEmployeeDeductionBtnClick : function(btn) {

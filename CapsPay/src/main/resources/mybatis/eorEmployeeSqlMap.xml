@@ -487,11 +487,13 @@
 				  t1.Invoice_Group_Id AS invoiceGroupId,
 				  t1.Wire_Template_Id AS wireTemplateId,
 				  t1.Is_Allow_401K_CatchUp AS isAllow401KCatchUp,
-				  t1.Is_Highly_Compensated AS isHighlyCompensated
+				  t1.Is_Highly_Compensated AS isHighlyCompensated,
+				  dc.Symmetry_Tax_Id AS symmetryTaxId
 		FROM      Capspay.Eo_Eor_Employee_Deduction t1 WITH (NOLOCK)
 		LEFT JOIN Capspay.Pr_Vendor t2 WITH (NOLOCK) ON t2.pr_vendor_id = t1.pr_vendor_id
 		LEFT JOIN Capspay.Sys_Security_User t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
 		LEFT JOIN Capspay.Pr_Deduction_Type t4 WITH (NOLOCK) ON t4.deduction_type_id = t1.deduction_type_id AND t4.Is_Deleted = 0
+		LEFT JOIN Capspay.Pr_Deduction_Class dc WITH (NOLOCK) ON dc.Deduction_Class_Id = t4.Deduction_Class_Id AND dc.Is_Deleted = 0
 		LEFT JOIN Capspay.Hg_Union_Contract t5 WITH (NOLOCK) ON t5.union_contract_id = t1.union_contract_id
 		LEFT JOIN Capspay.Cl_Client cl WITH (NOLOCK) ON cl.client_id = t1.client_id
 		LEFT JOIN CapsPay.Ax_Union_Local ul WITH (NOLOCK) ON ul.union_local_id = t1.union_local_id
@@ -502,6 +504,42 @@
 		  t1.effective_date ASC;
     </select>
     
+    <select id="countPretaxDeductions" resultType="java.lang.Integer">
+		<!-- Count active pretax deductions for an employee that disable Zero Net Check -->
+		<!-- Symmetry_Tax_Id = 1: S125 Pretax Insurance -->
+		<!-- Symmetry_Tax_Id = 2: Pretax 401(k) -->
+		<!-- Symmetry_Tax_Id = 3: Pretax 403(b) -->
+		<!-- Symmetry_Tax_Id = 4: Pretax 457 -->
+		<!-- NOTE: Roth 401(k) (6) and Roth 403(b) (7) are post-tax and NOT included -->
+		SELECT COUNT(*)
+		FROM   Capspay.Eo_Eor_Employee_Deduction ded WITH (NOLOCK)
+		INNER JOIN Capspay.Pr_Deduction_Type dt WITH (NOLOCK)
+		       ON dt.Deduction_Type_Id = ded.Deduction_Type_Id
+		       AND dt.Is_Deleted = 0
+		INNER JOIN Capspay.Pr_Deduction_Class dc WITH (NOLOCK)
+		       ON dc.Deduction_Class_Id = dt.Deduction_Class_Id
+		       AND dc.Is_Deleted = 0
+		WHERE  ded.Eor_Employee_Id = #{eorEmployeeId}
+		       AND ded.Is_Deleted = 0
+		       AND ded.Is_Active = 1
+		       AND dc.Symmetry_Tax_Id IN (1, 2, 3, 4)
+		       <if test="currentDeductionId != null">
+		       AND ded.Eor_Employee_Deduction_Id != #{currentDeductionId}
+		       </if>
+    </select>
+
+    <select id="getSymmetryTaxIdByDeductionType" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		<!-- Get Symmetry_Tax_Id for a specific deduction type -->
+		<!-- Used to determine if a deduction is pretax (1, 2, 3, 4) or post-tax (6, 7) -->
+		SELECT dc.Symmetry_Tax_Id
+		FROM   Capspay.Pr_Deduction_Type dt WITH (NOLOCK)
+		INNER JOIN Capspay.Pr_Deduction_Class dc WITH (NOLOCK)
+		       ON dc.Deduction_Class_Id = dt.Deduction_Class_Id
+		       AND dc.Is_Deleted = 0
+		WHERE  dt.Deduction_Type_Id = #{deductionTypeId}
+		       AND dt.Is_Deleted = 0
+    </select>
+
     <select id="getEorEmployeeDirectDepositListByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
 		SELECT  ROW_NUMBER() OVER(ORDER BY ePay.Sequence ASC) AS sequence,
 		        ePay.eor_employee_payment_id AS eorEmployeePaymentId,

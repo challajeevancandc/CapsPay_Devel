@@ -254,4 +254,6 @@ public class ApplicationConstants {
 	public static final String VAC_UNDERSCORE = "_VAC";
 
 	public static final	String TRAVEL_PAY_TYPE_CODE = "TRVD";
+	// Error message for Zero Net Check validation
+	public static final String ZERO_NET_CHECK_PRETAX_ERROR = "Zero Net Check cannot be enabled for employees with Pretax 401(k) or Pretax insurance (S125) deductions.";
 }
