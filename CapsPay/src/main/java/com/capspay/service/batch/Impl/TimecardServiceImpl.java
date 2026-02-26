@@ -1918,9 +1918,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public void insertFpsMessages(TimecardMessage timecardMessage) throws Exception{
 		timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 	}
+
 	@Override
 	public List<String> getFpsTimecardWarningMessages(Integer timecardHeaderId){
 		return timecardMsgeDao.getFpsTimecardWarningMessages(timecardHeaderId);
+	}
+
+	@Override
+	public List<String> getFpsTimecardErrorMessages(Integer timecardHeaderId){
+		return timecardMsgeDao.getFpsTimecardErrorMessages(timecardHeaderId);
 	}
 
 	@Override

@@ -3556,14 +3556,19 @@ public class ExternalController extends ErrorHandlingController {
             timecardDetailsResponseDto.put("isSuccess", 1);
             timecardDetailsResponseDto.put("timecardDetails", details);
             List <String> fpsWarningsList = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
-            String fpsWarningsString = joinWarnings(fpsWarningsList, "\n");
+            String fpsWarningsString = joinMessagesList(fpsWarningsList, "\n");
             if(StringUtils.isNotEmpty(fpsWarningsString)){
                 timecardDetailsResponseDto.put("warnings", fpsWarningsString);
             }
+
+            List <String> fpsErrorsList = timecardService.getFpsTimecardErrorMessages(timecardHeaderId.intValue());
+            String fpsErrorsString = joinMessagesList(fpsErrorsList, "\n");
             List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(timecardHeaderId.intValue());
-            String errors = getFringeErrorMessage(fringeErrorList);
-            if(StringUtils.isNotEmpty(errors)){
-                timecardDetailsResponseDto.put("errors",errors);
+            StringBuilder errorsBuilder = new StringBuilder();
+            errorsBuilder.append(getFringeErrorMessage(fringeErrorList));
+            errorsBuilder.append(fpsErrorsString);
+            if(StringUtils.isNotEmpty(errorsBuilder)){
+                timecardDetailsResponseDto.put("errors",errorsBuilder);
             }
             timecardDetailsResponseDto.put("message", "Timecard Details retrieved successfully");
         } catch (Exception e) {
@@ -4253,7 +4258,7 @@ public class ExternalController extends ErrorHandlingController {
                     timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
                     timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Timecard calculation failed.");
 
-                    String fpsWarningsString = joinWarnings(htgWarningMessageList, "\n");
+                    String fpsWarningsString = joinMessagesList(htgWarningMessageList, "\n");
                     if(StringUtils.isNotEmpty(fpsWarningsString)){
                         timecardResponse.put("warnings", fpsWarningsString);
                     }
@@ -4753,15 +4758,19 @@ public class ExternalController extends ErrorHandlingController {
                 responseParams.put("timecardDetails", responses);
 
                 List <String> fpsWarningsList = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
-                String fpsWarningsString = joinWarnings(fpsWarningsList, "\n");
+                String fpsWarningsString = joinMessagesList(fpsWarningsList, "\n");
                 if(StringUtils.isNotEmpty(fpsWarningsString)){
                     responseParams.put("warnings", fpsWarningsString);
                 }
 
+                List <String> fpsErrorsList = timecardService.getFpsTimecardErrorMessages(timecardHeaderId.intValue());
+                String fpsErrorsString = joinMessagesList(fpsErrorsList, "\n");
                 List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(timecardHeaderId.intValue());
-                String errors = getFringeErrorMessage(fringeErrorList);
-                if(StringUtils.isNotEmpty(errors)){
-                    responseParams.put("errors",errors);
+                StringBuilder errorsBuilder = new StringBuilder();
+                errorsBuilder.append(getFringeErrorMessage(fringeErrorList));
+                errorsBuilder.append(fpsErrorsString);
+                if(StringUtils.isNotEmpty(errorsBuilder)){
+                    responseParams.put("errors",errorsBuilder);
                 }
             }
         } catch (Exception e) {
@@ -4772,7 +4781,7 @@ public class ExternalController extends ErrorHandlingController {
         return responseParams;
     }
 
-    private String joinWarnings(List<String> errorList, String delimiter) {
+    private String joinMessagesList(List<String> errorList, String delimiter) {
         return Optional.ofNullable(errorList)
                 .filter(list -> !list.isEmpty())
                 .map(list -> list.stream().collect(Collectors.joining(delimiter)))
