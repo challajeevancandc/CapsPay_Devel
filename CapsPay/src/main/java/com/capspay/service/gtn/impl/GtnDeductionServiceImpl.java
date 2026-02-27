@@ -69,7 +69,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 	public Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, String payDate, Integer updateUser) {
 
 		logger.info("GtnDeductionServiceImpl -> calculateGtnDeductions");
-        commonDao.saveAPILog("calculateGtnDeductions","calculateGtnDeductions", "Calculate Deductions Started for invoice group id : "+ invoiceGroupId,null);
         DeductionDto deductionDto = new DeductionDto();
         deductionDto.preTaxDeductions = new TreeMap<String, DeductionDto>();
         deductionDto.postTaxDeductions = new TreeMap<String, DeductionDto>();
@@ -83,7 +82,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
         DeductionDto detailDeduction = new DeductionDto();
 
         if (gtnDeductionList != null && !gtnDeductionList.isEmpty()) {
-            commonDao.saveAPILog("calculateGtnDeductions","getGtnDeductionList", "Got Deduction List for : "+ invoiceGroupId+ " | size of - "+gtnDeductionList.size(),null);
             if (gtnDeductionList.get(0).getErrorMessage() != null) {
                 List<GtnDeductionDto> erroredList = new ArrayList<GtnDeductionDto>();
                 GtnDeductionDto errorDto = new GtnDeductionDto();
@@ -105,7 +103,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                         .collect(Collectors.groupingBy(HtgDeductionDto::getEorEmployeeId));
 
                 gtnDeductionList.removeIf(dto -> "EOR".equals(dto.getDeductionType()));
-                commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "Eor Deductions Started : "+ invoiceGroupId,null);
                 groupedByEorEmployeeId.forEach((eorId, deductions) -> {
                     Map<String, Set<Integer>> seenTypeIdsByPeriod = new HashMap<>();
                     List<HtgDeductionDto> filteredList = new ArrayList<>();
@@ -148,7 +145,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                         groupedByEorEmployeeId.put(eorId, filteredList);
                     }
                 });
-                commonDao.saveAPILog("calculateGtnDeductions","Check For EOR Deductions", "Eor Deductions Completed : "+ invoiceGroupId,null);
                 groupedByEorEmployeeId.values().forEach(gtnDeductionList::addAll);
 
                 Iterator<HtgDeductionDto> listIterator = gtnDeductionList.iterator();
@@ -311,7 +307,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                             deductionDto.postTaxDeductions.put(gtnDeductionDto.getEorEmployeeId() + "-" + postTaxSequence, detailDeduction);
                             postTaxSequence++;
                         }
-                        commonDao.saveAPILog("calculateGtnDeductions","Calculate Next Deductions", "listIterator hasNext Deduction Started",null);
                         if (listIterator.hasNext()) {
                             gtnDeductionDto = listIterator.next();
                             if (gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId) && (deductionDto.getDeductionType() != null) && (BenefitType._401K.equals(deductionDto.getDeductionType()) ||
@@ -327,15 +322,12 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                             priorRecordDedAmt = BigDecimal.ZERO;
                         }
                     }
-                    commonDao.saveAPILog("calculateGtnDeductions","Calculate Next Deductions", "listIterator hasNext Deduction Completed",null);
                     if ((gtnDeductionDto == null && previousEorEmployeeId > 0) || !gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId)) {
                         // Save calculated Deductions
                         deductionDto.setIsGTN(true);
                         deductionDto.setDeductionDate(payDate);
                         deductionDto.setUpdateUser(updateUser);
-                        commonDao.saveAPILog("calculateGtnDeductions","Saving Deductions", "saveOrUpdateTimecardDeductions Started : "+ deductionDto.getEorEmployeeDeductionId(),null);
                         List<GtnDeductionDto> deductionList = saveOrUpdateTimecardDeductions(deductionDto);    //sp
-                        commonDao.saveAPILog("calculateGtnDeductions","Saving Deductions", "saveOrUpdateTimecardDeductions Completed : "+ deductionDto.getEorEmployeeDeductionId(),null);
                         if (deductionList != null && !deductionList.isEmpty()) {
                             employeeDeductions.put(deductionDto.getEorEmployeeId(), deductionList);
                         }
@@ -343,11 +335,9 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                 }
             }
         }
-        commonDao.saveAPILog("calculateGtnDeductions","getGtnDeductionList", "Returning Deduction List for : "+ invoiceGroupId,null);
     } catch (Exception e) {
         commonDao.saveAPILog("calculateGtnDeductions","Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e),null);
     }
-        commonDao.saveAPILog("calculateGtnDeductions","calculateGtnDeductions", "Calculate Deductions Completed for invoice group id : "+ invoiceGroupId,null);
 		return employeeDeductions;
 	}
 
@@ -893,7 +883,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                         String endPayPeriodDate = dates.get("endPayPeriodDate");
                         BigDecimal deductedAmount = gtnDeductionDao.getEmployeeFlatDeductedAmount(invoiceGroupId, gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getEorEmployeeDeductionId(),
                                 startPayPeriodDate, endPayPeriodDate, clientId);
-                        commonDao.saveAPILog("calculateGtnDeductions", "Check For EOR Deductions", "getEmployeeFlatDeductedAmount Details Completed : " + gtnDeductionDto.getEorEmployeeDeductionId(), null);
                         if (gtnDeductionDto.getCalculateRate().compareTo(CommonUtil.nullCheck(deductedAmount)) <= 0) {
                             gtnDeductionDto.setIsNotTaken(1);
                             deductionDto.setIsNotTaken(1);
@@ -981,7 +970,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                 default:
                     return Collections.emptyMap();
             }
-            commonDao.saveAPILog("calculateRollingPayPeriod", "Check For EOR Deductions", "Calculate Rolling Period Completed start: " + startPayPeriodDate.format(formatter) + " | end Date :" +endPayPeriodDate.format(formatter), null);
             Map<String, String> period = new HashMap<>();
             period.put("startPayPeriodDate", startPayPeriodDate.format(formatter));
             period.put("endPayPeriodDate", endPayPeriodDate.format(formatter));
