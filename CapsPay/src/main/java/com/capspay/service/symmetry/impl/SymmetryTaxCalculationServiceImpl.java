@@ -1444,7 +1444,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
 
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
-		
+		for (TaxCalculation taxCalculation : symmetryTaxList) {
+			commonDao.saveAPILog("retrieveTaxes", "taxCalculation", "Symmetry ste.getTaxCalcList() : " + taxCalculation.getUniqueTaxID() + taxCalculation.getLocationCode() + taxCalculation.getDescription() + " and timecardHeader Id  :" + gtnData.getTimecardHeaderId() + "GrossSubjectWages: " + taxCalculation.getGrossSubjectWages() + "GrossWages: " + taxCalculation.getGrossWages()
+					+ "SubjectWages : " + taxCalculation.getSubjectWages() , "");
+		}
 		//capture calculated tax list from symmetry into logs
 			try {
 				String taxDataJson = CommonUtil.buildTaxJson(symmetryTaxList);
@@ -3201,7 +3204,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (localTaxCode.equals("-000-0000-ER_SUTA_SC-005")) {
 					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.COLORADO_SOLVENCY_SURCHARGE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), false);
 				} else if (localTaxCode.equals("-000-0000-ER_SUTA_SC-063")) {
-					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.COLORADO_SUPPORT_SURCHARGE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), false);
+					 ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.COLORADO_SUPPORT_SURCHARGE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), false);
 				}
 				break;
 			case "10":
