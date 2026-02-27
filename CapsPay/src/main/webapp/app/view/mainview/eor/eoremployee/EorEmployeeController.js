@@ -3246,7 +3246,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				valueField : 'state',
 				displayField : 'name',
 				queryMode : 'local',
-				forceSelection : true,
+				forceSelection : false,
 				width : 150,
 				margin : '0 0 0 10',
 				bind : {
