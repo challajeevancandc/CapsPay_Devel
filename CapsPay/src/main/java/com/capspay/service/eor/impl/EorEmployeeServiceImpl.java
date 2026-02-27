@@ -17,8 +17,10 @@ import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.common.ExternalRequestDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.common.DeductionClass;
 import com.capspay.model.eor.*;
 import com.capspay.model.projects.PayrollInput;
+import com.capspay.model.setup.DeductionType;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.common.CommonService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -3052,6 +3054,18 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 					}
 			}
+
+			// Validate Zero Net Check against Pretax deductions
+			// Zero Net Check should NOT be allowed for Pretax 401K, 403B, 457, and S125 (Pretax Insurance)
+			if(eorEmployeeDeductionDto.getIsZeroNet() == 1 && isValidNumber(eorEmployeeDeductionDto.getDeductionTypeId(), true)) {
+				boolean isCurrentDeductionPretax = isDeductionTypePretax(eorEmployeeDeductionDto.getDeductionTypeId());
+				if(isCurrentDeductionPretax) {
+					errorMessage += errorMessage.length() > 0
+						? " | " + ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR
+						: ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR;
+				}
+			}
+
 			if(eorEmployeeDeductionDto.getUpdateCount() == null) {
 			     eorEmployeeDeductionDto.setUpdateCount(0);
 				
@@ -3063,6 +3077,41 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		return null;
 	}
 	
+
+	private boolean isDeductionTypePretax(Integer deductionTypeId) {
+		logger.info("EorEmployeeServiceImpl -> isDeductionTypePretax for deductionTypeId: " + deductionTypeId);
+
+		try {
+			if (deductionTypeId == null || deductionTypeId <= 0) {
+				return false;
+			}
+
+			// Get the Symmetry_Tax_Id for this deduction type
+			Integer symmetryTaxId = eorEmployeeDao.getSymmetryTaxIdByDeductionType(deductionTypeId);
+
+			if (symmetryTaxId == null) {
+				logger.info("No Symmetry_Tax_Id found for deductionTypeId: " + deductionTypeId);
+				return false;
+			}
+
+			// Check if this is a pretax deduction
+			// Symmetry_Tax_Id: 1=S125, 2=Pretax 401K, 3=Pretax 403B, 4=Pretax 457
+			// Roth 401K (6) and Roth 403B (7) are post-tax and should NOT block Zero Net Check
+			boolean isPretax = (symmetryTaxId == 1 || symmetryTaxId == 2 || symmetryTaxId == 3 || symmetryTaxId == 4);
+
+			logger.info("DeductionTypeId " + deductionTypeId + " has Symmetry_Tax_Id: " + symmetryTaxId +
+				", isPretax: " + isPretax);
+
+			return isPretax;
+
+		} catch (Exception e) {
+			logger.error("Exception in isDeductionTypePretax for deductionTypeId: " + deductionTypeId +
+				" - " + e.getMessage());
+			return false;
+		}
+	}
+
+
 	@Override
 	public String validateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto) throws Exception {
 		String errorMsg="";
