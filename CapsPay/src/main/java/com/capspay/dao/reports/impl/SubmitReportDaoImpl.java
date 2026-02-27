@@ -543,7 +543,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
         params.put("reportId", reportId);
         params.put("reportParams", reportParams);
 
-        Date createdOn = sessionTemplate.selectOne("reportSqlMap.inprogressSubmitReportRequest", params);
+        Date createdOn = rptSessionTemplate.selectOne("reportSqlMap.inprogressSubmitReportRequest", params);
         if (createdOn != null) {
             Duration duration = Duration.between(createdOn.toInstant(), Instant.now());
             long minutes = duration.toMinutes();
