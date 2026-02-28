@@ -4,7 +4,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @P_Year INT = 2025,
         @P_format VARCHAR(10) = 'T4A',
         @P_Eor_Id INT = 1,
-        @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1,
+        @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1.3978,
         @P_Raw_Data BIT = 1;
 
 IF (@P_Year IS NULL OR @P_format IS NULL)
