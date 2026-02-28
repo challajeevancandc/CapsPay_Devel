@@ -4,7 +4,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @P_Year INT = 2025,
         @P_Eor_Id INT = 1,
         @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1.3978,
-        @P_Raw_Data BIT = 1;
+        @P_Raw_Data BIT = 0;
 
 IF (@P_Year IS NULL)
     RETURN;
@@ -532,7 +532,7 @@ DROP TABLE IF EXISTS #commonfields;
 
 SELECT DISTINCT
        empm.SSN,
-       UPPER(TRIM(COALESCE(Iloc.Corp_Name, ''))) AS recipientLastName,
+       UPPER(TRIM(COALESCE(loc.Corp_Name, ''))) AS recipientLastName,
        '' AS recipientFirstName,
        '' AS recipientInitial,
        UPPER(TRIM(COALESCE(loc.Addr_Line_1, addr.Addr_Line_1, ''))) AS addrLine1,
