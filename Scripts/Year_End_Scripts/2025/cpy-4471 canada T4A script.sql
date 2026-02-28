@@ -2,20 +2,13 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_format VARCHAR(10) = 'T4A',
         @P_Eor_Id INT = 1,
         @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1.3978,
         @P_Raw_Data BIT = 1;
 
-IF (@P_Year IS NULL OR @P_format IS NULL)
+IF (@P_Year IS NULL)
     RETURN;
 
-IF NOT (
-           @P_format = 'T4'
-           OR @P_format = 'T4A'
-           OR @P_format = 'RL-1'
-       )
-    RETURN;
 
 DROP TABLE IF EXISTS #timecards;
 CREATE TABLE #timecards
@@ -51,21 +44,9 @@ FROM
                AND projloc.Is_Deleted = 0
     WHERE ps.Pay_Year = @P_Year
           AND ig.Eor_Id = @P_Eor_Id
-          AND
-          (
-              (
-                  @P_format = 'T4A'
-                  AND emp.Employee_Type_Id = 2
-              )
-              OR
-              (
-                  @P_format != 'T4A'
-                  AND emp.Employee_Type_Id != 2
-              )
-          )
+          AND (emp.Employee_Type_Id = 2)
           AND ig.Is_Sent_To_Accounting = 1
           AND (projloc.Country = 'CA')
-          --AND ps.Eor_Employee_Id=2038558
           AND NOT EXISTS
     (
         SELECT 1
@@ -98,20 +79,8 @@ FROM
                AND projloc.Is_Deleted = 0
     WHERE ps.Pay_Year = @P_Year
           AND ig.Eor_Id = @P_Eor_Id
-          AND
-          (
-              (
-                  @P_format = 'T4A'
-                  AND emp.Employee_Type_Id = 2
-              )
-              OR
-              (
-                  @P_format != 'T4A'
-                  AND emp.Employee_Type_Id != 2
-              )
-          )
+          AND (emp.Employee_Type_Id = 2)
           AND ig.Is_Sent_To_Accounting = 1
-          --AND ps.Eor_Employee_Id=2038558
           AND (projloc.Country = 'CA')
           AND NOT EXISTS
     (
@@ -170,18 +139,7 @@ FROM #timecards t
            AND inv.Is_Deleted = 0
 WHERE ps.Pay_Year = @P_Year
       AND ig.Eor_Id = @P_Eor_Id
-      AND
-      (
-          (
-              @P_format = 'T4A'
-              AND emp.Employee_Type_Id = 2
-          )
-          OR
-          (
-              @P_format != 'T4A'
-              AND emp.Employee_Type_Id != 2
-          )
-      )
+      AND (emp.Employee_Type_Id = 2)
       AND ig.Is_Sent_To_Accounting = 1
       AND
       (
@@ -307,7 +265,7 @@ INSERT INTO #gross_tch
 )
 SELECT Timecard_Header_Id,
        Eor_Employee_Id,
-       IIF(@P_format = 'T4A', '', Work_State),
+       '' AS Work_State,
        SUM(G_Gross) * @Us_To_CA_exchange_rate AS G_Gross
 FROM #gross_details
 GROUP BY Timecard_Header_Id,
@@ -428,8 +386,7 @@ FROM
            t.Tax_Type_Id,
            0 AS Amount_Calculated_On,
            CASE
-               WHEN t.Tax_Type_Id = 13330
-                    AND @P_format != 'RL-1' THEN
+               WHEN t.Tax_Type_Id = 13330 THEN
                    0.00
                ELSE
                    t.Amount
@@ -437,7 +394,7 @@ FROM
     FROM #tax_timecards t
     UNION ALL
     SELECT gt.Eor_Employee_Id,
-           IIF(@P_format = 'T4A', 9074, pt.Tax_Type_Id) AS Tax_Type_Id,
+           9074 AS Tax_Type_Id,
            CASE
                WHEN gt.prorated_fit IS NULL THEN
                    gt.G_Gross
@@ -449,7 +406,6 @@ FROM
         JOIN CapsPay.Pr_Tax_Type pt
             ON gt.Work_State = pt.State
                AND pt.Country = 'CA'
-    WHERE @P_format != 'RL-1'
 ) AS a
 GROUP BY a.Eor_Employee_Id,
          a.Tax_Type_Id;
@@ -458,20 +414,10 @@ DROP TABLE IF EXISTS #taxes_province;
 
 SELECT t.Eor_Employee_Id,
        CASE
-           WHEN @P_format != 'T4A' THEN
-               CASE
-                   WHEN @P_Eor_Id = 1 THEN
-                       '808872808RP0002'
-                   ELSE
-                       '808871404RP0002'
-               END
+           WHEN @P_Eor_Id = 1 THEN
+               '808872808RP0001'
            ELSE
-               CASE
-                   WHEN @P_Eor_Id = 1 THEN
-                       '808872808RP0001'
-                   ELSE
-                       '808871404RP0001'
-               END
+               '808871404RP0001'
        END AS pan,
        pt.State,
        SUM(t.Amount_Calculated_On) AS grossTaxableForCAFIT,
@@ -530,13 +476,6 @@ SELECT Eor_Employee_Id,
        SUM(grossTaxableForCAFIT) AS grossTaxableForCAFIT,
        SUM(incomeTax) AS incomeTax
 FROM #taxes_province t
-WHERE (
-          (
-              @P_format = 'RL-1'
-              AND t.State = 'QC'
-          )
-          OR (@P_format != 'RL-1')
-      )
 GROUP BY Eor_Employee_Id,
          pan,
          State;
@@ -593,9 +532,9 @@ DROP TABLE IF EXISTS #commonfields;
 
 SELECT DISTINCT
        empm.SSN,
-       UPPER(TRIM(COALESCE(IIF(@P_format = 'T4A', loc.Corp_Name, empm.Last_Name), ''))) AS recipientLastName,
-       UPPER(TRIM(COALESCE(IIF(@P_format = 'T4A', '', empm.First_Name), ''))) AS recipientFirstName,
-       UPPER(TRIM(COALESCE(IIF(@P_format = 'T4A', '', empm.Middle_Initial), ''))) AS recipientInitial,
+       UPPER(TRIM(COALESCE(Iloc.Corp_Name, ''))) AS recipientLastName,
+       '' AS recipientFirstName,
+       '' AS recipientInitial,
        UPPER(TRIM(COALESCE(loc.Addr_Line_1, addr.Addr_Line_1, ''))) AS addrLine1,
        UPPER(TRIM(COALESCE(loc.Addr_Line_2, addr.Addr_Line_2, ''))) AS addrLine2,
        UPPER(TRIM(COALESCE(loc.City, addr.City, ''))) AS city,
@@ -692,7 +631,7 @@ BEGIN
            c.employerContactName AS employerContactName,
            c.contactAreaCode,
            c.contactTelephoneNumber AS contactTelephoneNumber,
-           @P_format AS formatType,
+           'T4A' AS formatType,
            t.pan AS pan,
            t.State AS province,
            t.grossTaxableForCAFIT AS Wages,
@@ -709,7 +648,7 @@ SELECT CONCAT(
                  'CastCrew_',
                  IIF(DB_NAME(DB_ID()) LIKE '%PROD', 'P', 'T'),
                  'CAPS_',
-                 @P_format,
+                 'T4A',
                  '_Data_file',
                  IIF(@P_Eor_Id = 1, 1, 2),
                  '_',
@@ -717,535 +656,164 @@ SELECT CONCAT(
                  '.dat'
              ) AS filename;
 
-IF (@P_format = 'T4')
-BEGIN
 
-    SELECT CONCAT(
-                     1,
-                     SPACE(7),
-                     SPACE(3),
-                     SPACE(1),
-                     REPLICATE(0, 5),
-                     SPACE(4),
-                     SPACE(9),
-                     SPACE(7),
-                     SPACE(10),
-                     SPACE(8),
-                     CONCAT(
-                               LEFT(c.recipientLastName, 40),
-                               IIF(LEN(c.recipientLastName) < 40, SPACE(40 - LEN(c.recipientLastName)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.recipientFirstName, 40),
-                               IIF(LEN(c.recipientFirstName) < 40, SPACE(40 - LEN(c.recipientFirstName)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.recipientInitial, 1),
-                               IIF(LEN(c.recipientInitial) < 1, SPACE(1 - LEN(c.recipientInitial)), '')
-                           ),
-                     SPACE(39),
-                     CONCAT(LEFT(c.addrLine1, 40), IIF(LEN(c.addrLine1) < 40, SPACE(40 - LEN(c.addrLine1)), '')),
-                     IIF(c.addrLine2 = '',
-                         SPACE(40),
-                         CONCAT(LEFT(c.addrLine2, 40), IIF(LEN(c.addrLine2) < 40, SPACE(40 - LEN(c.addrLine2)), ''))),
-                     CONCAT(LEFT(c.city, 40), IIF(LEN(c.city) < 40, SPACE(40 - LEN(c.city)), '')),
-                     c.countryIndicator,
-                     CONCAT(
-                               LEFT(c.stateOrProvince, 2),
-                               IIF(LEN(c.stateOrProvince) < 2, SPACE(2 - LEN(c.stateOrProvince)), '')
-                           ),
-                     CONCAT(LEFT(c.zip, 10), IIF(LEN(c.zip) < 10, SPACE(10 - LEN(c.zip)), '')),
-                     CONCAT(
-                               LEFT(c.foreignProvince, 23),
-                               IIF(LEN(c.foreignProvince) < 23, SPACE(23 - LEN(c.foreignProvince)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.foreignPostalCode, 15),
-                               IIF(LEN(c.foreignPostalCode) < 15, SPACE(15 - LEN(c.foreignPostalCode)), '')
-                           ),
-                     CONCAT(
-                               LEFT(ISNULL(iso.Country_Code, c.foreignCountryName), 40),
-                               IIF(LEN(ISNULL(iso.Country_Code, c.foreignCountryName)) < 40,
-                                   SPACE(40 - LEN(ISNULL(iso.Country_Code, c.foreignCountryName))),
-                                   '')
-                           ),
-                     CONCAT(LEFT(c.payerName, 40), IIF(LEN(c.payerName) < 40, SPACE(40 - LEN(c.payerName)), '')),
-                     CONCAT(
-                               LEFT(c.payerAddrLine1, 40),
-                               IIF(LEN(c.payerAddrLine1) < 40, SPACE(40 - LEN(c.payerAddrLine1)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.payerAddrLine2, 40),
-                               IIF(LEN(c.payerAddrLine2) < 40, SPACE(40 - LEN(c.payerAddrLine2)), '')
-                           ),
-                     CONCAT(LEFT(c.payerCity, 40), IIF(LEN(c.payerCity) < 40, SPACE(40 - LEN(c.payerCity)), '')),
-                     1,
-                     CONCAT(LEFT(c.payerState, 2), IIF(LEN(c.payerState) < 2, SPACE(2 - LEN(c.payerState)), '')),
-                     CONCAT(LEFT(c.payerZip, 10), IIF(LEN(c.payerZip) < 10, SPACE(10 - LEN(c.payerZip)), '')),
-                     SPACE(23),
-                     SPACE(15),
+SELECT CONCAT(
+                 1,
+                 SPACE(7),
+                 SPACE(3),
+                 SPACE(1),
+                 REPLICATE(0, 5),
+                 SPACE(4),
+                 SPACE(9),
+                 SPACE(7),
+                 SPACE(10),
+                 SPACE(8),
+                 CONCAT(
+                           LEFT(c.recipientLastName, 40),
+                           IIF(LEN(c.recipientLastName) < 40, SPACE(40 - LEN(c.recipientLastName)), '')
+                       ),
+                 CONCAT(
+                           LEFT(c.recipientFirstName, 40),
+                           IIF(LEN(c.recipientFirstName) < 40, SPACE(40 - LEN(c.recipientFirstName)), '')
+                       ),
+                 CONCAT(
+                           LEFT(c.recipientInitial, 1),
+                           IIF(LEN(c.recipientInitial) < 1, SPACE(1 - LEN(c.recipientInitial)), '')
+                       ),
+                 SPACE(39),
+                 CONCAT(LEFT(c.addrLine1, 40), IIF(LEN(c.addrLine1) < 40, SPACE(40 - LEN(c.addrLine1)), '')),
+                 IIF(c.addrLine2 = '',
                      SPACE(40),
-                     c.employeeStatusCode,
-                     CONCAT(
-                               LEFT(c.employerContactName, 22),
-                               IIF(LEN(c.employerContactName) < 22, SPACE(22 - LEN(c.employerContactName)), '')
-                           ),
-                     c.contactAreaCode,
-                     CONCAT(
-                               LEFT(c.contactTelephoneNumber, 8),
-                               IIF(LEN(c.contactTelephoneNumber) < 8, SPACE(8 - LEN(c.contactTelephoneNumber)), '')
-                           ),
-                     REPLICATE(0, 4),
-                     SPACE(1),
-                     SPACE(1),
-                     SPACE(10),
-                     SPACE(1),
-                     SPACE(1),
-                     SPACE(1),
-                     SPACE(1),
-                     SPACE(109),
-                     CONCAT(LEFT(@P_format, 5), IIF(LEN(@P_format) < 5, SPACE(5 - LEN(@P_format)), '')),
-                     CONCAT(LEFT(t.pan, 21), IIF(LEN(t.pan) < 21, SPACE(21 - LEN(t.pan)), '')),
-                     CONCAT(LEFT(t.State, 3), IIF(LEN(t.State) < 3, SPACE(3 - LEN(t.State)), '')),
-                     REPLICATE(0, 9),
-                     'X',
-                     'X',
-                     SPACE(2),
-                     RIGHT(REPLICATE('0', 10) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(10)), 10),
-                     RIGHT(REPLICATE('0', 10) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(10)), 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     SPACE(21),
-                     REPLICATE(0, 2),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 2),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 2),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 2),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 2),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 2),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 2),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 2),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 2),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 2),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 2),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 2),
-                     REPLICATE(0, 10),
-                     SPACE(80),
-                     SPACE(5),
-                     SPACE(8),
-                     SPACE(29),
-                     SPACE(29),
-                     SPACE(29),
-                     SPACE(29),
-                     SPACE(120),
-                     SPACE(8),
-                     SPACE(64),
-                     SPACE(1),
-                     SPACE(1),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     1,
-                     REPLICATE(0, 6),
-                     REPLICATE(0, 6)
-                 )
-    FROM #commonfields c
-        JOIN #taxes t
-            ON t.Eor_Employee_Id = c.Eor_Employee_Id
-        LEFT JOIN CapsPay.Sys_Iso_Country iso
-            ON c.foreignCountryName = iso.Iso
-    UNION ALL
-    SELECT CONCAT(
-                     3,
-                     CONCAT(LEFT(@P_format, 5), IIF(LEN(@P_format) < 5, SPACE(5 - LEN(@P_format)), '')),
-                     RIGHT(REPLICATE('0', 13) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS BIGINT) AS VARCHAR(13)), 13),
-                     RIGHT(REPLICATE('0', 13) + CAST(CAST(t.incomeTax * 100 AS BIGINT) AS VARCHAR(13)), 13),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 13),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     CONCAT(LEFT(t.pan, 15), IIF(LEN(t.pan) < 15, SPACE(15 - LEN(t.pan)), '')),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12)
-                 )
-    FROM #taxes_total t;
-END;
-ELSE IF (@P_format = 'T4A')
-BEGIN
-    SELECT CONCAT(
-                     1,
-                     SPACE(7),
-                     SPACE(3),
-                     SPACE(1),
-                     REPLICATE(0, 5),
-                     SPACE(4),
-                     SPACE(9),
-                     SPACE(7),
-                     SPACE(10),
-                     SPACE(8),
-                     CONCAT(
-                               LEFT(c.recipientLastName, 40),
-                               IIF(LEN(c.recipientLastName) < 40, SPACE(40 - LEN(c.recipientLastName)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.recipientFirstName, 40),
-                               IIF(LEN(c.recipientFirstName) < 40, SPACE(40 - LEN(c.recipientFirstName)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.recipientInitial, 1),
-                               IIF(LEN(c.recipientInitial) < 1, SPACE(1 - LEN(c.recipientInitial)), '')
-                           ),
-                     SPACE(39),
-                     CONCAT(LEFT(c.addrLine1, 40), IIF(LEN(c.addrLine1) < 40, SPACE(40 - LEN(c.addrLine1)), '')),
-                     IIF(c.addrLine2 = '',
-                         SPACE(40),
-                         CONCAT(LEFT(c.addrLine2, 40), IIF(LEN(c.addrLine2) < 40, SPACE(40 - LEN(c.addrLine2)), ''))),
-                     CONCAT(LEFT(c.city, 40), IIF(LEN(c.city) < 40, SPACE(40 - LEN(c.city)), '')),
-                     c.countryIndicator,
-                     CONCAT(
-                               LEFT(c.stateOrProvince, 2),
-                               IIF(LEN(c.stateOrProvince) < 2, SPACE(2 - LEN(c.stateOrProvince)), '')
-                           ),
-                     CONCAT(LEFT(c.zip, 10), IIF(LEN(c.zip) < 10, SPACE(10 - LEN(c.zip)), '')),
-                     CONCAT(
-                               LEFT(c.foreignProvince, 23),
-                               IIF(LEN(c.foreignProvince) < 23, SPACE(23 - LEN(c.foreignProvince)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.foreignPostalCode, 15),
-                               IIF(LEN(c.foreignPostalCode) < 15, SPACE(15 - LEN(c.foreignPostalCode)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.foreignCountryName, 40),
-                               IIF(LEN(c.foreignCountryName) < 40, SPACE(40 - LEN(c.foreignCountryName)), '')
-                           ),
-                     CONCAT(LEFT(c.payerName, 40), IIF(LEN(c.payerName) < 40, SPACE(40 - LEN(c.payerName)), '')),
-                     CONCAT(
-                               LEFT(c.payerAddrLine1, 40),
-                               IIF(LEN(c.payerAddrLine1) < 40, SPACE(40 - LEN(c.payerAddrLine1)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.payerAddrLine2, 40),
-                               IIF(LEN(c.payerAddrLine2) < 40, SPACE(40 - LEN(c.payerAddrLine2)), '')
-                           ),
-                     CONCAT(LEFT(c.payerCity, 40), IIF(LEN(c.payerCity) < 40, SPACE(40 - LEN(c.payerCity)), '')),
-                     1,
-                     CONCAT(LEFT(c.payerState, 2), IIF(LEN(c.payerState) < 2, SPACE(2 - LEN(c.payerState)), '')),
-                     CONCAT(LEFT(c.payerZip, 10), IIF(LEN(c.payerZip) < 10, SPACE(10 - LEN(c.payerZip)), '')),
-                     SPACE(23),
-                     SPACE(15),
-                     SPACE(40),
-                     c.employeeStatusCode,
-                     CONCAT(
-                               LEFT(c.employerContactName, 22),
-                               IIF(LEN(c.employerContactName) < 22, SPACE(22 - LEN(c.employerContactName)), '')
-                           ),
-                     c.contactAreaCode,
-                     CONCAT(
-                               LEFT(c.contactTelephoneNumber, 8),
-                               IIF(LEN(c.contactTelephoneNumber) < 8, SPACE(8 - LEN(c.contactTelephoneNumber)), '')
-                           ),
-                     REPLICATE(0, 4),
-                     SPACE(1),
-                     SPACE(1),
-                     SPACE(10),
-                     SPACE(1),
-                     'B',
-                     SPACE(1),
-                     SPACE(1),
-                     SPACE(109),
-                     CONCAT(LEFT(@P_format, 5), IIF(LEN(@P_format) < 5, SPACE(5 - LEN(@P_format)), '')),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 11),
-                     RIGHT(REPLICATE('0', 11) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(11)), 11),
-                     REPLICATE(0, 11),
-                     RIGHT(REPLICATE('0', 11) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(11)), 11),
-                     REPLICATE(0, 9),
-                     IIF(c.payerName = 'CAPS', '808872808RP0001', '808871404RP0001'),
-                     CONCAT(LEFT(t.pan, 15), IIF(LEN(t.pan) < 15, SPACE(15 - LEN(t.pan)), '')),
-                     CONCAT(LEFT(c.payerName, 40), IIF(LEN(c.payerName) < 40, SPACE(40 - LEN(c.payerName)), '')),
-                     REPLICATE(0, 3),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 3),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 3),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 3),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 3),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 3),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 3),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 3),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 3),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 3),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 3),
-                     REPLICATE(0, 11),
-                     REPLICATE(0, 3),
-                     REPLICATE(0, 11),
-                     SPACE(6),
-                     SPACE(5),
-                     SPACE(8),
-                     SPACE(29),
-                     SPACE(29),
-                     SPACE(29),
-                     SPACE(29),
-                     SPACE(120),
-                     SPACE(8),
-                     SPACE(64),
-                     SPACE(1),
-                     1
-                 )
-    FROM #commonfields c
-        JOIN #taxes t
-            ON t.Eor_Employee_Id = c.Eor_Employee_Id
-    UNION ALL
-    SELECT CONCAT(
-                     3,
-                     CONCAT(LEFT(@P_format, 5), IIF(LEN(@P_format) < 5, SPACE(5 - LEN(@P_format)), '')),
-                     REPLICATE(0, 15),
-                     REPLICATE(0, 15),
-                     REPLICATE(0, 15),
-                     RIGHT(REPLICATE('0', 15) + CAST(CAST(t.incomeTax * 100 AS BIGINT) AS VARCHAR(15)), 15),
-                     REPLICATE(0, 15),
-                     RIGHT(REPLICATE('0', 15) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS BIGINT) AS VARCHAR(15)), 15),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     CONCAT(LEFT(t.pan, 15), IIF(LEN(t.pan) < 15, SPACE(15 - LEN(t.pan)), '')),
-                     SPACE(661),
-                     SPACE(350)
-                 )
-    FROM #taxes_total t;
-END;
-ELSE IF (@P_format = 'RL-1')
-BEGIN
-    SELECT CONCAT(
-                     1,
-                     SPACE(7),
-                     SPACE(3),
-                     SPACE(1),
-                     REPLICATE(0, 5),
-                     SPACE(4),
-                     SPACE(9),
-                     SPACE(7),
-                     SPACE(10),
-                     SPACE(8),
-                     CONCAT(
-                               LEFT(c.recipientLastName, 40),
-                               IIF(LEN(c.recipientLastName) < 40, SPACE(40 - LEN(c.recipientLastName)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.recipientFirstName, 40),
-                               IIF(LEN(c.recipientFirstName) < 40, SPACE(40 - LEN(c.recipientFirstName)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.recipientInitial, 1),
-                               IIF(LEN(c.recipientInitial) < 1, SPACE(1 - LEN(c.recipientInitial)), '')
-                           ),
-                     SPACE(39),
-                     CONCAT(LEFT(c.addrLine1, 40), IIF(LEN(c.addrLine1) < 40, SPACE(40 - LEN(c.addrLine1)), '')),
-                     IIF(c.addrLine2 = '',
-                         SPACE(40),
-                         CONCAT(LEFT(c.addrLine2, 40), IIF(LEN(c.addrLine2) < 40, SPACE(40 - LEN(c.addrLine2)), ''))),
-                     CONCAT(LEFT(c.city, 40), IIF(LEN(c.city) < 40, SPACE(40 - LEN(c.city)), '')),
-                     c.countryIndicator,
-                     CONCAT(
-                               LEFT(c.stateOrProvince, 2),
-                               IIF(LEN(c.stateOrProvince) < 2, SPACE(2 - LEN(c.stateOrProvince)), '')
-                           ),
-                     CONCAT(LEFT(c.zip, 10), IIF(LEN(c.zip) < 10, SPACE(10 - LEN(c.zip)), '')),
-                     CONCAT(
-                               LEFT(c.foreignProvince, 23),
-                               IIF(LEN(c.foreignProvince) < 23, SPACE(23 - LEN(c.foreignProvince)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.foreignPostalCode, 15),
-                               IIF(LEN(c.foreignPostalCode) < 15, SPACE(15 - LEN(c.foreignPostalCode)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.foreignCountryName, 40),
-                               IIF(LEN(c.foreignCountryName) < 40, SPACE(40 - LEN(c.foreignCountryName)), '')
-                           ),
-                     CONCAT(LEFT(c.payerName, 40), IIF(LEN(c.payerName) < 40, SPACE(40 - LEN(c.payerName)), '')),
-                     CONCAT(
-                               LEFT(c.payerAddrLine1, 40),
-                               IIF(LEN(c.payerAddrLine1) < 40, SPACE(40 - LEN(c.payerAddrLine1)), '')
-                           ),
-                     CONCAT(
-                               LEFT(c.payerAddrLine2, 40),
-                               IIF(LEN(c.payerAddrLine2) < 40, SPACE(40 - LEN(c.payerAddrLine2)), '')
-                           ),
-                     CONCAT(LEFT(c.payerCity, 40), IIF(LEN(c.payerCity) < 40, SPACE(40 - LEN(c.payerCity)), '')),
-                     1,
-                     CONCAT(LEFT(c.payerState, 2), IIF(LEN(c.payerState) < 2, SPACE(2 - LEN(c.payerState)), '')),
-                     CONCAT(LEFT(c.payerZip, 10), IIF(LEN(c.payerZip) < 10, SPACE(10 - LEN(c.payerZip)), '')),
-                     SPACE(23),
-                     SPACE(15),
-                     SPACE(40),
-                     c.employeeStatusCode,
-                     CONCAT(
-                               LEFT(c.employerContactName, 22),
-                               IIF(LEN(c.employerContactName) < 22, SPACE(22 - LEN(c.employerContactName)), '')
-                           ),
-                     c.contactAreaCode,
-                     CONCAT(
-                               LEFT(c.contactTelephoneNumber, 8),
-                               IIF(LEN(c.contactTelephoneNumber) < 8, SPACE(8 - LEN(c.contactTelephoneNumber)), '')
-                           ),
-                     REPLICATE(0, 4),
-                     SPACE(1),
-                     SPACE(1),
-                     SPACE(10),
-                     SPACE(1),
-                     SPACE(1),
-                     SPACE(1),
-                     SPACE(1),
-                     SPACE(109),
-                     CONCAT(LEFT(@P_format, 5), IIF(LEN(@P_format) < 5, SPACE(5 - LEN(@P_format)), '')),
-                     RIGHT(REPLICATE('0', 10) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(10)), 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     RIGHT(REPLICATE('0', 10) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(10)), 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 9),
-                     SPACE(9),
-                     SPACE(9),
-                     CONCAT(LEFT(t.pan, 16), IIF(LEN(t.pan) < 16, SPACE(16 - LEN(t.pan)), '')),
-                     SPACE(40),
-                     SPACE(40),
-                     SPACE(40),
-                     SPACE(2),
-                     REPLICATE(0, 9),
-                     SPACE(8),
-                     SPACE(9),
-                     SPACE(5),
-                     SPACE(8),
-                     SPACE(29),
-                     SPACE(29),
-                     SPACE(29),
-                     SPACE(29),
-                     SPACE(120),
-                     SPACE(8),
-                     SPACE(64),
-                     SPACE(1),
-                     REPLICATE(0, 10),
-                     REPLICATE(0, 10),
-                     SPACE(5),
-                     REPLICATE(0, 11),
-                     SPACE(5),
-                     REPLICATE(0, 11),
-                     SPACE(5),
-                     REPLICATE(0, 11),
-                     SPACE(5),
-                     REPLICATE(0, 11),
-                     SPACE(272)
-                 )
-    FROM #commonfields c
-        JOIN #taxes t
-            ON t.Eor_Employee_Id = c.Eor_Employee_Id
-    UNION ALL
-    SELECT CONCAT(
-                     3,
-                     CONCAT(LEFT(@P_format, 5), IIF(LEN(@P_format) < 5, SPACE(5 - LEN(@P_format)), '')),
-                     RIGHT(REPLICATE('0', 12) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS BIGINT) AS VARCHAR(12)), 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     RIGHT(REPLICATE('0', 12) + CAST(CAST(t.incomeTax * 100 AS BIGINT) AS VARCHAR(12)), 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 16),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     REPLICATE(0, 12),
-                     SPACE(842)
-                 )
-    FROM #taxes_total t;
-
-END;
-
+                     CONCAT(LEFT(c.addrLine2, 40), IIF(LEN(c.addrLine2) < 40, SPACE(40 - LEN(c.addrLine2)), ''))),
+                 CONCAT(LEFT(c.city, 40), IIF(LEN(c.city) < 40, SPACE(40 - LEN(c.city)), '')),
+                 c.countryIndicator,
+                 CONCAT(
+                           LEFT(c.stateOrProvince, 2),
+                           IIF(LEN(c.stateOrProvince) < 2, SPACE(2 - LEN(c.stateOrProvince)), '')
+                       ),
+                 CONCAT(LEFT(c.zip, 10), IIF(LEN(c.zip) < 10, SPACE(10 - LEN(c.zip)), '')),
+                 CONCAT(
+                           LEFT(c.foreignProvince, 23),
+                           IIF(LEN(c.foreignProvince) < 23, SPACE(23 - LEN(c.foreignProvince)), '')
+                       ),
+                 CONCAT(
+                           LEFT(c.foreignPostalCode, 15),
+                           IIF(LEN(c.foreignPostalCode) < 15, SPACE(15 - LEN(c.foreignPostalCode)), '')
+                       ),
+                 CONCAT(
+                           LEFT(c.foreignCountryName, 40),
+                           IIF(LEN(c.foreignCountryName) < 40, SPACE(40 - LEN(c.foreignCountryName)), '')
+                       ),
+                 CONCAT(LEFT(c.payerName, 40), IIF(LEN(c.payerName) < 40, SPACE(40 - LEN(c.payerName)), '')),
+                 CONCAT(
+                           LEFT(c.payerAddrLine1, 40),
+                           IIF(LEN(c.payerAddrLine1) < 40, SPACE(40 - LEN(c.payerAddrLine1)), '')
+                       ),
+                 CONCAT(
+                           LEFT(c.payerAddrLine2, 40),
+                           IIF(LEN(c.payerAddrLine2) < 40, SPACE(40 - LEN(c.payerAddrLine2)), '')
+                       ),
+                 CONCAT(LEFT(c.payerCity, 40), IIF(LEN(c.payerCity) < 40, SPACE(40 - LEN(c.payerCity)), '')),
+                 1,
+                 CONCAT(LEFT(c.payerState, 2), IIF(LEN(c.payerState) < 2, SPACE(2 - LEN(c.payerState)), '')),
+                 CONCAT(LEFT(c.payerZip, 10), IIF(LEN(c.payerZip) < 10, SPACE(10 - LEN(c.payerZip)), '')),
+                 SPACE(23),
+                 SPACE(15),
+                 SPACE(40),
+                 c.employeeStatusCode,
+                 CONCAT(
+                           LEFT(c.employerContactName, 22),
+                           IIF(LEN(c.employerContactName) < 22, SPACE(22 - LEN(c.employerContactName)), '')
+                       ),
+                 c.contactAreaCode,
+                 CONCAT(
+                           LEFT(c.contactTelephoneNumber, 8),
+                           IIF(LEN(c.contactTelephoneNumber) < 8, SPACE(8 - LEN(c.contactTelephoneNumber)), '')
+                       ),
+                 REPLICATE(0, 4),
+                 SPACE(1),
+                 SPACE(1),
+                 SPACE(10),
+                 SPACE(1),
+                 'B',
+                 SPACE(1),
+                 SPACE(1),
+                 SPACE(109),
+                 CONCAT(LEFT('T4A', 5), IIF(LEN('T4A') < 5, SPACE(5 - LEN('T4A')), '')),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 11),
+                 RIGHT(REPLICATE('0', 11) + CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(11)), 11),
+                 REPLICATE(0, 11),
+                 RIGHT(REPLICATE('0', 11) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(11)), 11),
+                 REPLICATE(0, 9),
+                 IIF(c.payerName = 'CAPS', '808872808RP0001', '808871404RP0001'),
+                 CONCAT(LEFT(t.pan, 15), IIF(LEN(t.pan) < 15, SPACE(15 - LEN(t.pan)), '')),
+                 CONCAT(LEFT(c.payerName, 40), IIF(LEN(c.payerName) < 40, SPACE(40 - LEN(c.payerName)), '')),
+                 REPLICATE(0, 3),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 3),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 3),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 3),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 3),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 3),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 3),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 3),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 3),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 3),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 3),
+                 REPLICATE(0, 11),
+                 REPLICATE(0, 3),
+                 REPLICATE(0, 11),
+                 SPACE(6),
+                 SPACE(5),
+                 SPACE(8),
+                 SPACE(29),
+                 SPACE(29),
+                 SPACE(29),
+                 SPACE(29),
+                 SPACE(120),
+                 SPACE(8),
+                 SPACE(64),
+                 SPACE(1),
+                 1
+             )
+FROM #commonfields c
+    JOIN #taxes t
+        ON t.Eor_Employee_Id = c.Eor_Employee_Id
+UNION ALL
+SELECT CONCAT(
+                 3,
+                 CONCAT(LEFT('T4A', 5), IIF(LEN('T4A') < 5, SPACE(5 - LEN('T4A')), '')),
+                 REPLICATE(0, 15),
+                 REPLICATE(0, 15),
+                 REPLICATE(0, 15),
+                 RIGHT(REPLICATE('0', 15) + CAST(CAST(t.incomeTax * 100 AS BIGINT) AS VARCHAR(15)), 15),
+                 REPLICATE(0, 15),
+                 RIGHT(REPLICATE('0', 15) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS BIGINT) AS VARCHAR(15)), 15),
+                 REPLICATE(0, 12),
+                 REPLICATE(0, 12),
+                 REPLICATE(0, 12),
+                 REPLICATE(0, 12),
+                 REPLICATE(0, 12),
+                 REPLICATE(0, 12),
+                 REPLICATE(0, 12),
+                 REPLICATE(0, 12),
+                 REPLICATE(0, 12),
+                 REPLICATE(0, 12),
+                 REPLICATE(0, 12),
+                 REPLICATE(0, 12),
+                 CONCAT(LEFT(t.pan, 15), IIF(LEN(t.pan) < 15, SPACE(15 - LEN(t.pan)), '')),
+                 SPACE(661),
+                 SPACE(350)
+             )
+FROM #taxes_total t;
