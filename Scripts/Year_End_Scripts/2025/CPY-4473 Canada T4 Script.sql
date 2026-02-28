@@ -2,7 +2,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_Eor_Id INT = 3,
+        @P_Eor_Id INT = 1,
         @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1.3978,
         @P_Raw_Data BIT = 1;
 
@@ -46,6 +46,7 @@ FROM
           AND (emp.Employee_Type_Id != 2)
           AND ig.Is_Sent_To_Accounting = 1
           AND (projloc.Country = 'CA')
+          --AND ps.Eor_Employee_Id=1163592
           AND NOT EXISTS
     (
         SELECT 1
@@ -81,6 +82,7 @@ FROM
           AND (emp.Employee_Type_Id != 2)
           AND ig.Is_Sent_To_Accounting = 1
           AND (projloc.Country = 'CA')
+          --AND ps.Eor_Employee_Id=1163592
           AND NOT EXISTS
     (
         SELECT 1
@@ -379,7 +381,7 @@ FROM
 (
     SELECT Eor_Employee_Id,
            t.Tax_Type_Id,
-           0 AS Amount_Calculated_On,
+           t.Amount_Calculated_On AS Amount_Calculated_On,
            CASE
                WHEN t.Tax_Type_Id = 13330 THEN
                    0.00
@@ -392,7 +394,7 @@ FROM
            pt.Tax_Type_Id,
            CASE
                WHEN gt.prorated_fit IS NULL THEN
-                   gt.Timecard_Gross
+                   gt.G_Gross
                ELSE
                    0
            END,
