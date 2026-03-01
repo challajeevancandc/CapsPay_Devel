@@ -163,8 +163,8 @@ CREATE TABLE #gross_details_RL_1
     G_Gross DECIMAL(20, 6)
 );
 
-DROP TABLE IF EXISTS #gross_tch_RL_1;
-CREATE TABLE #gross_tch_RL_1
+DROP TABLE IF EXISTS #gross_ps_RL_1;
+CREATE TABLE #gross_ps_RL_1
 (
     Pay_Sheet_Id BIGINT,
     Eor_Employee_Id INT,
@@ -246,7 +246,7 @@ WHERE projloc.Country = 'CA'
       AND projloc.State = 'QC';
 
 
-INSERT INTO #gross_tch_RL_1
+INSERT INTO #gross_ps_RL_1
 (
     Pay_Sheet_Id,
     Eor_Employee_Id,
@@ -292,7 +292,7 @@ FROM
     SELECT gt.Eor_Employee_Id,
            gt.G_Gross,
            0 AS prorated_fit
-    FROM #gross_tch_RL_1 gt
+    FROM #gross_ps_RL_1 gt
                WHERE gt.Work_State = 'QC'
 ) AS a
 GROUP BY a.Eor_Employee_Id
@@ -319,7 +319,7 @@ SELECT DISTINCT
        emp.Eor_Employee_Master_Id,
        t.Eor_Employee_Id
 INTO #tmp_RL_1
-FROM #gross_tch_RL_1 t
+FROM #gross_ps_RL_1 t
     JOIN CapsPay.Eo_Eor_Employee emp
         ON emp.Eor_Employee_Id = t.Eor_Employee_Id
         AND emp.Is_Deleted=0
@@ -708,7 +708,7 @@ FROM #taxes_RL_1_total t;
 DROP TABLE IF EXISTS #address_RL_1
 DROP TABLE IF EXISTS #commonfields_RL_1
 DROP TABLE IF EXISTS #gross_details_RL_1
-DROP TABLE IF EXISTS #gross_tch_RL_1
+DROP TABLE IF EXISTS #gross_ps_RL_1
 DROP TABLE IF EXISTS #latestPermanentAddressId_RL_1
 DROP TABLE IF EXISTS #taxes_province_RL_1
 DROP TABLE IF EXISTS #taxes_by_type_RL_1
