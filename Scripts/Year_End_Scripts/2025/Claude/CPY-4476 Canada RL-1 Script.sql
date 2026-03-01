@@ -10,13 +10,13 @@ IF (@P_Year IS NULL)
     RETURN;
 
 
-DROP TABLE IF EXISTS #timecards;
-CREATE TABLE #timecards
+DROP TABLE IF EXISTS #timecards_RL_1;
+CREATE TABLE #timecards_RL_1
 (
     Timecard_Header_Id BIGINT
 );
 
-INSERT INTO #timecards
+INSERT INTO #timecards_RL_1
 (
     Timecard_Header_Id
 )
@@ -99,13 +99,13 @@ FROM
     )
 ) AS a;
 
-DROP TABLE IF EXISTS #tax_timecards;
+DROP TABLE IF EXISTS #tax_timecards_RL_1;
 SELECT emp.Eor_Employee_Id,
        tax.Timecard_Header_Id,
        tax.Amount_Calculated_On * @Us_To_CA_exchange_rate AS Amount_Calculated_On,
        tax.Amount * @Us_To_CA_exchange_rate AS Amount
-INTO #tax_timecards
-FROM #timecards t
+INTO #tax_timecards_RL_1
+FROM #timecards_RL_1 t
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Timecard_Header_Id = t.Timecard_Header_Id
            AND tch.Is_Deleted = 0
@@ -131,12 +131,12 @@ WHERE ps.Pay_Year = @P_Year
       AND (pt.Tax_Type_Id = 13330);
 
 
-DROP TABLE IF EXISTS #tch;
+DROP TABLE IF EXISTS #tch_RL_1;
 SELECT DISTINCT
        t.Timecard_Header_Id,
        ps.Eor_Employee_Id
-INTO #tch
-FROM #timecards t
+INTO #tch_RL_1
+FROM #timecards_RL_1 t
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Timecard_Header_Id = t.Timecard_Header_Id
            AND tch.Is_Deleted = 0
@@ -144,8 +144,8 @@ FROM #timecards t
         ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
            AND ps.Is_Deleted = 0;
 
-DROP TABLE IF EXISTS #gross_details;
-CREATE TABLE #gross_details
+DROP TABLE IF EXISTS #gross_details_RL_1;
+CREATE TABLE #gross_details_RL_1
 (
     Timecard_Header_Id BIGINT,
     Eor_Employee_Id INT,
@@ -153,8 +153,8 @@ CREATE TABLE #gross_details
     G_Gross DECIMAL(20, 6)
 );
 
-DROP TABLE IF EXISTS #gross_tch;
-CREATE TABLE #gross_tch
+DROP TABLE IF EXISTS #gross_tch_RL_1;
+CREATE TABLE #gross_tch_RL_1
 (
     Timecard_Header_Id BIGINT,
     Eor_Employee_Id INT,
@@ -162,7 +162,7 @@ CREATE TABLE #gross_tch
     G_Gross DECIMAL(20, 6)
 );
 
-INSERT INTO #gross_details
+INSERT INTO #gross_details_RL_1
 (
     Timecard_Header_Id,
     Eor_Employee_Id,
@@ -173,7 +173,7 @@ SELECT t.Timecard_Header_Id,
        t.Eor_Employee_Id,
        tcg.Work_State,
        tcg.G_Gross
-FROM #tch t
+FROM #tch_RL_1 t
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = t.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
@@ -185,7 +185,7 @@ WHERE projloc.Country = 'CA'
       AND tcg.Work_State = projloc.State
       AND projloc.State = 'QC';
 
-INSERT INTO #gross_details
+INSERT INTO #gross_details_RL_1
 (
     Timecard_Header_Id,
     Eor_Employee_Id,
@@ -196,7 +196,7 @@ SELECT t.Timecard_Header_Id,
        t.Eor_Employee_Id,
        tcg.Work_State,
        tcg.Expense_Amount
-FROM #tch t
+FROM #tch_RL_1 t
     JOIN CapsPay.Tc_Expense tcg
         ON tcg.Timecard_Header_Id = t.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
@@ -208,7 +208,7 @@ WHERE projloc.Country = 'CA'
       AND tcg.Work_State = projloc.State
       AND projloc.State = 'QC';
 
-INSERT INTO #gross_details
+INSERT INTO #gross_details_RL_1
 (
     Timecard_Header_Id,
     Eor_Employee_Id,
@@ -219,7 +219,7 @@ SELECT t.Timecard_Header_Id,
        t.Eor_Employee_Id,
        tcg.Work_State,
        tcg.Other_Pay_Total_Gross
-FROM #tch t
+FROM #tch_RL_1 t
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Timecard_Header_Id = t.Timecard_Header_Id
            AND tch.Is_Deleted = 0
@@ -235,7 +235,7 @@ WHERE projloc.Country = 'CA'
       AND projloc.State = 'QC';
 
 
-INSERT INTO #gross_tch
+INSERT INTO #gross_tch_RL_1
 (
     Timecard_Header_Id,
     Eor_Employee_Id,
@@ -246,23 +246,23 @@ SELECT Timecard_Header_Id,
        Eor_Employee_Id,
        Work_State,
        SUM(G_Gross) * @Us_To_CA_exchange_rate AS G_Gross
-FROM #gross_details
+FROM #gross_details_RL_1
 GROUP BY Timecard_Header_Id,
          Eor_Employee_Id,
          Work_State;
 
 
 
-DROP TABLE IF EXISTS #taxes_by_type;
+DROP TABLE IF EXISTS #taxes_by_type_RL_1;
 
-CREATE TABLE #taxes_by_type
+CREATE TABLE #taxes_by_type_RL_1
 (
     Eor_Employee_Id INT,
     Amount_Calculated_On DECIMAL(20, 2),
     Amount DECIMAL(20, 2)
 );
 
-INSERT INTO #taxes_by_type
+INSERT INTO #taxes_by_type_RL_1
 (
     Eor_Employee_Id,
     Amount_Calculated_On,
@@ -276,17 +276,17 @@ FROM
     SELECT Eor_Employee_Id,
            0 AS Amount_Calculated_On,
            t.Amount
-    FROM #tax_timecards t
+    FROM #tax_timecards_RL_1 t
     UNION ALL
     SELECT gt.Eor_Employee_Id,
            gt.G_Gross,
            0 AS prorated_fit
-    FROM #gross_tch gt
+    FROM #gross_tch_RL_1 gt
                WHERE gt.Work_State = 'QC'
 ) AS a
 GROUP BY a.Eor_Employee_Id
 
-DROP TABLE IF EXISTS #taxes_province;
+DROP TABLE IF EXISTS #taxes_province_RL_1;
 
 SELECT t.Eor_Employee_Id,
        CASE
@@ -298,22 +298,22 @@ SELECT t.Eor_Employee_Id,
        'QC' AS State,
        SUM(t.Amount_Calculated_On) AS grossTaxableForCAFIT,
        SUM(t.Amount) AS incomeTax
-INTO #taxes_province
-FROM #taxes_by_type t
+INTO #taxes_province_RL_1
+FROM #taxes_by_type_RL_1 t
 GROUP BY t.Eor_Employee_Id
 
-DROP TABLE IF EXISTS #tmp;
+DROP TABLE IF EXISTS #tmp_RL_1;
 SELECT DISTINCT
        emp.Eor_Id,
        emp.Eor_Employee_Master_Id,
        t.Eor_Employee_Id
-INTO #tmp
-FROM #gross_tch t
+INTO #tmp_RL_1
+FROM #gross_tch_RL_1 t
     JOIN CapsPay.Eo_Eor_Employee emp
         ON emp.Eor_Employee_Id = t.Eor_Employee_Id;
 
-DROP TABLE IF EXISTS #taxes;
-CREATE TABLE [#taxes]
+DROP TABLE IF EXISTS #taxes_RL_1;
+CREATE TABLE [#taxes_RL_1]
 (
     [Eor_Employee_Id] INT NOT NULL,
     [pan] VARCHAR(200),
@@ -322,7 +322,7 @@ CREATE TABLE [#taxes]
     [incomeTax] DECIMAL(36, 2)
 );
 
-INSERT INTO #taxes
+INSERT INTO #taxes_RL_1
 (
     Eor_Employee_Id,
     pan,
@@ -335,20 +335,20 @@ SELECT Eor_Employee_Id,
        State,
        SUM(grossTaxableForCAFIT) AS grossTaxableForCAFIT,
        SUM(incomeTax) AS incomeTax
-FROM #taxes_province t
+FROM #taxes_province_RL_1 t
 WHERE (t.State = 'QC')
 GROUP BY Eor_Employee_Id,
          pan,
          State;
 
-DROP TABLE IF EXISTS #taxes_total;
-CREATE TABLE [#taxes_total]
+DROP TABLE IF EXISTS #taxes_RL_1_total;
+CREATE TABLE [#taxes_RL_1_total]
 (
     [pan] VARCHAR(200),
     [grossTaxableForCAFIT] DECIMAL(36, 2),
     [incomeTax] DECIMAL(36, 2)
 );
-INSERT INTO #taxes_total
+INSERT INTO #taxes_RL_1_total
 (
     pan,
     grossTaxableForCAFIT,
@@ -357,24 +357,24 @@ INSERT INTO #taxes_total
 SELECT t.pan,
        SUM(grossTaxableForCAFIT) AS grossTaxableForCAFIT,
        SUM(incomeTax) AS incomeTax
-FROM #taxes t
+FROM #taxes_RL_1 t
 GROUP BY t.pan;
 
 
-DROP TABLE IF EXISTS #latestPermanentAddressId;
+DROP TABLE IF EXISTS #latestPermanentAddressId_RL_1;
 SELECT addr.Eor_Employee_Id,
        addr.Eor_Employee_Address_Id,
        ROW_NUMBER() OVER (ORDER BY addr.Eor_Employee_Address_Id DESC) AS rownum
-INTO #latestPermanentAddressId
+INTO #latestPermanentAddressId_RL_1
 FROM
-(SELECT DISTINCT Eor_Employee_Id FROM #tmp) AS t
+(SELECT DISTINCT Eor_Employee_Id FROM #tmp_RL_1) AS t
     JOIN CapsPay.Eo_Eor_Employee_Address addr
         ON addr.Eor_Employee_Id = t.Eor_Employee_Id
 WHERE addr.Is_Deleted = 0
       AND addr.Is_Latest = 1
       AND addr.Addr_Type = 'P';
 
-DROP TABLE IF EXISTS #address;
+DROP TABLE IF EXISTS #address_RL_1;
 SELECT DISTINCT
        addr.Eor_Employee_Id,
        addr.Addr_Line_1,
@@ -383,13 +383,13 @@ SELECT DISTINCT
        addr.State,
        addr.Country,
        addr.Zip
-INTO #address
+INTO #address_RL_1
 FROM CapsPay.Eo_Eor_Employee_Address addr
-    JOIN #latestPermanentAddressId lpa
+    JOIN #latestPermanentAddressId_RL_1 lpa
         ON lpa.Eor_Employee_Address_Id = addr.Eor_Employee_Address_Id
            AND addr.Is_Deleted = 0;
 
-DROP TABLE IF EXISTS #commonfields;
+DROP TABLE IF EXISTS #commonfields_RL_1;
 
 SELECT DISTINCT
        empm.SSN,
@@ -443,9 +443,9 @@ SELECT DISTINCT
        '818' AS contactAreaCode,
        '8486022' AS contactTelephoneNumber,
        t.Eor_Employee_Id
-INTO #commonfields
-FROM #tmp t
-    LEFT JOIN #address addr
+INTO #commonfields_RL_1
+FROM #tmp_RL_1 t
+    LEFT JOIN #address_RL_1 addr
         ON addr.Eor_Employee_Id = t.Eor_Employee_Id
     LEFT JOIN CapsPay.Eo_Eor_Employee emp
         ON emp.Eor_Employee_Id = t.Eor_Employee_Id
@@ -494,8 +494,8 @@ BEGIN
            t.State AS province,
            t.grossTaxableForCAFIT AS Wages,
            t.incomeTax incomeTax
-    FROM #commonfields c
-        JOIN #taxes t
+    FROM #commonfields_RL_1 c
+        JOIN #taxes_RL_1 t
             ON t.Eor_Employee_Id = c.Eor_Employee_Id
         LEFT JOIN CapsPay.Sys_Iso_Country iso
             ON c.foreignCountryName = iso.Iso;
@@ -651,8 +651,8 @@ SELECT CONCAT(
                  REPLICATE(0, 11),
                  SPACE(272)
              )
-FROM #commonfields c
-    JOIN #taxes t
+FROM #commonfields_RL_1 c
+    JOIN #taxes_RL_1 t
         ON t.Eor_Employee_Id = c.Eor_Employee_Id
 UNION ALL
 SELECT CONCAT(
@@ -689,4 +689,18 @@ SELECT CONCAT(
                  REPLICATE(0, 12),
                  SPACE(842)
              )
-FROM #taxes_total t;
+FROM #taxes_RL_1_total t;
+
+DROP TABLE IF EXISTS #address_RL_1
+DROP TABLE IF EXISTS #commonfields_RL_1
+DROP TABLE IF EXISTS #gross_details_RL_1
+DROP TABLE IF EXISTS #gross_tch_RL_1
+DROP TABLE IF EXISTS #latestPermanentAddressId_RL_1
+DROP TABLE IF EXISTS #taxes_province_RL_1
+DROP TABLE IF EXISTS #taxes_by_type_RL_1
+DROP TABLE IF EXISTS #taxes_RL_1
+DROP TABLE IF EXISTS #taxes_RL_1_total
+DROP TABLE IF EXISTS #tax_timecards_RL_1
+DROP TABLE IF EXISTS #tch_RL_1
+DROP TABLE IF EXISTS #timecards_RL_1
+DROP TABLE IF EXISTS #tmp_RL_1
