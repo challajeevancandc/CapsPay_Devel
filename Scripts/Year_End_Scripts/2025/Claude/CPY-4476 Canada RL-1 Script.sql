@@ -42,6 +42,8 @@ FROM
         JOIN CapsPay.Cl_Project_Location projloc
             ON projloc.Project_Location_Id = tcg.Project_Location_Id
                AND projloc.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+        AND empm.Is_Deleted=0
     WHERE ps.Pay_Year = @P_Year
     AND ps.Is_Deleted=0
           AND ig.Eor_Id = @P_Eor_Id
@@ -49,6 +51,7 @@ FROM
           AND (emp.Employee_Type_Id != 2)
           AND ig.Is_Sent_To_Accounting = 1
           AND (projloc.Country = 'CA')
+          AND empm.Last_Name!='Test'
           AND NOT EXISTS
     (
         SELECT 1
@@ -79,6 +82,8 @@ FROM
         JOIN CapsPay.Cl_Project_Location projloc
             ON projloc.Project_Location_Id = tcg.Project_Location_Id
                AND projloc.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+        AND empm.Is_Deleted=0
     WHERE ps.Pay_Year = @P_Year
     AND ps.Is_Deleted=0
           AND ig.Eor_Id = @P_Eor_Id
@@ -86,6 +91,7 @@ FROM
           AND (emp.Employee_Type_Id != 2)
           AND ig.Is_Sent_To_Accounting = 1
           AND (projloc.Country = 'CA')
+          AND empm.Last_Name!='Test'
           AND NOT EXISTS
     (
         SELECT 1
@@ -124,11 +130,14 @@ FROM #timecards_RL_1 t
     JOIN CapsPay.Eo_Eor_Employee emp
         ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
            AND emp.Is_Deleted = 0
+    JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+    AND empm.Is_Deleted=0
 WHERE ps.Pay_Year = @P_Year
       AND ig.Eor_Id = @P_Eor_Id
       AND (emp.Employee_Type_Id != 2)
       AND ig.Is_Sent_To_Accounting = 1
-      AND (pt.Tax_Type_Id = 13330);
+      AND (pt.Tax_Type_Id = 13330)
+      AND empm.Last_Name!='Test'
 
 
 DROP TABLE IF EXISTS #tch_RL_1;
