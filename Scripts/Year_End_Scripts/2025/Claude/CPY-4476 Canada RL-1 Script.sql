@@ -253,16 +253,16 @@ GROUP BY Timecard_Header_Id,
 
 
 
-DROP TABLE IF EXISTS #taxes_RL_1_by_type_RL_1;
+DROP TABLE IF EXISTS #taxes_by_type_RL_1;
 
-CREATE TABLE #taxes_RL_1_by_type_RL_1
+CREATE TABLE #taxes_by_type_RL_1
 (
     Eor_Employee_Id INT,
     Amount_Calculated_On DECIMAL(20, 2),
     Amount DECIMAL(20, 2)
 );
 
-INSERT INTO #taxes_RL_1_by_type_RL_1
+INSERT INTO #taxes_by_type_RL_1
 (
     Eor_Employee_Id,
     Amount_Calculated_On,
@@ -299,7 +299,7 @@ SELECT t.Eor_Employee_Id,
        SUM(t.Amount_Calculated_On) AS grossTaxableForCAFIT,
        SUM(t.Amount) AS incomeTax
 INTO #taxes_province_RL_1
-FROM #taxes_RL_1_by_type_RL_1 t
+FROM #taxes_by_type_RL_1 t
 GROUP BY t.Eor_Employee_Id
 
 DROP TABLE IF EXISTS #tmp_RL_1;
@@ -697,7 +697,7 @@ DROP TABLE IF EXISTS #gross_details_RL_1
 DROP TABLE IF EXISTS #gross_tch_RL_1
 DROP TABLE IF EXISTS #latestPermanentAddressId_RL_1
 DROP TABLE IF EXISTS #taxes_province_RL_1
-DROP TABLE IF EXISTS #taxes_RL_1_by_type_RL_1
+DROP TABLE IF EXISTS #taxes_by_type_RL_1
 DROP TABLE IF EXISTS #taxes_RL_1
 DROP TABLE IF EXISTS #taxes_RL_1_total
 DROP TABLE IF EXISTS #tax_timecards_RL_1
