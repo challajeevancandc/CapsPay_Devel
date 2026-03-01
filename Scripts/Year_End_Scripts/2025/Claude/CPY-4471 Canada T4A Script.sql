@@ -42,6 +42,7 @@ FROM
             ON projloc.Project_Location_Id = tcg.Project_Location_Id
                AND projloc.Is_Deleted = 0
     WHERE ps.Pay_Year = @P_Year
+    AND ps.Is_Deleted=0
           AND ig.Eor_Id = @P_Eor_Id
           AND (emp.Employee_Type_Id = 2)
           AND ig.Is_Sent_To_Accounting = 1
@@ -77,6 +78,7 @@ FROM
             ON projloc.Project_Location_Id = tcg.Project_Location_Id
                AND projloc.Is_Deleted = 0
     WHERE ps.Pay_Year = @P_Year
+    AND ps.Is_Deleted=0
           AND ig.Eor_Id = @P_Eor_Id
           AND (emp.Employee_Type_Id = 2)
           AND ig.Is_Sent_To_Accounting = 1
@@ -197,7 +199,7 @@ FROM #tch_t4a t
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
-WHERE projloc.Country = 'CA' AND tcg.Is_Deleted=0
+WHERE projloc.Country = 'CA'
       AND tcg.Is_Taxable = 1
       AND tcg.Work_State = projloc.State;
 
@@ -377,6 +379,7 @@ FROM
         JOIN CapsPay.Pr_Tax_Type pt
             ON gt.Work_State = pt.State
                AND pt.Country = 'CA'
+               AND pt.Is_Deleted=0
 ) AS a
 GROUP BY a.Eor_Loan_Out_Corp_Id,
          a.Tax_Type_Id;
@@ -404,7 +407,8 @@ SELECT DISTINCT
 INTO #tmp_t4a
 FROM #gross_tch_t4a t
     JOIN CapsPay.Eo_Eor_Employee emp
-        ON emp.Eor_Loan_Out_Corp_Id = t.Eor_Loan_Out_Corp_Id;
+        ON emp.Eor_Loan_Out_Corp_Id = t.Eor_Loan_Out_Corp_Id
+        WHERE emp.Is_Deleted=0
 
 --corrected sql
     DROP TABLE IF EXISTS #taxes_t4a_corp;
