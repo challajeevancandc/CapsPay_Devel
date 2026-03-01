@@ -2,3 +2,7 @@
 **/*.dat
 /.idea/
 /specs/canada-year-end.zip
+**/.env
+**/.venv/
+**/output/
+**/__pycache__/
