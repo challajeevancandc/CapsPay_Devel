@@ -690,3 +690,18 @@ SELECT CONCAT(
                  SPACE(350)
              )
 FROM #taxes_total_t4a t;
+
+
+drop table if exists #commonfields_t4a
+drop table if exists #fit_tch_t4a
+drop table if exists #gross_details_t4a
+drop table if exists #gross_tch_t4a
+drop table if exists #taxes_by_type_t4a
+drop table if exists #taxes_province_t4a
+drop table if exists #taxes_t4a_corp
+drop table if exists #taxes_total_t4a
+drop table if exists #tax_timecards_t4a
+drop table if exists #tch_t4a
+drop table if exists #timecards_t4a
+drop table if exists #timecard_gross_t4a
+drop table if exists #tmp_t4a
