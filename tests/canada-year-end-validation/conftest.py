@@ -8,7 +8,7 @@ import pyodbc
 
 from config import (
     DBConfig, ScriptParams, SCRIPTS_DIR, OUTPUT_DIR,
-    MAIN_SCRIPT, T4A_STANDALONE, RL1_STANDALONE,
+    T4_SCRIPT, T4A_SCRIPT, RL1_SCRIPT,
 )
 from dat_parser import ParsedRecord, parse_dat_output
 from sql_runner import run_script
@@ -38,8 +38,11 @@ def output_dir():
 # Script execution fixtures — each runs once per session, cached
 # ---------------------------------------------------------------------------
 
-def _execute_and_parse(conn, script_name: str, output_dir: Path) -> dict:
-    """Execute a SQL script, parse output, write .dat file.
+def _execute_and_parse(script_name: str, output_dir: Path) -> dict:
+    """Execute a SQL script in a fresh connection, parse output, write .dat file.
+
+    Uses a dedicated connection per script to avoid temp table conflicts
+    (scripts share temp table names like #tempTable).
 
     Returns dict with:
         - params: ScriptParams
@@ -53,7 +56,12 @@ def _execute_and_parse(conn, script_name: str, output_dir: Path) -> dict:
     if not sql_path.exists():
         pytest.skip(f"Script not found: {sql_path}")
 
-    result = run_script(conn, sql_path)
+    cfg = DBConfig.from_env()
+    conn = pyodbc.connect(cfg.connection_string)
+    try:
+        result = run_script(conn, sql_path)
+    finally:
+        conn.close()
 
     # Write .dat file
     dat_path = output_dir / result["filename"] if result["filename"] else None
@@ -78,21 +86,21 @@ def _execute_and_parse(conn, script_name: str, output_dir: Path) -> dict:
 
 
 @pytest.fixture(scope="session")
-def t4_output(db_conn, output_dir) -> dict:
-    """Execute main script (T4 mode) and parse output."""
-    return _execute_and_parse(db_conn, MAIN_SCRIPT, output_dir)
+def t4_output(output_dir) -> dict:
+    """Execute T4 standalone script and parse output."""
+    return _execute_and_parse(T4_SCRIPT, output_dir)
 
 
 @pytest.fixture(scope="session")
-def t4a_output(db_conn, output_dir) -> dict:
+def t4a_output(output_dir) -> dict:
     """Execute T4A standalone script and parse output."""
-    return _execute_and_parse(db_conn, T4A_STANDALONE, output_dir)
+    return _execute_and_parse(T4A_SCRIPT, output_dir)
 
 
 @pytest.fixture(scope="session")
-def rl1_output(db_conn, output_dir) -> dict:
+def rl1_output(output_dir) -> dict:
     """Execute RL-1 standalone script and parse output."""
-    return _execute_and_parse(db_conn, RL1_STANDALONE, output_dir)
+    return _execute_and_parse(RL1_SCRIPT, output_dir)
 
 
 # ---------------------------------------------------------------------------
@@ -132,6 +140,23 @@ def rl1_balancing(rl1_output) -> List[ParsedRecord]:
 # ---------------------------------------------------------------------------
 # Recalculation fixtures (Option 2)
 # ---------------------------------------------------------------------------
+
+@pytest.fixture(scope="session")
+def employee_name_map(db_conn, t4_output) -> Dict:
+    """Map Eor_Employee_Id → (last_name, first_name) for T4/T4A matching."""
+    from recalc_queries import get_employee_name_map
+    return get_employee_name_map(db_conn, t4_output["params"].p_eor_id)
+
+
+@pytest.fixture(scope="session")
+def rl1_employee_name_map(db_conn, rl1_output) -> Dict:
+    """Map Eor_Employee_Id → (last_name, first_name) for RL-1 matching.
+
+    RL-1 may use a different Eor_Id than T4/T4A (e.g., Eor_Id=3 vs 1).
+    """
+    from recalc_queries import get_employee_name_map
+    return get_employee_name_map(db_conn, rl1_output["params"].p_eor_id)
+
 
 @pytest.fixture(scope="session")
 def t4_recalc(db_conn, t4_output) -> Dict:

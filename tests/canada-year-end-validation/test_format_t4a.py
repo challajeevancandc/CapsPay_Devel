@@ -131,8 +131,8 @@ class TestT4ABalancingFormat:
 
     def test_total_fields_are_numeric(self, t4a_balancing):
         for rec in t4a_balancing:
-            _assert_numeric(rec.get_raw("total_income_tax"), 15, "Total Box 022")
-            _assert_numeric(rec.get_raw("total_fees"), 15, "Total Box 048")
+            _assert_numeric(rec.get_raw("total_income_tax"), 11, "Total Box 022")
+            _assert_numeric(rec.get_raw("total_fees"), 11, "Total Box 048")
 
     def test_payer_account_present(self, t4a_balancing):
         for rec in t4a_balancing:

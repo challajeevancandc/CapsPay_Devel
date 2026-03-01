@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from typing import List, Tuple, Any, Optional
 
-from config import ScriptParams
+from config import ScriptParams, DBConfig
 
 
 def parse_declare_block(sql_text: str) -> ScriptParams:
@@ -67,6 +67,13 @@ def ensure_raw_data_off(sql_text: str) -> str:
     )
 
 
+def replace_schema_prefix(sql_text: str) -> str:
+    """Replace hardcoded 'CapsPay.' schema prefix with TEST_DB_SCHEMA from .env."""
+    schema = DBConfig.from_env().schema
+    return sql_text.replace("CapsPay.", f"{schema}.")
+
+
+
 def execute_sql(conn, sql_text: str) -> List[List[Tuple]]:
     """Execute SQL text and capture all result sets.
 
@@ -107,6 +114,9 @@ def run_script(conn, sql_path: Path) -> dict:
 
     # Ensure we get .dat output, not raw data
     sql_text = ensure_raw_data_off(sql_text)
+
+    # Replace hardcoded CapsPay. schema prefix with TEST_DB_SCHEMA from .env
+    sql_text = replace_schema_prefix(sql_text)
 
     result_sets = execute_sql(conn, sql_text)
 

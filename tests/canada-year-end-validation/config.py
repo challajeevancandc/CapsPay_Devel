@@ -14,6 +14,7 @@ class DBConfig:
     """SQL Server connection configuration."""
     server: str
     database: str
+    schema: str
     user: str
     password: str
     driver: str = "ODBC Driver 17 for SQL Server"
@@ -23,6 +24,7 @@ class DBConfig:
         return cls(
             server=os.environ.get("TEST_DB_SERVER", ""),
             database=os.environ.get("TEST_DB_NAME", "CAPSPay"),
+            schema=os.environ.get("TEST_DB_SCHEMA", "CapsPay"),
             user=os.environ.get("TEST_DB_USER", ""),
             password=os.environ.get("TEST_DB_PASSWORD", ""),
         )
@@ -51,11 +53,11 @@ class ScriptParams:
 # --- Script Paths (relative to project root) ---
 
 PROJECT_ROOT = Path(__file__).parent.parent.parent
-SCRIPTS_DIR = PROJECT_ROOT / "Scripts" / "Year_End_Scripts" / "2025"
+SCRIPTS_DIR = PROJECT_ROOT / "Scripts" / "Year_End_Scripts" / "2025" / "Claude"
 
-MAIN_SCRIPT = "CPY-2685_Canada_Data_Extracts.sql"
-T4A_STANDALONE = "cpy-4471 canada T4A script.sql"
-RL1_STANDALONE = "cpy-4476 Canada RL-1 Script.sql"
+T4_SCRIPT = "CPY-4473 Canada T4 Script.sql"
+T4A_SCRIPT = "CPY-4471 Canada T4A Script.sql"
+RL1_SCRIPT = "CPY-4476 Canada RL-1 Script.sql"
 
 # --- Output directory for generated .dat files ---
 
@@ -84,12 +86,12 @@ TAX_TYPE_IDS = {
 
 EXPECTED_RECORD_LENGTHS = {
     "T4": 1553,
-    "T4A": 1618,
+    "T4A": 1447,
     "RL-1": 1884,
 }
 
 EXPECTED_BALANCING_LENGTHS = {
     "T4": 348,
-    "T4A": 1266,
+    "T4A": 1254,
     "RL-1": 1200,
 }

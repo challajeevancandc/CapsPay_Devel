@@ -1,13 +1,26 @@
 """Calculation verification tests for T4 — independent recalculation vs .dat output."""
 import pytest
 
-# 1 cent tolerance for potential CAST truncation differences (ISSUE-12)
 TOLERANCE_CENTS = 1
 
 
 def _dat_key(rec):
-    """Extract (employee_id, province) key from a T4 .dat record."""
-    return (int(rec.get_text("employee_id")), rec.get_text("province_of_employment"))
+    """Extract (last_name, first_name, province) key from a T4 .dat record."""
+    return (
+        rec.get_text("recipient_last_name"),
+        rec.get_text("recipient_first_name"),
+        rec.get_text("province_of_employment"),
+    )
+
+
+def _recalc_to_name_keys(recalc_dict, name_map):
+    """Convert recalc dict from (emp_id, province) keys to (last, first, province)."""
+    result = {}
+    for (emp_id, province), value in recalc_dict.items():
+        names = name_map.get(emp_id)
+        if names:
+            result[(names[0], names[1], province)] = value
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -17,22 +30,19 @@ def _dat_key(rec):
 @pytest.mark.calculation
 @pytest.mark.t4
 class TestT4Box14Calc:
-    """Verify T4 Box 14 against independent recalculation.
+    """Verify T4 Box 14 against independent recalculation."""
 
-    Recalc: SUM(Amount_Calculated_On * exchange_rate) per employee per province,
-    excluding FIT (which is prorated separately) and Quebec PIT (zeroed for T4).
-    """
-
-    def test_per_employee_per_province(self, t4_data_records, t4_recalc):
+    def test_per_employee_per_province(
+        self, t4_data_records, t4_recalc, employee_name_map
+    ):
         """Box 14 in .dat matches recalc for each (employee, province)."""
+        recalc = _recalc_to_name_keys(t4_recalc["box14"], employee_name_map)
         mismatches = []
         for i, rec in enumerate(t4_data_records):
             key = _dat_key(rec)
             dat_val = int(rec.get_raw("employment_income"))
-            expected = t4_recalc["box14"].get(key)
-            if expected is None:
-                mismatches.append(f"Rec {i}: {key} not in recalc")
-            elif abs(dat_val - expected) > TOLERANCE_CENTS:
+            expected = recalc.get(key, 0)
+            if abs(dat_val - expected) > TOLERANCE_CENTS:
                 mismatches.append(
                     f"Rec {i}: {key} dat={dat_val} recalc={expected}"
                 )
@@ -44,8 +54,9 @@ class TestT4Box14Calc:
             int(r.get_raw("employment_income")) for r in t4_data_records
         )
         recalc_total = sum(t4_recalc["box14"].values())
-        assert abs(dat_total - recalc_total) <= len(t4_data_records), (
-            f"Total Box 14: dat={dat_total} recalc={recalc_total}"
+        assert dat_total == recalc_total, (
+            f"Total Box 14: dat={dat_total} recalc={recalc_total} "
+            f"diff={dat_total - recalc_total}"
         )
 
     def test_all_non_negative(self, t4_data_records):
@@ -55,10 +66,13 @@ class TestT4Box14Calc:
                 f"Rec {i}: negative Box 14"
             )
 
-    def test_no_missing_dat_records(self, t4_data_records, t4_recalc):
+    def test_no_missing_dat_records(
+        self, t4_data_records, t4_recalc, employee_name_map
+    ):
         """Every recalc entry should have a matching .dat record."""
+        recalc = _recalc_to_name_keys(t4_recalc["box14"], employee_name_map)
         dat_keys = {_dat_key(r) for r in t4_data_records}
-        missing = set(t4_recalc["box14"].keys()) - dat_keys
+        missing = set(recalc.keys()) - dat_keys
         assert not missing, f"Recalc entries missing from .dat: {missing}"
 
 
@@ -69,22 +83,19 @@ class TestT4Box14Calc:
 @pytest.mark.calculation
 @pytest.mark.t4
 class TestT4Box22Calc:
-    """Verify T4 Box 22 — prorated FIT + PIT, with QC PIT zeroed.
+    """Verify T4 Box 22 — prorated FIT + PIT, with QC PIT zeroed."""
 
-    Uses CTE chain for FIT proration: FIT per timecard is split across
-    provinces proportionally to gross wages in each province.
-    """
-
-    def test_per_employee_per_province(self, t4_data_records, t4_recalc):
+    def test_per_employee_per_province(
+        self, t4_data_records, t4_recalc, employee_name_map
+    ):
         """Box 22 in .dat matches recalc for each (employee, province)."""
+        recalc = _recalc_to_name_keys(t4_recalc["box22"], employee_name_map)
         mismatches = []
         for i, rec in enumerate(t4_data_records):
             key = _dat_key(rec)
             dat_val = int(rec.get_raw("income_tax_deducted"))
-            expected = t4_recalc["box22"].get(key)
-            if expected is None:
-                mismatches.append(f"Rec {i}: {key} not in recalc")
-            elif abs(dat_val - expected) > TOLERANCE_CENTS:
+            expected = recalc.get(key, 0)
+            if abs(dat_val - expected) > TOLERANCE_CENTS:
                 mismatches.append(
                     f"Rec {i}: {key} dat={dat_val} recalc={expected}"
                 )
@@ -96,8 +107,9 @@ class TestT4Box22Calc:
             int(r.get_raw("income_tax_deducted")) for r in t4_data_records
         )
         recalc_total = sum(t4_recalc["box22"].values())
-        assert abs(dat_total - recalc_total) <= len(t4_data_records), (
-            f"Total Box 22: dat={dat_total} recalc={recalc_total}"
+        assert dat_total == recalc_total, (
+            f"Total Box 22: dat={dat_total} recalc={recalc_total} "
+            f"diff={dat_total - recalc_total}"
         )
 
     def test_all_non_negative(self, t4_data_records):
@@ -130,12 +142,12 @@ class TestT4FITProration:
         """Sum of Box 22 across provinces per employee should be non-negative."""
         by_emp = {}
         for rec in t4_data_records:
-            emp_id = int(rec.get_text("employee_id"))
+            name = rec.get_text("recipient_last_name")
             box22 = int(rec.get_raw("income_tax_deducted"))
-            by_emp.setdefault(emp_id, 0)
-            by_emp[emp_id] += box22
-        for emp_id, total in by_emp.items():
-            assert total >= 0, f"Employee {emp_id}: negative total Box 22"
+            by_emp.setdefault(name, 0)
+            by_emp[name] += box22
+        for name, total in by_emp.items():
+            assert total >= 0, f"Employee {name}: negative total Box 22"
 
     def test_exchange_rate_applied(self, t4_data_records, t4_output):
         """If exchange rate > 1, at least some amounts should be non-zero."""

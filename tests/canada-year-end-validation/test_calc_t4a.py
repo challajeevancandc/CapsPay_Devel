@@ -1,8 +1,7 @@
 """Calculation verification tests for T4A — independent recalculation vs .dat output."""
 import pytest
 
-# 1 cent tolerance for potential CAST truncation differences (ISSUE-12)
-TOLERANCE_CENTS = 1
+TOLERANCE_CENTS = 0
 
 
 # ---------------------------------------------------------------------------
@@ -25,8 +24,9 @@ class TestT4ABox048Calc:
             int(r.get_raw("fees_for_services")) for r in t4a_data_records
         )
         recalc_total = sum(t4a_recalc["box048"].values())
-        assert abs(dat_total - recalc_total) <= len(t4a_data_records), (
-            f"Total Box 048: dat={dat_total} recalc={recalc_total}"
+        assert dat_total == recalc_total, (
+            f"Total Box 048: dat={dat_total} recalc={recalc_total} "
+            f"diff={dat_total - recalc_total}"
         )
 
     def test_all_non_negative(self, t4a_data_records):
@@ -63,8 +63,9 @@ class TestT4ABox022Calc:
             int(r.get_raw("income_tax_deducted")) for r in t4a_data_records
         )
         recalc_total = sum(t4a_recalc["box022"].values())
-        assert abs(dat_total - recalc_total) <= len(t4a_data_records), (
-            f"Total Box 022: dat={dat_total} recalc={recalc_total}"
+        assert dat_total == recalc_total, (
+            f"Total Box 022: dat={dat_total} recalc={recalc_total} "
+            f"diff={dat_total - recalc_total}"
         )
 
     def test_all_non_negative(self, t4a_data_records):
