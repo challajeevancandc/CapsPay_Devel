@@ -10,22 +10,22 @@ IF (@P_Year IS NULL)
     RETURN;
 
 
-DROP TABLE IF EXISTS #timecards_RL_1;
-CREATE TABLE #timecards_RL_1
+DROP TABLE IF EXISTS #paysheets_RL_1;
+CREATE TABLE #paysheets_RL_1
 (
-    Timecard_Header_Id BIGINT
+    Pay_Sheet_Id BIGINT
 );
 
-INSERT INTO #timecards_RL_1
+INSERT INTO #paysheets_RL_1
 (
-    Timecard_Header_Id
+    Pay_Sheet_Id
 )
 SELECT DISTINCT
-       a.Timecard_Header_Id
+       a.Pay_Sheet_Id
 FROM
 (
-    SELECT DISTINCT
-           tch.Timecard_Header_Id
+    SELECT 
+           tch.Pay_Sheet_Id
     FROM CapsPay.Ps_Pay_Sheet ps
         JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
@@ -42,6 +42,8 @@ FROM
         JOIN CapsPay.Cl_Project_Location projloc
             ON projloc.Project_Location_Id = tcg.Project_Location_Id
                AND projloc.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+        AND empm.Is_Deleted=0
     WHERE ps.Pay_Year = @P_Year
     AND ps.Is_Deleted=0
           AND ig.Eor_Id = @P_Eor_Id
@@ -49,6 +51,7 @@ FROM
           AND (emp.Employee_Type_Id != 2)
           AND ig.Is_Sent_To_Accounting = 1
           AND (projloc.Country = 'CA')
+          AND empm.Last_Name!='Test'
           AND NOT EXISTS
     (
         SELECT 1
@@ -61,8 +64,8 @@ FROM
               AND pso.Pay_Year < @P_Year
     )
     UNION ALL
-    SELECT DISTINCT
-           tch.Timecard_Header_Id
+    SELECT 
+           tch.Pay_Sheet_Id
     FROM CapsPay.Ps_Pay_Sheet ps
         JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
@@ -79,6 +82,8 @@ FROM
         JOIN CapsPay.Cl_Project_Location projloc
             ON projloc.Project_Location_Id = tcg.Project_Location_Id
                AND projloc.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+        AND empm.Is_Deleted=0
     WHERE ps.Pay_Year = @P_Year
     AND ps.Is_Deleted=0
           AND ig.Eor_Id = @P_Eor_Id
@@ -86,6 +91,7 @@ FROM
           AND (emp.Employee_Type_Id != 2)
           AND ig.Is_Sent_To_Accounting = 1
           AND (projloc.Country = 'CA')
+          AND empm.Last_Name!='Test'
           AND NOT EXISTS
     (
         SELECT 1
@@ -105,9 +111,9 @@ SELECT emp.Eor_Employee_Id,
        tax.Amount_Calculated_On * @Us_To_CA_exchange_rate AS Amount_Calculated_On,
        tax.Amount * @Us_To_CA_exchange_rate AS Amount
 INTO #tax_timecards_RL_1
-FROM #timecards_RL_1 t
+FROM #paysheets_RL_1 t
     JOIN CapsPay.Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = t.Timecard_Header_Id
+        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
@@ -124,21 +130,25 @@ FROM #timecards_RL_1 t
     JOIN CapsPay.Eo_Eor_Employee emp
         ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
            AND emp.Is_Deleted = 0
+    JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+    AND empm.Is_Deleted=0
 WHERE ps.Pay_Year = @P_Year
       AND ig.Eor_Id = @P_Eor_Id
       AND (emp.Employee_Type_Id != 2)
       AND ig.Is_Sent_To_Accounting = 1
-      AND (pt.Tax_Type_Id = 13330);
+      AND (pt.Tax_Type_Id = 13330)
+      AND pt.Country='CA'
+      AND empm.Last_Name!='Test'
 
 
-DROP TABLE IF EXISTS #tch_RL_1;
+DROP TABLE IF EXISTS #ps_RL_1;
 SELECT DISTINCT
-       t.Timecard_Header_Id,
+       t.Pay_Sheet_Id,
        ps.Eor_Employee_Id
-INTO #tch_RL_1
-FROM #timecards_RL_1 t
+INTO #ps_RL_1
+FROM #paysheets_RL_1 t
     JOIN CapsPay.Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = t.Timecard_Header_Id
+        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
@@ -147,16 +157,16 @@ FROM #timecards_RL_1 t
 DROP TABLE IF EXISTS #gross_details_RL_1;
 CREATE TABLE #gross_details_RL_1
 (
-    Timecard_Header_Id BIGINT,
+    Pay_Sheet_Id BIGINT,
     Eor_Employee_Id INT,
     Work_State VARCHAR(50),
     G_Gross DECIMAL(20, 6)
 );
 
-DROP TABLE IF EXISTS #gross_tch_RL_1;
-CREATE TABLE #gross_tch_RL_1
+DROP TABLE IF EXISTS #gross_ps_RL_1;
+CREATE TABLE #gross_ps_RL_1
 (
-    Timecard_Header_Id BIGINT,
+    Pay_Sheet_Id BIGINT,
     Eor_Employee_Id INT,
     Work_State VARCHAR(50),
     G_Gross DECIMAL(20, 6)
@@ -164,90 +174,91 @@ CREATE TABLE #gross_tch_RL_1
 
 INSERT INTO #gross_details_RL_1
 (
-    Timecard_Header_Id,
+    Pay_Sheet_Id,
     Eor_Employee_Id,
     Work_State,
     G_Gross
 )
-SELECT t.Timecard_Header_Id,
+SELECT t.Pay_Sheet_Id,
        t.Eor_Employee_Id,
        tcg.Work_State,
        tcg.G_Gross
-FROM #tch_RL_1 t
+FROM #ps_RL_1 t
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
+AND tch.Is_Deleted=0
     JOIN CapsPay.Tc_Timecard_Gross tcg
-        ON tcg.Timecard_Header_Id = t.Timecard_Header_Id
+        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
 WHERE projloc.Country = 'CA'
       AND tcg.Is_Taxable = 1
-      AND tcg.Work_State = projloc.State
       AND projloc.State = 'QC';
 
 INSERT INTO #gross_details_RL_1
 (
-    Timecard_Header_Id,
+    Pay_Sheet_Id,
     Eor_Employee_Id,
     Work_State,
     G_Gross
 )
-SELECT t.Timecard_Header_Id,
+SELECT t.Pay_Sheet_Id,
        t.Eor_Employee_Id,
        tcg.Work_State,
        tcg.Expense_Amount
-FROM #tch_RL_1 t
+FROM #ps_RL_1 t
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
+AND tch.Is_Deleted=0
     JOIN CapsPay.Tc_Expense tcg
-        ON tcg.Timecard_Header_Id = t.Timecard_Header_Id
+        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
 WHERE projloc.Country = 'CA'
       AND tcg.Is_Taxable = 1
-      AND tcg.Work_State = projloc.State
       AND projloc.State = 'QC';
 
 INSERT INTO #gross_details_RL_1
 (
-    Timecard_Header_Id,
+    Pay_Sheet_Id,
     Eor_Employee_Id,
     Work_State,
     G_Gross
 )
-SELECT t.Timecard_Header_Id,
+SELECT t.Pay_Sheet_Id,
        t.Eor_Employee_Id,
        tcg.Work_State,
        tcg.Other_Pay_Total_Gross
-FROM #tch_RL_1 t
+FROM #ps_RL_1 t
     JOIN CapsPay.Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = t.Timecard_Header_Id
+        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Other_Pay tcg
-        ON tcg.Timecard_Header_Id = t.Timecard_Header_Id
+        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tch.Project_Location_Id
            AND projloc.Is_Deleted = 0
 WHERE projloc.Country = 'CA'
       AND tcg.Is_Taxable = 1
-      AND tcg.Work_State = projloc.State
       AND projloc.State = 'QC';
 
 
-INSERT INTO #gross_tch_RL_1
+INSERT INTO #gross_ps_RL_1
 (
-    Timecard_Header_Id,
+    Pay_Sheet_Id,
     Eor_Employee_Id,
     Work_State,
     G_Gross
 )
-SELECT Timecard_Header_Id,
+SELECT Pay_Sheet_Id,
        Eor_Employee_Id,
        Work_State,
        SUM(G_Gross) * @Us_To_CA_exchange_rate AS G_Gross
 FROM #gross_details_RL_1
-GROUP BY Timecard_Header_Id,
+GROUP BY Pay_Sheet_Id,
          Eor_Employee_Id,
          Work_State;
 
@@ -281,7 +292,7 @@ FROM
     SELECT gt.Eor_Employee_Id,
            gt.G_Gross,
            0 AS prorated_fit
-    FROM #gross_tch_RL_1 gt
+    FROM #gross_ps_RL_1 gt
                WHERE gt.Work_State = 'QC'
 ) AS a
 GROUP BY a.Eor_Employee_Id
@@ -308,9 +319,10 @@ SELECT DISTINCT
        emp.Eor_Employee_Master_Id,
        t.Eor_Employee_Id
 INTO #tmp_RL_1
-FROM #gross_tch_RL_1 t
+FROM #gross_ps_RL_1 t
     JOIN CapsPay.Eo_Eor_Employee emp
-        ON emp.Eor_Employee_Id = t.Eor_Employee_Id;
+        ON emp.Eor_Employee_Id = t.Eor_Employee_Id
+        AND emp.Is_Deleted=0
 
 DROP TABLE IF EXISTS #taxes_RL_1;
 CREATE TABLE [#taxes_RL_1]
@@ -498,7 +510,8 @@ BEGIN
         JOIN #taxes_RL_1 t
             ON t.Eor_Employee_Id = c.Eor_Employee_Id
         LEFT JOIN CapsPay.Sys_Iso_Country iso
-            ON c.foreignCountryName = iso.Iso;
+            ON c.foreignCountryName = iso.Iso
+            AND NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0)
     RETURN;
 END;
 
@@ -654,6 +667,7 @@ SELECT CONCAT(
 FROM #commonfields_RL_1 c
     JOIN #taxes_RL_1 t
         ON t.Eor_Employee_Id = c.Eor_Employee_Id
+        and NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0)
 UNION ALL
 SELECT CONCAT(
                  3,
@@ -694,13 +708,13 @@ FROM #taxes_RL_1_total t;
 DROP TABLE IF EXISTS #address_RL_1
 DROP TABLE IF EXISTS #commonfields_RL_1
 DROP TABLE IF EXISTS #gross_details_RL_1
-DROP TABLE IF EXISTS #gross_tch_RL_1
+DROP TABLE IF EXISTS #gross_ps_RL_1
 DROP TABLE IF EXISTS #latestPermanentAddressId_RL_1
 DROP TABLE IF EXISTS #taxes_province_RL_1
 DROP TABLE IF EXISTS #taxes_by_type_RL_1
 DROP TABLE IF EXISTS #taxes_RL_1
 DROP TABLE IF EXISTS #taxes_RL_1_total
 DROP TABLE IF EXISTS #tax_timecards_RL_1
-DROP TABLE IF EXISTS #tch_RL_1
-DROP TABLE IF EXISTS #timecards_RL_1
+DROP TABLE IF EXISTS #ps_RL_1
+DROP TABLE IF EXISTS #paysheets_RL_1
 DROP TABLE IF EXISTS #tmp_RL_1
