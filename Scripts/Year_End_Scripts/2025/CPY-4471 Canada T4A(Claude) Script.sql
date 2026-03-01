@@ -2,7 +2,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_Eor_Id INT = 3,
+        @P_Eor_Id INT = 1,
         @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1.3978,
         @P_Raw_Data BIT = 0;
 
@@ -511,8 +511,9 @@ BEGIN
            t.grossTaxableForCAFIT AS Wages,
            t.incomeTax incomeTax
     FROM #commonfields_t4a c     -- ← New T4A-specific commonfields (see below)
+    LEFT JOIN #taxes_t4a_corp t ON t.Eor_Loan_Out_Corp_Id = c.Eor_Loan_Out_Corp_Id
         LEFT JOIN CapsPay.Sys_Iso_Country iso
-            ON c.countryName = iso.Iso;
+            ON c.foreignCountryName = iso.Iso;
     RETURN;
 END;
 
