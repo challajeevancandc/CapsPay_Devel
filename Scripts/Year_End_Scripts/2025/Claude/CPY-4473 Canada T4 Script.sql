@@ -41,11 +41,15 @@ FROM
         JOIN CapsPay.Cl_Project_Location projloc
             ON projloc.Project_Location_Id = tcg.Project_Location_Id
                AND projloc.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+        AND empm.Is_Deleted=0
     WHERE ps.Pay_Year = @P_Year
+    AND ps.Is_Deleted=0
           AND ig.Eor_Id = @P_Eor_Id
           AND (emp.Employee_Type_Id != 2)
           AND ig.Is_Sent_To_Accounting = 1
           AND (projloc.Country = 'CA')
+          AND empm.Last_Name!='Test'
           --AND ps.Eor_Employee_Id=1163592
           AND NOT EXISTS
     (
@@ -77,11 +81,15 @@ FROM
         JOIN CapsPay.Cl_Project_Location projloc
             ON projloc.Project_Location_Id = tcg.Project_Location_Id
                AND projloc.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+        AND empm.Is_Deleted=0
     WHERE ps.Pay_Year = @P_Year
+    AND ps.Is_Deleted=0
           AND ig.Eor_Id = @P_Eor_Id
           AND (emp.Employee_Type_Id != 2)
           AND ig.Is_Sent_To_Accounting = 1
           AND (projloc.Country = 'CA')
+          AND empm.Last_Name!='Test'
           --AND ps.Eor_Employee_Id=1163592
           AND NOT EXISTS
     (
@@ -120,21 +128,10 @@ FROM #timecards_T4 t
     JOIN CapsPay.Pr_Tax_Type pt
         ON pt.Tax_Type_Id = tax.Tax_Type_Id
            AND pt.Is_Deleted = 0
-    JOIN CapsPay.Cl_Client cl
-        ON cl.Client_Id = ig.Client_Id
-           AND cl.Is_Deleted = 0
     JOIN CapsPay.Eo_Eor_Employee emp
         ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
            AND emp.Is_Deleted = 0
-    JOIN CapsPay.Eo_Eor_Employee_Master empm
-        ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
-           AND empm.Is_Deleted = 0
-    JOIN CapsPay.Aa_Employee_Type emptype
-        ON emptype.Employee_Type_Id = ps.Employee_Type_Id
-           AND emptype.Is_Deleted = 0
-    JOIN CapsPay.Pr_Invoice inv
-        ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
-           AND inv.Is_Deleted = 0
+    JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
 WHERE ps.Pay_Year = @P_Year
       AND ig.Eor_Id = @P_Eor_Id
       AND (emp.Employee_Type_Id != 2)
@@ -143,7 +140,8 @@ WHERE ps.Pay_Year = @P_Year
       (
           pt.Country = 'CA'
           OR pt.Tax_Type_Id = 9074
-      );
+      )
+      AND empm.Last_Name!='Test'
 
 
 
@@ -418,8 +416,7 @@ SELECT t.Eor_Employee_Id,
        END AS pan,
        pt.State,
        SUM(t.Amount_Calculated_On) AS grossTaxableForCAFIT,
-       SUM(t.Amount) AS incomeTax,
-       ROW_NUMBER() OVER (PARTITION BY t.Eor_Employee_Id ORDER BY pt.State) AS rownum
+       SUM(t.Amount) AS incomeTax
 INTO #taxes_province_T4
 FROM #taxes_by_type_T4 t
     JOIN CapsPay.Pr_Tax_Type pt
