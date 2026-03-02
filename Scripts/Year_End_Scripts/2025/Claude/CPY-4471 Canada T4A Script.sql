@@ -243,8 +243,7 @@ SELECT Pay_Sheet_Id,
        SUM(G_Gross) * @Us_To_CA_exchange_rate AS G_Gross
 FROM #gross_details_t4a
 GROUP BY Pay_Sheet_Id,
-         Eor_Loan_Out_Corp_Id,
-         Work_State;
+         Eor_Loan_Out_Corp_Id
 
 UPDATE g
 SET g.rownum = a.rownum
@@ -359,12 +358,7 @@ FROM
     SELECT Eor_Loan_Out_Corp_Id,
            t.Tax_Type_Id,
            0 AS Amount_Calculated_On,
-           CASE
-               WHEN t.Tax_Type_Id = 13330 THEN
-                   0.00
-               ELSE
-                   t.Amount
-           END AS Amount
+           t.am AS Amount
     FROM #tax_paysheets_t4a t
     WHERE t.Tax_Type_Id!=13319
     UNION ALL
@@ -484,7 +478,6 @@ BEGIN
                    'PAI'
            END EOR,
            c.Eor_Loan_Out_Corp_Id,
-           c.recipientLastName,
            c.recipientLastName AS recipientLastName,
            c.recipientFirstName AS recipientFirstName,
            c.recipientInitial AS recipientInitial,
@@ -623,7 +616,7 @@ SELECT CONCAT(
                  REPLICATE(0, 11),
                  RIGHT(REPLICATE('0', 11) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(11)), 11),
                  REPLICATE(0, 9),
-                 IIF(c.payerName = 'CAPS', '808872808RP0001', '808871404RP0001'),
+                 CASE WHEN @P_Eor_Id=1 THEN '808872808RP0001' ELSE '808871404RP0001' END,
                  CONCAT(LEFT(t.pan, 15), IIF(LEN(t.pan) < 15, SPACE(15 - LEN(t.pan)), '')),
                  CONCAT(LEFT(c.payerName, 40), IIF(LEN(c.payerName) < 40, SPACE(40 - LEN(c.payerName)), '')),
                  REPLICATE(0, 3),
