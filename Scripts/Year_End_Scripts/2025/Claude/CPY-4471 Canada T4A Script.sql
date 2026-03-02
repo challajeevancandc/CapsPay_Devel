@@ -2,7 +2,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_Eor_Id INT = 3,
+        @P_Eor_Id INT = 1,
         @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1.3978,
         @P_Raw_Data BIT = 1;
 
@@ -358,7 +358,7 @@ FROM
     SELECT Eor_Loan_Out_Corp_Id,
            t.Tax_Type_Id,
            0 AS Amount_Calculated_On,
-           t.am AS Amount
+           t.Amount AS Amount
     FROM #tax_paysheets_t4a t
     WHERE t.Tax_Type_Id!=13319
     UNION ALL
