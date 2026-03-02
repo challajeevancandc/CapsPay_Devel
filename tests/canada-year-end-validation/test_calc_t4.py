@@ -1,7 +1,7 @@
 """Calculation verification tests for T4 — independent recalculation vs .dat output."""
 import pytest
 
-TOLERANCE_CENTS = 1
+TOLERANCE_CENTS = 0
 
 
 def _dat_key(rec):
@@ -75,6 +75,25 @@ class TestT4Box14Calc:
         missing = set(recalc.keys()) - dat_keys
         assert not missing, f"Recalc entries missing from .dat: {missing}"
 
+    def test_no_extra_dat_records(
+        self, t4_data_records, t4_recalc, employee_name_map
+    ):
+        """Every .dat record should have a matching recalc entry.
+
+        Catches: employees in .dat who shouldn't be (empty province,
+        multi-match on Pr_Tax_Type inflation — Sam E5, F5).
+        """
+        recalc = _recalc_to_name_keys(t4_recalc["box14"], employee_name_map)
+        mismatches = []
+        for i, rec in enumerate(t4_data_records):
+            key = _dat_key(rec)
+            if key not in recalc:
+                dat_val = int(rec.get_raw("employment_income"))
+                mismatches.append(f"Rec {i}: {key} dat={dat_val} not in recalc")
+        assert not mismatches, (
+            "Extra .dat records with no recalc match:\n" + "\n".join(mismatches)
+        )
+
 
 # ---------------------------------------------------------------------------
 # T4 Box 22 (Income Tax Deducted)
@@ -128,6 +147,21 @@ class TestT4Box22Calc:
                 f"Rec {i}: Box 22 ({box22}) > Box 14 ({box14})"
             )
 
+    def test_no_missing_dat_records(
+        self, t4_data_records, t4_recalc, employee_name_map
+    ):
+        """Every recalc Box 22 entry should have a matching .dat record.
+
+        Catches: employees missing from .dat due to incomplete eligibility
+        (Sam E1 — no Tc_Other_Pay branch in #timecards_T4).
+        """
+        recalc = _recalc_to_name_keys(t4_recalc["box22"], employee_name_map)
+        dat_keys = {_dat_key(r) for r in t4_data_records}
+        missing = set(recalc.keys()) - dat_keys
+        assert not missing, (
+            f"Box 22 recalc entries missing from .dat: {missing}"
+        )
+
 
 # ---------------------------------------------------------------------------
 # FIT Proration Verification
@@ -150,12 +184,11 @@ class TestT4FITProration:
             assert total >= 0, f"Employee {name}: negative total Box 22"
 
     def test_exchange_rate_applied(self, t4_data_records, t4_output):
-        """If exchange rate > 1, at least some amounts should be non-zero."""
+        """Exchange rate applied — at least some amounts should be non-zero."""
         rate = t4_output["params"].exchange_rate
-        if rate <= 1.0:
-            pytest.skip("Exchange rate <= 1, no conversion to verify")
+        assert rate > 0, f"Exchange rate must be positive, got {rate}"
         has_value = any(
             int(r.get_raw("employment_income")) > 0
             for r in t4_data_records
         )
-        assert has_value, "No non-zero Box 14 despite exchange rate > 1"
+        assert has_value, f"No non-zero Box 14 with exchange rate {rate}"

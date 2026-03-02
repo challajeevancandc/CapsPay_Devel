@@ -6,3 +6,5 @@
 **/.venv/
 **/output/
 **/__pycache__/
+/tests/canada-year-end-validation/COMPARISON_REPORT.md
+/tests/canada-year-end-validation/sam_crane_script_analysis_errors_and_warnings.md

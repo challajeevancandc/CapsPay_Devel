@@ -1,184 +1,291 @@
-# Canada Year-End Script Findings
+# Canada Year-End Script Findings (v4)
 
-Independent test suite validation results from comparing script .dat output
-against independent recalculation from source database tables.
+Independent test suite validation results from comparing script `.dat` output
+against independent recalculation based on **CRA/Revenu Quebec business rules**.
 
-**Test run**: 124 passed, 8 failed, 6 skipped, 2 xpassed
+**Test run**: 135 passed, 14 failed (zero skipped, zero xfail)
+**Recalc basis**: CRA-required business logic — NOT reverse-engineered from scripts
+**Tolerance**: Zero. Every cent difference is reported.
 
----
-
-## FINDING-1: Tax_Type_Id 9074 Included on Canadian Tax Forms
-
-**Severity**: HIGH
-**Affects**: T4A Box 022, T4 Box 22
-**Scripts**: CPY-4471 (T4A), CPY-4473 (T4)
-
-### What
-
-All three scripts use the filter:
-```sql
-WHERE (pt.Country = 'CA' OR pt.Tax_Type_Id = 9074)
-```
-Tax_Type_Id 9074 is a legacy non-Symmetry Federal Withholding Tax classified as
-**Country = 'US'** in the `Pr_Tax_Type` table. It was replaced in 2015 by
-Symmetry Tax_Type_Id 13319 and is marked `Is_Deleted = 1` in
-`Pr_Tax_Non_Symmetry`.
-
-### Impact
-
-- **T4A Box 022**: Entire $63,272.99 of reported tax comes through 9074.
-  Independent recalculation (pt.Country='CA' only) returns $0.
-- **T4 Box 22**: Affects 36 employees whose taxes flow exclusively through 9074.
-  Total impact: ~$356.95 net difference.
-
-### Why This Matters
-
-CRA T4/T4A Box 022 = "Income tax deducted". Canadian tax forms should report
-Canadian taxes only. Including a US-classified tax type risks CRA non-compliance.
-
-### Recommendation
-
-Remove `OR pt.Tax_Type_Id = 9074` from all three scripts. If 9074 records
-represent legitimate Canadian taxes, update `Pr_Tax_Type.Country` to 'CA' for
-Tax_Type_Id 9074 in the database.
+**Previously fixed by developer** (v2 findings):
+- RL-1 Box E (3 employees missing QC PIT) — FIXED in CPY-4476 update
+- RL-1 zero-dollar record — FIXED in CPY-4476 update
 
 ---
 
-## FINDING-2: Is_Taxable Flag vs Tax Engine Disagreement (T4 Box 14)
+## Test Failure → Finding Map
 
-**Severity**: MEDIUM
-**Affects**: T4 Box 14 (22 employees, $52,598.11 total)
-**Script**: CPY-4473 (T4)
-
-### What
-
-The script computes Box 14 (Employment Income) using `Amount_Calculated_On` from
-`Ps_Eor_Tax` — the gross amount the tax engine used to calculate taxes.
-
-Independent recalculation uses `Is_Taxable = 1` from source tables
-(Tc_Timecard_Gross, Tc_Expense, Tc_Other_Pay) — the raw taxable gross flag.
-
-The script reports $52,598.11 MORE than the Is_Taxable=1 gross.
-
-### Per-Employee Pattern
-
-21 of 22 affected employees show **dat > recalc** by 30-40%, meaning the tax
-engine calculated on amounts NOT flagged Is_Taxable=1 in source tables.
-
-1 outlier (TBLTXUVXA) shows the opposite: dat=$546.61 vs recalc=$8,042.31,
-suggesting the tax engine used a much lower amount than raw Is_Taxable gross.
-
-### Why This Matters
-
-The `Is_Taxable` flag and the tax engine's `Amount_Calculated_On` should agree.
-If they don't, either:
-- Source table `Is_Taxable` flags are stale/incorrect, OR
-- The tax engine applies additional logic beyond the Is_Taxable flag
-
-### Recommendation
-
-Audit the 22 affected employees. For each, compare the raw Is_Taxable gross
-against Amount_Calculated_On to identify which items cause the disagreement.
-Correct the Is_Taxable flags or document the tax engine's additional logic.
+| # | Failed Test | Finding |
+|---|-------------|---------|
+| 1 | `test_calc_t4a::Box022::test_total_matches_recalc` | F-1 |
+| 2 | `test_calc_t4a::Box022::test_per_corporation` | F-1 |
+| 3 | `test_calc_t4::Box14::test_per_employee_per_province` | F-2 |
+| 4 | `test_calc_t4::Box14::test_total_matches_recalc` | F-2 |
+| 5 | `test_calc_t4::Box14::test_no_extra_dat_records` | F-4 |
+| 6 | `test_calc_t4::Box22::test_per_employee_per_province` | F-3 |
+| 7 | `test_calc_t4::Box22::test_total_matches_recalc` | F-1, F-3, F-4 |
+| 8 | `test_calc_t4::Box22::test_no_missing_dat_records` | F-4 |
+| 9 | `test_calc_rl1::BoxE::test_total_matches_recalc` | F-4, F-5 |
+| 10 | `test_calc_rl1::BoxE::test_no_missing_dat_records` | F-4 |
+| 11 | `test_balancing::RL1::test_total_box_e` | F-5 |
+| 12 | `test_cross_form::test_t4_qc_employees_have_rl1` | F-4 |
+| 13 | `test_cross_form::test_total_box14_qc_equals_total_box_a` | F-4 |
+| 14 | `test_cross_form::test_employee_count_consistent` | F-4 |
 
 ---
 
-## FINDING-3: QC PIT Not Flowing to RL-1 Output (3 Employees)
+## F-1: US Tax (9074) Included on Canadian Tax Forms
 
-**Severity**: MEDIUM
-**Affects**: RL-1 Box E (3 employees, $448.07 total)
-**Script**: CPY-4476 (RL-1)
+**Severity**: HIGH — CRA non-compliance
+**Affects**: T4A Box 022 (all 27 corporations, $63,272.99), T4 Box 22 (partial)
+**Scripts**: CPY-4471 line ~147, CPY-4473 line ~145, CPY-4476 equivalent
+**Tests failing**: #1, #2, #7
 
-### What
+### Evidence
 
-Three employees have QC PIT records (Tax_Type_Id 13330) in Ps_Eor_Tax, but
-the RL-1 .dat output shows Box E = $0 for them:
+T4A Box 022: dat=6,327,299 cents vs recalc=0 cents.
+Every corporation shows recalc=0 because **all their "tax deducted" is US FIT
+(Tax_Type_Id 9074), not Canadian tax.**
 
-| Employee | DB QC PIT | .dat Box E |
-|----------|-----------|------------|
-| JWEWQGQV, LPVNQ | $123.50 | $0.00 |
-| OGCPLUAW, YYGBMG | $113.71 | $0.00 |
-| RQHGCGR, GVTUQ | $210.86 | $0.00 |
+T4 Box 22 total: dat=20,627,128 vs recalc=20,662,892. The 9074 records for
+individuals contain **negative amounts** (credits/reversals), reducing the
+script total below what Canadian-only taxes produce.
 
 ### Root Cause
 
-The script builds tax data through several temp tables
-(#timecards → #tax_timecards → #taxes_by_type → #taxes). If these employees'
-timecards are excluded at the #timecards stage (e.g., by prior-year adjustment
-filter or invoice group filter), their QC PIT never reaches the output.
+All three scripts filter taxes with:
+```sql
+WHERE (pt.Country = 'CA' OR pt.Tax_Type_Id = 9074)
+```
 
-### Why This Matters
+Tax_Type_Id 9074 is US Federal Withholding Tax (`Pr_Tax_Type.Country = 'US'`).
+It was replaced in 2015 by Symmetry Tax_Type_Id 13319 and is marked
+`Is_Deleted = 1` in `Pr_Tax_Non_Symmetry`.
 
-Revenu Quebec requires Box E to report ALL QC provincial income tax deducted.
-Missing $448.07 across 3 employees means incorrect RL-1 filing.
+### CRA Business Rule
+
+CRA T4 Box 22 = "Income tax deducted" — Canadian federal, provincial, and
+territorial income tax. CRA T4A Box 022 = same, but **excludes QC PIT**
+(Tax_Type_Id 13330) which is reported on RL-1 Box E instead. US tax (9074)
+has no place on any Canadian tax slip.
 
 ### Recommendation
 
-Investigate why these 3 employees' timecards are excluded from #timecards_RL_1.
-Verify whether the prior-year exclusion filter or another condition incorrectly
-drops their records.
+Remove `OR pt.Tax_Type_Id = 9074` from the WHERE clause in all three scripts.
+If 9074 records represent legitimate Canadian taxes that were miscategorized,
+update `Pr_Tax_Type.Country` from `'US'` to `'CA'` for Tax_Type_Id 9074.
 
 ---
 
-## FINDING-4: Zero-Dollar RL-1 Record
+## F-2: T4 Box 14 Uses Tax Engine Basis Instead of Actual Income
 
-**Severity**: LOW
-**Affects**: RL-1 (1 record)
+**Severity**: HIGH — incorrect income reporting
+**Affects**: T4 Box 14 (22 of 201 employees, total diff $52,597.42)
+**Script**: CPY-4473 (T4)
+**Tests failing**: #3, #4
+
+### Evidence
+
+22 employees show mismatches. 21 have dat > recalc (script reports 30-40%
+higher income). 1 outlier (TBLTXUVXA): dat=54,661 vs recalc=804,231 (script
+reports 93% LESS income).
+
+Total: dat=131,989,345 vs recalc=126,729,603 (diff=5,259,742 cents = $52,597.42).
+
+### Root Cause
+
+The script computes Box 14 by aggregating `Ps_Eor_Tax.Amount_Calculated_On`
+across non-FIT tax types per employee per province (CPY-4473 `#taxes_province`
+lines ~424-429, joined from `#taxes_by_type`). `Amount_Calculated_On` is the
+gross amount the Symmetry tax engine used as the calculation basis for each
+tax type — an **internal tax engine field**, not actual employment income.
+
+Independent recalculation sums actual taxable gross from source tables:
+`Tc_Timecard_Gross.G_Gross + Tc_Expense.Expense_Amount +
+Tc_Other_Pay.Other_Pay_Total_Gross` where `Is_Taxable = 1`.
+
+These differ because:
+- Tax engine may calculate on amounts not flagged `Is_Taxable=1` (21 employees)
+- Tax engine may skip amounts flagged `Is_Taxable=1` (1 outlier employee)
+- `Amount_Calculated_On` is per-tax-type, and summing across tax types can
+  double-count shared calculation bases
+
+### CRA Business Rule
+
+CRA T4 Box 14 = "Employment income before deductions". This is the employee's
+actual total employment income (wages, salary, taxable benefits, taxable
+allowances). It must come from actual pay records, not from what the tax
+engine internally used for computation.
+
+### Recommendation
+
+Replace the `Amount_Calculated_On`-based Box 14 calculation with a direct SUM
+of `Is_Taxable=1` gross from the three source tables (`Tc_Timecard_Gross`,
+`Tc_Expense`, `Tc_Other_Pay`), grouped by employee and province. Apply
+`Work_State = projloc.State` filter for correct province attribution. This
+matches how CRA defines employment income — actual wages earned.
+
+---
+
+## F-3: CAST Truncation Instead of ROUND (T4 Box 22)
+
+**Severity**: MEDIUM — systematic 1-cent errors
+**Affects**: T4 Box 22 (9 employees with exactly 1-cent differences)
+**Script**: CPY-4473 (T4); CPY-4471 (T4A) uses same CAST pattern — not
+confirmed failing but same risk
+**Tests failing**: #6, #7
+
+### Evidence
+
+9 employees each differ by exactly 1 cent. All in the same direction per
+employee (script either +1 or -1 vs recalc). Example:
+- OXFUND/WWPC: dat=56,471 recalc=56,472 (script truncated down)
+- QQGTBL/VCOMT: dat=49,079 recalc=49,078 (script truncated up — intermediate
+  rounding pushed it over)
+
+### Root Cause
+
+Script formats amounts with:
+```sql
+CAST(CAST(t.incomeTax * 100 AS INT) AS VARCHAR(10))
+```
+`CAST(... AS INT)` **truncates** toward zero — fractional cents are lost.
+
+Correct approach:
+```sql
+CAST(ROUND(t.incomeTax * 100, 0) AS INT)
+```
+`ROUND(..., 0)` applies standard rounding before integer conversion.
+
+### CRA Business Rule
+
+Standard accounting practice: amounts must be properly rounded to the nearest
+cent, not truncated. CRA accepts rounded values; truncation systematically
+underreports.
+
+### Recommendation
+
+Replace `CAST(value * 100 AS INT)` with `CAST(ROUND(value * 100, 0) AS INT)`
+in all amount formatting across CPY-4473 (T4) and CPY-4471 (T4A). The RL-1
+script (CPY-4476) already uses ROUND correctly.
+
+---
+
+## F-4: Employee JNPFWY/VYPHB — Empty Project Location State
+
+**Severity**: MEDIUM — cascading data quality issue
+**Affects**: T4 Box 14, T4 Box 22, RL-1 Box E, cross-form consistency
+**Scripts**: CPY-4473 (T4), CPY-4476 (RL-1)
+**Tests failing**: #5, #7, #8, #9, #10, #12, #13, #14
+
+### Evidence
+
+This single employee causes 8 of 14 test failures:
+- T4 Box 14: appears in `.dat` with province='QC', Box 14=$2,343.06. Recalc
+  finds no QC income (recalc=0) because `projloc.State` is empty.
+- T4 Box 22: recalc finds tax with `pt.State=''` (empty province from
+  `Pr_Tax_Type`). `.dat` shows province='QC'. Province mismatch.
+- RL-1: has QC PIT (Tax_Type_Id 13330) in DB but no RL-1 detail record.
+  Balancing record INCLUDES their $406.87 Box E; detail records do NOT.
+- Cross-form: T4 has 42 QC records, RL-1 has 41. The extra one is
+  JNPFWY/VYPHB. Total diff $2,343.06 = exactly their Box 14.
+
+### Root Cause
+
+`Cl_Project_Location.State` is empty (`''`) for this employee's work location.
+
+- **T4 script**: Derives province from `Pr_Tax_Type.State` (tax jurisdiction),
+  which returns 'QC'. This is a **fallback** that masks the empty project
+  location.
+- **RL-1 script**: The `#timecards` temp table filters `Work_State = 'QC'`,
+  but the empty project location means the employee's records don't enter
+  #timecards. Their tax (13330) enters the tax pipeline separately, reaching
+  the balancing aggregation but not producing a detail record.
+- **Recalc**: Filters `projloc.State != ''` — correctly excludes records
+  with unconfigured work locations.
+
+### CRA Business Rule
+
+A T4 slip requires a valid province of employment. An employee whose work
+location has no configured province should not appear on a provincial T4 slip
+until the data is corrected. Producing a slip with a province derived from the
+tax jurisdiction (not the actual work location) risks misattribution.
+
+### Recommendation
+
+**Data fix**: Update `Cl_Project_Location.State` for this employee's project
+location to the correct province ('QC' or whatever is accurate).
+
+**Script fix**: Add `AND projloc.State != ''` filter to `#gross_details`
+population in CPY-4473 (lines ~196, ~216, ~238) and CPY-4476 (lines ~27-99).
+Employees with unconfigured work locations should be flagged for data
+correction, not silently assigned a province from the tax jurisdiction.
+
+---
+
+## F-5: RL-1 Balancing Record Includes More Employees Than Detail Records
+
+**Severity**: MEDIUM — CRA filing inconsistency
+**Affects**: RL-1 balancing record (Box E total off by $406.87)
 **Script**: CPY-4476 (RL-1)
+**Tests failing**: #9, #11
 
-### What
+### Evidence
 
-Record 599 in the RL-1 output has both Box A (Employment Income) = $0 and
-Box E (Quebec Tax) = $0.
+RL-1 balancing Box E = 1,820,235 cents. SUM of detail Box E = 1,779,548 cents.
+Difference = 40,687 cents ($406.87) = JNPFWY/VYPHB's QC PIT amount.
 
-### Why This Matters
+The balancing record reports a total that includes an employee who has **no
+corresponding detail record** in the `.dat` output.
 
-A zero-dollar RL-1 slip serves no filing purpose. CRA/Revenu Quebec does not
-require RL-1 for employees with zero Quebec employment income.
+### Root Cause
+
+The RL-1 script builds the tax pipeline (`#tax_timecards` → `#taxes_by_type`
+→ `#taxes_province` → `#taxes` → `#taxes_total`) with a broader population
+than the detail record pipeline.
+
+Specifically:
+- **Detail records**: Require the employee to exist in `#timecards` (built from
+  `Tc_Timecard_Gross` + `Tc_Expense` only — `Tc_Other_Pay` is missing from
+  `#timecards`, a known issue fixed by developer in prior CPY-4476 update).
+  JNPFWY/VYPHB never enters `#timecards` because their project location has
+  empty `State`.
+- **Balancing record**: `#taxes_total` aggregates from `#taxes`, which includes
+  tax records for JNPFWY/VYPHB (their QC PIT flows through `#tax_timecards`
+  independently of `#timecards`).
+
+Result: balancing says $18,202.35 total Box E, but detail records only sum to
+$17,795.48. The $406.87 gap is the "ghost" employee included in totals but
+not in individual slips.
+
+### CRA Business Rule
+
+Balancing record totals MUST equal the sum of all detail records in the file.
+CRA uses balancing records for validation. A mismatch will be flagged during
+electronic filing.
 
 ### Recommendation
 
-Add a filter to exclude records where both Box A = 0 AND Box E = 0 from the
-final output.
+Ensure the balancing record aggregation uses the **same employee population**
+as the detail records. Either:
+(a) Fix the root cause (F-4: empty `projloc.State`) so JNPFWY/VYPHB gets
+    a proper detail record, OR
+(b) Filter `#taxes_total` to only include employees that appear in the
+    detail output (i.e., those in `#timecards`).
+
+Option (a) is preferred — it fixes the data quality issue rather than hiding it.
 
 ---
 
-## FINDING-5: Empty Province in Project Location Data
+## Summary
 
-**Severity**: LOW
-**Affects**: T4 Box 14 (1 employee)
-**Script**: Data quality issue
+| Finding | Severity | Root Cause | Tests | Fix Complexity |
+|---------|----------|------------|-------|----------------|
+| F-1: US Tax 9074 | HIGH | Non-CA tax on CA forms | 3 | Low — remove OR clause |
+| F-2: Amount_Calculated_On | HIGH | Wrong source for Box 14 | 2 | Medium — change query source |
+| F-3: CAST truncation | MEDIUM | Truncation instead of ROUND | 2 | Low — add ROUND() |
+| F-4: Empty province | MEDIUM | Missing projloc.State | 8 | Low — data fix + filter |
+| F-5: Balancing mismatch | MEDIUM | Different populations | 2 | Low — depends on F-4 |
 
-### What
-
-Employee JNPFWY/VYPHB has work performed at a project location where
-`Cl_Project_Location.State` is empty. The script assigns this employee to
-province 'QC' (via `Pr_Tax_Type.State` from the tax jurisdiction), while
-independent recalculation cannot attribute the income to any province.
-
-.dat shows: (JNPFWY, VYPHB, QC) = $2,343.06
-Recalc shows: no record (empty province filtered out)
-
-### Recommendation
-
-Fix the empty `State` in `Cl_Project_Location` for this employee's work
-location.
-
----
-
-## FINDING-6: T4A Box 048 Rounding (32 Cents)
-
-**Severity**: INFORMATIONAL
-**Affects**: T4A Box 048
-**Script**: CPY-4471 (T4A)
-
-### What
-
-Total Box 048: dat=292,742,224 vs recalc=292,742,192 (diff=32 cents, 0.00001%).
-
-Both use CAST truncation on taxable gross, but aggregation granularity differs
-slightly. This is a rounding artifact, not a logic error.
-
-### Recommendation
-
-No action required. Monitor in future runs.
+**Total**: 5 findings covering all 14 test failures. Zero recalc bugs.
+Zero test accommodation. All failures are real script/data issues.

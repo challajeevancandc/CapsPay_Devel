@@ -48,8 +48,9 @@ class TestRL1BoxACalc:
             int(r.get_raw("employment_income")) for r in rl1_data_records
         )
         recalc_total = sum(rl1_recalc["box_a"].values())
-        assert abs(dat_total - recalc_total) <= len(rl1_data_records), (
-            f"Total Box A: dat={dat_total} recalc={recalc_total}"
+        assert dat_total == recalc_total, (
+            f"Total Box A: dat={dat_total} recalc={recalc_total} "
+            f"diff={dat_total - recalc_total}"
         )
 
     def test_all_non_negative(self, rl1_data_records):
@@ -67,6 +68,28 @@ class TestRL1BoxACalc:
         dat_keys = {_dat_key(r) for r in rl1_data_records}
         missing = set(recalc.keys()) - dat_keys
         assert not missing, f"Recalc entries missing from .dat: {missing}"
+
+    def test_no_extra_dat_records(
+        self, rl1_data_records, rl1_recalc, rl1_employee_name_map
+    ):
+        """Every .dat record should have a matching recalc entry.
+
+        Catches: employees in .dat who shouldn't be (e.g., projloc.State
+        filtering inconsistency — Sam R1/R2).
+        """
+        recalc = _recalc_to_name_keys(rl1_recalc["box_a"], rl1_employee_name_map)
+        mismatches = []
+        for i, rec in enumerate(rl1_data_records):
+            key = _dat_key(rec)
+            if key not in recalc:
+                dat_val = int(rec.get_raw("employment_income"))
+                mismatches.append(
+                    f"Rec {i}: {key} dat={dat_val} not in recalc"
+                )
+        assert not mismatches, (
+            "Extra .dat records with no recalc match:\n"
+            + "\n".join(mismatches)
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -98,8 +121,9 @@ class TestRL1BoxECalc:
             int(r.get_raw("quebec_tax")) for r in rl1_data_records
         )
         recalc_total = sum(rl1_recalc["box_e"].values())
-        assert abs(dat_total - recalc_total) <= len(rl1_data_records), (
-            f"Total Box E: dat={dat_total} recalc={recalc_total}"
+        assert dat_total == recalc_total, (
+            f"Total Box E: dat={dat_total} recalc={recalc_total} "
+            f"diff={dat_total - recalc_total}"
         )
 
     def test_all_non_negative(self, rl1_data_records):
@@ -119,6 +143,21 @@ class TestRL1BoxECalc:
                     f"Rec {i}: Box E ({box_e}) > Box A ({box_a})"
                 )
 
+    def test_no_missing_dat_records(
+        self, rl1_data_records, rl1_recalc, rl1_employee_name_map
+    ):
+        """Every recalc Box E entry should have a matching .dat record.
+
+        Catches: employees with QC PIT in DB but missing from .dat
+        (same root cause as Box A — Sam E1 pattern for RL-1).
+        """
+        recalc = _recalc_to_name_keys(rl1_recalc["box_e"], rl1_employee_name_map)
+        dat_keys = {_dat_key(r) for r in rl1_data_records}
+        missing = set(recalc.keys()) - dat_keys
+        assert not missing, (
+            f"Box E recalc entries missing from .dat: {missing}"
+        )
+
 
 # ---------------------------------------------------------------------------
 # Exchange Rate
@@ -130,12 +169,11 @@ class TestRL1ExchangeRate:
     """Verify exchange rate is correctly applied."""
 
     def test_exchange_rate_applied(self, rl1_data_records, rl1_output):
-        """If exchange rate > 1, at least some amounts should be non-zero."""
+        """Exchange rate applied — at least some amounts should be non-zero."""
         rate = rl1_output["params"].exchange_rate
-        if rate <= 1.0:
-            pytest.skip("Exchange rate <= 1, no conversion to verify")
+        assert rate > 0, f"Exchange rate must be positive, got {rate}"
         has_value = any(
             int(r.get_raw("employment_income")) > 0
             for r in rl1_data_records
         )
-        assert has_value, "No non-zero Box A despite exchange rate > 1"
+        assert has_value, f"No non-zero Box A with exchange rate {rate}"

@@ -59,6 +59,11 @@ T4_SCRIPT = "CPY-4473 Canada T4 Script.sql"
 T4A_SCRIPT = "CPY-4471 Canada T4A Script.sql"
 RL1_SCRIPT = "CPY-4476 Canada RL-1 Script.sql"
 
+# --- Test EOR ID — normalizes all scripts to the same EOR ---
+# RL-1 script defaults to Eor_Id=3 while T4/T4A default to 1.
+# This override ensures cross-form tests compare the same EOR.
+TEST_EOR_ID = int(os.environ.get("TEST_EOR_ID", "1"))
+
 # --- Output directory for generated .dat files ---
 
 OUTPUT_DIR = Path(__file__).parent / "output"

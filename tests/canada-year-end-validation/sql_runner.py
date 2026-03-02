@@ -67,6 +67,15 @@ def ensure_raw_data_off(sql_text: str) -> str:
     )
 
 
+def ensure_eor_id(sql_text: str, eor_id: int) -> str:
+    """Override @P_Eor_Id in DECLARE block to the given value."""
+    return re.sub(
+        r"(@P_Eor_Id\s+INT\s*=\s*)\d+",
+        rf"\g<1>{eor_id}",
+        sql_text,
+    )
+
+
 def replace_schema_prefix(sql_text: str) -> str:
     """Replace hardcoded 'CapsPay.' schema prefix with TEST_DB_SCHEMA from .env."""
     schema = DBConfig.from_env().schema
@@ -99,8 +108,12 @@ def execute_sql(conn, sql_text: str) -> List[List[Tuple]]:
     return result_sets
 
 
-def run_script(conn, sql_path: Path) -> dict:
+def run_script(conn, sql_path: Path, override_eor_id: int = None) -> dict:
     """Execute a script and return structured results.
+
+    Args:
+        override_eor_id: If set, override the script's @P_Eor_Id to this value.
+            Used to normalize all scripts to the same EOR for cross-form testing.
 
     Returns dict with:
         - 'params': ScriptParams parsed from DECLARE block
@@ -114,6 +127,11 @@ def run_script(conn, sql_path: Path) -> dict:
 
     # Ensure we get .dat output, not raw data
     sql_text = ensure_raw_data_off(sql_text)
+
+    # Normalize EOR across all scripts for cross-form consistency
+    if override_eor_id is not None:
+        sql_text = ensure_eor_id(sql_text, override_eor_id)
+        params.p_eor_id = override_eor_id
 
     # Replace hardcoded CapsPay. schema prefix with TEST_DB_SCHEMA from .env
     sql_text = replace_schema_prefix(sql_text)

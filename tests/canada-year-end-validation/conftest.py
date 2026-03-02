@@ -8,7 +8,7 @@ import pyodbc
 
 from config import (
     DBConfig, ScriptParams, SCRIPTS_DIR, OUTPUT_DIR,
-    T4_SCRIPT, T4A_SCRIPT, RL1_SCRIPT,
+    T4_SCRIPT, T4A_SCRIPT, RL1_SCRIPT, TEST_EOR_ID,
 )
 from dat_parser import ParsedRecord, parse_dat_output
 from sql_runner import run_script
@@ -53,13 +53,12 @@ def _execute_and_parse(script_name: str, output_dir: Path) -> dict:
         - dat_path: Path to written .dat file
     """
     sql_path = SCRIPTS_DIR / script_name
-    if not sql_path.exists():
-        pytest.skip(f"Script not found: {sql_path}")
+    assert sql_path.exists(), f"Script not found: {sql_path}"
 
     cfg = DBConfig.from_env()
     conn = pyodbc.connect(cfg.connection_string)
     try:
-        result = run_script(conn, sql_path)
+        result = run_script(conn, sql_path, override_eor_id=TEST_EOR_ID)
     finally:
         conn.close()
 
@@ -156,6 +155,31 @@ def rl1_employee_name_map(db_conn, rl1_output) -> Dict:
     """
     from recalc_queries import get_employee_name_map
     return get_employee_name_map(db_conn, rl1_output["params"].p_eor_id)
+
+
+@pytest.fixture(scope="session")
+def corp_name_map(db_conn, t4a_output) -> Dict:
+    """Map Eor_Loan_Out_Corp_Id → UPPER(Corp_Name) for T4A per-corp matching."""
+    from config import DBConfig
+    schema = DBConfig.from_env().schema
+    eor_id = t4a_output["params"].p_eor_id
+    cursor = db_conn.cursor()
+    cursor.execute(f"""
+    SELECT DISTINCT loc.Eor_Loan_Out_Corp_Id, UPPER(loc.Corp_Name)
+    FROM {schema}.Eo_Eor_Loan_Out_Corp loc
+    JOIN {schema}.Eo_Eor_Employee emp
+        ON emp.Eor_Loan_Out_Corp_Id = loc.Eor_Loan_Out_Corp_Id
+    JOIN {schema}.Ps_Pay_Sheet ps
+        ON ps.Eor_Employee_Id = emp.Eor_Employee_Id AND ps.Is_Deleted = 0
+    JOIN {schema}.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    WHERE ig.Eor_Id = {eor_id} AND emp.Employee_Type_Id = 2
+    """)
+    result = {}
+    for row in cursor.fetchall():
+        result[row[0]] = row[1].strip()
+    cursor.close()
+    return result
 
 
 @pytest.fixture(scope="session")

@@ -76,7 +76,6 @@ class TestT4AFieldPositions:
         for rec in t4a_data_records:
             assert len(rec.get_raw("employer_payer_name")) == 40
 
-    @pytest.mark.xfail(reason="ISSUE-A: Recipient BN hardcoded to payer PAN")
     def test_recipient_bn_is_not_payer_pan(self, t4a_output):
         """Recipient BN should be the corporation's Fed_Id, not the payer PAN."""
         eor = t4a_output["params"].p_eor_id
@@ -85,6 +84,28 @@ class TestT4AFieldPositions:
             recipient_bn = rec.get_text("recipient_bn")
             assert recipient_bn != payer_pan, (
                 f"Recipient BN equals payer PAN ({payer_pan}) — ISSUE-A"
+            )
+
+    def test_no_wrong_pan_in_record(self, t4a_output):
+        """No record should contain the WRONG EOR's PAN anywhere.
+
+        Covers Sam A5: IIF(payerName='CAPS',...) always evaluates false,
+        so CAPS records get PAI's PAN. This scans the full raw line for
+        the wrong PAN string at any position.
+        """
+        eor = t4a_output["params"].p_eor_id
+        expected_pan = PANS.get((eor, "T4A"), "")
+        # Determine the wrong PAN (the other EOR's PAN)
+        other_eor = 3 if eor == 1 else 1
+        wrong_pan = PANS.get((other_eor, "T4A"), "")
+        assert expected_pan, f"No PAN configured for EOR {eor} T4A in config.PANS"
+        assert wrong_pan, f"No PAN configured for EOR {other_eor} T4A in config.PANS"
+        for i, rec in enumerate(t4a_output["data_records"]):
+            # Check payer_account_number specifically
+            actual_pan = rec.get_text("payer_account_number")
+            assert actual_pan != wrong_pan, (
+                f"Rec {i}: payer_account contains wrong EOR's PAN "
+                f"({wrong_pan}) instead of {expected_pan} — Sam A5"
             )
 
 
