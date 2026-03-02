@@ -122,8 +122,7 @@ WHERE ps.Pay_Year = @P_Year AND ig.Eor_Id = @P_Eor_Id
       AND ig.Is_Sent_To_Accounting = 1
       AND
       (
-          pt.Country = 'CA'
-          OR pt.Tax_Type_Id = 9074
+          pt.Tax_Type_Id = 9074
       )
       AND UPPER(empm.Last_Name) != 'TEST'  -- ← Exclude test employees (case-insensitive)
 
@@ -206,29 +205,29 @@ AND tch.Is_Deleted=0
 WHERE projloc.Country = 'CA'
       AND tcg.Is_Taxable = 1
 
-INSERT INTO #gross_details_t4a
-(
-    Pay_Sheet_Id,
-    Eor_Loan_Out_Corp_Id,
-    Work_State,
-    G_Gross
-)
-SELECT t.Pay_Sheet_Id,
-       t.Eor_Loan_Out_Corp_Id,
-       tcg.Work_State,
-       tcg.Other_Pay_Total_Gross
-FROM #ps_t4a t
-    JOIN CapsPay.Tc_Timecard_Header tch
-        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
-           AND tch.Is_Deleted = 0
-    JOIN CapsPay.Tc_Other_Pay tcg
-        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
-    JOIN CapsPay.Cl_Project_Location projloc
-        ON projloc.Project_Location_Id = tch.Project_Location_Id
-           AND projloc.Is_Deleted = 0
-WHERE projloc.Country = 'CA'
-      AND tcg.Is_Taxable = 1
+--INSERT INTO #gross_details_t4a
+--(
+--    Pay_Sheet_Id,
+--    Eor_Loan_Out_Corp_Id,
+--    Work_State,
+--    G_Gross
+--)
+--SELECT t.Pay_Sheet_Id,
+--       t.Eor_Loan_Out_Corp_Id,
+--       tcg.Work_State,
+--       tcg.Other_Pay_Total_Gross
+--FROM #ps_t4a t
+--    JOIN CapsPay.Tc_Timecard_Header tch
+--        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
+--           AND tch.Is_Deleted = 0
+--    JOIN CapsPay.Tc_Other_Pay tcg
+--        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+--           AND tcg.Is_Deleted = 0
+--    JOIN CapsPay.Cl_Project_Location projloc
+--        ON projloc.Project_Location_Id = tch.Project_Location_Id
+--           AND projloc.Is_Deleted = 0
+--WHERE projloc.Country = 'CA'
+--      AND tcg.Is_Taxable = 1
 
 
 INSERT INTO #gross_ps_t4a
@@ -244,8 +243,7 @@ SELECT Pay_Sheet_Id,
        SUM(G_Gross) * @Us_To_CA_exchange_rate AS G_Gross
 FROM #gross_details_t4a
 GROUP BY Pay_Sheet_Id,
-         Eor_Loan_Out_Corp_Id,
-         Work_State;
+         Eor_Loan_Out_Corp_Id
 
 UPDATE g
 SET g.rownum = a.rownum
@@ -360,22 +358,13 @@ FROM
     SELECT Eor_Loan_Out_Corp_Id,
            t.Tax_Type_Id,
            0 AS Amount_Calculated_On,
-           CASE
-               WHEN t.Tax_Type_Id = 13330 THEN
-                   0.00
-               ELSE
-                   t.Amount
-           END AS Amount
+           t.Amount AS Amount
     FROM #tax_paysheets_t4a t
+    WHERE t.Tax_Type_Id!=13319
     UNION ALL
     SELECT gt.Eor_Loan_Out_Corp_Id,
            9074 AS Tax_Type_Id,
-           CASE
-               WHEN gt.prorated_fit IS NULL THEN
-                   gt.G_Gross
-               ELSE
-                   0
-           END,
+          gt.G_Gross,
            ISNULL(gt.prorated_fit, 0.00) AS prorated_fit
     FROM #gross_ps_t4a gt
         JOIN CapsPay.Pr_Tax_Type pt
@@ -411,6 +400,7 @@ FROM #gross_ps_t4a t
     JOIN CapsPay.Eo_Eor_Employee emp
         ON emp.Eor_Loan_Out_Corp_Id = t.Eor_Loan_Out_Corp_Id
         WHERE emp.Is_Deleted=0
+        AND emp.Eor_Id=@P_Eor_Id
 
 --corrected sql
     DROP TABLE IF EXISTS #taxes_t4a_corp;
@@ -478,7 +468,7 @@ CREATE TABLE [#taxes_total_t4a]
             ON loc.Eor_Loan_Out_Corp_Id = t.Eor_Loan_Out_Corp_Id AND loc.Is_Deleted = 0
         LEFT JOIN CapsPay.Aa_Eor eor
             ON eor.Eor_Id = t.Eor_Id AND eor.Is_Deleted = 0
-
+            
 IF (@P_Raw_Data = 1)
 BEGIN
     SELECT CASE
@@ -488,7 +478,6 @@ BEGIN
                    'PAI'
            END EOR,
            c.Eor_Loan_Out_Corp_Id,
-           c.recipientLastName,
            c.recipientLastName AS recipientLastName,
            c.recipientFirstName AS recipientFirstName,
            c.recipientInitial AS recipientInitial,
@@ -627,7 +616,7 @@ SELECT CONCAT(
                  REPLICATE(0, 11),
                  RIGHT(REPLICATE('0', 11) + CAST(CAST(t.grossTaxableForCAFIT * 100 AS INT) AS VARCHAR(11)), 11),
                  REPLICATE(0, 9),
-                 IIF(c.payerName = 'CAPS', '808872808RP0001', '808871404RP0001'),
+                 CASE WHEN @P_Eor_Id=1 THEN '808872808RP0001' ELSE '808871404RP0001' END,
                  CONCAT(LEFT(t.pan, 15), IIF(LEN(t.pan) < 15, SPACE(15 - LEN(t.pan)), '')),
                  CONCAT(LEFT(c.payerName, 40), IIF(LEN(c.payerName) < 40, SPACE(40 - LEN(c.payerName)), '')),
                  REPLICATE(0, 3),
@@ -670,7 +659,7 @@ SELECT CONCAT(
 FROM #commonfields_t4a c     -- ← New T4A-specific commonfields (see below)
     JOIN #taxes_t4a_corp t
         ON t.Eor_Loan_Out_Corp_Id = c.Eor_Loan_Out_Corp_Id 
-        AND NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0)
+        WHERE NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0)
 UNION ALL
 SELECT CONCAT(
                  3,
