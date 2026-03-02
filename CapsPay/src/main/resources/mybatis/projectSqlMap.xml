@@ -669,7 +669,7 @@
        cl.Client_Org_Id AS clientOrgId,
        cl.Client_Parent_Id AS clientParentId,
        IIF(ISNULL(pcl.Client_Name, '') = '', NULL, CONCAT(pcl.Client_Name, ' - ', pcl.Am_Customer_Num)) clientParentName,
-       cl.Parent_Client_Org_Id AS clientParentOrgId
+       IIF(cl.Client_Parent_Id = cl.Client_Id, NULL, pcl.Client_Org_Id) AS clientParentOrgId
 	FROM CapsPay.Cl_Project proj  WITH (NOLOCK)
     	INNER JOIN CapsPay.Cl_Client cl  WITH (NOLOCK)
         		ON proj.Client_Id = cl.Client_Id
