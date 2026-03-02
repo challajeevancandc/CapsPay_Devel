@@ -122,8 +122,9 @@ _TF_BASE = """ps.Pay_Year = {year} AND ig.Eor_Id = {eor_id}
     AND tch.Is_Deleted = 0 AND ig.Is_Deleted = 0
     AND tax.Is_Deleted = 0 AND pt.Is_Deleted = 0"""
 
-# CRA: all forms report Canadian tax only (federal + provincial/territorial).
+# T4/RL-1: Canadian tax only. T4A: include 9074 (Canada FWT for corporations).
 _TF = _TF_BASE + " AND pt.Country = 'CA'"
+_TF_T4A = _TF_BASE + " AND (pt.Country = 'CA' OR pt.Tax_Type_Id = 9074)"
 
 
 def _pg(p, table, amt, loc="src"):
@@ -205,8 +206,8 @@ def _t4_box22_sql(p: ScriptParams) -> str:
 
 
 def _t4a_box022_sql(p: ScriptParams) -> str:
-    """T4A Box 022: Total tax deducted per corporation (QC PIT zeroed)."""
-    tf = _TF.format(year=p.p_year, eor_id=p.p_eor_id)
+    """T4A Box 022: tax per corporation (QC PIT zeroed, includes 9074)."""
+    tf = _TF_T4A.format(year=p.p_year, eor_id=p.p_eor_id)
     return f"""
     SELECT emp.Eor_Loan_Out_Corp_Id,
         CAST(ROUND(SUM(CASE WHEN pt.Tax_Type_Id = {TAX_TYPE_IDS['QC_PIT']}

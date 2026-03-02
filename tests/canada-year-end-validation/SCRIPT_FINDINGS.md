@@ -3,7 +3,7 @@
 Independent test suite validation results from comparing script `.dat` output
 against independent recalculation based on **CRA/Revenu Quebec business rules**.
 
-**Test run**: 135 passed, 14 failed (zero skipped, zero xfail)
+**Test run**: 137 passed, 12 failed (zero skipped, zero xfail)
 **Recalc basis**: CRA-required business logic — NOT reverse-engineered from scripts
 **Tolerance**: Zero. Every cent difference is reported.
 
@@ -17,35 +17,43 @@ against independent recalculation based on **CRA/Revenu Quebec business rules**.
 
 | # | Failed Test | Finding |
 |---|-------------|---------|
-| 1 | `test_calc_t4a::Box022::test_total_matches_recalc` | F-1 |
-| 2 | `test_calc_t4a::Box022::test_per_corporation` | F-1 |
-| 3 | `test_calc_t4::Box14::test_per_employee_per_province` | F-2 |
-| 4 | `test_calc_t4::Box14::test_total_matches_recalc` | F-2 |
-| 5 | `test_calc_t4::Box14::test_no_extra_dat_records` | F-4 |
-| 6 | `test_calc_t4::Box22::test_per_employee_per_province` | F-3 |
-| 7 | `test_calc_t4::Box22::test_total_matches_recalc` | F-1, F-3, F-4 |
-| 8 | `test_calc_t4::Box22::test_no_missing_dat_records` | F-4 |
-| 9 | `test_calc_rl1::BoxE::test_total_matches_recalc` | F-4, F-5 |
-| 10 | `test_calc_rl1::BoxE::test_no_missing_dat_records` | F-4 |
-| 11 | `test_balancing::RL1::test_total_box_e` | F-5 |
-| 12 | `test_cross_form::test_t4_qc_employees_have_rl1` | F-4 |
-| 13 | `test_cross_form::test_total_box14_qc_equals_total_box_a` | F-4 |
-| 14 | `test_cross_form::test_employee_count_consistent` | F-4 |
+| 1 | `test_calc_t4::Box14::test_per_employee_per_province` | F-2 |
+| 2 | `test_calc_t4::Box14::test_total_matches_recalc` | F-2 |
+| 3 | `test_calc_t4::Box14::test_no_extra_dat_records` | F-4 |
+| 4 | `test_calc_t4::Box22::test_per_employee_per_province` | F-1, F-3 |
+| 5 | `test_calc_t4::Box22::test_total_matches_recalc` | F-1, F-3, F-4 |
+| 6 | `test_calc_t4::Box22::test_no_missing_dat_records` | F-4 |
+| 7 | `test_calc_rl1::BoxE::test_total_matches_recalc` | F-4, F-5 |
+| 8 | `test_calc_rl1::BoxE::test_no_missing_dat_records` | F-4 |
+| 9 | `test_balancing::RL1::test_total_box_e` | F-5 |
+| 10 | `test_cross_form::test_t4_qc_employees_have_rl1` | F-4 |
+| 11 | `test_cross_form::test_total_box14_qc_equals_total_box_a` | F-4 |
+| 12 | `test_cross_form::test_employee_count_consistent` | F-4 |
 
 ---
 
-## F-1: US Tax (9074) Included on Canadian Tax Forms
+## F-1: Tax_Type_Id 9074 Included on T4 (Individuals)
 
-**Severity**: HIGH — CRA non-compliance
-**Affects**: T4A Box 022 (all 27 corporations, $63,272.99), T4 Box 22 (partial)
-**Scripts**: CPY-4471 line ~147, CPY-4473 line ~145, CPY-4476 equivalent
-**Tests failing**: #1, #2, #7
+**Severity**: HIGH — incorrect tax on individual T4 slips
+**Affects**: T4 Box 22 (individuals with negative 9074 amounts)
+**Scripts**: CPY-4473 (T4) line ~145
+**Tests failing**: #7
+
+### Background — Tax_Type_Id 9074
+
+Tax_Type_Id 9074 is **Canada Federal Withholding Tax (FWT)** for loan-out
+corporations, set up via non-Symmetry tax configuration. Despite
+`Pr_Tax_Type.Country = 'US'` (a legacy/misleading value), this is a legitimate
+Canadian federal tax used exclusively for corporate payees.
+
+**T4A (corporations)**: 9074 is CORRECT and REQUIRED. Loan-out corporations
+have no Symmetry-managed Canadian taxes — 9074 is their only federal tax
+deduction. CPY-4471 correctly includes it. **No finding for T4A.**
+
+**T4/RL-1 (individuals)**: 9074 should NOT appear. It applies only to
+corporations. Any 9074 amounts on individual timecards are misapplied.
 
 ### Evidence
-
-T4A Box 022: dat=6,327,299 cents vs recalc=0 cents.
-Every corporation shows recalc=0 because **all their "tax deducted" is US FIT
-(Tax_Type_Id 9074), not Canadian tax.**
 
 T4 Box 22 total: dat=20,627,128 vs recalc=20,662,892. The 9074 records for
 individuals contain **negative amounts** (credits/reversals), reducing the
@@ -53,27 +61,26 @@ script total below what Canadian-only taxes produce.
 
 ### Root Cause
 
-All three scripts filter taxes with:
+CPY-4473 (T4) filters taxes with:
 ```sql
 WHERE (pt.Country = 'CA' OR pt.Tax_Type_Id = 9074)
 ```
-
-Tax_Type_Id 9074 is US Federal Withholding Tax (`Pr_Tax_Type.Country = 'US'`).
-It was replaced in 2015 by Symmetry Tax_Type_Id 13319 and is marked
-`Is_Deleted = 1` in `Pr_Tax_Non_Symmetry`.
+This pulls 9074 records for individual employees. Since 9074 is a corporate-
+only tax, any amounts on individual timecards are incorrect and distort Box 22.
 
 ### CRA Business Rule
 
 CRA T4 Box 22 = "Income tax deducted" — Canadian federal, provincial, and
-territorial income tax. CRA T4A Box 022 = same, but **excludes QC PIT**
-(Tax_Type_Id 13330) which is reported on RL-1 Box E instead. US tax (9074)
-has no place on any Canadian tax slip.
+territorial income tax for the individual. Corporate FWT (9074) should not
+appear on individual T4 slips.
 
 ### Recommendation
 
-Remove `OR pt.Tax_Type_Id = 9074` from the WHERE clause in all three scripts.
-If 9074 records represent legitimate Canadian taxes that were miscategorized,
-update `Pr_Tax_Type.Country` from `'US'` to `'CA'` for Tax_Type_Id 9074.
+**CPY-4473 (T4)**: Remove `OR pt.Tax_Type_Id = 9074` from the WHERE clause.
+Individual employees should only have Symmetry-managed Canadian taxes
+(`pt.Country = 'CA'`).
+
+**CPY-4471 (T4A)**: No change needed — 9074 is correct for corporations.
 
 ---
 
@@ -281,11 +288,11 @@ Option (a) is preferred — it fixes the data quality issue rather than hiding i
 
 | Finding | Severity | Root Cause | Tests | Fix Complexity |
 |---------|----------|------------|-------|----------------|
-| F-1: US Tax 9074 | HIGH | Non-CA tax on CA forms | 3 | Low — remove OR clause |
+| F-1: 9074 on T4 individuals | HIGH | Corporate FWT on individual slips | 2 | Low — remove OR clause in CPY-4473 |
 | F-2: Amount_Calculated_On | HIGH | Wrong source for Box 14 | 2 | Medium — change query source |
 | F-3: CAST truncation | MEDIUM | Truncation instead of ROUND | 2 | Low — add ROUND() |
 | F-4: Empty province | MEDIUM | Missing projloc.State | 8 | Low — data fix + filter |
 | F-5: Balancing mismatch | MEDIUM | Different populations | 2 | Low — depends on F-4 |
 
-**Total**: 5 findings covering all 14 test failures. Zero recalc bugs.
-Zero test accommodation. All failures are real script/data issues.
+**Total**: 5 findings covering all 12 test failures. Zero recalc bugs.
+Zero test accommodation. T4A Box 022 now passes (9074 correctly included).
