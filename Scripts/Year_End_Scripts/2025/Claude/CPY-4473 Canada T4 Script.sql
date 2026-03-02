@@ -256,7 +256,7 @@ INSERT INTO #gross_ps_T4
 SELECT Pay_Sheet_Id,
        Eor_Employee_Id,
        Work_State,
-       SUM(G_Gross) * @Us_To_CA_exchange_rate AS G_Gross
+       SUM(G_Gross * @Us_To_CA_exchange_rate) AS G_Gross
 FROM #gross_details_T4
 GROUP BY Pay_Sheet_Id,
          Eor_Employee_Id,
