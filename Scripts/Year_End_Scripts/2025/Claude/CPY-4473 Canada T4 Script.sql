@@ -374,7 +374,7 @@ FROM
 (
     SELECT Eor_Employee_Id,
            t.Tax_Type_Id,
-           t.Amount_Calculated_On AS Amount_Calculated_On,
+           0 AS Amount_Calculated_On,
            CASE
                WHEN t.Tax_Type_Id = 13330 THEN
                    0.00
@@ -382,15 +382,11 @@ FROM
                    t.Amount
            END AS Amount
     FROM #tax_pay_sheets_T4 t
+    WHERE t.Tax_Type_Id!=13319
     UNION ALL
     SELECT gt.Eor_Employee_Id,
            pt.Tax_Type_Id,
-           CASE
-               WHEN gt.prorated_fit IS NULL THEN
-                   gt.G_Gross
-               ELSE
-                   0
-           END,
+           gt.G_Gross,
            ISNULL(gt.prorated_fit, 0.00) AS prorated_fit
     FROM #gross_ps_T4 gt
         JOIN CapsPay.Pr_Tax_Type pt
