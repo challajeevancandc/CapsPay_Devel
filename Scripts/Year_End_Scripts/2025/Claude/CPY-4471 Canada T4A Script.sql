@@ -2,7 +2,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Year INT = 2025,
-        @P_Eor_Id INT = 1,
+        @P_Eor_Id INT = 3,
         @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1.3978,
         @P_Raw_Data BIT = 1;
 
@@ -206,29 +206,29 @@ AND tch.Is_Deleted=0
 WHERE projloc.Country = 'CA'
       AND tcg.Is_Taxable = 1
 
-INSERT INTO #gross_details_t4a
-(
-    Pay_Sheet_Id,
-    Eor_Loan_Out_Corp_Id,
-    Work_State,
-    G_Gross
-)
-SELECT t.Pay_Sheet_Id,
-       t.Eor_Loan_Out_Corp_Id,
-       tcg.Work_State,
-       tcg.Other_Pay_Total_Gross
-FROM #ps_t4a t
-    JOIN CapsPay.Tc_Timecard_Header tch
-        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
-           AND tch.Is_Deleted = 0
-    JOIN CapsPay.Tc_Other_Pay tcg
-        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
-    JOIN CapsPay.Cl_Project_Location projloc
-        ON projloc.Project_Location_Id = tch.Project_Location_Id
-           AND projloc.Is_Deleted = 0
-WHERE projloc.Country = 'CA'
-      AND tcg.Is_Taxable = 1
+--INSERT INTO #gross_details_t4a
+--(
+--    Pay_Sheet_Id,
+--    Eor_Loan_Out_Corp_Id,
+--    Work_State,
+--    G_Gross
+--)
+--SELECT t.Pay_Sheet_Id,
+--       t.Eor_Loan_Out_Corp_Id,
+--       tcg.Work_State,
+--       tcg.Other_Pay_Total_Gross
+--FROM #ps_t4a t
+--    JOIN CapsPay.Tc_Timecard_Header tch
+--        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
+--           AND tch.Is_Deleted = 0
+--    JOIN CapsPay.Tc_Other_Pay tcg
+--        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+--           AND tcg.Is_Deleted = 0
+--    JOIN CapsPay.Cl_Project_Location projloc
+--        ON projloc.Project_Location_Id = tch.Project_Location_Id
+--           AND projloc.Is_Deleted = 0
+--WHERE projloc.Country = 'CA'
+--      AND tcg.Is_Taxable = 1
 
 
 INSERT INTO #gross_ps_t4a
@@ -411,6 +411,7 @@ FROM #gross_ps_t4a t
     JOIN CapsPay.Eo_Eor_Employee emp
         ON emp.Eor_Loan_Out_Corp_Id = t.Eor_Loan_Out_Corp_Id
         WHERE emp.Is_Deleted=0
+        AND emp.Eor_Id=@P_Eor_Id
 
 --corrected sql
     DROP TABLE IF EXISTS #taxes_t4a_corp;
@@ -478,7 +479,7 @@ CREATE TABLE [#taxes_total_t4a]
             ON loc.Eor_Loan_Out_Corp_Id = t.Eor_Loan_Out_Corp_Id AND loc.Is_Deleted = 0
         LEFT JOIN CapsPay.Aa_Eor eor
             ON eor.Eor_Id = t.Eor_Id AND eor.Is_Deleted = 0
-
+            
 IF (@P_Raw_Data = 1)
 BEGIN
     SELECT CASE
@@ -670,7 +671,7 @@ SELECT CONCAT(
 FROM #commonfields_t4a c     -- ← New T4A-specific commonfields (see below)
     JOIN #taxes_t4a_corp t
         ON t.Eor_Loan_Out_Corp_Id = c.Eor_Loan_Out_Corp_Id 
-        AND NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0)
+        WHERE NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0)
 UNION ALL
 SELECT CONCAT(
                  3,
