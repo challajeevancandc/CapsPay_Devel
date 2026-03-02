@@ -184,7 +184,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				
 			}
 			Client client = new Client();
-			Client pClient = new Client();
 			boolean clientNameChanged = false;
 			// check for Concurrency Control
 			if (clientDto.getClientId() != null && clientDto.getClientId() > 0) {
@@ -208,12 +207,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			if(client != null && client.getClientOrgId()!=null){
 				clientDto.setClientOrgId(client.getClientOrgId());
-			}
-			if(CommonUtil.nullCheck(clientDto.getClientParentId())>0 && CommonUtil.nullCheck(client.getParentClientOrgId())==0){
-			pClient = getEntityById(Client.class, clientDto.getClientParentId());
-			}
-			if(pClient != null && CommonUtil.nullCheck(client.getClientId()) != CommonUtil.nullCheck(pClient.getClientId()) && CommonUtil.nullCheck(pClient.getClientOrgId())>=0){
-				clientDto.setParentClientOrgId(pClient.getClientOrgId());
 			}
 
 			BeanUtils.copyProperties(clientDto, client);
