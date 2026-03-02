@@ -122,8 +122,7 @@ WHERE ps.Pay_Year = @P_Year AND ig.Eor_Id = @P_Eor_Id
       AND ig.Is_Sent_To_Accounting = 1
       AND
       (
-          pt.Country = 'CA'
-          OR pt.Tax_Type_Id = 9074
+          pt.Tax_Type_Id = 9074
       )
       AND UPPER(empm.Last_Name) != 'TEST'  -- ← Exclude test employees (case-insensitive)
 
@@ -367,15 +366,11 @@ FROM
                    t.Amount
            END AS Amount
     FROM #tax_paysheets_t4a t
+    WHERE t.Tax_Type_Id!=13319
     UNION ALL
     SELECT gt.Eor_Loan_Out_Corp_Id,
            9074 AS Tax_Type_Id,
-           CASE
-               WHEN gt.prorated_fit IS NULL THEN
-                   gt.G_Gross
-               ELSE
-                   0
-           END,
+          gt.G_Gross,
            ISNULL(gt.prorated_fit, 0.00) AS prorated_fit
     FROM #gross_ps_t4a gt
         JOIN CapsPay.Pr_Tax_Type pt
