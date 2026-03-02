@@ -221,30 +221,30 @@ WHERE projloc.Country = 'CA'
       AND tcg.Is_Taxable = 1
       AND tcg.Work_State = projloc.State;
 
-INSERT INTO #gross_details_T4
-(
-    Pay_Sheet_Id,
-    Eor_Employee_Id,
-    Work_State,
-    G_Gross
-)
-SELECT t.Pay_Sheet_Id,
-       t.Eor_Employee_Id,
-       tcg.Work_State,
-       tcg.Other_Pay_Total_Gross
-FROM #ps_T4 t
-    JOIN CapsPay.Tc_Timecard_Header tch
-        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
-           AND tch.Is_Deleted = 0
-    JOIN CapsPay.Tc_Other_Pay tcg
-        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
-    JOIN CapsPay.Cl_Project_Location projloc
-        ON projloc.Project_Location_Id = tch.Project_Location_Id
-           AND projloc.Is_Deleted = 0
-WHERE projloc.Country = 'CA'
-      AND tcg.Is_Taxable = 1
-      AND tcg.Work_State = projloc.State;
+--INSERT INTO #gross_details_T4
+--(
+--    Pay_Sheet_Id,
+--    Eor_Employee_Id,
+--    Work_State,
+--    G_Gross
+--)
+--SELECT t.Pay_Sheet_Id,
+--       t.Eor_Employee_Id,
+--       tcg.Work_State,
+--       tcg.Other_Pay_Total_Gross
+--FROM #ps_T4 t
+--    JOIN CapsPay.Tc_Timecard_Header tch
+--        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
+--           AND tch.Is_Deleted = 0
+--    JOIN CapsPay.Tc_Other_Pay tcg
+--        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+--           AND tcg.Is_Deleted = 0
+--    JOIN CapsPay.Cl_Project_Location projloc
+--        ON projloc.Project_Location_Id = tch.Project_Location_Id
+--           AND projloc.Is_Deleted = 0
+--WHERE projloc.Country = 'CA'
+--      AND tcg.Is_Taxable = 1
+--      AND tcg.Work_State = projloc.State;
 
 INSERT INTO #gross_ps_T4
 (
