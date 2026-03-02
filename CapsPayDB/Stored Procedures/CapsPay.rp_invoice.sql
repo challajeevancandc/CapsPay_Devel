@@ -24,7 +24,7 @@ CREATE PROCEDURE [CapsPay].[rp_invoice]  @P_Office              TINYINT,
 										@P_Is_Gtn			   BIT
 AS
   BEGIN
-      SET Nocount ON;
+      SET NOCOUNT ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @Swgv_Includecomments SMALLINT
@@ -331,9 +331,21 @@ AS
                  cli.am_customer_num AS am_customer_num,
                  CASE
                    WHEN isnull(clAddr.production_company, '') != '' THEN
-                     clAddr.production_company
+                     CASE
+					  WHEN isnull(cli.Is_Show_Aka_Name_On_Invoice, 0) = 1
+						   AND isnull(cli.aka_name, '') <> '' THEN
+						clAddr.production_company + ' / ' + cli.aka_name
+					  ELSE
+						clAddr.production_company
+					  END	
                    ELSE
-                     cli.client_name
+						CASE
+						  WHEN isnull(cli.Is_Show_Aka_Name_On_Invoice, 0) = 1
+							   AND isnull(cli.aka_name, '') <> '' THEN
+							cli.client_name + ' / ' + cli.aka_name
+						  ELSE
+							cli.client_name
+						END
                  END AS Client_Name,
                  hg.contract_type AS client_type,
                  COALESCE(pjAddr.addr_line_1, clAddr.addr_line_1, '') AS billTo_Addr_Line_1,
@@ -661,11 +673,23 @@ AS
         cli.client_id,
         cli.am_customer_num,
         CASE
-          WHEN isnull(clAddr.production_company, '') != '' THEN
-            clAddr.production_company
-          ELSE
-            cli.client_name
-        END,
+                   WHEN isnull(clAddr.production_company, '') != '' THEN
+                     CASE
+					  WHEN isnull(cli.Is_Show_Aka_Name_On_Invoice, 0) = 1
+						   AND isnull(cli.aka_name, '') <> '' THEN
+						clAddr.production_company + ' / ' + cli.aka_name
+					  ELSE
+						clAddr.production_company
+					  END	
+                   ELSE
+						CASE
+						  WHEN isnull(cli.Is_Show_Aka_Name_On_Invoice, 0) = 1
+							   AND isnull(cli.aka_name, '') <> '' THEN
+							cli.client_name + ' / ' + cli.aka_name
+						  ELSE
+							cli.client_name
+						END
+                 END,
         hg.contract_type,
         COALESCE(pjAddr.addr_line_1, clAddr.addr_line_1, ''),
         COALESCE(pjAddr.addr_line_2, clAddr.addr_line_2, ''),

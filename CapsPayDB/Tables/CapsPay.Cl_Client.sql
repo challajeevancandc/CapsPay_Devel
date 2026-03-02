@@ -170,6 +170,8 @@ ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Trac
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Wc_Group_Id_Cf_Wc_Group] FOREIGN KEY ([Wc_Group_Id]) REFERENCES [CapsPay].[Cf_Wc_Group] ([Wc_Group_Id])
 GO 
+ALTER TABLE [CapsPay].[Cl_Client] ADD Is_Show_Aka_Name_On_Invoice BIT NOT NULL   CONSTRAINT DF_Cl_Client_Is_Show_Aka_Name_On_Invoice DEFAULT (0)
+GO
 SET ANSI_NULLS ON;
 GO
 
@@ -272,7 +274,8 @@ INSERT INTO HIST.Cl_Client
 	Is_Pay_Sheet_Per_Timecard,
 	Is_Standard_Time,
 	Is_111_Line_Producer_OT_Approved,
-	Is_111_MP_Approved
+	Is_111_MP_Approved,
+	Is_Show_Aka_Name_On_Invoice
 )
 
 SELECT      
@@ -364,7 +367,8 @@ SELECT
 	dd.Is_Pay_Sheet_Per_Timecard,
 	dd.Is_Standard_Time,
 	dd.Is_111_Line_Producer_OT_Approved,
-	dd.Is_111_MP_Approved
+	dd.Is_111_MP_Approved,
+	dd.Is_Show_Aka_Name_On_Invoice
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Client_Id = dd.Client_Id
@@ -456,7 +460,8 @@ SELECT
 			   OR   ISNULL(id.Is_Standard_Time, 0) != ISNULL(dd.Is_Standard_Time, 0)
 			   OR   ISNULL(id.Is_111_Line_Producer_OT_Approved, 0) != ISNULL(dd.Is_111_Line_Producer_OT_Approved, 0)
 			   OR   ISNULL(id.Is_111_MP_Approved, 0) != ISNULL(dd.Is_111_MP_Approved, 0)
-              )
+			   OR   ISNULL(id.Is_Show_Aka_Name_On_Invoice, 0) != ISNULL(dd.Is_Show_Aka_Name_On_Invoice, 0)
+			)
 			   
 			  
   END;

@@ -92,3 +92,5 @@ CREATE TABLE [HIST].[Cl_Client]
 	[Is_111_MP_Approved] [bit] NULL
 ) ON [PRIMARY]
 GO
+ALTER TABLE  [HIST].[Cl_Client] ADD Is_Show_Aka_Name_On_Invoice BIT NOT NULL   CONSTRAINT DF_Cl_Client_Is_Show_Aka_Name_On_Invoice DEFAULT (0)
+GO
