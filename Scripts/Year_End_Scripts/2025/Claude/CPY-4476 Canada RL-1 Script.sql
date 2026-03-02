@@ -293,7 +293,6 @@ FROM
            gt.G_Gross,
            0 AS prorated_fit
     FROM #gross_ps_RL_1 gt
-               WHERE gt.Work_State = 'QC'
 ) AS a
 GROUP BY a.Eor_Employee_Id
 
@@ -348,7 +347,6 @@ SELECT Eor_Employee_Id,
        SUM(grossTaxableForCAFIT) AS grossTaxableForCAFIT,
        SUM(incomeTax) AS incomeTax
 FROM #taxes_province_RL_1 t
-WHERE (t.State = 'QC')
 GROUP BY Eor_Employee_Id,
          pan,
          State;
@@ -478,7 +476,6 @@ BEGIN
                    'PAI'
            END EOR,
            c.Eor_Employee_Id,
-           c.recipientLastName,
            c.recipientLastName AS recipientLastName,
            c.recipientFirstName AS recipientFirstName,
            c.recipientInitial AS recipientInitial,
