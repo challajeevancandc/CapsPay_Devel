@@ -616,7 +616,7 @@ SELECT CONCAT(
                  REPLICATE(0, 11),
                  RIGHT(REPLICATE('0', 11) + CAST(CAST(ROUND(t.grossTaxableForCAFIT * 100,0) AS INT) AS VARCHAR(11)), 11),
                  REPLICATE(0, 9),
-                 CASE WHEN @P_Eor_Id=1 THEN '808872808RP0001' ELSE '808871404RP0001' END,
+                 '000000000RP0000',
                  CONCAT(LEFT(t.pan, 15), IIF(LEN(t.pan) < 15, SPACE(15 - LEN(t.pan)), '')),
                  CONCAT(LEFT(c.payerName, 40), IIF(LEN(c.payerName) < 40, SPACE(40 - LEN(c.payerName)), '')),
                  REPLICATE(0, 3),
