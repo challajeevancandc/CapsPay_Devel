@@ -608,7 +608,7 @@ BEGIN
             ON t.Eor_Employee_Id = c.Eor_Employee_Id
         LEFT JOIN CapsPay.Sys_Iso_Country iso
             ON c.foreignCountryName = iso.Iso
-            WHERE NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0)
+            WHERE NOT(t.grossTaxableForCAFIT=0)
     RETURN;
 END;
 
@@ -774,7 +774,7 @@ FROM #commonfields_T4 c
         ON t.Eor_Employee_Id = c.Eor_Employee_Id
     LEFT JOIN CapsPay.Sys_Iso_Country iso
         ON c.foreignCountryName = iso.Iso
-        WHERE NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0)
+        WHERE NOT(t.grossTaxableForCAFIT=0)
 UNION ALL
 SELECT CONCAT(
                  3,
