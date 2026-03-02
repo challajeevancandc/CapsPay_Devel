@@ -478,8 +478,7 @@ GROUP BY t.pan;
 
 DROP TABLE IF EXISTS #latestPermanentAddressId_T4;
 SELECT addr.Eor_Employee_Id,
-       addr.Eor_Employee_Address_Id,
-       ROW_NUMBER() OVER (ORDER BY addr.Eor_Employee_Address_Id DESC) AS rownum
+       addr.Eor_Employee_Address_Id
 INTO #latestPermanentAddressId_T4
 FROM
 (SELECT DISTINCT Eor_Employee_Id FROM #tmp_T4) AS t
@@ -577,7 +576,6 @@ BEGIN
                    'PAI'
            END EOR,
            c.Eor_Employee_Id,
-           c.recipientLastName,
            c.recipientLastName AS recipientLastName,
            c.recipientFirstName AS recipientFirstName,
            c.recipientInitial AS recipientInitial,
