@@ -212,7 +212,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if(CommonUtil.nullCheck(clientDto.getClientParentId())>0 && CommonUtil.nullCheck(client.getParentClientOrgId())==0){
 			pClient = getEntityById(Client.class, clientDto.getClientParentId());
 			}
-			if(pClient != null && CommonUtil.nullCheck(pClient.getClientOrgId())>=0){
+			if(pClient != null && CommonUtil.nullCheck(client.getClientId()) != CommonUtil.nullCheck(pClient.getClientId()) && CommonUtil.nullCheck(pClient.getClientOrgId())>=0){
 				clientDto.setParentClientOrgId(pClient.getClientOrgId());
 			}
 
