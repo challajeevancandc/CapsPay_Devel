@@ -1,6 +1,10 @@
 """Find EXACTLY where PIT differs: compare tax rows script vs CTE row-by-row."""
 import re
 import pyodbc
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from config import DBConfig, TAX_TYPE_IDS, SCRIPTS_DIR, T4_SCRIPT, TEST_EOR_ID
 from recalc_queries import _tax_joins, _TF, _pye, get_employee_name_map
 from sql_runner import (

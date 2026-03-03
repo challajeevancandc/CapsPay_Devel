@@ -4,6 +4,10 @@ Full details → diag_ehjvjb_output.txt
 Console → compact summary only
 """
 import pyodbc
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from config import DBConfig, TAX_TYPE_IDS, SCRIPTS_DIR, T4_SCRIPT, TEST_EOR_ID
 from dat_parser import parse_dat_output
 from recalc_queries import (

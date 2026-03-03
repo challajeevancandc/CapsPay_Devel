@@ -1,5 +1,9 @@
 """Diagnostic: compare 3 recalc approaches against .dat for Box 22."""
 import pyodbc
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from config import DBConfig, ScriptParams, TAX_TYPE_IDS, SCRIPTS_DIR, T4_SCRIPT, TEST_EOR_ID
 from dat_parser import parse_dat_output
 from recalc_queries import (

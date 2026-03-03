@@ -4,6 +4,10 @@ Combines each pf variant with recalc PIT and counts Box 22 mismatches.
 """
 import re
 import pyodbc
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from config import DBConfig, TAX_TYPE_IDS, SCRIPTS_DIR, T4_SCRIPT, TEST_EOR_ID
 from dat_parser import parse_dat_output
 from recalc_queries import _tax_joins, _TF, _pye, get_employee_name_map

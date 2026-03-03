@@ -38,11 +38,15 @@ def output_dir():
 # Script execution fixtures — each runs once per session, cached
 # ---------------------------------------------------------------------------
 
-def _execute_and_parse(script_name: str, output_dir: Path) -> dict:
+def _execute_and_parse(script_name: str, output_dir: Path,
+                       eor_id: int = None) -> dict:
     """Execute a SQL script in a fresh connection, parse output, write .dat file.
 
     Uses a dedicated connection per script to avoid temp table conflicts
     (scripts share temp table names like #tempTable).
+
+    Args:
+        eor_id: Override EOR ID. Defaults to TEST_EOR_ID from config.
 
     Returns dict with:
         - params: ScriptParams
@@ -55,10 +59,11 @@ def _execute_and_parse(script_name: str, output_dir: Path) -> dict:
     sql_path = SCRIPTS_DIR / script_name
     assert sql_path.exists(), f"Script not found: {sql_path}"
 
+    effective_eor = eor_id if eor_id is not None else TEST_EOR_ID
     cfg = DBConfig.from_env()
     conn = pyodbc.connect(cfg.connection_string)
     try:
-        result = run_script(conn, sql_path, override_eor_id=TEST_EOR_ID)
+        result = run_script(conn, sql_path, override_eor_id=effective_eor)
     finally:
         conn.close()
 
@@ -159,21 +164,25 @@ def rl1_employee_name_map(db_conn, rl1_output) -> Dict:
 
 @pytest.fixture(scope="session")
 def corp_name_map(db_conn, t4a_output) -> Dict:
-    """Map Eor_Loan_Out_Corp_Id → UPPER(Corp_Name) for T4A per-corp matching."""
+    """Map Eor_Loan_Out_Corp_Id → UPPER(Corp_Name) for T4A per-corp matching.
+
+    Uses Ps_Pay_Sheet.Eor_Loan_Out_Corp_Id to match the T4A SQL script.
+    """
     from config import DBConfig
     schema = DBConfig.from_env().schema
     eor_id = t4a_output["params"].p_eor_id
     cursor = db_conn.cursor()
     cursor.execute(f"""
-    SELECT DISTINCT loc.Eor_Loan_Out_Corp_Id, UPPER(loc.Corp_Name)
-    FROM {schema}.Eo_Eor_Loan_Out_Corp loc
-    JOIN {schema}.Eo_Eor_Employee emp
-        ON emp.Eor_Loan_Out_Corp_Id = loc.Eor_Loan_Out_Corp_Id
-    JOIN {schema}.Ps_Pay_Sheet ps
-        ON ps.Eor_Employee_Id = emp.Eor_Employee_Id AND ps.Is_Deleted = 0
+    SELECT DISTINCT ps.Eor_Loan_Out_Corp_Id, UPPER(loc.Corp_Name)
+    FROM {schema}.Ps_Pay_Sheet ps
     JOIN {schema}.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    JOIN {schema}.Eo_Eor_Employee emp
+        ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted = 0
+    JOIN {schema}.Eo_Eor_Loan_Out_Corp loc
+        ON loc.Eor_Loan_Out_Corp_Id = ps.Eor_Loan_Out_Corp_Id
     WHERE ig.Eor_Id = {eor_id} AND emp.Employee_Type_Id = 2
+        AND ps.Is_Deleted = 0 AND ps.Eor_Loan_Out_Corp_Id IS NOT NULL
     """)
     result = {}
     for row in cursor.fetchall():

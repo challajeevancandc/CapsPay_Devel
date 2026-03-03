@@ -12,6 +12,10 @@ Script chain (CPY-4473 lines 256-408):
   5. stored in #taxes_by_type.Amount D(20,2) before final SUM
 """
 import pyodbc
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from config import DBConfig, ScriptParams, TAX_TYPE_IDS, SCRIPTS_DIR, T4_SCRIPT, TEST_EOR_ID
 from dat_parser import parse_dat_output
 from recalc_queries import _tax_joins, _TF, _pye, get_employee_name_map

@@ -130,7 +130,7 @@ def _proration_gross_src(p, table, amt, state_flt=""):
 
 
 def _t4_box22_sql(p: ScriptParams) -> str:
-    """T4 Box 22: PIT + prorated FIT via temp tables matching script."""
+    """T4 Box 22: PIT + per-pay-sheet prorated FIT (CRA business rule)."""
     tf = _TF.format(year=p.p_year, eor_id=p.p_eor_id)
     pye = _pye(p.p_year)
     FIT, QC = TAX_TYPE_IDS['FIT'], TAX_TYPE_IDS['QC_PIT']
@@ -219,7 +219,7 @@ def _t4_box22_sql(p: ScriptParams) -> str:
 
 
 def _t4a_box022_sql(p: ScriptParams) -> str:
-    """T4A Box 022: tax per corporation (QC PIT zeroed, includes 9074)."""
+    """T4A Box 022: CA tax per corporation (QC PIT zeroed)."""
     tf = _TF_T4A.format(year=p.p_year, eor_id=p.p_eor_id)
     return f"""
     SELECT emp.Eor_Loan_Out_Corp_Id,
