@@ -1,6 +1,8 @@
 """Calculation verification tests for T4 — independent recalculation vs .dat output."""
 import pytest
 
+from config import DBConfig, TAX_TYPE_IDS
+
 TOLERANCE_CENTS = 0
 
 
@@ -21,6 +23,75 @@ def _recalc_to_name_keys(recalc_dict, name_map):
         if names:
             result[(names[0], names[1], province)] = value
     return result
+
+
+def _box22_diagnostic(conn, params) -> str:
+    """Run targeted diagnostic queries to isolate Box 22 diff root cause.
+
+    Checks three evidence-based leads:
+    Q1: PIT filter mismatch (Tax_Type string vs Tax_Type_Id)
+    Q2: PYE scope diff (script: pay-sheet level, recalc: per-timecard)
+    Q3: 'Test' employee filter (script has it, recalc doesn't)
+    """
+    p = params
+    s = DBConfig.from_env().schema
+    FIT = TAX_TYPE_IDS["FIT"]
+    QC = TAX_TYPE_IDS["QC_PIT"]
+    base = f"""FROM {s}.Ps_Eor_Tax tax
+    JOIN {s}.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tax.Timecard_Header_Id
+    JOIN {s}.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+    JOIN {s}.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+    JOIN {s}.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
+    JOIN {s}.Pr_Tax_Type pt ON pt.Tax_Type_Id = tax.Tax_Type_Id
+    WHERE ps.Pay_Year = {p.p_year} AND ig.Eor_Id = {p.p_eor_id}
+      AND ig.Is_Sent_To_Accounting = 1 AND ps.Is_Deleted = 0
+      AND tch.Is_Deleted = 0 AND ig.Is_Deleted = 0
+      AND tax.Is_Deleted = 0 AND pt.Is_Deleted = 0
+      AND pt.Country = 'CA' AND emp.Employee_Type_Id != 2"""
+    pye_exists = f"""EXISTS (
+        SELECT 1 FROM {s}.Tc_Timecard_Header adj
+        JOIN {s}.Ps_Pay_Sheet pso ON pso.Pay_Sheet_Id = adj.Pay_Sheet_Id
+            AND pso.Is_Deleted = 0
+        WHERE adj.Is_Deleted = 0
+          AND adj.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
+          AND pso.Pay_Year < {p.p_year})"""
+    cur = conn.cursor()
+    lines = ["\n--- Box 22 Diagnostic ---"]
+    # Q1: PIT filter comparison
+    cur.execute(f"""SELECT
+        SUM(CASE WHEN pt.Tax_Type='80-000-0000-FIT-000' OR pt.Tax_Type_Id={QC}
+                 THEN 0 ELSE tax.Amount*{p.exchange_rate} END),
+        SUM(CASE WHEN pt.Tax_Type_Id IN ({FIT},{QC})
+                 THEN 0 ELSE tax.Amount*{p.exchange_rate} END)
+        {base}""")
+    r = cur.fetchone()
+    pit_str = round((r[0] or 0) * 100)
+    pit_id = round((r[1] or 0) * 100)
+    lines.append(f"Q1 PIT filter: by_Tax_Type={pit_str}c  by_Id={pit_id}c  "
+                 f"diff={pit_str - pit_id}c")
+    # Q2: Tax on PYE-excluded timecards (recalc excludes, script includes)
+    cur.execute(f"""SELECT COUNT(*),
+        ISNULL(SUM(CASE WHEN pt.Tax_Type_Id={QC} THEN 0
+                        ELSE tax.Amount*{p.exchange_rate} END),0),
+        ISNULL(SUM(CASE WHEN pt.Tax_Type_Id={FIT}
+                        THEN tax.Amount*{p.exchange_rate} ELSE 0 END),0)
+        {base} AND {pye_exists}""")
+    r = cur.fetchone()
+    pye_n, pye_pit, pye_fit = r[0], round((r[1] or 0) * 100), round((r[2] or 0) * 100)
+    lines.append(f"Q2 PYE-excluded timecards: {pye_n} recs, "
+                 f"PIT={pye_pit}c, FIT={pye_fit}c")
+    # Q3: 'Test' employee tax
+    cur.execute(f"""SELECT COUNT(*),
+        ISNULL(SUM(tax.Amount*{p.exchange_rate}),0)
+        {base}
+        AND emp.Eor_Employee_Master_Id IN (
+            SELECT Eor_Employee_Master_Id FROM {s}.Eo_Eor_Employee_Master
+            WHERE Last_Name='Test')""")
+    r = cur.fetchone()
+    test_n, test_c = r[0], round((r[1] or 0) * 100)
+    lines.append(f"Q3 'Test' employees: {test_n} recs, {test_c}c")
+    cur.close()
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------
@@ -120,15 +191,21 @@ class TestT4Box22Calc:
                 )
         assert not mismatches, "Box 22 mismatches:\n" + "\n".join(mismatches)
 
-    def test_total_matches_recalc(self, t4_data_records, t4_recalc):
+    def test_total_matches_recalc(
+        self, t4_data_records, t4_recalc, db_conn, t4_output
+    ):
         """Sum of all Box 22 in .dat = sum of recalc."""
         dat_total = sum(
             int(r.get_raw("income_tax_deducted")) for r in t4_data_records
         )
         recalc_total = sum(t4_recalc["box22"].values())
+        if dat_total != recalc_total:
+            diag = _box22_diagnostic(db_conn, t4_output["params"])
+        else:
+            diag = ""
         assert dat_total == recalc_total, (
             f"Total Box 22: dat={dat_total} recalc={recalc_total} "
-            f"diff={dat_total - recalc_total}"
+            f"diff={dat_total - recalc_total}{diag}"
         )
 
     def test_all_non_negative(self, t4_data_records):

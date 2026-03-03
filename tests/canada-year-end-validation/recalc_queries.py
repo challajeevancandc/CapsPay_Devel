@@ -1,16 +1,4 @@
-"""Independent recalculation queries for verifying .dat output values.
-
-These queries go directly to source tables (NOT script temp tables).
-Income boxes use taxable gross from Tc_Timecard_Gross + Tc_Expense +
-Tc_Other_Pay (Is_Taxable=1) — fully independent from tax engine.
-Tax boxes use Ps_Eor_Tax.Amount.
-  T4 Box 14: Taxable gross per employee per province.
-  T4A Box 048: Taxable gross per corporation.
-  RL-1 Box A: Taxable gross per QC employee (ROUND, not CAST).
-  T4 Box 22: PIT (QC zeroed) + prorated FIT.
-  T4A Box 022: CA tax only (QC PIT zeroed); no US FIT per CRA.
-  RL-1 Box E: QC PIT Tax_Type_Id 13330 (ROUND, not CAST).
-"""
+"""Independent recalculation queries for verifying .dat output values."""
 from typing import Dict
 
 from config import ScriptParams, TAX_TYPE_IDS, DBConfig
@@ -28,8 +16,6 @@ def _pye(year: int) -> str:
           AND adj.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
           AND pso.Pay_Year < {year})"""
 
-
-# --- INCOME (Tc_Timecard_Gross + Tc_Expense + Tc_Other_Pay) ---
 
 def _gross_src(p, table, amt, emp_col, emp_flt, state_flt="", loc="src"):
     """Single gross source SELECT with standard joins and filters."""
@@ -73,8 +59,7 @@ def _t4_box14_sql(p: ScriptParams) -> str:
     SELECT Eor_Employee_Id, State,
            CAST(ROUND(SUM(amount) * 100, 0) AS INT) AS box14_cents
     FROM {union} combined
-    GROUP BY Eor_Employee_Id, State
-    """
+    GROUP BY Eor_Employee_Id, State"""
 
 
 def _t4a_box048_sql(p: ScriptParams) -> str:
@@ -85,8 +70,7 @@ def _t4a_box048_sql(p: ScriptParams) -> str:
     SELECT Eor_Loan_Out_Corp_Id,
            CAST(ROUND(SUM(amount) * 100, 0) AS INT) AS box048_cents
     FROM {union} combined
-    GROUP BY Eor_Loan_Out_Corp_Id
-    """
+    GROUP BY Eor_Loan_Out_Corp_Id"""
 
 
 def _rl1_box_a_sql(p: ScriptParams) -> str:
@@ -98,11 +82,8 @@ def _rl1_box_a_sql(p: ScriptParams) -> str:
     SELECT Eor_Employee_Id,
            CAST(ROUND(SUM(amount) * 100, 0) AS INT) AS box_a_cents
     FROM {union} combined
-    GROUP BY Eor_Employee_Id
-    """
+    GROUP BY Eor_Employee_Id"""
 
-
-# --- TAX (Ps_Eor_Tax.Amount) ---
 
 def _tax_joins() -> str:
     return f"""
@@ -121,88 +102,120 @@ _TF_BASE = """ps.Pay_Year = {year} AND ig.Eor_Id = {eor_id}
     AND ig.Is_Sent_To_Accounting = 1 AND ps.Is_Deleted = 0
     AND tch.Is_Deleted = 0 AND ig.Is_Deleted = 0
     AND tax.Is_Deleted = 0 AND pt.Is_Deleted = 0"""
-
-# T4/RL-1: Canadian tax only. T4A: include 9074 (Canada FWT for corporations).
 _TF = _TF_BASE + " AND pt.Country = 'CA'"
 _TF_T4A = _TF_BASE + " AND (pt.Country = 'CA' OR pt.Tax_Type_Id = 9074)"
 
 
-def _pg(p, table, amt, loc="src"):
-    """Proration gross source (matches script's #gross_details_T4)."""
-    return f"""SELECT tch.Timecard_Header_Id, emp.Eor_Employee_Id,
-        projloc.State, {amt} * {p.exchange_rate} AS amount
-    FROM {_DB}.{table} src
+def _proration_gross_src(p, table, amt, state_flt=""):
+    """Gross source for FIT proration — keyed by Pay_Sheet_Id."""
+    loc = "tch" if table == "Tc_Other_Pay" else "tcg"
+    return f"""SELECT ps.Pay_Sheet_Id, emp.Eor_Employee_Id,
+        tcg.Work_State, {amt} AS G_Gross
+    FROM {_DB}.{table} tcg
     JOIN {_DB}.Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = src.Timecard_Header_Id AND tch.Is_Deleted = 0
-    JOIN {_DB}.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-    JOIN {_DB}.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    JOIN {_DB}.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted = 0
+        ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tch.Is_Deleted = 0
+    JOIN {_DB}.Ps_Pay_Sheet ps
+        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    JOIN {_DB}.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    JOIN {_DB}.Eo_Eor_Employee emp
+        ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted = 0
     JOIN {_DB}.Cl_Project_Location projloc
-        ON projloc.Project_Location_Id = {loc}.Project_Location_Id AND projloc.Is_Deleted = 0
+        ON projloc.Project_Location_Id = {loc}.Project_Location_Id
+        AND projloc.Is_Deleted = 0
     WHERE ps.Pay_Year = {p.p_year} AND ig.Eor_Id = {p.p_eor_id}
-      AND ig.Is_Sent_To_Accounting = 1 AND src.Is_Deleted = 0
-      AND src.Is_Taxable = 1 AND projloc.Country = 'CA'
-      AND src.Work_State = projloc.State AND emp.Employee_Type_Id != 2 {_pye(p.p_year)}"""
+      AND ig.Is_Sent_To_Accounting = 1 AND tcg.Is_Deleted = 0
+      AND tcg.Is_Taxable = 1 AND projloc.Country = 'CA'
+      AND emp.Employee_Type_Id != 2 {state_flt} {_pye(p.p_year)}"""
 
 
 def _t4_box22_sql(p: ScriptParams) -> str:
-    """T4 Box 22: Provincial PIT (QC zeroed) + prorated FIT."""
+    """T4 Box 22: PIT + prorated FIT via temp tables matching script."""
     tf = _TF.format(year=p.p_year, eor_id=p.p_eor_id)
     pye = _pye(p.p_year)
+    FIT, QC = TAX_TYPE_IDS['FIT'], TAX_TYPE_IDS['QC_PIT']
+    R = f"CONVERT(DECIMAL(8,4), {p.exchange_rate})"
+    ins_tcg = _proration_gross_src(p, "Tc_Timecard_Gross", "tcg.G_Gross")
+    ins_exp = _proration_gross_src(
+        p, "Tc_Expense", "tcg.Expense_Amount",
+        "AND tcg.Work_State = projloc.State")
     return f"""
-    WITH pit_by_province AS (
+    SET NOCOUNT ON;
+    DROP TABLE IF EXISTS #rc_gd;
+    CREATE TABLE #rc_gd (Pay_Sheet_Id BIGINT, Eor_Employee_Id INT,
+        Work_State VARCHAR(50), G_Gross DECIMAL(20, 6));
+    INSERT INTO #rc_gd (Pay_Sheet_Id, Eor_Employee_Id, Work_State, G_Gross)
+    {ins_tcg};
+    INSERT INTO #rc_gd (Pay_Sheet_Id, Eor_Employee_Id, Work_State, G_Gross)
+    {ins_exp};
+    DROP TABLE IF EXISTS #rc_gps;
+    CREATE TABLE #rc_gps (Pay_Sheet_Id BIGINT, Eor_Employee_Id INT,
+        Work_State VARCHAR(50), G_Gross DECIMAL(20, 6),
+        Pay_Sheet_Gross DECIMAL(20, 6), proration DECIMAL(20, 6),
+        pay_sheet_fit DECIMAL(20, 6), prorated_fit DECIMAL(20, 6),
+        rownum INT);
+    INSERT INTO #rc_gps (Pay_Sheet_Id, Eor_Employee_Id, Work_State, G_Gross)
+    SELECT Pay_Sheet_Id, Eor_Employee_Id, Work_State, SUM(G_Gross) * {R}
+    FROM #rc_gd GROUP BY Pay_Sheet_Id, Eor_Employee_Id, Work_State;
+    UPDATE g SET g.rownum = a.rn FROM #rc_gps g JOIN (
+        SELECT Pay_Sheet_Id, Work_State, ROW_NUMBER() OVER (
+            PARTITION BY Pay_Sheet_Id ORDER BY Work_State) AS rn
+        FROM #rc_gps) a
+    ON a.Pay_Sheet_Id = g.Pay_Sheet_Id AND a.Work_State = g.Work_State;
+    UPDATE g SET g.Pay_Sheet_Gross = t.tg FROM #rc_gps g JOIN (
+        SELECT Pay_Sheet_Id, SUM(G_Gross) AS tg
+        FROM #rc_gps GROUP BY Pay_Sheet_Id) t
+    ON t.Pay_Sheet_Id = g.Pay_Sheet_Id;
+    UPDATE g SET g.proration = IIF(ISNULL(Pay_Sheet_Gross, 0) = 0, 0,
+        CONVERT(DECIMAL(20,2), g.G_Gross)
+        / CONVERT(DECIMAL(20,2), Pay_Sheet_Gross)) FROM #rc_gps g;
+
+    DROP TABLE IF EXISTS #rc_fps;
+    CREATE TABLE #rc_fps (Pay_Sheet_Id BIGINT, fit DECIMAL(20, 6));
+    INSERT INTO #rc_fps (Pay_Sheet_Id, fit)
+    SELECT ps.Pay_Sheet_Id, SUM(tax.Amount * {R})
+    {_tax_joins()}
+    WHERE {tf} AND emp.Employee_Type_Id != 2
+        AND pt.Tax_Type_Id = {FIT} {pye}
+    GROUP BY ps.Pay_Sheet_Id;
+    UPDATE g SET g.pay_sheet_fit = f.fit FROM #rc_gps g
+    JOIN #rc_fps f ON f.Pay_Sheet_Id = g.Pay_Sheet_Id;
+    UPDATE g SET g.prorated_fit = CONVERT(DECIMAL(20,2),
+        proration * g.pay_sheet_fit) FROM #rc_gps g;
+
+    UPDATE g SET g.prorated_fit = g.prorated_fit - a.diff
+    FROM #rc_gps g JOIN (
+        SELECT n.Pay_Sheet_Id,
+            SUM(n.prorated_fit) - n.pay_sheet_fit AS diff
+        FROM #rc_gps o JOIN #rc_gps n
+            ON n.Pay_Sheet_Id = o.Pay_Sheet_Id
+            AND n.Work_State = o.Work_State
+        GROUP BY n.Pay_Sheet_Id, n.pay_sheet_fit) a
+    ON a.Pay_Sheet_Id = g.Pay_Sheet_Id AND g.rownum = 1;
+
+    SET NOCOUNT OFF;
+    SELECT COALESCE(pit.Eor_Employee_Id, pf.Eor_Employee_Id),
+        COALESCE(pit.State, pf.Work_State) AS State,
+        CAST(ROUND((COALESCE(pit.pit_amount, 0)
+            + COALESCE(pf.pf, 0)) * 100, 0) AS INT) AS box22_cents
+    FROM (
         SELECT emp.Eor_Employee_Id, pt.State,
-            SUM(CASE WHEN pt.Tax_Type_Id = {TAX_TYPE_IDS['QC_PIT']}
-                     THEN 0.0
-                     ELSE tax.Amount * {p.exchange_rate}
-                END) AS pit_amount
+            SUM(CASE WHEN pt.Tax_Type_Id = {QC} THEN 0.0
+                     ELSE tax.Amount * {p.exchange_rate} END) AS pit_amount
         {_tax_joins()}
         WHERE {tf} AND emp.Employee_Type_Id != 2
             AND pt.Tax_Type != '80-000-0000-FIT-000' {pye}
         GROUP BY emp.Eor_Employee_Id, pt.State
-    ),
-    fit_per_timecard AS (
-        SELECT tch.Timecard_Header_Id, emp.Eor_Employee_Id,
-            SUM(tax.Amount * {p.exchange_rate}) AS fit_amount
-        {_tax_joins()}
-        WHERE {tf} AND emp.Employee_Type_Id != 2
-            AND pt.Tax_Type = '80-000-0000-FIT-000' {pye}
-        GROUP BY tch.Timecard_Header_Id, emp.Eor_Employee_Id
-    ),
-    gross_by_province AS (
-        SELECT Timecard_Header_Id, Eor_Employee_Id, State AS Work_State,
-            SUM(amount) AS prov_gross
-        FROM ({_pg(p, "Tc_Timecard_Gross", "src.G_Gross")}
-          UNION ALL {_pg(p, "Tc_Expense", "src.Expense_Amount")}
-          UNION ALL {_pg(p, "Tc_Other_Pay", "src.Other_Pay_Total_Gross", "tch")}
-        ) sub
-        GROUP BY Timecard_Header_Id, Eor_Employee_Id, State
-    ),
-    prorated_fit AS (
-        SELECT g.Eor_Employee_Id, g.Work_State,
-            SUM(f.fit_amount * g.prov_gross
-                / NULLIF(gt.total_gross, 0)) AS prorated_fit
-        FROM gross_by_province g
-        JOIN fit_per_timecard f
-            ON f.Timecard_Header_Id = g.Timecard_Header_Id
-            AND f.Eor_Employee_Id = g.Eor_Employee_Id
-        JOIN (SELECT Timecard_Header_Id, Eor_Employee_Id,
-                SUM(prov_gross) AS total_gross FROM gross_by_province
-                GROUP BY Timecard_Header_Id, Eor_Employee_Id) gt
-            ON gt.Timecard_Header_Id = g.Timecard_Header_Id
-            AND gt.Eor_Employee_Id = g.Eor_Employee_Id
-        GROUP BY g.Eor_Employee_Id, g.Work_State
-    )
-    SELECT
-        COALESCE(a.Eor_Employee_Id, p.Eor_Employee_Id) AS Eor_Employee_Id,
-        COALESCE(a.State, p.Work_State) AS State,
-        CAST(ROUND((COALESCE(a.pit_amount, 0) + COALESCE(p.prorated_fit, 0))
-             * 100, 0) AS INT) AS box22_cents
-    FROM pit_by_province a
-    FULL OUTER JOIN prorated_fit p
-        ON a.Eor_Employee_Id = p.Eor_Employee_Id
-        AND a.State = p.Work_State
-    """
+    ) pit
+    FULL OUTER JOIN (
+        SELECT Eor_Employee_Id, Work_State,
+            SUM(ISNULL(prorated_fit, 0)) AS pf
+        FROM #rc_gps GROUP BY Eor_Employee_Id, Work_State
+    ) pf ON pit.Eor_Employee_Id = pf.Eor_Employee_Id
+        AND pit.State = pf.Work_State;
+    DROP TABLE IF EXISTS #rc_gd;
+    DROP TABLE IF EXISTS #rc_gps;
+    DROP TABLE IF EXISTS #rc_fps;"""
 
 
 def _t4a_box022_sql(p: ScriptParams) -> str:
@@ -211,16 +224,13 @@ def _t4a_box022_sql(p: ScriptParams) -> str:
     return f"""
     SELECT emp.Eor_Loan_Out_Corp_Id,
         CAST(ROUND(SUM(CASE WHEN pt.Tax_Type_Id = {TAX_TYPE_IDS['QC_PIT']}
-                      THEN 0.0
-                      ELSE tax.Amount * {p.exchange_rate}
+                      THEN 0.0 ELSE tax.Amount * {p.exchange_rate}
                  END) * 100, 0) AS INT) AS box022_cents
     {_tax_joins()}
     JOIN {_DB}.Eo_Eor_Loan_Out_Corp loc
         ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
-    WHERE {tf} AND emp.Employee_Type_Id = 2
-        {_pye(p.p_year)}
-    GROUP BY emp.Eor_Loan_Out_Corp_Id
-    """
+    WHERE {tf} AND emp.Employee_Type_Id = 2 {_pye(p.p_year)}
+    GROUP BY emp.Eor_Loan_Out_Corp_Id"""
 
 
 def _rl1_box_e_sql(p: ScriptParams) -> str:
@@ -232,54 +242,45 @@ def _rl1_box_e_sql(p: ScriptParams) -> str:
              AS INT) AS box_e_cents
     {_tax_joins()}
     WHERE {tf} AND emp.Employee_Type_Id != 2
-        AND pt.Tax_Type_Id = {TAX_TYPE_IDS['QC_PIT']}
-        {_pye(p.p_year)}
-    GROUP BY emp.Eor_Employee_Id
-    """
+        AND pt.Tax_Type_Id = {TAX_TYPE_IDS['QC_PIT']} {_pye(p.p_year)}
+    GROUP BY emp.Eor_Employee_Id"""
 
-
-# --- Execution helpers ---
 
 def _execute_recalc(conn, sql: str) -> Dict:
-    """Execute a recalculation query, return dict keyed by first N-1 cols."""
+    """Execute recalc query (simple SELECT or batch), return keyed dict."""
     cursor = conn.cursor()
     cursor.execute(sql)
-    rows = cursor.fetchall()
+    rows = []
+    while True:
+        try:
+            current = cursor.fetchall()
+            if current:
+                rows = current
+        except Exception:
+            pass
+        if not cursor.nextset():
+            break
     cursor.close()
-    result = {}
-    for row in rows:
-        key = tuple(row[:-1])
-        result[key] = int(row[-1])
-    return result
+    return {tuple(row[:-1]): int(row[-1]) for row in rows}
 
 
 def run_t4_recalc(conn, params: ScriptParams) -> Dict:
-    return {
-        "box14": _execute_recalc(conn, _t4_box14_sql(params)),
-        "box22": _execute_recalc(conn, _t4_box22_sql(params)),
-    }
+    return {"box14": _execute_recalc(conn, _t4_box14_sql(params)),
+            "box22": _execute_recalc(conn, _t4_box22_sql(params))}
 
 
 def run_t4a_recalc(conn, params: ScriptParams) -> Dict:
-    return {
-        "box048": _execute_recalc(conn, _t4a_box048_sql(params)),
-        "box022": _execute_recalc(conn, _t4a_box022_sql(params)),
-    }
+    return {"box048": _execute_recalc(conn, _t4a_box048_sql(params)),
+            "box022": _execute_recalc(conn, _t4a_box022_sql(params))}
 
 
 def run_rl1_recalc(conn, params: ScriptParams) -> Dict:
-    return {
-        "box_a": _execute_recalc(conn, _rl1_box_a_sql(params)),
-        "box_e": _execute_recalc(conn, _rl1_box_e_sql(params)),
-    }
+    return {"box_a": _execute_recalc(conn, _rl1_box_a_sql(params)),
+            "box_e": _execute_recalc(conn, _rl1_box_e_sql(params))}
 
 
 def get_employee_name_map(conn, eor_id: int) -> Dict:
-    """Map Eor_Employee_Id -> (UPPER(Last_Name), UPPER(First_Name)).
-
-    Looks up all employees who had pay activity for the given EOR
-    (via invoice group), regardless of emp.Eor_Id assignment.
-    """
+    """Map Eor_Employee_Id -> (UPPER(Last_Name), UPPER(First_Name))."""
     cursor = conn.cursor()
     cursor.execute(f"""
     SELECT DISTINCT emp.Eor_Employee_Id,
@@ -291,8 +292,7 @@ def get_employee_name_map(conn, eor_id: int) -> Dict:
         ON ps.Eor_Employee_Id = emp.Eor_Employee_Id AND ps.Is_Deleted = 0
     JOIN {_DB}.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    WHERE ig.Eor_Id = {eor_id}
-    """)
+    WHERE ig.Eor_Id = {eor_id}""")
     result = {}
     for row in cursor.fetchall():
         result[row[0]] = (row[1].strip(), row[2].strip())

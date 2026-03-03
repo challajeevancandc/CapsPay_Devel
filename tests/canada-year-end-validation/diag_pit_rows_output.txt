@@ -1,0 +1,34 @@
+=== STEP 1: GLOBAL — script #tax_pay_sheets_T4 vs CTE ===
+  Total keys: 155
+  Script-only: 0, CTE-only: 0
+  Row count diffs: 0
+  Sum diffs (>0.0001): 0
+
+=== STEP 2: ALL DIFFS ===
+
+=== STEP 3: PER-ROW for top mismatchers ===
+
+  --- TKNUD (EID=1462999) ---
+    TT= 13321 sc_cnt=  1 cte_cnt=  1 diff=+0 | sc_sum=  245.271966 cte_sum=  245.271966 diff=+0.000000
+
+  --- OXFUND (EID=1493276) ---
+    TT= 13328 sc_cnt=  1 cte_cnt=  1 diff=+0 | sc_sum=  166.799474 cte_sum=  166.799474 diff=+0.000000
+    TT= 13330 sc_cnt=  2 cte_cnt=  2 diff=+0 | sc_sum=  629.191714 cte_sum=  629.191714 diff=+0.000000
+
+  --- QQGTBL (EID=1694404) ---
+    TT= 13328 sc_cnt=  1 cte_cnt=  1 diff=+0 | sc_sum=  144.881970 cte_sum=  144.881970 diff=+0.000000
+    TT= 13330 sc_cnt=  1 cte_cnt=  1 diff=+0 | sc_sum=  458.114972 cte_sum=  458.114972 diff=+0.000000
+
+  --- MFG (EID=1738492) ---
+    TT= 13328 sc_cnt=  1 cte_cnt=  1 diff=+0 | sc_sum=  146.419550 cte_sum=  146.419550 diff=+0.000000
+    TT= 13330 sc_cnt=  2 cte_cnt=  2 diff=+0 | sc_sum=  682.657564 cte_sum=  682.657564 diff=+0.000000
+
+  --- MFG (EID=1495450) ---
+
+  --- MFG (EID=1778579) ---
+
+  --- MFG (EID=1809679) ---
+
+  --- XELQHD (EID=1740881) ---
+    TT= 13328 sc_cnt=  1 cte_cnt=  1 diff=+0 | sc_sum=  108.958510 cte_sum=  108.958510 diff=+0.000000
+    TT= 13330 sc_cnt=  1 cte_cnt=  1 diff=+0 | sc_sum=  336.702064 cte_sum=  336.702064 diff=+0.000000
