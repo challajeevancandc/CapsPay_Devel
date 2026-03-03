@@ -110,6 +110,10 @@
 	<bean id ="sessionTemplateRpt" class="org.mybatis.spring.SqlSessionTemplate" name="rptSessionTemplate">
 	  <constructor-arg index="0" ref="sqlSessionFactory" />
 	</bean>
+
+    <bean id ="sessionTemplateSubmitRpt" class="org.mybatis.spring.SqlSessionTemplate" name="submitRptSessionTemplate">
+        <constructor-arg index="0" ref="sqlSessionFactoryRpt" />
+    </bean>
 	
 	<bean id="sqlSessionFactoryRpt" class="org.mybatis.spring.SqlSessionFactoryBean">
 		<property name="dataSource" ref="rptDataSource" />
