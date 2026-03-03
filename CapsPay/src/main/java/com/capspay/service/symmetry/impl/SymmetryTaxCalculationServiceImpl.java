@@ -1027,7 +1027,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 				flat = flat.add(deductionDto.getCalculatedDeduction());
 				preTaxDeductions.put(deductionDto.getDeductionType(), flat);
-				commonDao.saveAPILog("loadPreTaxDeductions", "taxCalculation", "deductionDto.getDeductionType() : " + deductionDto.getDeductionType()+ " and flat Id  :" + flat, "");
 				gtnData.setIsPreTaxDeductionApplied(1);
 				if("401K CATCH-UP".equalsIgnoreCase(deductionDto.getDescription())){
 					isCatchUp = true;
@@ -1062,7 +1061,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(), // employerContributionYTD
 						Money.zero(), // employerContributionPercent
 						Money.zero()); // catchUpOverride
-				commonDao.saveAPILog("ste.setV2BenefitsTAX_CODE_FEDERAL", "taxCalculation", "preTaxDeductions.get(deductionType) : " + preTaxDeductions.get(deductionType)+ " and deductionType.toString()  :" + deductionType.toString(), "");
 
 				// For each states, prorate deductions based on gross amount
 				Map<String, BigDecimal> preTaxStates = new HashMap<String, BigDecimal>();
@@ -1156,8 +1154,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								Money.zero(), // employerContributionYTD
 								Money.zero(), // employerContributionPercent
 								Money.zero()); // catchUpOverride
-						commonDao.saveAPILog("ste.setV2BenefitspreTaxStates.get(key)", "taxCalculation", "preTaxStates.get(key) : " + preTaxStates.get(key)+ " and deductionType.toString()  :" + deductionType.toString(), "");
-
 					}
 				} else {
 					ste.setV2Benefits(deductionType.toString(), // benefitReferenceCode
@@ -1173,8 +1169,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), // employerContributionYTD
 							Money.zero(), // employerContributionPercent
 							Money.zero()); // catchUpOverride
-
-					commonDao.saveAPILog("ste.setV2Benefits", "taxCalculation", "preTaxDeductions.get(deductionType) : " + preTaxDeductions.get(deductionType)+ " and deductionType.toString()  :" + deductionType.toString(), "");
 				}
 			}
 		}
