@@ -284,6 +284,22 @@ FROM #gross_details_T4 g
         ON g.Timecard_Header_Id = ft.Timecard_header_id
            AND g.is_negative = ft.is_negative;
 
+SELECT Pay_Sheet_Id,
+       Eor_Employee_Id,
+       Timecard_Header_Id,
+       Work_State,
+       SUM(G_Gross * @Us_To_CA_exchange_rate) AS G_Gross,
+       is_negative,
+       fit
+       INTO #gross_tch_T4
+FROM #gross_details_T4
+GROUP BY Pay_Sheet_Id,
+         Eor_Employee_Id,
+         Timecard_Header_Id,
+         Work_State,
+         is_negative,
+         fit
+
 INSERT INTO #gross_ps_T4
 (
     Pay_Sheet_Id,
@@ -298,12 +314,12 @@ SELECT Pay_Sheet_Id,
        Work_State,
        SUM(G_Gross * @Us_To_CA_exchange_rate) AS G_Gross,
        is_negative,
-       SUM(fit)
-FROM #gross_details_T4
+       sum(fit)
+FROM #gross_tch_T4
 GROUP BY Pay_Sheet_Id,
          Eor_Employee_Id,
          Work_State,
-         is_negative;
+         is_negative
 
 UPDATE g
 SET g.rownum = a.rownum
