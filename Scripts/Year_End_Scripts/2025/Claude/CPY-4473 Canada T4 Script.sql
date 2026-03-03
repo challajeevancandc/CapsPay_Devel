@@ -23,8 +23,7 @@ SELECT DISTINCT
        A.Pay_Sheet_Id
 FROM
 (
-    SELECT 
-           tch.Pay_Sheet_Id
+    SELECT tch.Pay_Sheet_Id
     FROM CapsPay.Ps_Pay_Sheet ps
         JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
@@ -41,15 +40,16 @@ FROM
         JOIN CapsPay.Cl_Project_Location projloc
             ON projloc.Project_Location_Id = tcg.Project_Location_Id
                AND projloc.Is_Deleted = 0
-        JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
-        AND empm.Is_Deleted=0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm
+            ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+               AND empm.Is_Deleted = 0
     WHERE ps.Pay_Year = @P_Year
-    AND ps.Is_Deleted=0
+          AND ps.Is_Deleted = 0
           AND ig.Eor_Id = @P_Eor_Id
           AND (emp.Employee_Type_Id != 2)
           AND ig.Is_Sent_To_Accounting = 1
           AND (projloc.Country = 'CA')
-          AND empm.Last_Name!='Test'
+          AND empm.Last_Name != 'Test'
           AND NOT EXISTS
     (
         SELECT 1
@@ -62,8 +62,7 @@ FROM
               AND pso.Pay_Year < @P_Year
     )
     UNION ALL
-    SELECT 
-           tch.Pay_Sheet_Id
+    SELECT tch.Pay_Sheet_Id
     FROM CapsPay.Ps_Pay_Sheet ps
         JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
@@ -80,15 +79,16 @@ FROM
         JOIN CapsPay.Cl_Project_Location projloc
             ON projloc.Project_Location_Id = tcg.Project_Location_Id
                AND projloc.Is_Deleted = 0
-        JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
-        AND empm.Is_Deleted=0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm
+            ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+               AND empm.Is_Deleted = 0
     WHERE ps.Pay_Year = @P_Year
-    AND ps.Is_Deleted=0
+          AND ps.Is_Deleted = 0
           AND ig.Eor_Id = @P_Eor_Id
           AND (emp.Employee_Type_Id != 2)
           AND ig.Is_Sent_To_Accounting = 1
           AND (projloc.Country = 'CA')
-          AND empm.Last_Name!='Test'
+          AND empm.Last_Name != 'Test'
           AND NOT EXISTS
     (
         SELECT 1
@@ -106,6 +106,8 @@ DROP TABLE IF EXISTS #tax_pay_sheets_T4;
 SELECT emp.Eor_Employee_Id,
        emp.Employee_Type_Id,
        tch.Pay_Sheet_Id,
+       tch.Timecard_Header_Id,
+       ISNULL(tcha.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment,
        pt.Tax_Type_Id,
        tax.Amount_Calculated_On * @Us_To_CA_exchange_rate AS Amount_Calculated_On,
        tax.Amount * @Us_To_CA_exchange_rate AS Amount
@@ -129,16 +131,18 @@ FROM #paysheet_T4 t
     JOIN CapsPay.Eo_Eor_Employee emp
         ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
            AND emp.Is_Deleted = 0
-    JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
+    JOIN CapsPay.Eo_Eor_Employee_Master empm
+        ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+           AND empm.Is_Deleted = 0
+    LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcha.Is_Deleted = 0
 WHERE ps.Pay_Year = @P_Year
       AND ig.Eor_Id = @P_Eor_Id
       AND (emp.Employee_Type_Id != 2)
       AND ig.Is_Sent_To_Accounting = 1
-      AND
-      (
-          pt.Country = 'CA'
-      )
-      AND empm.Last_Name!='Test'
+      AND (pt.Country = 'CA')
+      AND empm.Last_Name != 'Test';
 
 
 
@@ -157,9 +161,14 @@ DROP TABLE IF EXISTS #gross_details_T4;
 CREATE TABLE #gross_details_T4
 (
     Pay_Sheet_Id BIGINT,
+    Timecard_Header_Id BIGINT,
     Eor_Employee_Id INT,
     Work_State VARCHAR(50),
-    G_Gross DECIMAL(20, 6)
+    G_Gross DECIMAL(20, 6),
+    is_negative BIT NOT NULL
+        DEFAULT ((0)),
+    fit DECIMAL(20, 6) NOT NULL
+        DEFAULT ((0))
 );
 
 DROP TABLE IF EXISTS #gross_ps_T4;
@@ -173,94 +182,128 @@ CREATE TABLE #gross_ps_T4
     proration DECIMAL(20, 6),
     pay_sheet_fit DECIMAL(20, 6),
     prorated_fit DECIMAL(20, 6),
+    is_negative BIT NOT NULL
+        DEFAULT ((0)),
     rownum INT
 );
 
 INSERT INTO #gross_details_T4
 (
     Pay_Sheet_Id,
+    Timecard_Header_Id,
     Eor_Employee_Id,
     Work_State,
-    G_Gross
+    G_Gross,
+    is_negative
 )
 SELECT t.Pay_Sheet_Id,
+       tch.Timecard_Header_Id,
        t.Eor_Employee_Id,
        tcg.Work_State,
-       tcg.G_Gross
+       tcg.G_Gross,
+       ISNULL(tcha.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment
 FROM #ps_T4 t
-JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id AND tch.Is_Deleted=0
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
+           AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
+    LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcha.Is_Deleted = 0
 WHERE projloc.Country = 'CA'
-      AND tcg.Is_Taxable = 1
+      AND tcg.Is_Taxable = 1;
 
 INSERT INTO #gross_details_T4
 (
     Pay_Sheet_Id,
+    Timecard_Header_Id,
     Eor_Employee_Id,
     Work_State,
-    G_Gross
+    G_Gross,
+    is_negative
 )
 SELECT t.Pay_Sheet_Id,
+       tch.Timecard_Header_Id,
        t.Eor_Employee_Id,
        tcg.Work_State,
-       tcg.Expense_Amount
+       tcg.Expense_Amount,
+       ISNULL(tcha.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment
 FROM #ps_T4 t
-JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id AND tch.Is_Deleted=0
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
+           AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Expense tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
+    LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcha.Is_Deleted = 0
 WHERE projloc.Country = 'CA'
       AND tcg.Is_Taxable = 1
       AND tcg.Work_State = projloc.State;
 
---INSERT INTO #gross_details_T4
---(
---    Pay_Sheet_Id,
---    Eor_Employee_Id,
---    Work_State,
---    G_Gross
---)
---SELECT t.Pay_Sheet_Id,
---       t.Eor_Employee_Id,
---       tcg.Work_State,
---       tcg.Other_Pay_Total_Gross
---FROM #ps_T4 t
---    JOIN CapsPay.Tc_Timecard_Header tch
---        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
---           AND tch.Is_Deleted = 0
---    JOIN CapsPay.Tc_Other_Pay tcg
---        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
---           AND tcg.Is_Deleted = 0
---    JOIN CapsPay.Cl_Project_Location projloc
---        ON projloc.Project_Location_Id = tch.Project_Location_Id
---           AND projloc.Is_Deleted = 0
---WHERE projloc.Country = 'CA'
---      AND tcg.Is_Taxable = 1
---      AND tcg.Work_State = projloc.State;
+DROP TABLE IF EXISTS #fit_details_T4;
+CREATE TABLE #fit_details_T4
+(
+    Pay_Sheet_Id BIGINT,
+    Timecard_header_id BIGINT,
+    is_negative BIT NOT NULL
+        DEFAULT ((0)),
+    fit DECIMAL(20, 6)
+);
+
+INSERT INTO #fit_details_T4
+(
+    Pay_Sheet_Id,
+    Timecard_header_id,
+    is_negative,
+    fit
+)
+SELECT t.Pay_Sheet_Id,
+       Timecard_Header_Id,
+       t.Is_Negative_Adjustment,
+       SUM(t.Amount) AS fit
+FROM #tax_pay_sheets_T4 t
+WHERE t.Tax_Type_Id = 13319
+GROUP BY t.Pay_Sheet_Id,
+         t.Timecard_Header_Id,
+         t.Is_Negative_Adjustment;
+
+UPDATE g
+SET fit = ft.fit
+FROM #gross_details_T4 g
+    JOIN #fit_details_T4 ft
+        ON g.Timecard_Header_Id = ft.Timecard_header_id
+           AND g.is_negative = ft.is_negative;
 
 INSERT INTO #gross_ps_T4
 (
     Pay_Sheet_Id,
     Eor_Employee_Id,
     Work_State,
-    G_Gross
+    G_Gross,
+    is_negative,
+    pay_sheet_fit
 )
 SELECT Pay_Sheet_Id,
        Eor_Employee_Id,
        Work_State,
-       SUM(G_Gross * @Us_To_CA_exchange_rate) AS G_Gross
+       SUM(G_Gross * @Us_To_CA_exchange_rate) AS G_Gross,
+       is_negative,
+       SUM(fit)
 FROM #gross_details_T4
 GROUP BY Pay_Sheet_Id,
          Eor_Employee_Id,
-         Work_State;
+         Work_State,
+         is_negative;
 
 UPDATE g
 SET g.rownum = a.rownum
@@ -269,34 +312,42 @@ FROM #gross_ps_T4 g
     (
         SELECT gt.Pay_Sheet_Id,
                gt.Work_State,
+               gt.is_negative,
                ROW_NUMBER() OVER (PARTITION BY Pay_Sheet_Id ORDER BY Work_State) AS rownum
         FROM #gross_ps_T4 gt
     ) AS a
         ON a.Pay_Sheet_Id = g.Pay_Sheet_Id
-           AND a.Work_State = g.Work_State;
+           AND a.Work_State = g.Work_State
+           AND g.is_negative = a.is_negative;
 
 DROP TABLE IF EXISTS #pay_sheet_gross_T4;
 CREATE TABLE #pay_sheet_gross_T4
 (
     Pay_Sheet_Id BIGINT,
+    is_negative BIT NOT NULL
+        DEFAULT ((0)),
     G_Gross DECIMAL(20, 6)
 );
 
 INSERT INTO #pay_sheet_gross_T4
 (
     Pay_Sheet_Id,
+    is_negative,
     G_Gross
 )
 SELECT gt.Pay_Sheet_Id,
+       gt.is_negative,
        SUM(gt.G_Gross) AS G_Gross
 FROM #gross_ps_T4 gt
-GROUP BY gt.Pay_Sheet_Id;
+GROUP BY gt.Pay_Sheet_Id,
+         gt.is_negative;
 
 UPDATE g
 SET g.Pay_Sheet_Gross = tg.G_Gross
 FROM #gross_ps_T4 g
     JOIN #pay_sheet_gross_T4 tg
-        ON tg.Pay_Sheet_Id = g.Pay_Sheet_Id;
+        ON tg.Pay_Sheet_Id = g.Pay_Sheet_Id
+           AND g.is_negative = tg.is_negative;
 
 UPDATE g
 SET g.proration = IIF(ISNULL(Pay_Sheet_Gross, 0.00) = 0.00,
@@ -304,6 +355,7 @@ SET g.proration = IIF(ISNULL(Pay_Sheet_Gross, 0.00) = 0.00,
                       CONVERT(DECIMAL(20, 2), g.G_Gross) / CONVERT(DECIMAL(20, 2), Pay_Sheet_Gross))
 FROM #gross_ps_T4 g;
 
+/*
 DROP TABLE IF EXISTS #fit_ps_T4;
 CREATE TABLE #fit_ps_T4
 (
@@ -327,7 +379,7 @@ SET g.pay_sheet_fit = tg.fit
 FROM #gross_ps_T4 g
     JOIN #fit_ps_T4 tg
         ON tg.Pay_Sheet_Id = g.Pay_Sheet_Id;
-
+*/
 UPDATE g
 SET g.prorated_fit = CONVERT(DECIMAL(20, 2), proration * g.pay_sheet_fit)
 FROM #gross_ps_T4 g;
@@ -382,7 +434,7 @@ FROM
                    t.Amount
            END AS Amount
     FROM #tax_pay_sheets_T4 t
-    WHERE t.Tax_Type_Id!=13319
+    WHERE t.Tax_Type_Id != 13319
     UNION ALL
     SELECT gt.Eor_Employee_Id,
            pt.Tax_Type_Id,
@@ -608,7 +660,7 @@ BEGIN
             ON t.Eor_Employee_Id = c.Eor_Employee_Id
         LEFT JOIN CapsPay.Sys_Iso_Country iso
             ON c.foreignCountryName = iso.Iso
-            WHERE NOT(t.grossTaxableForCAFIT=0)
+    WHERE NOT(t.grossTaxableForCAFIT=0)
     RETURN;
 END;
 
