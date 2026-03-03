@@ -283,7 +283,8 @@ FROM #gross_details_T4 g
     JOIN #fit_details_T4 ft
         ON g.Timecard_Header_Id = ft.Timecard_header_id
            AND g.is_negative = ft.is_negative;
-
+           
+           DROP TABLE IF EXISTS #gross_tch_T4
 SELECT Pay_Sheet_Id,
        Eor_Employee_Id,
        Timecard_Header_Id,
