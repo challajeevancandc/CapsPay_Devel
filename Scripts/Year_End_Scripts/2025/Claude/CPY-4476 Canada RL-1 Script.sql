@@ -326,6 +326,7 @@ FROM #gross_ps_RL_1 t
 DROP TABLE IF EXISTS #taxes_RL_1;
 CREATE TABLE [#taxes_RL_1]
 (
+    [row_Num] BIGINT IDENTITY (324950010,1),
     [Eor_Employee_Id] INT NOT NULL,
     [pan] VARCHAR(200),
     [State] VARCHAR(2),
@@ -630,7 +631,7 @@ SELECT CONCAT(
                  REPLICATE(0, 10),
                  REPLICATE(0, 9),
                  SPACE(9),
-                 SPACE(9),
+				 [row_Num],
                  CONCAT(LEFT(t.pan, 16), IIF(LEN(t.pan) < 16, SPACE(16 - LEN(t.pan)), '')),
                  SPACE(40),
                  SPACE(40),
