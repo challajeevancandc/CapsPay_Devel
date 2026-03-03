@@ -107,10 +107,11 @@ _TF_T4A = _TF_BASE + " AND (pt.Country = 'CA' OR pt.Tax_Type_Id = 9074)"
 
 
 def _proration_gross_src(p, table, amt, state_flt=""):
-    """Gross source for FIT proration — keyed by Pay_Sheet_Id."""
+    """Gross source for FIT proration — keyed by (Pay_Sheet_Id, is_negative)."""
     loc = "tch" if table == "Tc_Other_Pay" else "tcg"
     return f"""SELECT ps.Pay_Sheet_Id, emp.Eor_Employee_Id,
-        tcg.Work_State, {amt} AS G_Gross
+        tcg.Work_State, {amt} AS G_Gross,
+        ISNULL(tcha.Is_Negative_Adjustment, 0) AS is_negative
     FROM {_DB}.{table} tcg
     JOIN {_DB}.Tc_Timecard_Header tch
         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tch.Is_Deleted = 0
@@ -123,6 +124,9 @@ def _proration_gross_src(p, table, amt, state_flt=""):
     JOIN {_DB}.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = {loc}.Project_Location_Id
         AND projloc.Is_Deleted = 0
+    LEFT JOIN {_DB}.Tc_Timecard_Header_Adjustment tcha
+        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+        AND tcha.Is_Deleted = 0
     WHERE ps.Pay_Year = {p.p_year} AND ig.Eor_Id = {p.p_eor_id}
       AND ig.Is_Sent_To_Accounting = 1 AND tcg.Is_Deleted = 0
       AND tcg.Is_Taxable = 1 AND projloc.Country = 'CA'
@@ -130,7 +134,7 @@ def _proration_gross_src(p, table, amt, state_flt=""):
 
 
 def _t4_box22_sql(p: ScriptParams) -> str:
-    """T4 Box 22: PIT + per-pay-sheet prorated FIT (CRA business rule)."""
+    """T4 Box 22: PIT + per-pay-sheet prorated FIT, is_negative bucketed."""
     tf = _TF.format(year=p.p_year, eor_id=p.p_eor_id)
     pye = _pye(p.p_year)
     FIT, QC = TAX_TYPE_IDS['FIT'], TAX_TYPE_IDS['QC_PIT']
@@ -139,83 +143,68 @@ def _t4_box22_sql(p: ScriptParams) -> str:
     ins_exp = _proration_gross_src(
         p, "Tc_Expense", "tcg.Expense_Amount",
         "AND tcg.Work_State = projloc.State")
+    neg = "is_negative BIT NOT NULL DEFAULT 0"
     return f"""
     SET NOCOUNT ON;
     DROP TABLE IF EXISTS #rc_gd;
     CREATE TABLE #rc_gd (Pay_Sheet_Id BIGINT, Eor_Employee_Id INT,
-        Work_State VARCHAR(50), G_Gross DECIMAL(20, 6));
-    INSERT INTO #rc_gd (Pay_Sheet_Id, Eor_Employee_Id, Work_State, G_Gross)
+        Work_State VARCHAR(50), G_Gross DECIMAL(20,6), {neg});
+    INSERT INTO #rc_gd (Pay_Sheet_Id,Eor_Employee_Id,Work_State,G_Gross,is_negative)
     {ins_tcg};
-    INSERT INTO #rc_gd (Pay_Sheet_Id, Eor_Employee_Id, Work_State, G_Gross)
+    INSERT INTO #rc_gd (Pay_Sheet_Id,Eor_Employee_Id,Work_State,G_Gross,is_negative)
     {ins_exp};
     DROP TABLE IF EXISTS #rc_gps;
     CREATE TABLE #rc_gps (Pay_Sheet_Id BIGINT, Eor_Employee_Id INT,
-        Work_State VARCHAR(50), G_Gross DECIMAL(20, 6),
-        Pay_Sheet_Gross DECIMAL(20, 6), proration DECIMAL(20, 6),
-        pay_sheet_fit DECIMAL(20, 6), prorated_fit DECIMAL(20, 6),
-        rownum INT);
-    INSERT INTO #rc_gps (Pay_Sheet_Id, Eor_Employee_Id, Work_State, G_Gross)
-    SELECT Pay_Sheet_Id, Eor_Employee_Id, Work_State, SUM(G_Gross) * {R}
-    FROM #rc_gd GROUP BY Pay_Sheet_Id, Eor_Employee_Id, Work_State;
-    UPDATE g SET g.rownum = a.rn FROM #rc_gps g JOIN (
-        SELECT Pay_Sheet_Id, Work_State, ROW_NUMBER() OVER (
-            PARTITION BY Pay_Sheet_Id ORDER BY Work_State) AS rn
+        Work_State VARCHAR(50), G_Gross DECIMAL(20,6),
+        Pay_Sheet_Gross DECIMAL(20,6), proration DECIMAL(20,6),
+        pay_sheet_fit DECIMAL(20,6), prorated_fit DECIMAL(20,6), {neg}, rownum INT);
+    INSERT INTO #rc_gps (Pay_Sheet_Id,Eor_Employee_Id,Work_State,G_Gross,is_negative)
+    SELECT Pay_Sheet_Id, Eor_Employee_Id, Work_State, SUM(G_Gross)*{R}, is_negative
+    FROM #rc_gd GROUP BY Pay_Sheet_Id, Eor_Employee_Id, Work_State, is_negative;
+    UPDATE g SET g.rownum=a.rn FROM #rc_gps g JOIN (
+        SELECT Pay_Sheet_Id, Work_State, is_negative,
+            ROW_NUMBER() OVER (PARTITION BY Pay_Sheet_Id,is_negative ORDER BY Work_State) AS rn
         FROM #rc_gps) a
-    ON a.Pay_Sheet_Id = g.Pay_Sheet_Id AND a.Work_State = g.Work_State;
-    UPDATE g SET g.Pay_Sheet_Gross = t.tg FROM #rc_gps g JOIN (
-        SELECT Pay_Sheet_Id, SUM(G_Gross) AS tg
-        FROM #rc_gps GROUP BY Pay_Sheet_Id) t
-    ON t.Pay_Sheet_Id = g.Pay_Sheet_Id;
-    UPDATE g SET g.proration = IIF(ISNULL(Pay_Sheet_Gross, 0) = 0, 0,
-        CONVERT(DECIMAL(20,2), g.G_Gross)
-        / CONVERT(DECIMAL(20,2), Pay_Sheet_Gross)) FROM #rc_gps g;
-
+    ON a.Pay_Sheet_Id=g.Pay_Sheet_Id AND a.Work_State=g.Work_State AND a.is_negative=g.is_negative;
+    UPDATE g SET g.Pay_Sheet_Gross=t.tg FROM #rc_gps g JOIN (
+        SELECT Pay_Sheet_Id, is_negative, SUM(G_Gross) AS tg
+        FROM #rc_gps GROUP BY Pay_Sheet_Id, is_negative) t
+    ON t.Pay_Sheet_Id=g.Pay_Sheet_Id AND t.is_negative=g.is_negative;
+    UPDATE g SET g.proration=IIF(ISNULL(Pay_Sheet_Gross,0)=0, 0,
+        CONVERT(DECIMAL(20,2),g.G_Gross)/CONVERT(DECIMAL(20,2),Pay_Sheet_Gross)) FROM #rc_gps g;
     DROP TABLE IF EXISTS #rc_fps;
-    CREATE TABLE #rc_fps (Pay_Sheet_Id BIGINT, fit DECIMAL(20, 6));
-    INSERT INTO #rc_fps (Pay_Sheet_Id, fit)
-    SELECT ps.Pay_Sheet_Id, SUM(tax.Amount * {R})
+    CREATE TABLE #rc_fps (Pay_Sheet_Id BIGINT, {neg}, fit DECIMAL(20,6));
+    INSERT INTO #rc_fps (Pay_Sheet_Id, is_negative, fit)
+    SELECT ps.Pay_Sheet_Id, ISNULL(tcha.Is_Negative_Adjustment,0), SUM(tax.Amount*{R})
     {_tax_joins()}
-    WHERE {tf} AND emp.Employee_Type_Id != 2
-        AND pt.Tax_Type_Id = {FIT} {pye}
-    GROUP BY ps.Pay_Sheet_Id;
-    UPDATE g SET g.pay_sheet_fit = f.fit FROM #rc_gps g
-    JOIN #rc_fps f ON f.Pay_Sheet_Id = g.Pay_Sheet_Id;
-    UPDATE g SET g.prorated_fit = CONVERT(DECIMAL(20,2),
-        proration * g.pay_sheet_fit) FROM #rc_gps g;
-
-    UPDATE g SET g.prorated_fit = g.prorated_fit - a.diff
-    FROM #rc_gps g JOIN (
-        SELECT n.Pay_Sheet_Id,
-            SUM(n.prorated_fit) - n.pay_sheet_fit AS diff
-        FROM #rc_gps o JOIN #rc_gps n
-            ON n.Pay_Sheet_Id = o.Pay_Sheet_Id
-            AND n.Work_State = o.Work_State
-        GROUP BY n.Pay_Sheet_Id, n.pay_sheet_fit) a
-    ON a.Pay_Sheet_Id = g.Pay_Sheet_Id AND g.rownum = 1;
-
+    LEFT JOIN {_DB}.Tc_Timecard_Header_Adjustment tcha
+        ON tcha.Timecard_Header_Id=tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+    WHERE {tf} AND emp.Employee_Type_Id!=2 AND pt.Tax_Type_Id={FIT} {pye}
+    GROUP BY ps.Pay_Sheet_Id, ISNULL(tcha.Is_Negative_Adjustment, 0);
+    UPDATE g SET g.pay_sheet_fit=f.fit FROM #rc_gps g
+    JOIN #rc_fps f ON f.Pay_Sheet_Id=g.Pay_Sheet_Id AND f.is_negative=g.is_negative;
+    UPDATE g SET g.prorated_fit=CONVERT(DECIMAL(20,2),proration*g.pay_sheet_fit) FROM #rc_gps g;
+    UPDATE g SET g.prorated_fit=g.prorated_fit-a.diff FROM #rc_gps g JOIN (
+        SELECT n.Pay_Sheet_Id, n.is_negative, SUM(n.prorated_fit)-n.pay_sheet_fit AS diff
+        FROM #rc_gps o JOIN #rc_gps n ON n.Pay_Sheet_Id=o.Pay_Sheet_Id
+            AND n.Work_State=o.Work_State AND n.is_negative=o.is_negative
+        GROUP BY n.Pay_Sheet_Id, n.pay_sheet_fit, n.is_negative) a
+    ON a.Pay_Sheet_Id=g.Pay_Sheet_Id AND a.is_negative=g.is_negative AND g.rownum=1;
     SET NOCOUNT OFF;
     SELECT COALESCE(pit.Eor_Employee_Id, pf.Eor_Employee_Id),
         COALESCE(pit.State, pf.Work_State) AS State,
-        CAST(ROUND((COALESCE(pit.pit_amount, 0)
-            + COALESCE(pf.pf, 0)) * 100, 0) AS INT) AS box22_cents
-    FROM (
-        SELECT emp.Eor_Employee_Id, pt.State,
-            SUM(CASE WHEN pt.Tax_Type_Id = {QC} THEN 0.0
-                     ELSE tax.Amount * {p.exchange_rate} END) AS pit_amount
+        CAST(ROUND((COALESCE(pit.pit_amount,0)+COALESCE(pf.pf,0))*100,0) AS INT) AS box22_cents
+    FROM (SELECT emp.Eor_Employee_Id, pt.State,
+            SUM(CASE WHEN pt.Tax_Type_Id={QC} THEN 0.0
+                     ELSE tax.Amount*{p.exchange_rate} END) AS pit_amount
         {_tax_joins()}
-        WHERE {tf} AND emp.Employee_Type_Id != 2
-            AND pt.Tax_Type != '80-000-0000-FIT-000' {pye}
-        GROUP BY emp.Eor_Employee_Id, pt.State
-    ) pit
-    FULL OUTER JOIN (
-        SELECT Eor_Employee_Id, Work_State,
-            SUM(ISNULL(prorated_fit, 0)) AS pf
-        FROM #rc_gps GROUP BY Eor_Employee_Id, Work_State
-    ) pf ON pit.Eor_Employee_Id = pf.Eor_Employee_Id
-        AND pit.State = pf.Work_State;
-    DROP TABLE IF EXISTS #rc_gd;
-    DROP TABLE IF EXISTS #rc_gps;
-    DROP TABLE IF EXISTS #rc_fps;"""
+        WHERE {tf} AND emp.Employee_Type_Id!=2
+            AND pt.Tax_Type!='80-000-0000-FIT-000' {pye}
+        GROUP BY emp.Eor_Employee_Id, pt.State) pit
+    FULL OUTER JOIN (SELECT Eor_Employee_Id, Work_State, SUM(ISNULL(prorated_fit,0)) AS pf
+        FROM #rc_gps GROUP BY Eor_Employee_Id, Work_State) pf
+    ON pit.Eor_Employee_Id=pf.Eor_Employee_Id AND pit.State=pf.Work_State;
+    DROP TABLE IF EXISTS #rc_gd; DROP TABLE IF EXISTS #rc_gps; DROP TABLE IF EXISTS #rc_fps;"""
 
 
 def _t4a_box022_sql(p: ScriptParams) -> str:

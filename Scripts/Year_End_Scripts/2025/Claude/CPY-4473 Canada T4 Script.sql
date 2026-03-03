@@ -319,7 +319,7 @@ FROM #gross_ps_T4 g
         SELECT gt.Pay_Sheet_Id,
                gt.Work_State,
                gt.is_negative,
-               ROW_NUMBER() OVER (PARTITION BY Pay_Sheet_Id ORDER BY Work_State) AS rownum
+               ROW_NUMBER() OVER (PARTITION BY Pay_Sheet_Id, is_negative ORDER BY Work_State) AS rownum
         FROM #gross_ps_T4 gt
     ) AS a
         ON a.Pay_Sheet_Id = g.Pay_Sheet_Id
