@@ -208,6 +208,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if(client != null && client.getClientOrgId()!=null){
 				clientDto.setClientOrgId(client.getClientOrgId());
 			}
+
 			BeanUtils.copyProperties(clientDto, client);
 
 			//Save/Update

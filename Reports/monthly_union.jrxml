@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="monthly_union" pageWidth="612" pageHeight="792" whenNoDataType="NoDataSection" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" isSummaryNewPage="true" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
 	<property name="ireport.zoom" value="1.771561000000002"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="420"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -12,10 +12,10 @@
 	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.String">
+	<parameter name="pInvoiceGroup_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.String">
+	<parameter name="pInvoiceGroup_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pInvoice_from" class="java.lang.String" isForPrompting="false">
@@ -30,7 +30,7 @@
 	<parameter name="pBatch_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pUnionRange_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pUnionRange_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pUnionRange_to" class="java.lang.String" isForPrompting="false">
@@ -60,10 +60,10 @@
 	<parameter name="pInvoiceDate_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pCheckDate_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pCheckDate_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pWorkDate_from" class="java.lang.String" isForPrompting="false">
@@ -81,7 +81,7 @@
 	<parameter name="pShowAdjustment" class="java.lang.Byte" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pPrintParams" class="java.lang.Boolean" isForPrompting="false">
+	<parameter name="pPrintParams" class="java.lang.Boolean">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="peor" class="java.lang.String">
@@ -854,7 +854,7 @@
 		</band>
 	</detail>
 	<summary>
-		<band height="420" splitType="Stretch">
+		<band height="262" splitType="Stretch">
 			<printWhenExpression><![CDATA[($P{pRptFmt} != null && $P{pRptFmt}.equalsIgnoreCase("PDF"))
 				|| (
 					$P{pRptFmt} != null
@@ -1005,18 +1005,25 @@
 				<subreportExpression><![CDATA["MonthlyUnion_summary_subreport.jasper"]]></subreportExpression>
 			</subreport>
 			<line>
-				<reportElement uuid="b25334cd-788a-4965-b62f-7db81bd2c7c9" positionType="Float" x="1" y="235" width="539" height="1"/>
+				<reportElement uuid="b25334cd-788a-4965-b62f-7db81bd2c7c9" positionType="Float" x="1" y="235" width="535" height="1"/>
+				<graphicElement>
+					<pen lineWidth="1.0" lineColor="#808080"/>
+				</graphicElement>
 			</line>
 			<staticText>
-				<reportElement uuid="cb6bf87d-ece3-447c-b7ea-b24d3e7314da" positionType="Float" x="208" y="338" width="70" height="11"/>
-				<textElement textAlignment="Center">
-					<font size="8" isBold="true"/>
+				<reportElement uuid="5830b1ce-0c6e-4082-a68f-2bcc0cad3c72" positionType="Float" mode="Opaque" x="235" y="230" width="70" height="11"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[C R I T E R I A]]></text>
 			</staticText>
-			<textField>
-				<reportElement uuid="5eb1505e-741d-4629-a546-37425b7fa82c" x="4" y="397" width="536" height="11"/>
-				<textElement textAlignment="Center"/>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="eaaaf397-2065-41f0-a021-c1fa6213de24" positionType="Float" x="1" y="242" width="536" height="11">
+					<printWhenExpression><![CDATA[$P{pPrintParams} != null && $P{pPrintParams}]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false"/>
+				</textElement>
 				<textFieldExpression><![CDATA[$F{parameters}]]></textFieldExpression>
 			</textField>
 			<staticText>

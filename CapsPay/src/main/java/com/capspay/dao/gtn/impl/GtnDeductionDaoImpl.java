@@ -9,7 +9,6 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.dao.common.CommonDao;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -165,7 +164,6 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	public Map<String, Object> getPayPeriodAndPayPeriodDate(Integer eorEmployeeDeductionId, Integer eorEmployeeId, Integer clientId)
 	{
 		try{
-            ObjectMapper mapper = new ObjectMapper();
 			Map<String, Integer> checkParams = new HashMap<>();
             checkParams.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
             checkParams.put("eorEmployeeId", eorEmployeeId);
@@ -187,7 +185,6 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	@Override
 	public BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientId){
 		try{
-            ObjectMapper mapper = new ObjectMapper();
 			Map<String, Object> params  = new HashMap<String, Object>();
 			params.put("invoiceGroupId", invoiceGroupId);
 			params.put("eorEmployeeId", eorEmployeeId);
@@ -196,9 +193,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 			params.put("endPayPeriodDate", endPayPeriodDate);
 			params.put("clientId", clientId);
             BigDecimal flatDeductedAmount;
-            commonDao.saveAPILog("getEmployeeFlatDeductedAmount","Params before execution", "params are : "+ mapper.writeValueAsString(params),null);
             flatDeductedAmount = sessionTemplate.selectOne("gtnDeductionSqlMap.getEmployeeFlatDeductedAmount", params);
-            commonDao.saveAPILog("getEmployeeFlatDeductedAmount","Value received", "Result After query execution : " +flatDeductedAmount,null);
 			return flatDeductedAmount;
 		}catch (Exception e) {
             commonDao.saveAPILog("getEmployeeFlatDeductedAmount","Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e),null);

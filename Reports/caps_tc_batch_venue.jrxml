@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.771561000000002"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="338"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1062,6 +1062,15 @@ $]]></text>
 		</band>
 	</pageFooter>
 	<summary>
-		<band/>
+		<band height="170">
+			<subreport>
+				<reportElement uuid="9df33701-9a8a-4fb0-805a-4389b8ad3b57" key="subreport-3" positionType="Float" x="22" y="5" width="134" height="165"/>
+				<subreportParameter name="detail_header_key">
+					<subreportParameterExpression><![CDATA[$F{idTimecard_header}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"caps_tc_breakdown.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
 	</summary>
 </jasperReport>
