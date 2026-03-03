@@ -653,14 +653,16 @@ BEGIN
            'T4' AS formatType,
            t.pan AS pan,
            t.State AS province,
-           t.grossTaxableForCAFIT AS Wages,
-           t.incomeTax incomeTax
+           t.grossTaxableForCAFIT AS "Wages(CAD)",
+           t.incomeTax "incomeTax(CAD)",
+           RIGHT(t.grossTaxableForCAFIT / @Us_To_CA_exchange_rate, 2) AS "Wages(USD)",
+           RIGHT(t.incomeTax / @Us_To_CA_exchange_rate, 2) AS "incomeTax(USD)"
     FROM #commonfields_T4 c
         JOIN #taxes_T4 t
             ON t.Eor_Employee_Id = c.Eor_Employee_Id
         LEFT JOIN CapsPay.Sys_Iso_Country iso
             ON c.foreignCountryName = iso.Iso
-    WHERE NOT(t.grossTaxableForCAFIT=0)
+            WHERE NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0);
     RETURN;
 END;
 
@@ -767,8 +769,8 @@ SELECT CONCAT(
                  'X',
                  'X',
                  SPACE(2),
-                 RIGHT(REPLICATE('0', 10) + CAST(CAST(ROUND(t.grossTaxableForCAFIT * 100,0) AS INT) AS VARCHAR(10)), 10),
-                 RIGHT(REPLICATE('0', 10) + CAST(CAST(ROUND(t.incomeTax * 100,0) AS INT) AS VARCHAR(10)), 10),
+                 RIGHT(REPLICATE('0', 10) + CAST(CAST(ROUND(t.grossTaxableForCAFIT * 100, 0) AS INT) AS VARCHAR(10)), 10),
+                 RIGHT(REPLICATE('0', 10) + CAST(CAST(ROUND(t.incomeTax * 100, 0) AS INT) AS VARCHAR(10)), 10),
                  REPLICATE(0, 10),
                  REPLICATE(0, 10),
                  REPLICATE(0, 10),
@@ -826,13 +828,13 @@ FROM #commonfields_T4 c
         ON t.Eor_Employee_Id = c.Eor_Employee_Id
     LEFT JOIN CapsPay.Sys_Iso_Country iso
         ON c.foreignCountryName = iso.Iso
-        WHERE NOT(t.grossTaxableForCAFIT=0)
+WHERE NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0)
 UNION ALL
 SELECT CONCAT(
                  3,
                  CONCAT(LEFT('T4', 5), IIF(LEN('T4') < 5, SPACE(5 - LEN('T4')), '')),
-                 RIGHT(REPLICATE('0', 13) + CAST(CAST(ROUND(t.grossTaxableForCAFIT * 100,0) AS BIGINT) AS VARCHAR(13)), 13),
-                 RIGHT(REPLICATE('0', 13) + CAST(CAST(ROUND(t.incomeTax * 100,0) AS BIGINT) AS VARCHAR(13)), 13),
+                 RIGHT(REPLICATE('0', 13) + CAST(CAST(ROUND(t.grossTaxableForCAFIT * 100, 0) AS BIGINT) AS VARCHAR(13)), 13),
+                 RIGHT(REPLICATE('0', 13) + CAST(CAST(ROUND(t.incomeTax * 100, 0) AS BIGINT) AS VARCHAR(13)), 13),
                  REPLICATE(0, 12),
                  REPLICATE(0, 12),
                  REPLICATE(0, 12),
@@ -862,18 +864,18 @@ SELECT CONCAT(
              )
 FROM #taxes_T4_total t;
 
-DROP TABLE IF EXISTS #address_T4
-DROP TABLE IF EXISTS #commonfields_T4
-DROP TABLE IF EXISTS #fit_ps_T4
-DROP TABLE IF EXISTS #gross_details_T4
-DROP TABLE IF EXISTS #gross_ps_T4
-DROP TABLE IF EXISTS #latestPermanentAddressId_T4
-DROP TABLE IF EXISTS #taxes_T4
-DROP TABLE IF EXISTS #taxes_by_type_T4
-DROP TABLE IF EXISTS #taxes_province_T4
-DROP TABLE IF EXISTS #taxes_T4_total
-DROP TABLE IF EXISTS #tax_pay_sheets_T4
-DROP TABLE IF EXISTS #ps_T4
-DROP TABLE IF EXISTS #tax_pay_sheets_T4
-DROP TABLE IF EXISTS #taxes_T4_total
-DROP TABLE IF EXISTS #tmp_T4
+DROP TABLE IF EXISTS #address_T4;
+DROP TABLE IF EXISTS #commonfields_T4;
+DROP TABLE IF EXISTS #fit_ps_T4;
+DROP TABLE IF EXISTS #gross_details_T4;
+DROP TABLE IF EXISTS #gross_ps_T4;
+DROP TABLE IF EXISTS #latestPermanentAddressId_T4;
+DROP TABLE IF EXISTS #taxes_T4;
+DROP TABLE IF EXISTS #taxes_by_type_T4;
+DROP TABLE IF EXISTS #taxes_province_T4;
+DROP TABLE IF EXISTS #taxes_T4_total;
+DROP TABLE IF EXISTS #tax_pay_sheets_T4;
+DROP TABLE IF EXISTS #ps_T4;
+DROP TABLE IF EXISTS #tax_pay_sheets_T4;
+DROP TABLE IF EXISTS #taxes_T4_total;
+DROP TABLE IF EXISTS #tmp_T4;
