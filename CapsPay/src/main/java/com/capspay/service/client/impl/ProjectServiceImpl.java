@@ -2099,4 +2099,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		MporOtApprovalStatusDto mporOtApprovalStatusDto = projectDao.isLineProducerAndMpApproved(clientId, projectId);
 		return mporOtApprovalStatusDto;
 	}
+
+	@Override
+	public Map<String, Object> getClientAndProjectFMSOrgDetails(Integer projectId){
+		Map<String, Object> fmsPOrgDetails = null;
+		fmsPOrgDetails = projectDao.getClientAndProjectFMSOrgDetails(projectId);
+		return fmsPOrgDetails;
+	}
 }
