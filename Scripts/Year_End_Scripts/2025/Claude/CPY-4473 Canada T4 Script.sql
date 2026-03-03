@@ -287,7 +287,7 @@ INSERT INTO #gross_ps_T4
 SELECT Pay_Sheet_Id,
        Eor_Employee_Id,
        Work_State,
-       SUM(ROUND(G_Gross * @Us_To_CA_exchange_rate, 2)) AS G_Gross,
+       SUM(G_Gross * @Us_To_CA_exchange_rate, 2) AS G_Gross,
        is_negative,
        0
 FROM #gross_details_T4
