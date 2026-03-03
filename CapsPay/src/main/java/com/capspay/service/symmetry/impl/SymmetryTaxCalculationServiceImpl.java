@@ -1027,6 +1027,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 				flat = flat.add(deductionDto.getCalculatedDeduction());
 				preTaxDeductions.put(deductionDto.getDeductionType(), flat);
+				commonDao.saveAPILog("loadPreTaxDeductions", "taxCalculation", "deductionDto.getDeductionType() : " + deductionDto.getDeductionType()+ " and flat Id  :" + flat, "");
 				gtnData.setIsPreTaxDeductionApplied(1);
 				if("401K CATCH-UP".equalsIgnoreCase(deductionDto.getDescription())){
 					isCatchUp = true;
@@ -1061,6 +1062,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(), // employerContributionYTD
 						Money.zero(), // employerContributionPercent
 						Money.zero()); // catchUpOverride
+				commonDao.saveAPILog("ste.setV2BenefitsTAX_CODE_FEDERAL", "taxCalculation", "preTaxDeductions.get(deductionType) : " + preTaxDeductions.get(deductionType)+ " and deductionType.toString()  :" + deductionType.toString(), "");
 
 				// For each states, prorate deductions based on gross amount
 				Map<String, BigDecimal> preTaxStates = new HashMap<String, BigDecimal>();
@@ -1100,13 +1102,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							/*if (gtnData.getResStateCode().equals(stateGrossDetail.getStateCode())) {
 								stateWages = stateWages.add(gtnData.getTotalNonTaxableStateWages());
 							}*/
-							if (taxableWagesForDeduction.subtract(dcStateWages).compareTo(BigDecimal.ZERO) != 0) {
-								taxableWagesForDeduction = taxableWagesForDeduction.subtract(dcStateWages);
-							}
-							if (taxableWagesForDeduction.subtract(gtnData.getTotalNonTaxableStateWages()).compareTo(BigDecimal.ZERO) != 0) {
-								taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalNonTaxableStateWages());
-							}
 
+							taxableWagesForDeduction =
+									taxableWagesForDeduction.subtract(dcStateWages).max(BigDecimal.ZERO);
+
+							BigDecimal nonTaxable = gtnData.getTotalNonTaxableStateWages();
+
+							taxableWagesForDeduction =
+									taxableWagesForDeduction.subtract(nonTaxable).max(BigDecimal.ZERO);
 							/*if (deductionType.equals(com.symmetry.ste.BenefitType._401K) || "NQDC".equalsIgnoreCase(deductionType.toString())) {
 								// Exclude PA wages & NJ wages
 								if (taxableWagesForDeduction.subtract(gtnData.getTotalPaWages()).subtract(gtnData.getTotalNjWages()).compareTo(BigDecimal.ZERO) != 0) {
@@ -1121,8 +1124,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							}
 							*/
 
-							BigDecimal partialDeductionAmount =  stateWages.multiply(preTaxDeductions.get(deductionType))
-									.divide(taxableWagesForDeduction, 2, RoundingMode.HALF_UP).setScale(2, RoundingMode.HALF_UP);
+							BigDecimal partialDeductionAmount =
+									taxableWagesForDeduction.compareTo(BigDecimal.ZERO) > 0
+											? stateWages.multiply(preTaxDeductions.get(deductionType))
+											.divide(taxableWagesForDeduction, 2, RoundingMode.HALF_UP)
+											.setScale(2, RoundingMode.HALF_UP)
+											: BigDecimal.ZERO;
 
 							totalPreTax = totalPreTax.add(partialDeductionAmount);
 
@@ -1149,6 +1156,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								Money.zero(), // employerContributionYTD
 								Money.zero(), // employerContributionPercent
 								Money.zero()); // catchUpOverride
+						commonDao.saveAPILog("ste.setV2BenefitspreTaxStates.get(key)", "taxCalculation", "preTaxStates.get(key) : " + preTaxStates.get(key)+ " and deductionType.toString()  :" + deductionType.toString(), "");
 
 					}
 				} else {
@@ -1165,6 +1173,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), // employerContributionYTD
 							Money.zero(), // employerContributionPercent
 							Money.zero()); // catchUpOverride
+
+					commonDao.saveAPILog("ste.setV2Benefits", "taxCalculation", "preTaxDeductions.get(deductionType) : " + preTaxDeductions.get(deductionType)+ " and deductionType.toString()  :" + deductionType.toString(), "");
 				}
 			}
 		}
