@@ -52,9 +52,6 @@ AS
       IF OBJECT_ID('tempdb..#tmp_sick_data') IS NOT NULL
         DROP TABLE #tmp_sick_data;
 
-	  IF OBJECT_ID('tempdb..#tmp_sick_accrual_rule') IS NOT NULL
-        DROP TABLE #tmp_sick_accrual_rule
-
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
 
@@ -415,19 +412,17 @@ AS
                               AND ISNULL(tch.timecard_type_id, 0) != 5
                               AND tch.batch_id = @P_Batch_Id) AS a;
 
+    DROP TABLE IF EXISTS #tmp_sick_accrual_rule 
 		SELECT *
 		INTO   #tmp_sick_accrual_rule
 		FROM   CapsPay.Sick_Time_Accrual_Rule scrle
-		WHERE  is_deleted = 0
-		AND scrle.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA SB 114','CA SB 114 VARIABLE','CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO',
-									'CA West Hollywood Uncompensated Leave','SF PUBLIC HEALTH EMERGENCY LEAVE','IL CHICAGO PAID LEAVE','IL CHICAGO PAID SICK LEAVE')
-				AND is_active = 1 
+		WHERE  is_deleted = 0 AND is_active = 1 
 
 		CREATE INDEX IX_#tmp_sick_accrual_rule_work_state
 		ON #tmp_sick_accrual_rule(state)
 		INCLUDE(City)
 
-		---Check for applicable city and state sick rules
+		---Add city level rules
 		SELECT  SUM(tcg.g_hours) AS sickhours,
 				cc.Client_Id,
 				tch.eor_employee_id,
@@ -451,15 +446,15 @@ AS
 		INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_id = cpl.project_id
 																	AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
 																	AND loc.is_deleted = 0
-		LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
+		INNER JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
 																				AND loc.zip BETWEEN map.zip_from AND map.zip_to
 																				AND (tcg.work_start_date >= map.effective_date)
 																				AND map.is_deleted = 0
-		LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
+																				
+		INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
 													AND sickRule.is_deleted = 0
 													AND sickrule.is_active = 1
-													AND (isnull(sickRule.city, '') = isnull(map.city, '')
-													OR isnull(sickRule.city, '') = '')
+													AND (isnull(sickRule.city, '') = isnull(map.city, ''))
 														
 		WHERE  tch.batch_id = @P_Batch_Id
 			AND pt.pay_type NOT IN ('680','681','682','675')
@@ -472,8 +467,44 @@ AS
 		cc.Client_Id,
 		sickRule.rule_id,
 		tcg.work_state;
-	
-	  ---If accrual exists for General sick time rule add general sick time rule to list
+	   
+	   ---Add state level rules
+	   INSERT INTO #tmp_sick_data		 
+       SELECT   SUM(tcg.g_hours) AS sickhours,
+				cc.Client_Id,
+				tch.eor_employee_id,
+				sickRule.rule_id,					
+				tcg.timecard_header_id,
+				tcg.work_state
+		FROM   CapsPay.vw_tc_timecard_gross tcg
+		JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+												AND tch.is_deleted = 0
+		JOIN   CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+									AND pb.is_deleted = 0
+		JOIN   CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
+										AND cp.is_deleted = 0
+		JOIN   CapsPay.Cl_Client cc ON cc.client_id = cp.client_id
+										AND cc.is_deleted = 0
+		JOIN   CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
+										AND pt.is_deleted = 0
+		INNER JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
+													AND sickRule.is_deleted = 0
+													AND sickrule.is_active = 1
+													AND isnull(sickRule.city, '') = ''
+														
+		WHERE  tch.batch_id = @P_Batch_Id
+			AND pt.pay_type NOT IN ('680','681','682','675')
+			AND pt.Is_Sick_Pay=1
+			AND tcg.is_deleted = 0
+			AND cc.is_negative_sick_time_warning = 1
+		GROUP  BY
+		tcg.timecard_header_id,
+		tch.eor_employee_id,
+		cc.Client_Id,
+		sickRule.rule_id,
+		tcg.work_state;
+
+	  ---Add general sick time rule if setup exists at either client or client employee level
 	  INSERT INTO #tmp_sick_data		 
       SELECT SUM(tcg.g_hours) AS sickhours,
              cc.Client_Id,
@@ -495,19 +526,25 @@ AS
 	  JOIN  CapsPay.Sick_Time_Accrual_Processed_Data sickData ON sickData.eor_employee_id = tch.eor_employee_id                                                     
                                                      AND cc.Client_Id = sickData.client_id
 													 AND sickData.rule_id = 47
-													 AND sickData.is_deleted = 0										   
+													 AND sickData.is_deleted = 0
+											 
       WHERE  tch.batch_id = @P_Batch_Id
              AND pt.pay_type NOT IN ('680','681','682','675')
 			 AND pt.Is_Sick_Pay=1
              AND tcg.is_deleted = 0
-             AND cc.is_negative_sick_time_warning = 1
+             AND cc.is_negative_sick_time_warning = 1	
+			 AND  (EXISTS (SELECT 1 FROM CapsPay.Client_Sick_Time_Accrual_Rule csr
+			       WHERE cc.client_id = csr.Client_Id 
+			       AND csr.Is_Active = 1 AND csr.Is_Deleted = 0 AND csr.Sick_Time_Rule_Id = 47)
+				   OR EXISTS (SELECT 1 FROM CapsPay.Client_Employee_Sick_Time_Accrual cesr 
+				   WHERE cc.client_id = cesr.Client_Id 
+				   AND cesr.Is_Deleted = 0 AND cesr.Sick_Time_Rule_Id = 47	
+				   AND cesr.Eor_Employee_Id = tch.Eor_Employee_Id))
       GROUP  BY
 			tcg.timecard_header_id,
 			tch.eor_employee_id,
 			cc.Client_Id,
 			sickData.rule_id;
-	  
-	  --SELECT *FROM #tmp_sick_data
 
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT CONCAT('Negative Sick Time Balances For Employee(s) - ', sick.ssn) AS error_message,
