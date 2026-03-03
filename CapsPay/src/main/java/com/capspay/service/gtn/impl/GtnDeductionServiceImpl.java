@@ -104,41 +104,52 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
                     gtnDeductionList.removeIf(dto -> "EOR".equals(dto.getDeductionType()));
                     groupedByEorEmployeeId.forEach((eorId, deductions) -> {
-                        Map<String, Set<Integer>> seenTypeIdsByPeriod = new HashMap<>();
+
+                        Map<String, Map<Integer, Long>> typeTimecardByPeriod = new HashMap<>();
                         List<HtgDeductionDto> filteredList = new ArrayList<>();
-                        boolean firstPcFlatFound = false;
+
                         deductions.sort(Comparator.comparing(HtgDeductionDto::getTimecardHeaderId));
+
                         for (HtgDeductionDto dto : deductions) {
+
                             int typeId = dto.getDeductionTypeId();
+                            Long timecardHeaderId = dto.getTimecardHeaderId();
                             String startOfWeek = dto.getStartOfWeek();
-                            // Create a unique key for the work period
+
                             Map<String, Object> workPeriods = getWorkPeriodKey(startOfWeek, "Work_Period_W");
                             String workPeriodKey = workPeriods.get("workPeriodKey") == null ? "" : workPeriods.get("workPeriodKey").toString();
                             List<String> dates = workPeriods.get("dates") == null ? new ArrayList<>() : (List<String>) workPeriods.get("dates");
+
                             dto.setDates(dates);
                             dto.setWorkPeriodKey(workPeriodKey);
 
-                            // Initialize set if not already present
-                            seenTypeIdsByPeriod.putIfAbsent(workPeriodKey, new HashSet<>());
-                            Set<Integer> seenTypeIds = seenTypeIdsByPeriod.get(workPeriodKey);
+                            typeTimecardByPeriod.putIfAbsent(workPeriodKey, new HashMap<>());
+                            Map<Integer, Long> typeMap = typeTimecardByPeriod.get(workPeriodKey);
+
                             if ("AP".equals(dto.getPayCycle())) {
                                 if ("F".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))) {
-                                    if (!seenTypeIds.contains(typeId)) {
-                                        // First occurrence of this type in this week
+                                    if (!typeMap.containsKey(typeId)) {
+                                        // First occurrence of this type in this work period
+                                        typeMap.put(typeId, timecardHeaderId);
                                         dto.setIsNotTaken(0);
-                                        seenTypeIds.add(typeId);
+
                                     } else {
-                                        // Duplicate (same week, same type, any timecard)
-                                        dto.setIsNotTaken(1);
-                                        dto.setIsNotTakenForEorDeduction(1);
+                                        Long storedTimecardId = typeMap.get(typeId);
+                                        if (storedTimecardId.equals(timecardHeaderId)) {
+                                            // Same timecard → allow duplicate
+                                            dto.setIsNotTaken(0);
+                                        } else {
+                                            // Same employee + same period + different timecard → block
+                                            dto.setIsNotTaken(1);
+                                            dto.setIsNotTakenForEorDeduction(1);
+                                        }
                                     }
+
+                                } else if ("P".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))) {
+                                    dto.setIsNotTaken(0);
                                 } else {
-                                    if ("P".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))) {
-                                        dto.setIsNotTaken(0);
-                                    } else {
-                                        dto.setIsNotTaken(1);
-                                        dto.setIsNotTakenForEorDeduction(1);
-                                    }
+                                    dto.setIsNotTaken(1);
+                                    dto.setIsNotTakenForEorDeduction(1);
                                 }
                             }
                             filteredList.add(dto);
