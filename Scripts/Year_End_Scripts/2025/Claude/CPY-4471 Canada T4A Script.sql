@@ -471,6 +471,19 @@ CREATE TABLE [#taxes_total_t4a]
             
 IF (@P_Raw_Data = 1)
 BEGIN
+SELECT CONCAT(
+                 'CastCrew_',
+                 IIF(DB_NAME(DB_ID()) LIKE '%PROD', 'P', 'T'),
+                 'CAPS_',
+                 'T4A',
+                 '_Data_file',
+                 IIF(@P_Eor_Id = 1, 1, 2),
+                 '_',
+                 FORMAT(GETDATE(), 'MMddyyyyHHmm'),
+                 '.xlsx'
+
+             ) AS filename;
+
     SELECT CASE
                WHEN @P_Eor_Id = 1 THEN
                    'CAPS'
