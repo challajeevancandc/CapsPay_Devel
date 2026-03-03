@@ -190,10 +190,14 @@ FROM
     JOIN CapsPay.Eo_Eor_Employee_Master empm
         ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
            AND empm.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project_Location projloc
+	ON projloc.Project_Location_Id = tcg.Project_Location_Id
+	AND projloc.Is_Deleted=0
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
            AND ig.Is_Deleted = 0
-           AND ig.Is_Sent_To_Accounting = 1;
+           AND ig.Is_Sent_To_Accounting = 1
+		   WHERE projloc.Country='US'
 
 INSERT INTO #employee_gross_details
 (
@@ -237,10 +241,14 @@ FROM
     JOIN CapsPay.Eo_Eor_Employee_Master empm
         ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
            AND empm.Is_Deleted = 0
+   JOIN CapsPay.Cl_Project_Location projloc
+	ON projloc.Project_Location_Id = tcg.Project_Location_Id
+	AND projloc.Is_Deleted=0
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
            AND ig.Is_Deleted = 0
-           AND ig.Is_Sent_To_Accounting = 1;
+           AND ig.Is_Sent_To_Accounting = 1
+		   WHERE projloc.Country='US'
 
 INSERT INTO #employee_gross_details
 (
@@ -284,10 +292,14 @@ FROM
     JOIN CapsPay.Eo_Eor_Employee_Master empm
         ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
            AND empm.Is_Deleted = 0
+   JOIN CapsPay.Cl_Project_Location projloc
+	ON projloc.Project_Location_Id = tch.Project_Location_Id
+	AND projloc.Is_Deleted=0
     JOIN CapsPay.Pr_Invoice_Group ig
         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
            AND ig.Is_Deleted = 0
-           AND ig.Is_Sent_To_Accounting = 1;
+           AND ig.Is_Sent_To_Accounting = 1
+		   WHERE projloc.Country='US'
 
 INSERT INTO #employee_gross
 (
@@ -432,7 +444,7 @@ WHERE IIF(f.Eor_Employee_Id IS NOT NULL AND t.Amount = 0, 0, 1) = 1 --cpy-3562 r
       AND
       (
           emp.Gross != 0
-          AND t.Amount != 0
+          --AND t.Amount != 0
       )
 UNION ALL
 SELECT CONCAT(IIF(@eor = 1, '00001', '00003'), '-2025-', FORMAT(ROW_NUMBER() OVER (ORDER BY emp.Payee), '0000')) UNIQUE_FORM_IDENTIFIER,
@@ -524,5 +536,5 @@ WHERE IIF(f.Eor_Employee_Id IS NOT NULL AND t.Amount = 0, 0, 1) = 1 --cpy-3562 r
       AND
       (
           emp.Gross != 0
-          AND t.Amount != 0
+          --AND t.Amount != 0
       );
