@@ -1594,30 +1594,30 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 
 				// This condition is used to calculate 8% flat tax for Oregon state W4 not submitted users
-				if(taxId.startsWith("41-000-0000-SIT")) {
-					List<EorEmployeeW4StateParamDto> eorEmployeeW4StateParamDtos = eorEmployeeDao.getOregonW4EmpDetails(gtnData.getEorEmployeeId());
-					if(eorEmployeeW4StateParamDtos == null || eorEmployeeW4StateParamDtos.isEmpty()) {
-						BigDecimal percentageTax = BigDecimal.ZERO;
-						if(gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2)) ) {
-							BigDecimal totalWages  = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());
-							percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(totalWages).setScale(2, BigDecimal.ROUND_DOWN);
-							if(taxCalculation.getGrossWages().asBigDecimal().compareTo(new BigDecimal(0)) == 0) {
-								taxCalculation.setGrossWages(new Money(gtnData.getTotalTaxableStateWages()));
-								taxCalculation.setGrossSubjectWages(new Money(gtnData.getTotalTaxableStateWages()));
-								percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(totalWages).setScale(2, BigDecimal.ROUND_DOWN);
-							}
-						}else {
-							percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(taxCalculation.getSubjectWages().asBigDecimal()).setScale(2, BigDecimal.ROUND_DOWN);
-							if(taxCalculation.getGrossWages().asBigDecimal().compareTo(new BigDecimal(0)) == 0) {
-								taxCalculation.setGrossWages(new Money(gtnData.getTaxGrossWages()));
-								taxCalculation.setGrossSubjectWages(new Money(gtnData.getTaxGrossWages()));
-								percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(taxCalculation.getSubjectWages().asBigDecimal()).setScale(2, BigDecimal.ROUND_DOWN);
-							}
-						}
-						Money money = new Money(percentageTax);
-						taxCalculation.setTaxAmt(money);
-					}
-				}
+//				if(taxId.startsWith("41-000-0000-SIT")) {
+//					List<EorEmployeeW4StateParamDto> eorEmployeeW4StateParamDtos = eorEmployeeDao.getOregonW4EmpDetails(gtnData.getEorEmployeeId());
+//					if(eorEmployeeW4StateParamDtos == null || eorEmployeeW4StateParamDtos.isEmpty()) {
+//						BigDecimal percentageTax = BigDecimal.ZERO;
+//						if(gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2)) ) {
+//							BigDecimal totalWages  = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());
+//							percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(totalWages).setScale(2, BigDecimal.ROUND_DOWN);
+//							if(taxCalculation.getGrossWages().asBigDecimal().compareTo(new BigDecimal(0)) == 0) {
+//								taxCalculation.setGrossWages(new Money(gtnData.getTotalTaxableStateWages()));
+//								taxCalculation.setGrossSubjectWages(new Money(gtnData.getTotalTaxableStateWages()));
+//								percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(totalWages).setScale(2, BigDecimal.ROUND_DOWN);
+//							}
+//						}else {
+//							percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(taxCalculation.getSubjectWages().asBigDecimal()).setScale(2, BigDecimal.ROUND_DOWN);
+//							if(taxCalculation.getGrossWages().asBigDecimal().compareTo(new BigDecimal(0)) == 0) {
+//								taxCalculation.setGrossWages(new Money(gtnData.getTaxGrossWages()));
+//								taxCalculation.setGrossSubjectWages(new Money(gtnData.getTaxGrossWages()));
+//								percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(taxCalculation.getSubjectWages().asBigDecimal()).setScale(2, BigDecimal.ROUND_DOWN);
+//							}
+//						}
+//						Money money = new Money(percentageTax);
+//						taxCalculation.setTaxAmt(money);
+//					}
+//				}
 				
 				taxData.setTaxId(taxId);
 				taxData.setTaxGeoCode(taxCalculation.getLocationCode());
@@ -2975,6 +2975,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 //			stateW4Dto.setParmValue("0");
 //			stateParmsList.add(stateW4Dto);
 //		}
+        // Change for MD state to set RESIDENT parm as true and COUNTYPERCENT as 0.027 if the employee is resident of MD state
+        if (stateCode !=null && stateCode.equals("24") && "24".equals(gtnData.getResStateCode()) && stateParmsList != null) {
+            stateParmsList.stream()
+                    .filter(dto -> "RESIDENT".equals(dto.getInternalParmName()))
+                    .forEach(dto -> dto.setParmValue("true"));
+
+            stateParmsList.stream()
+                    .filter(dto -> "COUNTYPERCENT".equals(dto.getInternalParmName()))
+                    .forEach(dto -> dto.setParmValue("0.027"));
+        }
 		if(stateCode !=null && stateCode.equals("13")) {
 			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
 			stateW4Dto.setInternalParmName("INCLUDE_SURCHARGE_AT_MIN_MAX");
