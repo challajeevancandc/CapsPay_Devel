@@ -470,6 +470,19 @@ FROM #tmp_RL_1 t
 
 IF (@P_Raw_Data = 1)
 BEGIN
+
+SELECT CONCAT(
+                 'CastCrew_',
+                 IIF(DB_NAME(DB_ID()) LIKE '%PROD', 'P', 'T'),
+                 'CAPS_',
+                 'RL-1',
+                 '_Data_file',
+                 IIF(@P_Eor_Id = 1, 1, 2),
+                 '_',
+                 FORMAT(GETDATE(), 'MMddyyyyHHmm'),
+                 '.xlsx'
+             ) AS filename;
+
     SELECT CASE
                WHEN @P_Eor_Id = 1 THEN
                    'CAPS'
@@ -500,6 +513,7 @@ BEGIN
            c.contactAreaCode,
            c.contactTelephoneNumber AS contactTelephoneNumber,
            'RL-1' AS formatType,
+		   t.row_Num AS ban,
            t.pan AS pan,
            t.State AS province,
            t.grossTaxableForCAFIT AS Wages,
@@ -525,7 +539,14 @@ SELECT CONCAT(
                  '.dat'
              ) AS filename;
 
-SELECT CONCAT(
+DECLARE @tbl_results table
+(
+id bigint ,
+dt varchar(MAX)
+)
+
+INSERT INTO @tbl_results
+SELECT  t.row_Num,CONCAT(
                  1,
                  SPACE(7),
                  SPACE(3),
@@ -661,13 +682,15 @@ SELECT CONCAT(
                  SPACE(5),
                  REPLICATE(0, 11),
                  SPACE(272)
-             )
+             )		 
 FROM #commonfields_RL_1 c
     JOIN #taxes_RL_1 t
         ON t.Eor_Employee_Id = c.Eor_Employee_Id
         WHERE NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0)
-UNION ALL
-SELECT CONCAT(
+ORDER BY t.row_Num
+
+INSERT INTO @tbl_results
+SELECT 999999999,CONCAT(
                  3,
                  CONCAT(LEFT('RL-1', 5), IIF(LEN('RL-1') < 5, SPACE(5 - LEN('RL-1')), '')),
                  RIGHT(REPLICATE('0', 12) + CAST(CAST(ROUND(t.grossTaxableForCAFIT * 100,0) AS BIGINT) AS VARCHAR(12)), 12),
@@ -702,6 +725,12 @@ SELECT CONCAT(
                  SPACE(842)
              )
 FROM #taxes_RL_1_total t;
+
+
+SELECT 
+       tr.dt
+FROM @tbl_results AS tr
+ORDER BY id 
 
 DROP TABLE IF EXISTS #address_RL_1
 DROP TABLE IF EXISTS #commonfields_RL_1
