@@ -67,7 +67,6 @@ class TestT4RecordCounts:
 @pytest.mark.t4a
 class TestT4ARecordCounts:
 
-    @pytest.mark.xfail(reason="ISSUE-1: T4A produces per-employee not per-corp")
     def test_one_per_corporation(self, t4a_data_records):
         """Each corporation name should appear only once."""
         seen = set()

@@ -11,12 +11,22 @@
 - T4A: One slip per corporation (all provinces combined). Box 048=total fees, Box 022=federal+all PIT except QC
 - RL-1: Quebec only. Box A=QC wages, Box E=QC provincial tax
 
-## Critical Issues (No Fixes Applied Yet)
-1. ISSUE-1 (HIGH): T4A generates per-employee per-province instead of one per corporation
-2. ISSUE-2 (MEDIUM): Tax_Type_Id 9074 (legacy, inactive) may create phantom US state entries
-3. ISSUE-3 (HIGH): Pr_Invoice 1:N join duplicates all tax records
+## Critical Issues — ALL FIXED in Claude Scripts
+1. ISSUE-1 (T4A per-employee): FIXED — Claude CPY-4471 groups by Eor_Loan_Out_Corp_Id
+2. ISSUE-2 (Tax_Type_Id 9074): FIXED — Claude CPY-4471 corrected tax filter
+3. ISSUE-3 (Pr_Invoice duplication): FIXED — Zero Pr_Invoice JOINs in all 3 Claude scripts
 
-## Recommended Fix Order: ISSUE-3 → ISSUE-1 → ISSUE-2
+## CRITICAL: recalc_queries.py IS BROKEN — MUST BE REWRITTEN
+- Current recalc queries MIMIC script SQL logic instead of being independent
+- This makes test_calc_*.py tests USELESS — they just verify script == script
+- Recalc MUST be derived from CRA BUSINESS RULES, not from script code
+- When rewriting: start from "what does CRA require?" not "what does the script do?"
+
+## PM Test Findings (investigated 2026-03-02)
+- PM-2: CAMPBELL BC T4 Box 22 3.38x → PM WRONG (gave PIT-only, missing prorated FIT)
+- PM-6: T4A 9TWENTYFOUR 4x, ARIKA 5.1x → PM WRONG (used worldwide wages, not CA-only)
+- PM-7: RL-1 CARTELLONE 1.4x ≈ exchange rate → INVESTIGATE (possible double conversion)
+- PM-7: RL-1 BAKER 1.03x → INVESTIGATE (small overcount)
 
 ## Key IDs
 - Tax_Type_Id 13319 = Canada FIT (80-000-0000-FIT-000)

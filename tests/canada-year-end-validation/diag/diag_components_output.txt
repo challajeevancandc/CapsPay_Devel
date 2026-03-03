@@ -1,0 +1,53 @@
+=== CHECK 0: CA tax types per province (Pr_Tax_Type) ===
+  AB: 1 types (0 FIT)
+  BC: 1 types (0 FIT)
+  MB: 1 types (0 FIT)
+  NB: 1 types (0 FIT)
+  NL: 1 types (0 FIT)
+  NS: 1 types (0 FIT)
+  NT: 1 types (0 FIT)
+  NU: 1 types (0 FIT)
+  ON: 1 types (0 FIT)
+  PE: 1 types (0 FIT)
+  QC: 1 types (0 FIT)
+  SK: 1 types (0 FIT)
+  YT: 1 types (0 FIT)
+
+=== COMPONENT COMPARISON ===
+  Name           Pv |        dat |      sc_pf      rc_pf    pf_diff |     sc_pit     rc_pit   pit_diff |    FULL   MIX-A   MIX-B
+--------------------------------------------------------------------------------------------------------------------------------
+  EHJVJB         ON |    1087494 |     0.0000     0.0000  +0.000000 |     0.0000     0.0000  +0.000000 | +1087494 +1087494 +1087494
+  TKNUD          BC |      79812 |   552.8439   552.8430  -0.000869 |   245.2761   245.2720  -0.004156 |      +1      ok      ok
+  OXFUND         ON |      56471 |   397.9147   397.9177  +0.003045 |   166.7953   166.7995  +0.004146 |      -1      ok      ok
+  QQGTBL         ON |      49079 |   345.9037   345.9015  -0.002246 |   144.8863   144.8820  -0.004332 |      +1      ok      ok
+  MFG            QC |      64976 |   649.7649   649.7672  +0.002311 |    -0.0049     0.0000  +0.004898 |      -1      ok      ok
+  XELQHD         ON |      35964 |   250.6794   250.6752  -0.004186 |   108.9606   108.9585  -0.002080 |      +1      ok      ok
+  CFDQQHQERO     ON |      33437 |   230.3558   230.3519  -0.003851 |   104.0142   104.0103  -0.003948 |      +1      ok      ok
+  MOMBYTLG       ON |     139103 |   860.3319   860.3324  +0.000433 |   530.6981   530.7027  +0.004648 |      -1      ok      ok
+  LNFDBCUCVN     ON |      35964 |   250.6794   250.6752  -0.004186 |   108.9606   108.9585  -0.002080 |      +1      ok      ok
+  RUEEXGTDGB     ON |      76645 |   536.0275   536.0303  +0.002879 |   230.4225   230.4273  +0.004792 |      -1      ok      ok
+  SSPBMNX        ON |      19726 |   129.9807   129.9772  -0.003466 |    67.2793    67.2761  -0.003220 |      +1      ok      ok
+  WHDROM         ON |      52776 |   371.9162   371.9129  -0.003263 |   155.8438   155.8407  -0.003104 |      +1      ok      ok
+  YVFR           ON |      38214 |   264.2401   264.2406  +0.000500 |   117.8999   117.9044  +0.004542 |      -1      ok      ok
+
+=== SUMMARY ===
+  FULL  (recalc PIT + recalc pf):  13 mismatches
+  MIX-A (recalc PIT + SCRIPT pf):  1 mismatches
+  MIX-B (SCRIPT PIT + recalc pf):  1 mismatches
+
+  Diff is in BOTH components.
+  MIX-A reduces: 13 → 1 (pf accounts for 12)
+  MIX-B reduces: 13 → 1 (pit accounts for 12)
+
+=== PRORATED FIT: per-PS comparison (top mismatchers) ===
+  Script #gross_ps_T4:
+    TKNUD          BC PS=14633041 G= 2861.995500 PSG= 2861.995500 ratio=  1.000000 fit=  552.843878 pf=552.843878 rn=1
+    OXFUND         ON PS=14313405 G= 2516.040000 PSG= 5870.760000 ratio=  0.428571 fit=  928.474672 pf=397.914672 rn=1
+    OXFUND         QC PS=14313405 G= 3354.720000 PSG= 5870.760000 ratio=  0.571429 fit=  928.474672 pf=530.560000 rn=2
+    OXFUND         QC PS=14379347 G=  838.680000 PSG=  838.680000 ratio=  1.000000 fit=   91.094626 pf= 91.094626 rn=1
+    QQGTBL         ON PS=14313421 G= 2276.429124 PSG= 5311.667956 ratio=  0.428571 fit=  807.103698 pf=345.903698 rn=1
+    QQGTBL         QC PS=14313421 G= 3035.238832 PSG= 5311.667956 ratio=  0.571429 fit=  807.103698 pf=461.200000 rn=2
+    MFG            ON PS=14313425 G= 2293.286592 PSG= 5351.002048 ratio=  0.428572 fit=  815.644256 pf=349.564256 rn=1
+    MFG            QC PS=14313425 G= 3057.715456 PSG= 5351.002048 ratio=  0.571430 fit=  815.644256 pf=466.080000 rn=2
+    MFG            QC PS=14379364 G= 1630.757348 PSG= 1630.757348 ratio=  1.000000 fit=  183.684898 pf=183.684898 rn=1
+  (Details in output file)

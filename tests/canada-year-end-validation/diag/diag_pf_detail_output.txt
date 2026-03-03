@@ -1,0 +1,63 @@
+=== PER-EMPLOYEE DETAIL: V1 (D62) vs V2 (D22) vs Script pf ===
+Name           Pv |        dat |          pit |        v1_pf        v2_pf        sc_pf |     b22_v1     b22_v2     b22_sc |   v1   v2   sc
+-------------------------------------------------------------------------------------------------------------------------------------------------
+  EHJVJB         ON |    1087494 |     0.000000 |     0.000000     0.000000     0.000000 |          0          0          0 | +1087494 +1087494 +1087494
+  TKNUD          BC |      79812 |   245.271966 |   552.843009   552.843878   552.843878 |      79811      79812      79812 |   +1   ok   ok
+  OXFUND         ON |      56471 |   166.799474 |   397.917717   397.917717   397.914672 |      56472      56472      56471 |   -1   -1   ok
+  QQGTBL         ON |      49079 |   144.881970 |   345.901452   345.901585   345.903698 |      49078      49078      49079 |   +1   +1   ok
+  MFG            QC |      64976 |     0.000000 |   649.767209   649.768201   649.764898 |      64977      64977      64976 |   -1   -1   ok
+  XELQHD         ON |      35964 |   108.958510 |   250.675224   250.675860   250.679410 |      35963      35963      35964 |   +1   +1   ok
+  CFDQQHQERO     ON |      33437 |   104.010298 |   230.351903   230.351410   230.355754 |      33436      33436      33437 |   +1   +1   ok
+  MOMBYTLG       ON |     139103 |   530.702726 |   860.332355   860.331922   860.331922 |     139104     139103     139103 |   -1   ok   ok
+  LNFDBCUCVN     ON |      35964 |   108.958510 |   250.675224   250.675860   250.679410 |      35963      35963      35964 |   +1   +1   ok
+  RUEEXGTDGB     ON |      76645 |   230.427330 |   536.030341   536.030341   536.027462 |      76646      76646      76645 |   -1   -1   ok
+  SSPBMNX        ON |      19726 |    67.276114 |   129.977200   129.977768   129.980666 |      19725      19725      19726 |   +1   +1   ok
+  WHDROM         ON |      52776 |   155.840722 |   371.912911   371.912203   371.916174 |      52775      52775      52776 |   +1   +1   ok
+  YVFR           ON |      38214 |   117.904430 |   264.240612   264.240112   264.240112 |      38215      38214      38214 |   -1   ok   ok
+
+V1 mismatches: 13
+V2 mismatches: 10
+
+Fixed by D22 (in V1 but not V2): 3
+  TKNUD          BC  v1_pf=552.843009  v2_pf=552.843878  sc_pf=552.843878  v1-sc=-0.000869  v2-sc=+0.000000
+  MOMBYTLG       ON  v1_pf=860.332355  v2_pf=860.331922  sc_pf=860.331922  v1-sc=+0.000433  v2-sc=+0.000000
+  YVFR           ON  v1_pf=264.240612  v2_pf=264.240112  sc_pf=264.240112  v1-sc=+0.000500  v2-sc=+0.000000
+
+Still mismatching under V2: 10
+  Name           Pv         v2_pf        sc_pf         v2-sc           pit  combined_err
+  EHJVJB         ON      0.000000     0.000000     +0.000000     +0.000000     +0.000000
+  OXFUND         ON    397.917717   397.914672     +0.003045     +0.004146     +0.007191
+  QQGTBL         ON    345.901585   345.903698     -0.002113     -0.004332     -0.006445
+  MFG            QC    649.768201   649.764898     +0.003303     +0.004898     +0.008201
+  XELQHD         ON    250.675860   250.679410     -0.003550     -0.002080     -0.005630
+  CFDQQHQERO     ON    230.351410   230.355754     -0.004344     -0.003948     -0.008292
+  LNFDBCUCVN     ON    250.675860   250.679410     -0.003550     -0.002080     -0.005630
+  RUEEXGTDGB     ON    536.030341   536.027462     +0.002879     +0.004792     +0.007671
+  SSPBMNX        ON    129.977768   129.980666     -0.002898     -0.003220     -0.006118
+  WHDROM         ON    371.912203   371.916174     -0.003971     -0.003104     -0.007075
+
+=== PER-PS DETAIL: V2 pf vs script pf (remaining 10) ===
+
+  --- Side-by-side per-PS diff ---
+  OXFUND         ON PS=14313405  pf_diff=+0.003045  g_diff=+0.000000  ratio_diff=+0.0000004286  fit_diff=+0.000000  sc_rn=1
+  OXFUND         QC PS=14313405  pf_diff=-0.003045  g_diff=+0.000000  ratio_diff=-0.0000004286  fit_diff=+0.000000  sc_rn=2
+  OXFUND         QC PS=14379347  pf_diff=+0.000000  g_diff=+0.000000  ratio_diff=+0.0000000000  fit_diff=+0.000000  sc_rn=1
+  QQGTBL         ON PS=14313421  pf_diff=-0.002113  g_diff=+0.000000  ratio_diff=+0.0000004286  fit_diff=+0.000000  sc_rn=1
+  QQGTBL         QC PS=14313421  pf_diff=+0.002113  g_diff=+0.000000  ratio_diff=-0.0000004286  fit_diff=+0.000000  sc_rn=2
+  MFG            ON PS=14313425  pf_diff=-0.001779  g_diff=+0.000000  ratio_diff=+0.0000002295  fit_diff=+0.000000  sc_rn=1
+  MFG            QC PS=14313425  pf_diff=+0.003303  g_diff=+0.000000  ratio_diff=-0.0000003607  fit_diff=+0.000000  sc_rn=2
+  MFG            QC PS=14379364  pf_diff=+0.000000  g_diff=+0.000000  ratio_diff=+0.0000000000  fit_diff=+0.000000  sc_rn=1
+  XELQHD         ON PS=14313426  pf_diff=-0.003550  g_diff=+0.000000  ratio_diff=+0.0000001099  fit_diff=+0.000000  sc_rn=1
+  XELQHD         QC PS=14313426  pf_diff=+0.003550  g_diff=+0.000000  ratio_diff=-0.0000001099  fit_diff=+0.000000  sc_rn=2
+  CFDQQHQERO     ON PS=14313432  pf_diff=-0.004344  g_diff=+0.000000  ratio_diff=-0.0000002523  fit_diff=+0.000000  sc_rn=1
+  CFDQQHQERO     QC PS=14313432  pf_diff=+0.002989  g_diff=+0.000000  ratio_diff=-0.0000004274  fit_diff=+0.000000  sc_rn=2
+  LNFDBCUCVN     ON PS=14313447  pf_diff=-0.003550  g_diff=+0.000000  ratio_diff=+0.0000001099  fit_diff=+0.000000  sc_rn=1
+  LNFDBCUCVN     QC PS=14313447  pf_diff=+0.003550  g_diff=+0.000000  ratio_diff=-0.0000001099  fit_diff=+0.000000  sc_rn=2
+  LNFDBCUCVN     QC PS=14379388  pf_diff=+0.000000  g_diff=+0.000000  ratio_diff=+0.0000000000  fit_diff=+0.000000  sc_rn=1
+  RUEEXGTDGB     ON PS=14313449  pf_diff=+0.002879  g_diff=+0.000000  ratio_diff=+0.0000004286  fit_diff=+0.000000  sc_rn=1
+  RUEEXGTDGB     QC PS=14313449  pf_diff=-0.002879  g_diff=+0.000000  ratio_diff=-0.0000004286  fit_diff=+0.000000  sc_rn=2
+  RUEEXGTDGB     QC PS=14379391  pf_diff=+0.000000  g_diff=+0.000000  ratio_diff=+0.0000000000  fit_diff=+0.000000  sc_rn=1
+  SSPBMNX        ON PS=14313453  pf_diff=-0.002898  g_diff=+0.000000  ratio_diff=-0.0000004501  fit_diff=+0.000000  sc_rn=1
+  SSPBMNX        QC PS=14313453  pf_diff=+0.002898  g_diff=+0.000000  ratio_diff=+0.0000004501  fit_diff=+0.000000  sc_rn=2
+  WHDROM         ON PS=14313456  pf_diff=-0.003971  g_diff=+0.000000  ratio_diff=-0.0000000824  fit_diff=+0.000000  sc_rn=1
+  WHDROM         QC PS=14313456  pf_diff=+0.003971  g_diff=+0.000000  ratio_diff=+0.0000000824  fit_diff=+0.000000  sc_rn=2

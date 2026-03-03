@@ -1,0 +1,127 @@
+
+=== RESULTS ===
+  A (no per-type rounding): 32 mismatches
+  B (per-type D(20,2)):     32 mismatches
+
+  EHJVJB         ON dat=   1087494 A=         0 B=         0 A_diff=+1087494 B=diff=+1087494
+  BQYSIH         ON dat=    170072 A=    170071 B=    170071 A_diff= +1 B=diff=+1
+  HQOWERW        ON dat=     62371 A=     62372 B=     62372 A_diff= -1 B=diff=-1
+  FIY            ON dat=     21683 A=     21682 B=     21682 A_diff= +1 B=diff=+1
+  TKNUD          BC dat=     79812 A=     79811 B=     79811 A_diff= +1 B=diff=+1
+  OXFUND         ON dat=     56471 A=     56472 B=     56472 A_diff= -1 B=diff=-1
+  VIPUKKK        ON dat=     21683 A=     21682 B=     21682 A_diff= +1 B=diff=+1
+  WMYFBYEPLR     BC dat=     14239 A=     14240 B=     14240 A_diff= -1 B=diff=-1
+  CTMSPH         ON dat=   1493423 A=   1493424 B=   1493424 A_diff= -1 B=diff=-1
+  CXCGFPPBW      ON dat=      9153 A=      9152 B=      9152 A_diff= +1 B=diff=+1
+  DXY            ON dat=    405688 A=    405687 B=    405687 A_diff= +1 B=diff=+1
+  SIVCYHVIB      BC dat=    202638 A=    202637 B=    202637 A_diff= +1 B=diff=+1
+  QQGTBL         ON dat=     49079 A=     49078 B=     49078 A_diff= +1 B=diff=+1
+  JCDPJI         BC dat=      8311 A=      8312 B=      8312 A_diff= -1 B=diff=-1
+  MFG            QC dat=     64976 A=     64977 B=     64977 A_diff= -1 B=diff=-1
+  PTVLICA        ON dat=     78013 A=     78012 B=     78012 A_diff= +1 B=diff=+1
+  CFDQQHQERO     ON dat=     33437 A=     33436 B=     33436 A_diff= +1 B=diff=+1
+  WFXGWI         PE dat=    182206 A=    182205 B=    182205 A_diff= +1 B=diff=+1
+  NOJRIMMAI      BC dat=      6886 A=      6885 B=      6885 A_diff= +1 B=diff=+1
+  NVCJQK         AB dat=     23129 A=     23130 B=     23130 A_diff= -1 B=diff=-1
+  NVCJQK         BC dat=      8311 A=      8312 B=      8312 A_diff= -1 B=diff=-1
+  YCMY           BC dat=    139630 A=    139631 B=    139631 A_diff= -1 B=diff=-1
+  RUEEXGTDGB     ON dat=     76645 A=     76646 B=     76646 A_diff= -1 B=diff=-1
+  WHDROM         ON dat=     52776 A=     52775 B=     52775 A_diff= +1 B=diff=+1
+  GGPKC          ON dat=     31938 A=     31939 B=     31939 A_diff= -1 B=diff=-1
+  TWDOBUCE       BC dat=    333856 A=    333857 B=    333857 A_diff= -1 B=diff=-1
+  GMUURK         PE dat=    214272 A=    214271 B=    214271 A_diff= +1 B=diff=+1
+  WDDHCAL        BC dat=     10215 A=     10216 B=     10216 A_diff= -1 B=diff=-1
+  UGTLBKVHT      BC dat=     10215 A=     10216 B=     10216 A_diff= -1 B=diff=-1
+  YVFR           BC dat=      9263 A=      9264 B=      9264 A_diff= -1 B=diff=-1
+  UWMBYL         ON dat=     16823 A=     16822 B=     16822 A_diff= +1 B=diff=+1
+  LVGY           BC dat=     69643 A=     69642 B=     69642 A_diff= +1 B=diff=+1
+
+Per-type rounding does NOT eliminate all mismatches:
+  EHJVJB         ON dat=   1087494 B=         0 diff=+1087494
+  BQYSIH         ON dat=    170072 B=    170071 diff= +1
+  HQOWERW        ON dat=     62371 B=     62372 diff= -1
+  FIY            ON dat=     21683 B=     21682 diff= +1
+  TKNUD          BC dat=     79812 B=     79811 diff= +1
+  OXFUND         ON dat=     56471 B=     56472 diff= -1
+  VIPUKKK        ON dat=     21683 B=     21682 diff= +1
+  WMYFBYEPLR     BC dat=     14239 B=     14240 diff= -1
+  CTMSPH         ON dat=   1493423 B=   1493424 diff= -1
+  CXCGFPPBW      ON dat=      9153 B=      9152 diff= +1
+  DXY            ON dat=    405688 B=    405687 diff= +1
+  SIVCYHVIB      BC dat=    202638 B=    202637 diff= +1
+  QQGTBL         ON dat=     49079 B=     49078 diff= +1
+  JCDPJI         BC dat=      8311 B=      8312 diff= -1
+  MFG            QC dat=     64976 B=     64977 diff= -1
+  PTVLICA        ON dat=     78013 B=     78012 diff= +1
+  CFDQQHQERO     ON dat=     33437 B=     33436 diff= +1
+  WFXGWI         PE dat=    182206 B=    182205 diff= +1
+  NOJRIMMAI      BC dat=      6886 B=      6885 diff= +1
+  NVCJQK         AB dat=     23129 B=     23130 diff= -1
+  NVCJQK         BC dat=      8311 B=      8312 diff= -1
+  YCMY           BC dat=    139630 B=    139631 diff= -1
+  RUEEXGTDGB     ON dat=     76645 B=     76646 diff= -1
+  WHDROM         ON dat=     52776 B=     52775 diff= +1
+  GGPKC          ON dat=     31938 B=     31939 diff= -1
+  TWDOBUCE       BC dat=    333856 B=    333857 diff= -1
+  GMUURK         PE dat=    214272 B=    214271 diff= +1
+  WDDHCAL        BC dat=     10215 B=     10216 diff= -1
+  UGTLBKVHT      BC dat=     10215 B=     10216 diff= -1
+  YVFR           BC dat=      9263 B=      9264 diff= -1
+  UWMBYL         ON dat=     16823 B=     16822 diff= +1
+  LVGY           BC dat=     69643 B=     69642 diff= +1
+
+=== VERIFICATION: Approach B vs script temp tables ===
+  BQYSIH         ON script=    170072 B=    170071 DIFF(script=170072)
+  HQOWERW        ON script=     62371 B=     62372 DIFF(script=62371)
+  FIY            ON script=     21683 B=     21682 DIFF(script=21683)
+  TKNUD          BC script=     79812 B=     79811 DIFF(script=79812)
+  OXFUND         ON script=     56471 B=     56472 DIFF(script=56471)
+  OXFUND         QC script=     62165 B=     62165 MATCH
+  VIPUKKK        ON script=     21683 B=     21682 DIFF(script=21683)
+  WMYFBYEPLR     BC script=     14239 B=     14240 DIFF(script=14239)
+  WMYFBYEPLR     ON script=     18628 B=     18628 MATCH
+  CTMSPH         ON script=   1493423 B=   1493424 DIFF(script=1493423)
+  CXCGFPPBW      ON script=      9153 B=      9152 DIFF(script=9153)
+  CXCGFPPBW      QC script=     16226 B=     16226 MATCH
+  DXY            ON script=    405688 B=    405687 DIFF(script=405688)
+  SIVCYHVIB      BC script=    202638 B=    202637 DIFF(script=202638)
+  QQGTBL         ON script=     49079 B=     49078 DIFF(script=49079)
+  QQGTBL         QC script=     46120 B=     46120 MATCH
+  JCDPJI         BC script=      8311 B=      8312 DIFF(script=8311)
+  JCDPJI         ON script=     35223 B=     35223 MATCH
+  JCDPJI         QC script=      6308 B=      6308 MATCH
+  MFG            ON script=     49598 B=     49598 MATCH
+  MFG            QC script=     64976 B=     64977 DIFF(script=64976)
+  PTVLICA        ON script=     78013 B=     78012 DIFF(script=78013)
+  CFDQQHQERO     ON script=     33437 B=     33436 DIFF(script=33437)
+  CFDQQHQERO     QC script=     27555 B=     27555 MATCH
+  WFXGWI         PE script=    182206 B=    182205 DIFF(script=182206)
+  NOJRIMMAI      AB script=      9650 B=      9650 MATCH
+  NOJRIMMAI      BC script=      6886 B=      6885 DIFF(script=6886)
+  NOJRIMMAI      ON script=     13209 B=     13209 MATCH
+  NOJRIMMAI      QC script=      2368 B=      2368 MATCH
+  NVCJQK         AB script=     23129 B=     23130 DIFF(script=23129)
+  NVCJQK         BC script=      8311 B=      8312 DIFF(script=8311)
+  NVCJQK         ON script=     35223 B=     35223 MATCH
+  NVCJQK         QC script=      6308 B=      6308 MATCH
+  YCMY           BC script=    139630 B=    139631 DIFF(script=139630)
+  RUEEXGTDGB     ON script=     76645 B=     76646 DIFF(script=76645)
+  RUEEXGTDGB     QC script=     83031 B=     83031 MATCH
+  WHDROM         ON script=     52776 B=     52775 DIFF(script=52776)
+  WHDROM         QC script=     49588 B=     49588 MATCH
+  GGPKC          ON script=     31938 B=     31939 DIFF(script=31938)
+  TWDOBUCE       BC script=    333856 B=    333857 DIFF(script=333856)
+  GMUURK         PE script=    214272 B=    214271 DIFF(script=214272)
+  WDDHCAL        AB script=     27123 B=     27123 MATCH
+  WDDHCAL        BC script=     10215 B=     10216 DIFF(script=10215)
+  WDDHCAL        ON script=     41536 B=     41536 MATCH
+  WDDHCAL        QC script=      7474 B=      7474 MATCH
+  UGTLBKVHT      AB script=     27123 B=     27123 MATCH
+  UGTLBKVHT      BC script=     10215 B=     10216 DIFF(script=10215)
+  UGTLBKVHT      ON script=     41536 B=     41536 MATCH
+  UGTLBKVHT      QC script=      7474 B=      7474 MATCH
+  YVFR           BC script=      9263 B=      9264 DIFF(script=9263)
+  YVFR           ON script=     38214 B=     38214 MATCH
+  YVFR           QC script=      6891 B=      6891 MATCH
+  UWMBYL         ON script=     16823 B=     16822 DIFF(script=16823)
+  LVGY           BC script=     69643 B=     69642 DIFF(script=69643)

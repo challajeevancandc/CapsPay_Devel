@@ -1,0 +1,470 @@
+=== TEST 1: Per-PS prorated FIT comparison ===
+  IWYQYUGDIP     PS=13581166 BC script=   48.307968 cte=   48.310000 diff=+0.002032
+  TWDOBUCE       PS=13581167 BC script=   27.340968 cte=   27.340000 diff=-0.000968
+  IWYQYUGDIP     PS=13581347 BC script=  410.561816 cte=  410.560000 diff=-0.001816
+  TWDOBUCE       PS=13581349 BC script=  615.073934 cte=  615.070000 diff=-0.003934
+  IWYQYUGDIP     PS=13634608 BC script=  400.651414 cte=  400.650000 diff=-0.001414
+  TWDOBUCE       PS=13634609 BC script=  525.111526 cte=  525.110000 diff=-0.001526
+  BOBIEUPB       PS=13653380 BC script=  223.508220 cte=  223.510000 diff=+0.001780
+  VHEYMWF        PS=13653381 BC script=  223.508220 cte=  223.510000 diff=+0.001780
+  EJRFX          PS=13653382 BC script=  366.782720 cte=  366.780000 diff=-0.002720
+  AYND           PS=13653383 BC script=  223.508220 cte=  223.510000 diff=+0.001780
+  EWNXYOR        PS=13653384 BC script=  223.508220 cte=  223.510000 diff=+0.001780
+  CVJVJAY        PS=13653385 BC script=  400.651414 cte=  400.650000 diff=-0.001414
+  DOBXX          PS=13653386 BC script=  223.508220 cte=  223.510000 diff=+0.001780
+  CULOXAIRUEK    PS=13653387 BC script=  223.508220 cte=  223.510000 diff=+0.001780
+  UDCWET         PS=13653388 BC script=  223.508220 cte=  223.510000 diff=+0.001780
+  IIGNJIE        PS=13653389 BC script=  121.692468 cte=  121.690000 diff=-0.002468
+  TQKBDWMD       PS=13653390 BC script=  223.508220 cte=  223.510000 diff=+0.001780
+  PS=13653414 EID=1512726 ON: Script only
+  PS=13653415 EID=1798921 ON: Script only
+  PS=13661251 EID=966644 QC: Script only
+  BOBIEUPB       PS=13667933 BC script= 1144.784222 cte= 1144.780000 diff=-0.004222
+  VHEYMWF        PS=13667934 BC script= 1144.784222 cte= 1144.780000 diff=-0.004222
+  EJRFX          PS=13667935 BC script= 1144.784222 cte= 1144.780000 diff=-0.004222
+  AYND           PS=13667936 BC script= 1144.784222 cte= 1144.780000 diff=-0.004222
+  EWNXYOR        PS=13667937 BC script= 1144.784222 cte= 1144.780000 diff=-0.004222
+  CVJVJAY        PS=13667938 BC script= 2113.459622 cte= 2113.460000 diff=+0.000378
+  DOBXX          PS=13667939 BC script= 1144.784222 cte= 1144.780000 diff=-0.004222
+  CULOXAIRUEK    PS=13667940 BC script= 1144.784222 cte= 1144.780000 diff=-0.004222
+  UDCWET         PS=13667941 BC script= 1144.784222 cte= 1144.780000 diff=-0.004222
+  IIGNJIE        PS=13667942 BC script=  582.365414 cte=  582.370000 diff=+0.004586
+  TQKBDWMD       PS=13667943 BC script= 1144.784222 cte= 1144.780000 diff=-0.004222
+  IWYQYUGDIP     PS=13668023 BC script=  759.564520 cte=  759.560000 diff=-0.004520
+  TWDOBUCE       PS=13668024 BC script=  293.719714 cte=  293.720000 diff=+0.000286
+  IWYQYUGDIP     PS=13668114 BC script=  680.029700 cte=  680.030000 diff=+0.000300
+  TWDOBUCE       PS=13668115 BC script=  858.109420 cte=  858.110000 diff=+0.000580
+  IWYQYUGDIP     PS=13688945 BC script=  145.273354 cte=  145.270000 diff=-0.003354
+  BOBIEUPB       PS=13689032 BC script=  100.725468 cte=  100.730000 diff=+0.004532
+  VHEYMWF        PS=13689033 BC script=  100.725468 cte=  100.730000 diff=+0.004532
+  EJRFX          PS=13689034 BC script=  100.725468 cte=  100.730000 diff=+0.004532
+  AYND           PS=13689035 BC script=  100.725468 cte=  100.730000 diff=+0.004532
+  EWNXYOR        PS=13689036 BC script=  100.725468 cte=  100.730000 diff=+0.004532
+  CVJVJAY        PS=13689037 BC script=  166.198420 cte=  166.200000 diff=+0.001580
+  DOBXX          PS=13689038 BC script=  100.725468 cte=  100.730000 diff=+0.004532
+  CULOXAIRUEK    PS=13689039 BC script=  100.725468 cte=  100.730000 diff=+0.004532
+  UDCWET         PS=13689040 BC script=  100.725468 cte=  100.730000 diff=+0.004532
+  IIGNJIE        PS=13689041 BC script=   58.791468 cte=   58.790000 diff=-0.001468
+  TQKBDWMD       PS=13689042 BC script=  100.725468 cte=  100.730000 diff=+0.004532
+  PS=13692519 EID=1341257 ON: Script only
+  PS=13699818 EID=966644 QC: Script only
+  PS=13700056 EID=1798921 ON: Script only
+  PS=13708039 EID=1512726 ON: Script only
+  PS=13728396 EID=1585591 ON: Script only
+  GGPKC          PS=13746262 ON script=  153.142968 cte=  153.140000 diff=-0.002968
+  TBLTXUVXA      PS=13751165 BC script=   77.871438 cte=   77.870000 diff=-0.001438
+  JWDH           PS=13752248 AB script= 3341.133384 cte= 3341.130000 diff=-0.003384
+  PS=13757932 EID=950579 BC: Script only
+  PS=13757933 EID=962003 BC: Script only
+  PS=13758716 EID=1505155 BC: Script only
+  PS=13766031 EID=1295101 BC: Script only
+  XODETHY        PS=13774656 BC script=  937.336724 cte=  937.340000 diff=+0.003276
+  PS=13783028 EID=2002356 BC: Script only
+  PS=13791505 EID=1341257 ON: Script only
+  PS=13791507 EID=1512726 ON: Script only
+  PS=13801927 EID=1505155 BC: Script only
+  XODETHY        PS=13803390 BC script= 2648.257902 cte= 2648.260000 diff=+0.002098
+  XWLREQH        PS=13814526 ON script=  229.253178 cte=  229.250000 diff=-0.003178
+  GGPKC          PS=13814528 ON script=   69.274968 cte=   69.270000 diff=-0.004968
+  PS=13822144 EID=1456603 BC: Script only
+  PS=13822230 EID=1429428 ON: Script only
+  PS=13822247 EID=1429428 ON: Script only
+  PS=13822270 EID=1429428 ON: Script only
+  PS=13822838 EID=1429428 ON: Script only
+  PS=13823769 EID=929559 BC: Script only
+  PS=13825365 EID=942049 ON: Script only
+  PS=13825366 EID=960999 ON: Script only
+  PS=13828305 EID=1197096 BC: Script only
+  BWONKGF        PS=13832858 ON script=  234.243324 cte=  234.240000 diff=-0.003324
+  XVFQMEENIVMKU  PS=13832859 ON script=  223.508220 cte=  223.510000 diff=+0.001780
+  EHYDQW         PS=13832860 ON script=  295.145470 cte=  295.150000 diff=+0.004530
+  PS=13836644 EID=929559 BC: Script only
+  RJIISDJK       PS=13848879 BC script=  730.196742 cte=  730.200000 diff=+0.003258
+  HQOWERW        PS=13851282 ON script=  409.737114 cte=  409.740000 diff=+0.002886
+  XODETHY        PS=13854773 BC script= 5071.330224 cte= 5071.330000 diff=-0.000224
+  KAEFKIS        PS=13891551 ON script= 1699.459218 cte= 1699.460000 diff=+0.000782
+  XYUWF          PS=13903966 ON script=  935.631408 cte=  935.630000 diff=-0.001408
+  WNUIT          PS=13913919 ON script=  618.708214 cte=  618.710000 diff=+0.001786
+  PS=13989721 EID=942049 ON: Script only
+  PS=13989722 EID=960999 ON: Script only
+  PS=14006794 EID=915096 ON: Script only
+  PS=14010197 EID=948703 BC: Script only
+  PS=14010272 EID=948703 BC: Script only
+  PS=14012436 EID=1036102 ON: Script only
+  TMFUJXPQTS     PS=14016009 QC script=  605.247400 cte=  605.250000 diff=+0.002600
+  PXWMEEOS       PS=14016010 QC script=  605.247400 cte=  605.250000 diff=+0.002600
+  PS=14037593 EID=1036102 ON: Script only
+  PS=14046525 EID=1199613 BC: Script only
+  CTMSPH         PS=14071376 ON script= 1659.705786 cte= 1659.710000 diff=+0.004214
+  PS=14089005 EID=1585591 BC: Script only
+  PS=14093882 EID=627228 QC: Script only
+  PS=14098262 EID=668619 BC: Script only
+  PS=14098263 EID=926797 BC: Script only
+  PS=14107154 EID=1585591 BC: Script only
+  CTMSPH         PS=14110431 ON script= 2330.258402 cte= 2330.260000 diff=+0.001598
+  CTXPA          PS=14110859 ON script= 3230.888898 cte= 3230.890000 diff=+0.001102
+  CTXPA          PS=14114036 ON script=12909.577592 cte=12909.580000 diff=+0.002408
+  PS=14118662 EID=1487703 ON: Script only
+  JNPFWY         PS=14118729 QC script=  357.669064 cte=  357.670000 diff=+0.000936
+  OCGL           PS=14137808 ON script= 1260.102722 cte= 1260.100000 diff=-0.002722
+  CTMSPH         PS=14144717 ON script=  601.836768 cte=  601.840000 diff=+0.003232
+  CTMSPH         PS=14158789 ON script= 2086.607884 cte= 2086.610000 diff=+0.002116
+  CTMSPH         PS=14167649 ON script= 2531.597514 cte= 2531.600000 diff=+0.002486
+  PS=14172220 EID=1524504 BC: Script only
+  DSJWVSN        PS=14176583 ON script= 1335.639834 cte= 1335.640000 diff=+0.000166
+  PS=14179530 EID=1724600 BC: Script only
+  PS=14194354 EID=670933 ON: Script only
+  PS=14194434 EID=1551078 ON: Script only
+  MAQHSLYHTH     PS=14199775 BC script= 1375.421222 cte= 1375.420000 diff=-0.001222
+  SIVCYHVIB      PS=14202109 BC script= 1333.892584 cte= 1333.890000 diff=-0.002584
+  OUQGNDIE       PS=14202210 BC script=  613.508398 cte=  613.510000 diff=+0.001602
+  DSJWVSN        PS=14228593 ON script= 1325.198268 cte= 1325.200000 diff=+0.001732
+  WNKEIJV        PS=14249657 AB script=  204.134712 cte=  204.130000 diff=-0.004712
+  KYRJL          PS=14249669 ON script=  215.317112 cte=  215.320000 diff=+0.002888
+  LECLTJT        PS=14249673 ON script=  159.405112 cte=  159.410000 diff=+0.004888
+  HXPVEAHT       PS=14249681 AB script=  187.361112 cte=  187.360000 diff=-0.001112
+  NOJRIMMAI      PS=14249689 AB script=   65.053612 cte=   65.050000 diff=-0.003612
+  QMNYOLQJ       PS=14249690 AB script=  105.827438 cte=  105.830000 diff=+0.002562
+  NVCJQK         PS=14249692 AB script=  159.405112 cte=  159.410000 diff=+0.004888
+  MFMPRLI        PS=14249710 ON script=  215.317112 cte=  215.320000 diff=+0.002888
+  WDDHCAL        PS=14249712 AB script=  187.361112 cte=  187.360000 diff=-0.001112
+  LSBRGIM        PS=14249715 ON script=  103.493112 cte=  103.490000 diff=-0.003112
+  UGTLBKVHT      PS=14249719 AB script=  187.361112 cte=  187.360000 diff=-0.001112
+  PS=14255127 EID=1958559 BC: Script only
+  PS=14263075 EID=1292275 BC: Script only
+  PS=14263076 EID=1292275 BC: Script only
+  GMUURK         PS=14264216 PE script=  100.403974 cte=  100.400000 diff=-0.003974
+  WFXGWI         PS=14265069 PE script= 1057.295920 cte= 1057.300000 diff=+0.004080
+  QKNVXX         PS=14265070 PE script= 1010.469620 cte= 1010.470000 diff=+0.000380
+  GMUURK         PS=14265072 PE script=  647.670630 cte=  647.670000 diff=-0.000630
+  IWCUTFX        PS=14265074 PE script= 1157.322488 cte= 1157.320000 diff=-0.002488
+  PS=14270007 EID=1497901 BC: Script only
+  IWCUTFX        PS=14290866 PE script=   46.085466 cte=   46.090000 diff=+0.004534
+  WHVSE          PS=14313400 QC script=   74.740366 cte=   74.740000 diff=-0.000366
+  OXFUND         PS=14313405 ON script=  397.914672 cte=  397.910000 diff=-0.004672
+  CCTSJ          PS=14313406 QC script=   68.911540 cte=   68.910000 diff=-0.001540
+  DGCVHXMUUX     PS=14313409 ON script=  276.315250 cte=  276.320000 diff=+0.004750
+  CFICDKCOTH     PS=14313412 ON script=  306.884984 cte=  306.880000 diff=-0.004984
+  GULSFM         PS=14313414 ON script=  789.893168 cte=  789.890000 diff=-0.003168
+  CXCGFPPBW      PS=14313418 QC script=  107.938116 cte=  107.940000 diff=+0.001884
+  QQGTBL         PS=14313421 ON script=  345.903698 cte=  345.900000 diff=-0.003698
+  MFG            PS=14313425 ON script=  349.564256 cte=  349.560000 diff=-0.004256
+  XELQHD         PS=14313426 ON script=  250.679410 cte=  250.680000 diff=+0.000590
+  NWEAGGLCG      PS=14313427 ON script=  306.884984 cte=  306.880000 diff=-0.004984
+  DTWI           PS=14313430 ON script=  306.884984 cte=  306.880000 diff=-0.004984
+  CFDQQHQERO     PS=14313432 ON script=  230.355754 cte=  230.360000 diff=+0.004246
+  CKVLNNBWEW     PS=14313435 QC script=   24.950730 cte=   24.950000 diff=-0.000730
+  XRKDPWQSP      PS=14313437 ON script=  339.389612 cte=  339.390000 diff=+0.000388
+  JILDMDRMNI     PS=14313442 QC script=   92.254800 cte=   92.250000 diff=-0.004800
+  LNFDBCUCVN     PS=14313447 ON script=  250.679410 cte=  250.680000 diff=+0.000590
+  RUEEXGTDGB     PS=14313449 ON script=  536.027462 cte=  536.030000 diff=+0.002538
+  WLDTR          PS=14313452 QC script=   68.911540 cte=   68.910000 diff=-0.001540
+  SSPBMNX        PS=14313453 ON script=  129.980666 cte=  129.980000 diff=-0.000666
+  HJNSG          PS=14313454 ON script=  306.884984 cte=  306.880000 diff=-0.004984
+  WHDROM         PS=14313456 ON script=  371.916174 cte=  371.920000 diff=+0.003826
+  QSJSE          PS=14313470 QC script=  620.804914 cte=  620.800000 diff=-0.004914
+  MAQHSLYHTH     PS=14322755 BC script=  925.203820 cte=  925.200000 diff=-0.003820
+  OUQGNDIE       PS=14322756 BC script=  390.195870 cte=  390.200000 diff=+0.004130
+  BPDEQI         PS=14322961 BC script= 1058.973280 cte= 1058.970000 diff=-0.003280
+  OON            PS=14339610 ON script=  764.890138 cte=  764.890000 diff=-0.000138
+  YO             PS=14339611 ON script=  715.142436 cte=  715.140000 diff=-0.002436
+  BQYSIH         PS=14358968 ON script= 1042.912558 cte= 1042.910000 diff=-0.002558
+  DXY            PS=14358969 ON script= 2493.423596 cte= 2493.420000 diff=-0.003596
+  WHVSE          PS=14379342 QC script=   74.740366 cte=   74.740000 diff=-0.000366
+  OXFUND         PS=14379347 QC script=   91.094626 cte=   91.090000 diff=-0.004626
+  CCTSJ          PS=14379348 QC script=   68.911540 cte=   68.910000 diff=-0.001540
+  DGCVHXMUUX     PS=14379351 QC script=  144.784124 cte=  144.780000 diff=-0.004124
+  CFICDKCOTH     PS=14379354 QC script=   74.740366 cte=   74.740000 diff=-0.000366
+  GULSFM         PS=14379356 QC script=  345.647984 cte=  345.650000 diff=+0.002016
+  CXCGFPPBW      PS=14379359 QC script=   54.318508 cte=   54.320000 diff=+0.001492
+  MFG            PS=14379364 QC script=  183.684898 cte=  183.680000 diff=-0.004898
+  DTWI           PS=14379368 QC script=   74.740366 cte=   74.740000 diff=-0.000366
+  CKVLNNBWEW     PS=14379374 QC script=   27.089364 cte=   27.090000 diff=+0.000636
+  JILDMDRMNI     PS=14379381 QC script=   92.254800 cte=   92.250000 diff=-0.004800
+  LNFDBCUCVN     PS=14379388 QC script=  133.098516 cte=  133.100000 diff=+0.001484
+  RUEEXGTDGB     PS=14379391 QC script=  115.598060 cte=  115.600000 diff=+0.001940
+  WLDTR          PS=14379394 QC script=   68.911540 cte=   68.910000 diff=-0.001540
+  HJNSG          PS=14379396 QC script=  156.441776 cte=  156.440000 diff=-0.001776
+  QSJSE          PS=14379409 QC script=  140.115472 cte=  140.120000 diff=+0.004528
+  PS=14380795 EID=915096 BC: Script only
+  PS=14386201 EID=1482843 ON: Script only
+  KRHG           PS=14409297 ON script= 4310.032432 cte= 4310.030000 diff=-0.002432
+  HQPQQWFBJ      PS=14409298 ON script= 5055.171656 cte= 5055.170000 diff=-0.001656
+  WNKEIJV        PS=14421464 ON script=  310.367512 cte=  310.370000 diff=+0.002488
+  WMYFBYEPLR     PS=14421472 BC script=  119.078582 cte=  119.080000 diff=+0.001418
+  JCDPJI         PS=14421476 ON script=  243.273112 cte=  243.270000 diff=-0.003112
+  NOJRIMMAI      PS=14421489 ON script=   94.868686 cte=   94.870000 diff=+0.001314
+  QMNYOLQJ       PS=14421490 ON script=  152.206442 cte=  152.210000 diff=+0.003558
+  NVCJQK         PS=14421493 ON script=  243.273112 cte=  243.270000 diff=-0.003112
+  WDDHCAL        PS=14421512 ON script=  285.207112 cte=  285.210000 diff=+0.002888
+  UGTLBKVHT      PS=14421514 ON script=  285.207112 cte=  285.210000 diff=+0.002888
+  YVFR           PS=14421515 ON script=  264.240112 cte=  264.240000 diff=-0.000112
+  OPFYKIFG       PS=14424679 ON script=  722.522820 cte=  722.520000 diff=-0.002820
+  YDK            PS=14424683 QC script=  228.777926 cte=  228.780000 diff=+0.002074
+  UGWLVAW        PS=14424685 QC script=  178.680774 cte=  178.680000 diff=-0.000774
+  PS=14431816 EID=1300631 BC: Script only
+  LVGY           PS=14433132 BC script=  487.874134 cte=  487.870000 diff=-0.004134
+  PS=14441082 EID=997975 ON: Script only
+  EHJVJB         PS=14441212 ON script= 5770.342048 cte= 5770.340000 diff=-0.002048
+  PS=14442119 EID=997975 ON: Script only
+  PS=14446977 EID=1673139 ON: Script only
+  PS=14446982 EID=1729183 ON: Script only
+  PS=14447002 EID=2024345 ON: Script only
+  PS=14447005 EID=2028300 ON: Script only
+  PS=14450887 EID=1722399 QC: Script only
+  PS=14451121 EID=627228 QC: Script only
+  PS=14454344 EID=1461009 BC: Script only
+  PS=14458232 EID=1308503 ON: Script only
+  PS=14458360 EID=1341257 ON: Script only
+  PS=14466079 EID=1300631 BC: Script only
+  DMOUR          PS=14470922 QC script=  899.470322 cte=  899.470000 diff=-0.000322
+  IQLGRFWF       PS=14470924 QC script=  386.505678 cte=  386.510000 diff=+0.004322
+  OPFYKIFG       PS=14470925 QC script= 1139.766120 cte= 1139.770000 diff=+0.003880
+  NJYFYFV        PS=14474649 NL script=  446.778814 cte=  446.780000 diff=+0.001186
+  CRDAXTQLV      PS=14483154 NL script=  964.943274 cte=  964.940000 diff=-0.003274
+  OUQGNDIE       PS=14494772 BC script=  416.166994 cte=  416.170000 diff=+0.003006
+  WNKEIJV        PS=14499065 QC script=   81.757322 cte=   81.760000 diff=+0.002678
+  WMYFBYEPLR     PS=14499073 ON script=  127.563228 cte=  127.560000 diff=-0.003228
+  JCDPJI         PS=14499076 QC script=   63.082714 cte=   63.080000 diff=-0.002714
+  NOJRIMMAI      PS=14499089 QC script=   23.678732 cte=   23.680000 diff=+0.001268
+  QMNYOLQJ       PS=14499090 QC script=   40.703936 cte=   40.700000 diff=-0.003936
+  NVCJQK         PS=14499092 QC script=   63.082714 cte=   63.080000 diff=-0.002714
+  DPOMIAEF       PS=14499094 ON script=  187.361112 cte=  187.360000 diff=-0.001112
+  WDDHCAL        PS=14499107 QC script=   74.740366 cte=   74.740000 diff=-0.000366
+  UGTLBKVHT      PS=14499109 QC script=   74.740366 cte=   74.740000 diff=-0.000366
+  YVFR           PS=14499110 QC script=   68.911540 cte=   68.910000 diff=-0.001540
+  PS=14511830 EID=1462882 ON: Script only
+  OYPU           PS=14520660 QC script=  823.318178 cte=  823.320000 diff=+0.001822
+  QTBFVD         PS=14534634 BC script= 1088.215256 cte= 1088.220000 diff=+0.004744
+  QKNVXX         PS=14538035 PE script=  367.509576 cte=  367.510000 diff=+0.000424
+  GMUURK         PS=14538039 PE script=  404.774924 cte=  404.770000 diff=-0.004924
+  IWCUTFX        PS=14538042 PE script=  533.861754 cte=  533.860000 diff=-0.001754
+  OYPU           PS=14566118 QC script=  823.318178 cte=  823.320000 diff=+0.001822
+  EODDURQ        PS=14566699 BC script=  743.168326 cte=  743.170000 diff=+0.001674
+  YCMY           PS=14566700 BC script=  934.736816 cte=  934.740000 diff=+0.003184
+  RKPOD          PS=14566701 BC script=  645.056744 cte=  645.060000 diff=+0.003256
+  CDIRJ          PS=14566702 BC script=  748.228362 cte=  748.230000 diff=+0.001638
+  YQETDO         PS=14566982 ON script=  214.520366 cte=  214.520000 diff=-0.000366
+  QKNVXX         PS=14569351 PE script=   43.765118 cte=   43.770000 diff=+0.004882
+  GMUURK         PS=14569352 PE script=   56.974328 cte=   56.970000 diff=-0.004328
+  IWCUTFX        PS=14569355 PE script=  106.582250 cte=  106.580000 diff=-0.002250
+  ESW            PS=14583115 BC script=  187.361112 cte=  187.360000 diff=-0.001112
+  WNKEIJV        PS=14583118 BC script=   97.901912 cte=   97.900000 diff=-0.001912
+  JCDPJI         PS=14583130 BC script=   75.537112 cte=   75.540000 diff=+0.002888
+  NOJRIMMAI      PS=14583144 BC script=   65.053612 cte=   65.050000 diff=-0.003612
+  NVCJQK         PS=14583147 BC script=   75.537112 cte=   75.540000 diff=+0.002888
+  WDDHCAL        PS=14583165 BC script=   89.515112 cte=   89.520000 diff=+0.004888
+  UGTLBKVHT      PS=14583167 BC script=   89.515112 cte=   89.520000 diff=+0.004888
+  YVFR           PS=14583168 BC script=   82.526112 cte=   82.530000 diff=+0.003888
+  YQETDO         PS=14589748 ON script=   76.879000 cte=   76.880000 diff=+0.001000
+  OUQGNDIE       PS=14624477 BC script=  390.195870 cte=  390.200000 diff=+0.004130
+  MAQHSLYHTH     PS=14624559 BC script=  925.203820 cte=  925.200000 diff=-0.003820
+  TKNUD          PS=14633041 BC script=  552.843878 cte=  552.840000 diff=-0.003878
+  EYNMYE         PS=14633042 BC script=  667.309720 cte=  667.310000 diff=+0.000280
+  FIY            PS=14643340 ON script=  148.222712 cte=  148.220000 diff=-0.002712
+  ILISNTUOLN     PS=14643341 ON script=   40.592112 cte=   40.590000 diff=-0.002112
+  VIPUKKK        PS=14643343 ON script=  148.222712 cte=  148.220000 diff=-0.002712
+  CXCGFPPBW      PS=14643348 ON script=   65.053612 cte=   65.050000 diff=-0.003612
+  DQRRFQSWL      PS=14643351 ON script=   51.466996 cte=   51.470000 diff=+0.003004
+  UOAG           PS=14643369 ON script=   75.537112 cte=   75.540000 diff=+0.002888
+  UWMBYL         PS=14643379 ON script=  117.471112 cte=  117.470000 diff=-0.001112
+  PS=14643941 EID=670933 BC: Script only
+  MOMBYTLG       PS=14645845 ON script=  860.331922 cte=  860.330000 diff=-0.001922
+  QTBFVD         PS=14647305 ON script=  602.801250 cte=  602.800000 diff=-0.001250
+  YQETDO         PS=14654540 BC script=  194.070552 cte=  194.070000 diff=-0.000552
+  JSQABFCWX      PS=14674319 ON script=  436.463050 cte=  436.460000 diff=-0.003050
+  PTVLICA        PS=14674320 ON script=  499.224270 cte=  499.220000 diff=-0.004270
+  MAQHSLYHTH     PS=14693102 BC script=  925.203820 cte=  925.200000 diff=-0.003820
+  EHJVJB         PS=14696941 ON script=  926.881180 cte=  926.880000 diff=-0.001180
+  HQPQQWFBJ      PS=14700559 ON script=-1691.351978 cte=-1691.350000 diff=+0.001978
+  OUQGNDIE       PS=14700629 BC script=  290.868202 cte=  290.870000 diff=+0.001798
+  YQETDO         PS=14706964 BC script=   58.777490 cte=   58.780000 diff=+0.002510
+  Per-PS diffs: 280 / 298
+  (Details in output file)
+
+=== TEST 2: Per-province prorated FIT comparison ===
+  BPDEQI         BC script= 1058.973280 cte= 1058.970000 diff=-0.003280
+  CTXPA          ON script=16140.466490 cte=16140.470000 diff=+0.003510
+  CRDAXTQLV      NL script=  964.943274 cte=  964.940000 diff=-0.003274
+  XODETHY        BC script= 8656.924850 cte= 8656.930000 diff=+0.005150
+  DSJWVSN        ON script= 2660.838102 cte= 2660.840000 diff=+0.001898
+  TBLTXUVXA      BC script=   77.871438 cte=   77.870000 diff=-0.001438
+  BQYSIH         ON script= 1042.912558 cte= 1042.910000 diff=-0.002558
+  HQOWERW        ON script=  409.737114 cte=  409.740000 diff=+0.002886
+  KAEFKIS        ON script= 1699.459218 cte= 1699.460000 diff=+0.000782
+  WHVSE          QC script=  149.480732 cte=  149.480000 diff=-0.000732
+  BWONKGF        ON script=  234.243324 cte=  234.240000 diff=-0.003324
+  JWDH           AB script= 3341.133384 cte= 3341.130000 diff=-0.003384
+  MAQHSLYHTH     BC script= 4151.032682 cte= 4151.020000 diff=-0.012682
+  FIY            ON script=  148.222712 cte=  148.220000 diff=-0.002712
+  ESW            BC script=  187.361112 cte=  187.360000 diff=-0.001112
+  EHJVJB         ON script= 6697.223228 cte= 6697.220000 diff=-0.003228
+  DMOUR          QC script=  899.470322 cte=  899.470000 diff=-0.000322
+  OUQGNDIE       BC script= 2100.935334 cte= 2100.950000 diff=+0.014666
+  TKNUD          BC script=  552.843878 cte=  552.840000 diff=-0.003878
+  IWYQYUGDIP     BC script= 2444.388772 cte= 2444.380000 diff=-0.008772
+  ILISNTUOLN     ON script=   40.592112 cte=   40.590000 diff=-0.002112
+  TMFUJXPQTS     QC script=  605.247400 cte=  605.250000 diff=+0.002600
+  OXFUND         ON script=  397.914672 cte=  397.910000 diff=-0.004672
+  OXFUND         QC script=  621.654626 cte=  621.650000 diff=-0.004626
+  CCTSJ          QC script=  137.823080 cte=  137.820000 diff=-0.003080
+  NJYFYFV        NL script=  446.778814 cte=  446.780000 diff=+0.001186
+  OON            ON script=  764.890138 cte=  764.890000 diff=-0.000138
+  WNKEIJV        AB script=  204.134712 cte=  204.130000 diff=-0.004712
+  WNKEIJV        BC script=   97.901912 cte=   97.900000 diff=-0.001912
+  WNKEIJV        ON script=  310.367512 cte=  310.370000 diff=+0.002488
+  WNKEIJV        QC script=   81.757322 cte=   81.760000 diff=+0.002678
+  JSQABFCWX      ON script=  436.463050 cte=  436.460000 diff=-0.003050
+  DGCVHXMUUX     ON script=  276.315250 cte=  276.320000 diff=+0.004750
+  DGCVHXMUUX     QC script=  513.204124 cte=  513.200000 diff=-0.004124
+  VIPUKKK        ON script=  148.222712 cte=  148.220000 diff=-0.002712
+  EYNMYE         BC script=  667.309720 cte=  667.310000 diff=+0.000280
+  CFICDKCOTH     ON script=  306.884984 cte=  306.880000 diff=-0.004984
+  CFICDKCOTH     QC script=  483.920366 cte=  483.920000 diff=-0.000366
+  IQLGRFWF       QC script=  386.505678 cte=  386.510000 diff=+0.004322
+  GULSFM         ON script=  789.893168 cte=  789.890000 diff=-0.003168
+  GULSFM         QC script= 1398.837984 cte= 1398.840000 diff=+0.002016
+  QTBFVD         BC script= 1088.215256 cte= 1088.220000 diff=+0.004744
+  QTBFVD         ON script=  602.801250 cte=  602.800000 diff=-0.001250
+  PXWMEEOS       QC script=  605.247400 cte=  605.250000 diff=+0.002600
+  WMYFBYEPLR     BC script=  119.078582 cte=  119.080000 diff=+0.001418
+  WMYFBYEPLR     ON script=  127.563228 cte=  127.560000 diff=-0.003228
+  CTMSPH         ON script= 9210.006354 cte= 9210.020000 diff=+0.013646
+  CXCGFPPBW      ON script=   65.053612 cte=   65.050000 diff=-0.003612
+  CXCGFPPBW      QC script=  162.256624 cte=  162.260000 diff=+0.003376
+  DXY            ON script= 2493.423596 cte= 2493.420000 diff=-0.003596
+  KYRJL          ON script=  215.317112 cte=  215.320000 diff=+0.002888
+  SIVCYHVIB      BC script= 1333.892584 cte= 1333.890000 diff=-0.002584
+  QQGTBL         ON script=  345.903698 cte=  345.900000 diff=-0.003698
+  YO             ON script=  715.142436 cte=  715.140000 diff=-0.002436
+  RJIISDJK       BC script=  730.196742 cte=  730.200000 diff=+0.003258
+  OPFYKIFG       ON script=  722.522820 cte=  722.520000 diff=-0.002820
+  OPFYKIFG       QC script= 1139.766120 cte= 1139.770000 diff=+0.003880
+  JCDPJI         BC script=   75.537112 cte=   75.540000 diff=+0.002888
+  JCDPJI         ON script=  243.273112 cte=  243.270000 diff=-0.003112
+  JCDPJI         QC script=   63.082714 cte=   63.080000 diff=-0.002714
+  JNPFWY         QC script=  357.669064 cte=  357.670000 diff=+0.000936
+  LECLTJT        ON script=  159.405112 cte=  159.410000 diff=+0.004888
+  MFG            ON script=  349.564256 cte=  349.560000 diff=-0.004256
+  MFG            QC script=  649.764898 cte=  649.760000 diff=-0.004898
+  XELQHD         ON script=  250.679410 cte=  250.680000 diff=+0.000590
+  NWEAGGLCG      ON script=  306.884984 cte=  306.880000 diff=-0.004984
+  DQRRFQSWL      ON script=   51.466996 cte=   51.470000 diff=+0.003004
+  XVFQMEENIVMKU  ON script=  223.508220 cte=  223.510000 diff=+0.001780
+  KRHG           ON script= 4310.032432 cte= 4310.030000 diff=-0.002432
+  DTWI           ON script=  306.884984 cte=  306.880000 diff=-0.004984
+  DTWI           QC script=  483.920366 cte=  483.920000 diff=-0.000366
+  HXPVEAHT       AB script=  187.361112 cte=  187.360000 diff=-0.001112
+  PTVLICA        ON script=  499.224270 cte=  499.220000 diff=-0.004270
+  CFDQQHQERO     ON script=  230.355754 cte=  230.360000 diff=+0.004246
+  WFXGWI         PE script= 1057.295920 cte= 1057.300000 diff=+0.004080
+  XRKDPWQSP      ON script=  339.389612 cte=  339.390000 diff=+0.000388
+  NOJRIMMAI      AB script=   65.053612 cte=   65.050000 diff=-0.003612
+  NOJRIMMAI      BC script=   65.053612 cte=   65.050000 diff=-0.003612
+  NOJRIMMAI      ON script=   94.868686 cte=   94.870000 diff=+0.001314
+  NOJRIMMAI      QC script=   23.678732 cte=   23.680000 diff=+0.001268
+  QMNYOLQJ       AB script=  105.827438 cte=  105.830000 diff=+0.002562
+  QMNYOLQJ       ON script=  152.206442 cte=  152.210000 diff=+0.003558
+  QMNYOLQJ       QC script=   40.703936 cte=   40.700000 diff=-0.003936
+  NVCJQK         AB script=  159.405112 cte=  159.410000 diff=+0.004888
+  NVCJQK         BC script=   75.537112 cte=   75.540000 diff=+0.002888
+  NVCJQK         ON script=  243.273112 cte=  243.270000 diff=-0.003112
+  NVCJQK         QC script=   63.082714 cte=   63.080000 diff=-0.002714
+  JILDMDRMNI     QC script=  184.509600 cte=  184.500000 diff=-0.009600
+  EODDURQ        BC script=  743.168326 cte=  743.170000 diff=+0.001674
+  YCMY           BC script=  934.736816 cte=  934.740000 diff=+0.003184
+  MOMBYTLG       ON script=  860.331922 cte=  860.330000 diff=-0.001922
+  DPOMIAEF       ON script=  187.361112 cte=  187.360000 diff=-0.001112
+  LNFDBCUCVN     ON script=  250.679410 cte=  250.680000 diff=+0.000590
+  LNFDBCUCVN     QC script=  467.328516 cte=  467.330000 diff=+0.001484
+  RUEEXGTDGB     ON script=  536.027462 cte=  536.030000 diff=+0.002538
+  RUEEXGTDGB     QC script=  830.308060 cte=  830.310000 diff=+0.001940
+  BOBIEUPB       BC script= 1469.017910 cte= 1469.020000 diff=+0.002090
+  UOAG           ON script=   75.537112 cte=   75.540000 diff=+0.002888
+  WLDTR          QC script=  137.823080 cte=  137.820000 diff=-0.003080
+  SSPBMNX        ON script=  129.980666 cte=  129.980000 diff=-0.000666
+  HJNSG          ON script=  306.884984 cte=  306.880000 diff=-0.004984
+  HJNSG          QC script=  565.621776 cte=  565.620000 diff=-0.001776
+  WHDROM         ON script=  371.916174 cte=  371.920000 diff=+0.003826
+  XWLREQH        ON script=  229.253178 cte=  229.250000 diff=-0.003178
+  WNUIT          ON script=  618.708214 cte=  618.710000 diff=+0.001786
+  YDK            QC script=  228.777926 cte=  228.780000 diff=+0.002074
+  GGPKC          ON script=  222.417936 cte=  222.410000 diff=-0.007936
+  TWDOBUCE       BC script= 2319.355562 cte= 2319.350000 diff=-0.005562
+  VHEYMWF        BC script= 1469.017910 cte= 1469.020000 diff=+0.002090
+  EJRFX          BC script= 1612.292410 cte= 1612.290000 diff=-0.002410
+  AYND           BC script= 1469.017910 cte= 1469.020000 diff=+0.002090
+  EWNXYOR        BC script= 1469.017910 cte= 1469.020000 diff=+0.002090
+  CVJVJAY        BC script= 2680.309456 cte= 2680.310000 diff=+0.000544
+  DOBXX          BC script= 1469.017910 cte= 1469.020000 diff=+0.002090
+  QKNVXX         PE script= 1421.744314 cte= 1421.750000 diff=+0.005686
+  GMUURK         PE script= 1209.823856 cte= 1209.810000 diff=-0.013856
+  IWCUTFX        PE script= 1843.851958 cte= 1843.850000 diff=-0.001958
+  CULOXAIRUEK    BC script= 1469.017910 cte= 1469.020000 diff=+0.002090
+  UDCWET         BC script= 1469.017910 cte= 1469.020000 diff=+0.002090
+  UGWLVAW        QC script=  178.680774 cte=  178.680000 diff=-0.000774
+  IIGNJIE        BC script=  762.849350 cte=  762.850000 diff=+0.000650
+  TQKBDWMD       BC script= 1469.017910 cte= 1469.020000 diff=+0.002090
+  EHYDQW         ON script=  295.145470 cte=  295.150000 diff=+0.004530
+  XYUWF          ON script=  935.631408 cte=  935.630000 diff=-0.001408
+  MFMPRLI        ON script=  215.317112 cte=  215.320000 diff=+0.002888
+  WDDHCAL        AB script=  187.361112 cte=  187.360000 diff=-0.001112
+  WDDHCAL        BC script=   89.515112 cte=   89.520000 diff=+0.004888
+  WDDHCAL        ON script=  285.207112 cte=  285.210000 diff=+0.002888
+  WDDHCAL        QC script=   74.740366 cte=   74.740000 diff=-0.000366
+  OCGL           ON script= 1260.102722 cte= 1260.100000 diff=-0.002722
+  LSBRGIM        ON script=  103.493112 cte=  103.490000 diff=-0.003112
+  UGTLBKVHT      AB script=  187.361112 cte=  187.360000 diff=-0.001112
+  UGTLBKVHT      BC script=   89.515112 cte=   89.520000 diff=+0.004888
+  UGTLBKVHT      ON script=  285.207112 cte=  285.210000 diff=+0.002888
+  UGTLBKVHT      QC script=   74.740366 cte=   74.740000 diff=-0.000366
+  YVFR           BC script=   82.526112 cte=   82.530000 diff=+0.003888
+  YVFR           ON script=  264.240112 cte=  264.240000 diff=-0.000112
+  YVFR           QC script=   68.911540 cte=   68.910000 diff=-0.001540
+  QSJSE          QC script=  760.920386 cte=  760.920000 diff=-0.000386
+  HQPQQWFBJ      ON script= 3363.819678 cte= 3363.820000 diff=+0.000322
+  OYPU           QC script= 1646.636356 cte= 1646.640000 diff=+0.003644
+  UWMBYL         ON script=  117.471112 cte=  117.470000 diff=-0.001112
+  LVGY           BC script=  487.874134 cte=  487.870000 diff=-0.004134
+  YQETDO         BC script=  252.848042 cte=  252.850000 diff=+0.001958
+  YQETDO         ON script=  291.399366 cte=  291.400000 diff=+0.000634
+  RKPOD          BC script=  645.056744 cte=  645.060000 diff=+0.003256
+  CDIRJ          BC script=  748.228362 cte=  748.230000 diff=+0.001638
+  Per-province diffs: 147
+  (Details in output file)
+
+=== TEST 3: Full Box 22 with fixed prorated FIT ===
+  EHJVJB         ON dat=   1087494 recalc=         0 diff=+1087494
+  BQYSIH         ON dat=    170072 recalc=    170071 diff=+1
+  HQOWERW        ON dat=     62371 recalc=     62372 diff=-1
+  MAQHSLYHTH     BC dat=    623739 recalc=    623738 diff=+1
+  FIY            ON dat=     21683 recalc=     21682 diff=+1
+  OUQGNDIE       BC dat=    298320 recalc=    298321 diff=-1
+  TKNUD          BC dat=     79812 recalc=     79811 diff=+1
+  IWYQYUGDIP     BC dat=    348346 recalc=    348345 diff=+1
+  VIPUKKK        ON dat=     21683 recalc=     21682 diff=+1
+  WMYFBYEPLR     BC dat=     14239 recalc=     14240 diff=-1
+  CTMSPH         ON dat=   1493423 recalc=   1493425 diff=-2
+  CXCGFPPBW      ON dat=      9153 recalc=      9152 diff=+1
+  DXY            ON dat=    405688 recalc=    405687 diff=+1
+  SIVCYHVIB      BC dat=    202638 recalc=    202637 diff=+1
+  QQGTBL         ON dat=     49079 recalc=     49078 diff=+1
+  JCDPJI         BC dat=      8311 recalc=      8312 diff=-1
+  PTVLICA        ON dat=     78013 recalc=     78012 diff=+1
+  NOJRIMMAI      BC dat=      6886 recalc=      6885 diff=+1
+  NVCJQK         AB dat=     23129 recalc=     23130 diff=-1
+  NVCJQK         BC dat=      8311 recalc=      8312 diff=-1
+  JILDMDRMNI     QC dat=     18451 recalc=     18450 diff=+1
+  YCMY           BC dat=    139630 recalc=    139631 diff=-1
+  RUEEXGTDGB     ON dat=     76645 recalc=     76646 diff=-1
+  QKNVXX         PE dat=    248435 recalc=    248436 diff=-1
+  GMUURK         PE dat=    214272 recalc=    214270 diff=+2
+  WDDHCAL        BC dat=     10215 recalc=     10216 diff=-1
+  UGTLBKVHT      BC dat=     10215 recalc=     10216 diff=-1
+  YVFR           BC dat=      9263 recalc=      9264 diff=-1
+  UWMBYL         ON dat=     16823 recalc=     16822 diff=+1
+  LVGY           BC dat=     69643 recalc=     69642 diff=+1
+
+=== RESULT ===
+  Box 22 mismatches with FIXED prorated FIT: 30
+  Fix did NOT eliminate all mismatches.

@@ -1,0 +1,13 @@
+=== PRORATED FIT VARIANTS ===
+  (All combined with recalc PIT, counting Box 22 mismatches)
+
+  V1: pre-mult, float,  D62/D22 (current): 12 mismatches
+  V2: pre-mult, float,  D22/D22: 9 mismatches
+  V3: pre-mult, DEC84,  D62/D22: 12 mismatches
+  V4: pre-mult, DEC84,  D22/D22: 9 mismatches
+  V5: post-mult, float, D62/D22: 12 mismatches
+  V6: post-mult, float, D22/D22: 9 mismatches
+  V7: post-mult, DEC84, D62/D22: 12 mismatches
+  V8: post-mult, DEC84, D22/D22: 9 mismatches
+
+  BASELINE (script pf from temp tables): 0 mismatches
