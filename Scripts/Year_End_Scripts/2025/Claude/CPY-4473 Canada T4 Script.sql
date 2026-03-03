@@ -416,7 +416,7 @@ FROM #gross_ps_T4 g
     ) AS a
         ON a.Pay_Sheet_Id = g.Pay_Sheet_Id
            AND a.is_negative = g.is_negative
-           AND g.rownum = 1;;
+           AND g.rownum = 1;
 
 DROP TABLE IF EXISTS #taxes_by_type_T4;
 
