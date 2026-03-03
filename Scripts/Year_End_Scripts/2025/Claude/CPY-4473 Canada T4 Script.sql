@@ -289,7 +289,7 @@ SELECT Pay_Sheet_Id,
        Eor_Employee_Id,
        Timecard_Header_Id,
        Work_State,
-       SUM(G_Gross * @Us_To_CA_exchange_rate) AS G_Gross,
+       SUM(G_Gross ) AS G_Gross,
        is_negative,
        fit
        INTO #gross_tch_T4
@@ -313,7 +313,7 @@ INSERT INTO #gross_ps_T4
 SELECT Pay_Sheet_Id,
        Eor_Employee_Id,
        Work_State,
-       SUM(G_Gross * @Us_To_CA_exchange_rate) AS G_Gross,
+       SUM(round(G_Gross * @Us_To_CA_exchange_rate,2)) AS G_Gross,
        is_negative,
        sum(fit)
 FROM #gross_tch_T4
@@ -407,16 +407,16 @@ FROM #gross_ps_T4 g
     JOIN
     (
         SELECT n.Pay_Sheet_Id,
+               n.is_negative,
                SUM(n.prorated_fit) - n.pay_sheet_fit AS diff
-        FROM #gross_ps_T4 o
-            JOIN #gross_ps_T4 n
-                ON n.Pay_Sheet_Id = o.Pay_Sheet_Id
-                   AND n.Work_State = o.Work_State
+        FROM #gross_ps_T4 n
         GROUP BY n.Pay_Sheet_Id,
-                 n.pay_sheet_fit
+                 n.pay_sheet_fit,
+                 n.is_negative
     ) AS a
         ON a.Pay_Sheet_Id = g.Pay_Sheet_Id
-           AND g.rownum = 1;
+           AND a.is_negative = g.is_negative
+           AND g.rownum = 1;;
 
 DROP TABLE IF EXISTS #taxes_by_type_T4;
 
