@@ -166,8 +166,6 @@ CREATE TABLE #gross_details_T4
     Work_State VARCHAR(50),
     G_Gross DECIMAL(20, 6),
     is_negative BIT NOT NULL
-        DEFAULT ((0)),
-    fit DECIMAL(20, 6) NOT NULL
         DEFAULT ((0))
 );
 
@@ -277,30 +275,6 @@ GROUP BY t.Pay_Sheet_Id,
          t.Timecard_Header_Id,
          t.Is_Negative_Adjustment;
 
-UPDATE g
-SET fit = ft.fit
-FROM #gross_details_T4 g
-    JOIN #fit_details_T4 ft
-        ON g.Timecard_Header_Id = ft.Timecard_header_id
-           AND g.is_negative = ft.is_negative;
-           
-           DROP TABLE IF EXISTS #gross_tch_T4
-SELECT Pay_Sheet_Id,
-       Eor_Employee_Id,
-       Timecard_Header_Id,
-       Work_State,
-       SUM(G_Gross ) AS G_Gross,
-       is_negative,
-       fit
-       INTO #gross_tch_T4
-FROM #gross_details_T4
-GROUP BY Pay_Sheet_Id,
-         Eor_Employee_Id,
-         Timecard_Header_Id,
-         Work_State,
-         is_negative,
-         fit
-
 INSERT INTO #gross_ps_T4
 (
     Pay_Sheet_Id,
@@ -313,14 +287,29 @@ INSERT INTO #gross_ps_T4
 SELECT Pay_Sheet_Id,
        Eor_Employee_Id,
        Work_State,
-       SUM(round(G_Gross * @Us_To_CA_exchange_rate,2)) AS G_Gross,
+       SUM(ROUND(G_Gross * @Us_To_CA_exchange_rate, 2)) AS G_Gross,
        is_negative,
-       sum(fit)
-FROM #gross_tch_T4
+       0
+FROM #gross_details_T4
 GROUP BY Pay_Sheet_Id,
          Eor_Employee_Id,
          Work_State,
-         is_negative
+         is_negative;
+
+UPDATE ps
+SET ps.pay_sheet_fit = a.fit
+FROM #gross_ps_T4 ps
+    JOIN
+    (
+        SELECT gt.Pay_Sheet_Id,
+               gt.is_negative,
+               SUM(gt.fit) AS fit
+        FROM #fit_details_T4 gt
+        GROUP BY gt.Pay_Sheet_Id,
+                 gt.is_negative
+    ) AS a
+        ON a.Pay_Sheet_Id = ps.Pay_Sheet_Id
+           AND a.is_negative = ps.is_negative;
 
 UPDATE g
 SET g.rownum = a.rownum
@@ -372,31 +361,7 @@ SET g.proration = IIF(ISNULL(Pay_Sheet_Gross, 0.00) = 0.00,
                       CONVERT(DECIMAL(20, 2), g.G_Gross) / CONVERT(DECIMAL(20, 2), Pay_Sheet_Gross))
 FROM #gross_ps_T4 g;
 
-/*
-DROP TABLE IF EXISTS #fit_ps_T4;
-CREATE TABLE #fit_ps_T4
-(
-    Pay_Sheet_Id BIGINT,
-    fit DECIMAL(20, 6)
-);
 
-INSERT INTO #fit_ps_T4
-(
-    Pay_Sheet_Id,
-    fit
-)
-SELECT t.Pay_Sheet_Id,
-       SUM(t.Amount) AS fit
-FROM #tax_pay_sheets_T4 t
-WHERE t.Tax_Type_Id = 13319
-GROUP BY t.Pay_Sheet_Id;
-
-UPDATE g
-SET g.pay_sheet_fit = tg.fit
-FROM #gross_ps_T4 g
-    JOIN #fit_ps_T4 tg
-        ON tg.Pay_Sheet_Id = g.Pay_Sheet_Id;
-*/
 UPDATE g
 SET g.prorated_fit = CONVERT(DECIMAL(20, 2), proration * g.pay_sheet_fit)
 FROM #gross_ps_T4 g;
@@ -671,15 +636,16 @@ BEGIN
            t.pan AS pan,
            t.State AS province,
            t.grossTaxableForCAFIT AS "Wages(CAD)",
-           t.incomeTax "incomeTax(CAD)",
-           RIGHT(t.grossTaxableForCAFIT / @Us_To_CA_exchange_rate, 2) AS "Wages(USD)",
-           RIGHT(t.incomeTax / @Us_To_CA_exchange_rate, 2) AS "incomeTax(USD)"
+           t.incomeTax "incomeTax(CAD)"
     FROM #commonfields_T4 c
         JOIN #taxes_T4 t
             ON t.Eor_Employee_Id = c.Eor_Employee_Id
         LEFT JOIN CapsPay.Sys_Iso_Country iso
             ON c.foreignCountryName = iso.Iso
-            WHERE NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0);
+    WHERE NOT (
+                  t.grossTaxableForCAFIT = 0
+                  AND t.incomeTax = 0
+              )
     RETURN;
 END;
 
@@ -845,7 +811,10 @@ FROM #commonfields_T4 c
         ON t.Eor_Employee_Id = c.Eor_Employee_Id
     LEFT JOIN CapsPay.Sys_Iso_Country iso
         ON c.foreignCountryName = iso.Iso
-WHERE NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0)
+WHERE NOT (
+              t.grossTaxableForCAFIT = 0
+              AND t.incomeTax = 0
+          )
 UNION ALL
 SELECT CONCAT(
                  3,
