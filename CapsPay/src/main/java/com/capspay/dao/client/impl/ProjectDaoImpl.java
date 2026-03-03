@@ -639,4 +639,11 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("projectId", projectId);
 		return sessionTemplate.selectOne("projectSqlMap.isLineProducerAndMpApproved", param);
 	}
+
+	@Override
+	public Map<String, Object> getClientAndProjectFMSOrgDetails(Integer projectId){
+		Map<String, Object> fmsPOrgDetails = null;
+		fmsPOrgDetails =sessionTemplate.selectOne("projectSqlMap.getClientAndProjectFMSOrgDetails", projectId);
+		return fmsPOrgDetails;
+	}
 }
