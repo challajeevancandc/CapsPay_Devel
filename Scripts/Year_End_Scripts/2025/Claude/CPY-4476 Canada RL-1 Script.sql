@@ -326,7 +326,7 @@ FROM #gross_ps_RL_1 t
 DROP TABLE IF EXISTS #taxes_RL_1;
 CREATE TABLE [#taxes_RL_1]
 (
-    [row_Num] BIGINT IDENTITY (324950011,1),
+    [row_Num] BIGINT IDENTITY (324950010,1),
     [Eor_Employee_Id] INT NOT NULL,
     [pan] VARCHAR(200),
     [State] VARCHAR(2),
