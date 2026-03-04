@@ -209,6 +209,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		});
 		parameterMap.put("exportDirectory" , "/var/export_dir");
 		parameterMap.put("isAutomated", "true");
+		parameterMap.put("submitReportT", null);
 		return this.submitReportService.buildReport(parameterMap);
 	}
 	@RequestMapping(value = "/submitReportController/timeSheetReport", method = RequestMethod.POST, headers = "Accept=application/json")

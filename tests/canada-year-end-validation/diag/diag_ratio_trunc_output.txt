@@ -1,0 +1,61 @@
+=== RATIO TRUNCATION TEST ===
+  V2  (D22/D22, no trunc):               9 mismatches
+  V2a (D22/D22, D(20,6) ratio trunc):     9 mismatches
+  V2b (+ D(20,2) per-row rounding):        33 mismatches
+  V2c (+ correction step):                  29 mismatches
+
+=== V2c PER-EMPLOYEE (mismatchers only) ===
+  BQYSIH         ON dat=    170072 calc=    170071 diff=+1 pf_c=1042.910000 sc_pf=1042.912558 pf_err=-0.002558
+  HQOWERW        ON dat=     62371 calc=     62372 diff=-1 pf_c=409.740000 sc_pf=409.737114 pf_err=+0.002886
+  MAQHSLYHTH     BC dat=    623739 calc=    623738 diff=+1 pf_c=4151.020000 sc_pf=4151.032682 pf_err=-0.012682
+  FIY            ON dat=     21683 calc=     21682 diff=+1 pf_c=148.220000 sc_pf=148.222712 pf_err=-0.002712
+  OUQGNDIE       BC dat=    298320 calc=    298321 diff=-1 pf_c=2100.950000 sc_pf=2100.935334 pf_err=+0.014666
+  TKNUD          BC dat=     79812 calc=     79811 diff=+1 pf_c=552.840000 sc_pf=552.843878 pf_err=-0.003878
+  IWYQYUGDIP     BC dat=    348346 calc=    348345 diff=+1 pf_c=2444.380000 sc_pf=2444.388772 pf_err=-0.008772
+  VIPUKKK        ON dat=     21683 calc=     21682 diff=+1 pf_c=148.220000 sc_pf=148.222712 pf_err=-0.002712
+  WMYFBYEPLR     BC dat=     14239 calc=     14240 diff=-1 pf_c=119.080000 sc_pf=119.078582 pf_err=+0.001418
+  CTMSPH         ON dat=   1493423 calc=   1493425 diff=-2 pf_c=9210.020000 sc_pf=9210.006354 pf_err=+0.013646
+  CXCGFPPBW      ON dat=      9153 calc=      9152 diff=+1 pf_c=65.050000 sc_pf=65.053612 pf_err=-0.003612
+  DXY            ON dat=    405688 calc=    405687 diff=+1 pf_c=2493.420000 sc_pf=2493.423596 pf_err=-0.003596
+  SIVCYHVIB      BC dat=    202638 calc=    202637 diff=+1 pf_c=1333.890000 sc_pf=1333.892584 pf_err=-0.002584
+  QQGTBL         ON dat=     49079 calc=     49078 diff=+1 pf_c=345.900000 sc_pf=345.903698 pf_err=-0.003698
+  JCDPJI         BC dat=      8311 calc=      8312 diff=-1 pf_c=75.540000 sc_pf=75.537112 pf_err=+0.002888
+  PTVLICA        ON dat=     78013 calc=     78012 diff=+1 pf_c=499.220000 sc_pf=499.224270 pf_err=-0.004270
+  NOJRIMMAI      BC dat=      6886 calc=      6885 diff=+1 pf_c=65.050000 sc_pf=65.053612 pf_err=-0.003612
+  NVCJQK         AB dat=     23129 calc=     23130 diff=-1 pf_c=159.410000 sc_pf=159.405112 pf_err=+0.004888
+  NVCJQK         BC dat=      8311 calc=      8312 diff=-1 pf_c=75.540000 sc_pf=75.537112 pf_err=+0.002888
+  JILDMDRMNI     QC dat=     18451 calc=     18450 diff=+1 pf_c=184.500000 sc_pf=184.509600 pf_err=-0.009600
+  YCMY           BC dat=    139630 calc=    139631 diff=-1 pf_c=934.740000 sc_pf=934.736816 pf_err=+0.003184
+  RUEEXGTDGB     ON dat=     76645 calc=     76646 diff=-1 pf_c=536.030000 sc_pf=536.027462 pf_err=+0.002538
+  QKNVXX         PE dat=    248435 calc=    248436 diff=-1 pf_c=1421.750000 sc_pf=1421.744314 pf_err=+0.005686
+  GMUURK         PE dat=    214272 calc=    214270 diff=+2 pf_c=1209.810000 sc_pf=1209.823856 pf_err=-0.013856
+  WDDHCAL        BC dat=     10215 calc=     10216 diff=-1 pf_c=89.520000 sc_pf=89.515112 pf_err=+0.004888
+  UGTLBKVHT      BC dat=     10215 calc=     10216 diff=-1 pf_c=89.520000 sc_pf=89.515112 pf_err=+0.004888
+  YVFR           BC dat=      9263 calc=      9264 diff=-1 pf_c=82.530000 sc_pf=82.526112 pf_err=+0.003888
+  UWMBYL         ON dat=     16823 calc=     16822 diff=+1 pf_c=117.470000 sc_pf=117.471112 pf_err=-0.001112
+  LVGY           BC dat=     69643 calc=     69642 diff=+1 pf_c=487.870000 sc_pf=487.874134 pf_err=-0.004134
+
+=== V2c vs SCRIPT pf (previous 12 mismatchers) ===
+  TKNUD          BC v2c=  552.840000 script=  552.843878 diff=-0.003878
+  OXFUND         ON v2c=  397.910000 script=  397.914672 diff=-0.004672
+  OXFUND         QC v2c=  621.650000 script=  621.654626 diff=-0.004626
+  QQGTBL         ON v2c=  345.900000 script=  345.903698 diff=-0.003698
+  QQGTBL         QC v2c=  461.200000 script=  461.200000 diff=+0.000000
+  MFG            ON v2c=  349.560000 script=  349.564256 diff=-0.004256
+  MFG            QC v2c=  649.760000 script=  649.764898 diff=-0.004898
+  XELQHD         ON v2c=  250.680000 script=  250.679410 diff=+0.000590
+  XELQHD         QC v2c=  334.230000 script=  334.230000 diff=+0.000000
+  CFDQQHQERO     ON v2c=  230.360000 script=  230.355754 diff=+0.004246
+  CFDQQHQERO     QC v2c=  275.550000 script=  275.550000 diff=+0.000000
+  MOMBYTLG       ON v2c=  860.330000 script=  860.331922 diff=-0.001922
+  LNFDBCUCVN     ON v2c=  250.680000 script=  250.679410 diff=+0.000590
+  LNFDBCUCVN     QC v2c=  467.330000 script=  467.328516 diff=+0.001484
+  RUEEXGTDGB     ON v2c=  536.030000 script=  536.027462 diff=+0.002538
+  RUEEXGTDGB     QC v2c=  830.310000 script=  830.308060 diff=+0.001940
+  SSPBMNX        ON v2c=  129.980000 script=  129.980666 diff=-0.000666
+  SSPBMNX        QC v2c=  173.300000 script=  173.300000 diff=+0.000000
+  WHDROM         ON v2c=  371.920000 script=  371.916174 diff=+0.003826
+  WHDROM         QC v2c=  495.880000 script=  495.880000 diff=+0.000000
+  YVFR           BC v2c=   82.530000 script=   82.526112 diff=+0.003888
+  YVFR           ON v2c=  264.240000 script=  264.240112 diff=-0.000112
+  YVFR           QC v2c=   68.910000 script=   68.911540 diff=-0.001540

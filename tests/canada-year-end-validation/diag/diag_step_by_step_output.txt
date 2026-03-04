@@ -1,0 +1,102 @@
+Temp tables alive: #gross_ps_T4 has 298 rows
+Exchange rate: 1.3978 (Python float)
+
+=== RESULTS: FLOAT vs DECIMAL(8,4) Box22 ===
+  FLOAT rate:       12 mismatches
+  DECIMAL(8,4) rate: 12 mismatches
+  TKNUD          BC dat=     79812 float=     79811 dec=     79811 f_diff= +1 d=diff=+1
+  OXFUND         ON dat=     56471 float=     56472 dec=     56472 f_diff= -1 d=diff=-1
+  QQGTBL         ON dat=     49079 float=     49078 dec=     49078 f_diff= +1 d=diff=+1
+  MFG            QC dat=     64976 float=     64977 dec=     64977 f_diff= -1 d=diff=-1
+  XELQHD         ON dat=     35964 float=     35963 dec=     35963 f_diff= +1 d=diff=+1
+  CFDQQHQERO     ON dat=     33437 float=     33436 dec=     33436 f_diff= +1 d=diff=+1
+  MOMBYTLG       ON dat=    139103 float=    139104 dec=    139104 f_diff= -1 d=diff=-1
+  LNFDBCUCVN     ON dat=     35964 float=     35963 dec=     35963 f_diff= +1 d=diff=+1
+  RUEEXGTDGB     ON dat=     76645 float=     76646 dec=     76646 f_diff= -1 d=diff=-1
+  SSPBMNX        ON dat=     19726 float=     19725 dec=     19725 f_diff= +1 d=diff=+1
+  WHDROM         ON dat=     52776 float=     52775 dec=     52775 f_diff= +1 d=diff=+1
+  YVFR           ON dat=     38214 float=     38215 dec=     38215 f_diff= -1 d=diff=-1
+
+DECIMAL-only mismatches:
+  TKNUD          BC dat=     79812 dec=     79811 diff= +1
+  OXFUND         ON dat=     56471 dec=     56472 diff= -1
+  QQGTBL         ON dat=     49079 dec=     49078 diff= +1
+  MFG            QC dat=     64976 dec=     64977 diff= -1
+  XELQHD         ON dat=     35964 dec=     35963 diff= +1
+  CFDQQHQERO     ON dat=     33437 dec=     33436 diff= +1
+  MOMBYTLG       ON dat=    139103 dec=    139104 diff= -1
+  LNFDBCUCVN     ON dat=     35964 dec=     35963 diff= +1
+  RUEEXGTDGB     ON dat=     76645 dec=     76646 diff= -1
+  SSPBMNX        ON dat=     19726 dec=     19725 diff= +1
+  WHDROM         ON dat=     52776 dec=     52775 diff= +1
+  YVFR           ON dat=     38214 dec=     38215 diff= -1
+
+=== LEVEL 0: SQL Type Proof ===
+  DECIMAL(20,2) * 1.3978 → numeric
+  DECIMAL(20,2) * CONVERT(DECIMAL(8,4), 1.3978) → decimal
+
+=== LEVEL 1: FIT per Pay_Sheet ===
+  Script vs FLOAT:       0 diffs / 18
+  Script vs DECIMAL(8,4): 0 diffs / 18
+
+=== LEVEL 2: Script #gross_ps_T4 (mismatchers) ===
+  PS=14633041 EID=1462999 st=BC gross=   2861.995500 ps_gross=   2861.995500 ratio=    1.000000 ps_fit=    552.843878 prorated=  552.843878 rn=1
+  PS=14313405 EID=1493276 st=ON gross=   2516.040000 ps_gross=   5870.760000 ratio=    0.428571 ps_fit=    928.474672 prorated=  397.914672 rn=1
+  PS=14313405 EID=1493276 st=QC gross=   3354.720000 ps_gross=   5870.760000 ratio=    0.571429 ps_fit=    928.474672 prorated=  530.560000 rn=2
+  PS=14379347 EID=1493276 st=QC gross=    838.680000 ps_gross=    838.680000 ratio=    1.000000 ps_fit=     91.094626 prorated=   91.094626 rn=1
+  PS=14313421 EID=1694404 st=ON gross=   2276.429124 ps_gross=   5311.667956 ratio=    0.428571 ps_fit=    807.103698 prorated=  345.903698 rn=1
+  PS=14313421 EID=1694404 st=QC gross=   3035.238832 ps_gross=   5311.667956 ratio=    0.571429 ps_fit=    807.103698 prorated=  461.200000 rn=2
+  PS=14313425 EID=1738492 st=ON gross=   2293.286592 ps_gross=   5351.002048 ratio=    0.428572 ps_fit=    815.644256 prorated=  349.564256 rn=1
+  PS=14313425 EID=1738492 st=QC gross=   3057.715456 ps_gross=   5351.002048 ratio=    0.571430 ps_fit=    815.644256 prorated=  466.080000 rn=2
+  PS=14379364 EID=1738492 st=QC gross=   1630.757348 ps_gross=   1630.757348 ratio=    1.000000 ps_fit=    183.684898 prorated=  183.684898 rn=1
+  PS=14313426 EID=1740881 st=ON gross=   1797.165438 ps_gross=   4193.386022 ratio=    0.428572 ps_fit=    584.909410 prorated=  250.679410 rn=1
+  PS=14313426 EID=1740881 st=QC gross=   2396.220584 ps_gross=   4193.386022 ratio=    0.571428 ps_fit=    584.909410 prorated=  334.230000 rn=2
+  PS=14313432 EID=1832839 st=ON gross=   1699.193636 ps_gross=   3731.818484 ratio=    0.455325 ps_fit=    505.905754 prorated=  230.355754 rn=1
+  PS=14313432 EID=1832839 st=QC gross=   2032.624848 ps_gross=   3731.818484 ratio=    0.544673 ps_fit=    505.905754 prorated=  275.550000 rn=2
+  PS=14645845 EID=1921119 st=ON gross=   3969.752000 ps_gross=   3969.752000 ratio=    1.000000 ps_fit=    860.331922 prorated=  860.331922 rn=1
+  PS=14313447 EID=1942241 st=ON gross=   1797.165438 ps_gross=   4193.386022 ratio=    0.428572 ps_fit=    584.909410 prorated=  250.679410 rn=1
+  PS=14313447 EID=1942241 st=QC gross=   2396.220584 ps_gross=   4193.386022 ratio=    0.571428 ps_fit=    584.909410 prorated=  334.230000 rn=2
+  PS=14379388 EID=1942241 st=QC gross=   1198.110292 ps_gross=   1198.110292 ratio=    1.000000 ps_fit=    133.098516 prorated=  133.098516 rn=1
+  PS=14313449 EID=1961842 st=ON gross=   3145.050000 ps_gross=   7338.450000 ratio=    0.428571 ps_fit=   1250.737462 prorated=  536.027462 rn=1
+  PS=14313449 EID=1961842 st=QC gross=   4193.400000 ps_gross=   7338.450000 ratio=    0.571429 ps_fit=   1250.737462 prorated=  714.710000 rn=2
+  PS=14379391 EID=1961842 st=QC gross=   1048.350000 ps_gross=   1048.350000 ratio=    1.000000 ps_fit=    115.598060 prorated=  115.598060 rn=1
+  PS=14313453 EID=1990540 st=ON gross=   1092.045228 ps_gross=   2548.105532 ratio=    0.428573 ps_fit=    303.280666 prorated=  129.980666 rn=1
+  PS=14313453 EID=1990540 st=QC gross=   1456.060304 ps_gross=   2548.105532 ratio=    0.571427 ps_fit=    303.280666 prorated=  173.300000 rn=2
+  PS=14313456 EID=1997611 st=ON gross=   2396.234562 ps_gross=   5591.213978 ratio=    0.428571 ps_fit=    867.796174 prorated=  371.916174 rn=1
+  PS=14313456 EID=1997611 st=QC gross=   3194.979416 ps_gross=   5591.213978 ratio=    0.571429 ps_fit=    867.796174 prorated=  495.880000 rn=2
+  PS=14421515 EID=2029049 st=ON gross=   1946.953686 ps_gross=   1946.953686 ratio=    1.000000 ps_fit=    264.240112 prorated=  264.240112 rn=1
+  PS=14499110 EID=2029049 st=QC gross=    648.984562 ps_gross=    648.984562 ratio=    1.000000 ps_fit=     68.911540 prorated=   68.911540 rn=1
+  PS=14583168 EID=2029049 st=BC gross=    648.984562 ps_gross=    648.984562 ratio=    1.000000 ps_fit=     82.526112 prorated=   82.526112 rn=1
+  (Full chain in output file)
+
+=== LEVEL 3: Script #taxes_province_T4 vs .dat ===
+  TKNUD          BC tax=        798.12 cents=     79812 MATCH
+  OXFUND         ON tax=        564.71 cents=     56471 MATCH
+  OXFUND         QC tax=        621.65 cents=     62165 MATCH
+  QQGTBL         ON tax=        490.79 cents=     49079 MATCH
+  QQGTBL         QC tax=        461.20 cents=     46120 MATCH
+  MFG            ON tax=        495.98 cents=     49598 MATCH
+  MFG            QC tax=        649.76 cents=     64976 MATCH
+  XELQHD         ON tax=        359.64 cents=     35964 MATCH
+  XELQHD         QC tax=        334.23 cents=     33423 MATCH
+  CFDQQHQERO     ON tax=        334.37 cents=     33437 MATCH
+  CFDQQHQERO     QC tax=        275.55 cents=     27555 MATCH
+  MOMBYTLG       ON tax=       1391.03 cents=    139103 MATCH
+  LNFDBCUCVN     ON tax=        359.64 cents=     35964 MATCH
+  LNFDBCUCVN     QC tax=        467.33 cents=     46733 MATCH
+  RUEEXGTDGB     ON tax=        766.45 cents=     76645 MATCH
+  RUEEXGTDGB     QC tax=        830.31 cents=     83031 MATCH
+  SSPBMNX        ON tax=        197.26 cents=     19726 MATCH
+  SSPBMNX        QC tax=        173.30 cents=     17330 MATCH
+  WHDROM         ON tax=        527.76 cents=     52776 MATCH
+  WHDROM         QC tax=        495.88 cents=     49588 MATCH
+  YVFR           BC tax=         92.63 cents=      9263 MATCH
+  YVFR           ON tax=        382.14 cents=     38214 MATCH
+  YVFR           QC tax=         68.91 cents=      6891 MATCH
+
+=== CONCLUSION ===
+FLOAT mismatches:       12
+DECIMAL(8,4) mismatches: 12
+FIT per PS diffs (script vs FLOAT): 0
+FIT per PS diffs (script vs DECIMAL): 0
+FLOAT alone doesn't explain all mismatches — deeper investigation needed
