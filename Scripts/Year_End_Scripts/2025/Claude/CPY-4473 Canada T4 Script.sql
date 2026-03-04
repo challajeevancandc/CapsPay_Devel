@@ -20,7 +20,7 @@ INSERT INTO #paysheet_T4
     Pay_Sheet_Id
 )
 SELECT DISTINCT
-       a.Pay_Sheet_Id
+       A.Pay_Sheet_Id
 FROM
 (
     SELECT tch.Pay_Sheet_Id
@@ -100,9 +100,8 @@ FROM
               AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
               AND pso.Pay_Year < @P_Year
     )
-
     UNION ALL
-    SELECT  ps.Pay_Sheet_Id
+    SELECT ps.Pay_Sheet_Id
     FROM CapsPay.Ps_Pay_Sheet ps
         JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -141,16 +140,16 @@ FROM
           AND ps.Is_Deleted = 0
           AND dedtype.Deduction_Class_Id = 13
           AND NOT EXISTS
-            (
-                SELECT 1
-                FROM CapsPay.Tc_Timecard_Header tcho
-                    JOIN CapsPay.Ps_Pay_Sheet pso
-                        ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id
-                           AND pso.Is_Deleted = 0
-                WHERE tcho.Is_Deleted = 0
-                      AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
-                      AND pso.Pay_Year < @P_Year
-            )
+    (
+        SELECT 1
+        FROM CapsPay.Tc_Timecard_Header tcho
+            JOIN CapsPay.Ps_Pay_Sheet pso
+                ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id
+                   AND pso.Is_Deleted = 0
+        WHERE tcho.Is_Deleted = 0
+              AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
+              AND pso.Pay_Year < @P_Year
+    )
 ) AS A;
 
 DROP TABLE IF EXISTS #tax_pay_sheets_T4;
@@ -763,16 +762,32 @@ BEGIN
            t.pan AS pan,
            t.State AS province,
            t.grossTaxableForCAFIT AS "Wages(CAD)",
-           t.incomeTax "incomeTax(CAD)"
+           t.incomeTax "incomeTax(CAD)",
+           ISNULL(fit.fit, 0.00) AS "FIT(CAD)",
+           (t.incomeTax - ISNULL(fit.fit, 0.00)) AS "PIT(CAD)"
     FROM #commonfields_T4 c
         JOIN #taxes_T4 t
             ON t.Eor_Employee_Id = c.Eor_Employee_Id
         LEFT JOIN CapsPay.Sys_Iso_Country iso
             ON c.foreignCountryName = iso.Iso
+        LEFT JOIN
+        (
+            SELECT ps.Eor_Employee_Id,
+                   Work_State,
+                   SUM(prorated_fit) AS fit
+            FROM #gross_ps_T4 fit
+                JOIN CapsPay.Ps_Pay_Sheet ps
+                    ON ps.Pay_Sheet_Id = fit.Pay_Sheet_Id
+                       AND ps.Is_Deleted = 0
+            GROUP BY ps.Eor_Employee_Id,
+                     Work_State
+        ) AS fit
+            ON fit.Eor_Employee_Id = c.Eor_Employee_Id
+               AND fit.Work_State = t.State
     WHERE NOT (
                   t.grossTaxableForCAFIT = 0
                   AND t.incomeTax = 0
-              )
+              );
     RETURN;
 END;
 
