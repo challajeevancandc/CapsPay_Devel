@@ -148,23 +148,22 @@ class TestT4Box14Calc:
 
     def test_no_extra_dat_records(
         self, t4_data_records, t4_recalc, employee_name_map,
-        manual_ded_only_names,
     ):
         """Every .dat record should have a matching recalc entry.
 
         Catches: employees in .dat who shouldn't be (empty province,
         multi-match on Pr_Tax_Type inflation — Sam E5, F5).
-        Skips manual-deduction-only employees (known data error: deductions
-        entered without income, so Box 14=0 with no recalc match).
+        Employees with Box 14=0 are allowed without recalc match
+        (manual-deduction-only employees with no income).
         """
         recalc = _recalc_to_name_keys(t4_recalc["box14"], employee_name_map)
         mismatches = []
         for i, rec in enumerate(t4_data_records):
             key = _dat_key(rec)
             if key not in recalc:
-                if (key[0], key[1]) in manual_ded_only_names:
-                    continue
                 dat_val = int(rec.get_raw("employment_income"))
+                if dat_val == 0:
+                    continue  # deductions-only employee, no income to recalc
                 mismatches.append(f"Rec {i}: {key} dat={dat_val} not in recalc")
         assert not mismatches, (
             "Extra .dat records with no recalc match:\n" + "\n".join(mismatches)
@@ -182,19 +181,12 @@ class TestT4Box22Calc:
 
     def test_per_employee_per_province(
         self, t4_data_records, t4_recalc, employee_name_map,
-        manual_ded_only_names,
     ):
-        """Box 22 in .dat matches recalc for each (employee, province).
-
-        Skips manual-deduction-only employees (script processes their
-        deductions through FIT proration; recalc uses face value).
-        """
+        """Box 22 in .dat matches recalc for each (employee, province)."""
         recalc = _recalc_to_name_keys(t4_recalc["box22"], employee_name_map)
         mismatches = []
         for i, rec in enumerate(t4_data_records):
             key = _dat_key(rec)
-            if (key[0], key[1]) in manual_ded_only_names:
-                continue
             dat_val = int(rec.get_raw("income_tax_deducted"))
             expected = recalc.get(key, 0)
             if abs(dat_val - expected) > TOLERANCE_CENTS:
@@ -205,27 +197,13 @@ class TestT4Box22Calc:
 
     def test_total_matches_recalc(
         self, t4_data_records, t4_recalc, db_conn, t4_output,
-        employee_name_map, manual_ded_only_names,
+        employee_name_map,
     ):
-        """Sum of all Box 22 in .dat = sum of recalc.
-
-        Excludes manual-deduction-only employees from both sides.
-        """
-        dat_total = 0
-        for rec in t4_data_records:
-            name = (
-                rec.get_text("recipient_last_name"),
-                rec.get_text("recipient_first_name"),
-            )
-            if name in manual_ded_only_names:
-                continue
-            dat_total += int(rec.get_raw("income_tax_deducted"))
-
-        recalc_named = _recalc_to_name_keys(t4_recalc["box22"], employee_name_map)
-        recalc_total = sum(
-            v for k, v in recalc_named.items()
-            if (k[0], k[1]) not in manual_ded_only_names
+        """Sum of all Box 22 in .dat = sum of recalc."""
+        dat_total = sum(
+            int(r.get_raw("income_tax_deducted")) for r in t4_data_records
         )
+        recalc_total = sum(t4_recalc["box22"].values())
         if dat_total != recalc_total:
             diag = _box22_diagnostic(db_conn, t4_output["params"])
         else:
@@ -265,19 +243,15 @@ class TestT4Box22Calc:
 
     def test_no_missing_dat_records(
         self, t4_data_records, t4_recalc, employee_name_map,
-        manual_ded_only_names,
     ):
         """Every recalc Box 22 entry should have a matching .dat record.
 
         Catches: employees missing from .dat due to incomplete eligibility
         (Sam E1 — no Tc_Other_Pay branch in #timecards_T4).
-        Skips manual-deduction-only employees (known data error: script may
-        not produce a record if deduction province has no gross).
         """
         recalc = _recalc_to_name_keys(t4_recalc["box22"], employee_name_map)
         dat_keys = {_dat_key(r) for r in t4_data_records}
         missing = set(recalc.keys()) - dat_keys
-        missing = {k for k in missing if (k[0], k[1]) not in manual_ded_only_names}
         assert not missing, (
             f"Box 22 recalc entries missing from .dat: {missing}"
         )

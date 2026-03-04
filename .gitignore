@@ -11,3 +11,4 @@
 **/*.zip
 /tests/canada-year-end-validation/~$Canada YE Test Cases.xlsx
 /tests/canada-year-end-validation/output.txt
+/tests/canada-year-end-validation/report-fix-package/generated_canada_report_v03.xlsx
