@@ -272,6 +272,11 @@ type
 	{$IFDEF DCC}
 		cuint16 = Word;
 		cint32 = LongInt;
+		{$IFDEF CPUX64}
+		csize_t = UInt64;
+		{$ELSE}
+		csize_t = Cardinal;
+		{$ENDIF}
 	{$ENDIF}
 
 	JEDD = (
@@ -773,6 +778,13 @@ function ste_ca_quebec_set_qpip(ste: Pointer; exemptStatus: cint32; emp_ytd: dou
 function ste_ca_quebec_get_qpip(ste: Pointer; out qpip:double; out qpipEmp:double): double;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_ca_set_provincial_workers_comp(ste: Pointer; locationCode: PAnsiChar; withheldYTD: double; wcRate: double; overrideWageBase: double; autoAdjust: cint32; isExempt:cint32): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_ca_get_provincial_workers_comp(ste: Pointer; locationCode: PAnsiChar): double;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+
+function ste_start_paycalc_session_recording(ste: Pointer): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+function ste_stop_paycalc_session_recording(ste: Pointer): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+function ste_get_paycalc_session(ste: Pointer; var errorCode: cuint16; var dataLength: csize_t): Pointer;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+function ste_replay_paycalc_session(ste: Pointer; session_data: Pointer; dataLength: csize_t): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+function ste_get_paycalc_session_as_string(ste: Pointer; var errorCode: cuint16): PAnsiChar;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+function ste_replay_paycalc_session_string(ste: Pointer; session_data: PAnsiChar): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 
 implementation
 
