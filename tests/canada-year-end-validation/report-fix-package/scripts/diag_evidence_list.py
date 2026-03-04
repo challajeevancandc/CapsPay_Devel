@@ -87,13 +87,16 @@ def read_excel(excel_path):
         is_rl1=('RL1', lambda x: 'X' in x.values),
     ).reset_index()
     gr = s1[s1['Type'] == 'Canadian gross']
-    tx = s1[s1['Type'] == 'AUTO Symmetry Deductions']
+    tx_auto = s1[s1['Type'] == 'AUTO Symmetry Deductions']
+    tx_manual = s1[s1['Type'] == 'Manual Deductions']
+    tx = pd.concat([tx_auto, tx_manual], ignore_index=True)
     # If Tax_Type_Id column exists, use it to exclude QC tax from T4
-    has_tax_type_id = 'Tax_Type_Id' in tx.columns
+    has_tax_type_id = 'Tax_Type_Id' in tx_auto.columns
     if has_tax_type_id:
         tx_t4 = tx[tx['Tax_Type_Id'] != QC_TAX_TYPE_ID]
         print(f"  Tax_Type_Id column found — excluding {QC_TAX_TYPE_ID} "
-              f"from T4 tax ({len(tx)} -> {len(tx_t4)} tax rows)")
+              f"from T4 tax ({len(tx)} -> {len(tx_t4)} tax rows)"
+              f" [AUTO={len(tx_auto)}, Manual={len(tx_manual)}]")
     else:
         tx_t4 = tx
         print(f"  No Tax_Type_Id column — using all tax rows for T4")

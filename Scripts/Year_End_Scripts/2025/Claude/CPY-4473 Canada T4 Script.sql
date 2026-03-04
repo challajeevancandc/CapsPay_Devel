@@ -158,7 +158,8 @@ CREATE TABLE #tax_pay_sheets_T4
     Timecard_Header_Id BIGINT,
     Is_Negative_Adjustment BIT,
     Tax_Type_Id INT,
-    Amount DECIMAL(20, 6)
+    Amount DECIMAL(20, 6),
+    Is_Manual BIT NOT NULL DEFAULT 0
 );
 
 INSERT INTO #tax_pay_sheets_T4
@@ -169,7 +170,8 @@ INSERT INTO #tax_pay_sheets_T4
     Timecard_Header_Id,
     Is_Negative_Adjustment,
     Tax_Type_Id,
-    Amount
+    Amount,
+    Is_Manual
 )
 SELECT emp.Eor_Employee_Id,
        emp.Employee_Type_Id,
@@ -177,7 +179,8 @@ SELECT emp.Eor_Employee_Id,
        tch.Timecard_Header_Id,
        ISNULL(tcha.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment,
        pt.Tax_Type_Id,
-       tax.Amount * @Us_To_CA_exchange_rate AS Amount
+       tax.Amount * @Us_To_CA_exchange_rate AS Amount,
+       0 AS Is_Manual
 FROM #paysheet_T4 t
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
@@ -222,7 +225,8 @@ INSERT INTO #tax_pay_sheets_T4
     Timecard_Header_Id,
     Is_Negative_Adjustment,
     Tax_Type_Id,
-    Amount
+    Amount,
+    Is_Manual
 )
 SELECT emp.Eor_Employee_Id,
        emp.Employee_Type_Id,
@@ -230,7 +234,8 @@ SELECT emp.Eor_Employee_Id,
        tch.Timecard_Header_Id,
        ISNULL(tcha.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment,
        pt.Tax_Type_Id,
-       tcd.Amount * @Us_To_CA_exchange_rate AS Amount
+       tcd.Amount * @Us_To_CA_exchange_rate AS Amount,
+       1 AS Is_Manual
 FROM #paysheet_T4 t
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
@@ -401,7 +406,7 @@ SELECT t.Pay_Sheet_Id,
        t.Is_Negative_Adjustment,
        SUM(t.Amount) AS fit
 FROM #tax_pay_sheets_T4 t
-WHERE t.Tax_Type_Id = 13319
+WHERE t.Tax_Type_Id = 13319 AND t.Is_Manual = 0
 GROUP BY t.Pay_Sheet_Id,
          t.Timecard_Header_Id,
          t.Is_Negative_Adjustment;
@@ -560,6 +565,62 @@ FROM
 ) AS a
 GROUP BY a.Eor_Employee_Id,
          a.Tax_Type_Id;
+
+-- Manual FIT bypass: distribute manual FIT to provinces by PIT proportion.
+-- Manual-deduction employees' FIT cannot be prorated by gross (no Canadian gross).
+-- CRA RC4120 requires all deducted tax in Box 22.
+-- Distributes in CENTS (integer) to preserve exact total, then converts to dollars.
+DROP TABLE IF EXISTS #manual_fit_dist_T4;
+SELECT mf.Eor_Employee_Id,
+       pa.Tax_Type_Id,
+       CAST(ROUND(mf.total_fit_cents * pa.prov_amt
+           / NULLIF(pa.emp_total, 0), 0) AS INT) AS fit_cents,
+       ROW_NUMBER() OVER (PARTITION BY mf.Eor_Employee_Id
+                          ORDER BY pa.State) AS rn,
+       mf.total_fit_cents
+INTO #manual_fit_dist_T4
+FROM (
+    SELECT Eor_Employee_Id,
+           CAST(ROUND(SUM(Amount) * 100, 0) AS INT) AS total_fit_cents
+    FROM #tax_pay_sheets_T4
+    WHERE Tax_Type_Id = 13319 AND Is_Manual = 1
+    GROUP BY Eor_Employee_Id
+    HAVING SUM(Amount) != 0
+) mf
+JOIN (
+    SELECT s.Eor_Employee_Id,
+           s.Tax_Type_Id,
+           s.State,
+           s.prov_amt,
+           SUM(s.prov_amt) OVER (PARTITION BY s.Eor_Employee_Id) AS emp_total
+    FROM (
+        SELECT t.Eor_Employee_Id,
+               MIN(t.Tax_Type_Id) AS Tax_Type_Id,
+               pt.State,
+               SUM(t.Amount) AS prov_amt
+        FROM #taxes_by_type_T4 t
+        JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = t.Tax_Type_Id
+        WHERE t.Amount != 0
+          AND pt.State IN ('AB','BC','MB','NB','NL','NS','NT','NU','ON','PE','SK','YT')
+        GROUP BY t.Eor_Employee_Id, pt.State
+    ) s
+) pa ON pa.Eor_Employee_Id = mf.Eor_Employee_Id;
+
+-- Rounding correction in cents: first province absorbs remainder (exact)
+UPDATE d
+SET d.fit_cents = d.total_fit_cents - ISNULL((
+    SELECT SUM(d2.fit_cents)
+    FROM #manual_fit_dist_T4 d2
+    WHERE d2.Eor_Employee_Id = d.Eor_Employee_Id
+      AND d2.rn > 1
+), 0)
+FROM #manual_fit_dist_T4 d
+WHERE d.rn = 1;
+
+INSERT INTO #taxes_by_type_T4 (Eor_Employee_Id, Tax_Type_Id, Amount_Calculated_On, Amount)
+SELECT Eor_Employee_Id, Tax_Type_Id, 0,
+       CONVERT(DECIMAL(20, 2), fit_cents / 100.0)
+FROM #manual_fit_dist_T4;
 
 DROP TABLE IF EXISTS #taxes_province_T4;
 
@@ -1015,6 +1076,7 @@ DROP TABLE IF EXISTS #taxes_by_type_T4;
 DROP TABLE IF EXISTS #taxes_province_T4;
 DROP TABLE IF EXISTS #taxes_T4_total;
 DROP TABLE IF EXISTS #tax_pay_sheets_T4;
+DROP TABLE IF EXISTS #manual_fit_dist_T4;
 DROP TABLE IF EXISTS #ps_T4;
 DROP TABLE IF EXISTS #tax_pay_sheets_T4;
 DROP TABLE IF EXISTS #taxes_T4_total;

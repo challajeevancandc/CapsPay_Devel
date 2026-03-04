@@ -5,8 +5,10 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# Load .env from this directory
-load_dotenv(Path(__file__).parent / ".env")
+# Load .env — check local scripts dir first, fall back to test validation dir
+_local_env = Path(__file__).parent / ".env"
+_parent_env = Path(__file__).parent.parent.parent / ".env"
+load_dotenv(_local_env if _local_env.exists() else _parent_env)
 
 
 @dataclass
@@ -53,7 +55,8 @@ class ScriptParams:
 # --- Script Paths (relative to project root) ---
 
 PACKAGE_ROOT = Path(__file__).parent.parent
-SCRIPTS_DIR = PACKAGE_ROOT / "sql"  # T4/T4A/RL-1 scripts not included; used by evidence list
+PROJECT_ROOT = PACKAGE_ROOT.parent.parent.parent
+SCRIPTS_DIR = PROJECT_ROOT / "Scripts" / "Year_End_Scripts" / "2025" / "Claude"
 
 T4_SCRIPT = "CPY-4473 Canada T4 Script.sql"
 T4A_SCRIPT = "CPY-4471 Canada T4A Script.sql"

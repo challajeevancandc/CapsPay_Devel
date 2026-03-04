@@ -396,7 +396,8 @@ group by
 
 union all
 
--- CAN Deduction
+-- Manual Deductions (Deduction_Class_Id=13) — province-mapped via Pr_Tax_Type
+-- Matches T4 script logic: maps Deduction_Type to province via Pr_Tax_Type.State
 select
 	'Manual Deductions' TYPE,
 	eor.Corp_Code as 'EOR'
@@ -408,9 +409,9 @@ select
 	,inv.Invoice_Num as 'Invoice #'
 	,cl.Am_Customer_Num as 'Client ID'
 	,cl.Client_Name as 'Client Name'
-	,dty.description tax_type_description
+	,pt.Description tax_type_description
 	,sum(ded.Amount) as 'Canadian Gross'
-	,dty.Description
+	,pt.State
 	,dty.Description
 	,corp.Corp_Name
 	,corp.Fed_Id
@@ -423,33 +424,40 @@ select
 	,2
 	,emp.Eor_Employee_Id
 	,cl.Client_Id
-	,0 AS Tax_Type_Id
-	--,paysht.eor_employee_id
-	--,cl.client_id
-	--,paysht.Pay_Sheet_Id
-	--,sum(tax.amount) camt
+	,pt.Tax_Type_Id
 from capspay.pr_invoice_group igrp
 inner join capspay.ps_pay_sheet paysht on igrp.invoice_group_id = paysht.invoice_group_id
 		and igrp.Is_Deleted = 0 and igrp.Is_Sent_To_Accounting = 1 and paysht.Is_Deleted = 0
 join capspay.tc_timecard_header hed on paysht.pay_sheet_id = hed.pay_sheet_id and hed.Is_Deleted = 0
 join capspay.tc_timecard_deduction ded on hed.timecard_header_id = ded.timecard_header_id and ded.is_deleted = 0
-join capspay.pr_deduction_type dty on ded.deduction_type_id = dty.deduction_type_id
+join capspay.pr_deduction_type dty on ded.deduction_type_id = dty.deduction_type_id and dty.Is_Deleted = 0
+left join capspay.pr_tax_type pt
+	on pt.State = CASE WHEN dty.Deduction_Type = 'canada' THEN ''
+	                   ELSE REPLACE(dty.Deduction_Type, 'can-', '') END
+	and pt.Country = 'CA'
 join capspay.pa_batch pb on pb.batch_id = hed.batch_id and pb.is_deleted=0
 join capspay.cl_project pr  on pr.project_id = pb.projecT_id
 join capspay.cl_client cl on cl.client_id = pr.client_id
 inner join capspay.aa_eor eor on isnull(igrp.eor_id,cl.Eor_Id) = eor.Eor_Id
-inner join capspay.eo_eor_employee emp on paysht.eor_employee_id = emp.eor_employee_id 
+inner join capspay.eo_eor_employee emp on paysht.eor_employee_id = emp.eor_employee_id
 inner join capspay.eo_eor_employee_master emas on emp.eor_employee_master_id = emas.eor_employee_master_id
 left join capspay.pr_invoice inv on pb.Invoice_Id = inv.Invoice_Id and inv.Is_Deleted = 0
 left join capspay.eo_eor_loan_out_corp corp on corp.eor_loan_out_corp_id = paysht.eor_loan_out_corp_id
 LEFT join pempmadd on pempmadd.Eor_Employee_Id = emp.Eor_Employee_Id and pempmadd.rk=1
-where 
-	--cl.am_customer_num= @client and 
+where
 	paysht.pay_date between @start_date and @end_date
-	and 
-	--select * from capspay.pr_deduction_type dty where 1=1 and
-	dty.Description like '%cana%'
-	--tt.Description like '%cana%'
+	and dty.Deduction_Class_Id = 13
+	and pt.Country = 'CA'
+	-- Exclude timecards where Ps_Eor_Tax already has CA employee tax records
+	-- (avoids double-counting: AUTO section already captures these amounts)
+	AND NOT EXISTS (
+		SELECT 1 FROM capspay.ps_eor_tax pet_chk
+		JOIN capspay.pr_tax_type ptt_chk ON ptt_chk.Tax_Type_Id = pet_chk.Tax_Type_Id
+			AND ptt_chk.Country = 'CA'
+		WHERE pet_chk.Timecard_Header_Id = hed.Timecard_Header_Id
+			AND pet_chk.Is_Deleted = 0
+			AND pet_chk.Is_Employee_Tax = 1
+	)
 	AND NOT EXISTS(
 	select 1
 	from capspay.tc_timecard_header tchadj
@@ -458,17 +466,18 @@ where
 			and tchadj.timecard_header_id= hed.timecard_Header_Adjusted_from_id
 			and ps.pay_year < @payyear
 	)
-group by 
-	eor.Corp_Code 
-	,emas.Last_Name 
-	,emas.First_Name 
+group by
+	eor.Corp_Code
+	,emas.Last_Name
+	,emas.First_Name
 	,emas.SSN
-	,paysht.Pay_Date 
-	,paysht.Check_Number 
-	,inv.Invoice_Num 
-	,cl.Am_Customer_Num 
-	,cl.Client_Name 
-	,dty.description 
+	,paysht.Pay_Date
+	,paysht.Check_Number
+	,inv.Invoice_Num
+	,cl.Am_Customer_Num
+	,cl.Client_Name
+	,pt.Description
+	,pt.State
 	,dty.Description
 	,corp.Corp_Name
 	,corp.Fed_Id
@@ -480,6 +489,7 @@ group by
 	,pempmadd.Country
 ,emp.Eor_Employee_Id
 ,cl.Client_Id
+,pt.Tax_Type_Id
 --order by
 --	orderby
 --	,eor.Corp_Code 
