@@ -20,7 +20,7 @@ INSERT INTO #paysheet_T4
     Pay_Sheet_Id
 )
 SELECT DISTINCT
-       A.Pay_Sheet_Id
+       a.Pay_Sheet_Id
 FROM
 (
     SELECT tch.Pay_Sheet_Id
@@ -100,18 +100,88 @@ FROM
               AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
               AND pso.Pay_Year < @P_Year
     )
+
+    UNION ALL
+    SELECT  ps.Pay_Sheet_Id
+    FROM CapsPay.Ps_Pay_Sheet ps
+        JOIN CapsPay.Tc_Timecard_Header tch
+            ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+               AND tch.Is_Deleted = 0
+        JOIN CapsPay.Tc_Timecard_Deduction tcd
+            ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tcd.Is_Deleted = 0
+        JOIN CapsPay.Pr_Deduction_Type dedtype
+            ON dedtype.Deduction_Type_Id = tcd.Deduction_Type_Id
+               AND dedtype.Is_Deleted = 0
+        JOIN CapsPay.Pr_Invoice_Group ig
+            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+               AND ig.Is_Deleted = 0
+        LEFT JOIN CapsPay.Pr_Tax_Type pt
+            ON pt.State = CASE
+                              WHEN dedtype.Deduction_Type = 'canada' THEN
+                                  ''
+                              ELSE
+                                  REPLACE(dedtype.Deduction_Type, 'can-', '')
+                          END
+               AND pt.Country = 'CA'
+        JOIN CapsPay.Eo_Eor_Employee emp
+            ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
+               AND emp.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm
+            ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+               AND empm.Is_Deleted = 0
+        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+            ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tcha.Is_Deleted = 0
+    WHERE ps.Pay_Year = @P_Year
+          AND ig.Eor_Id = @P_Eor_Id
+          AND (emp.Employee_Type_Id != 2)
+          AND ig.Is_Sent_To_Accounting = 1
+          AND empm.Last_Name != 'Test'
+          AND ps.Is_Deleted = 0
+          AND dedtype.Deduction_Class_Id = 13
+          AND NOT EXISTS
+            (
+                SELECT 1
+                FROM CapsPay.Tc_Timecard_Header tcho
+                    JOIN CapsPay.Ps_Pay_Sheet pso
+                        ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id
+                           AND pso.Is_Deleted = 0
+                WHERE tcho.Is_Deleted = 0
+                      AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
+                      AND pso.Pay_Year < @P_Year
+            )
 ) AS A;
 
 DROP TABLE IF EXISTS #tax_pay_sheets_T4;
+CREATE TABLE #tax_pay_sheets_T4
+(
+    Eor_Employee_Id INT,
+    Employee_Type_Id INT,
+    Pay_Sheet_Id BIGINT,
+    Timecard_Header_Id BIGINT,
+    Is_Negative_Adjustment BIT,
+    Tax_Type_Id INT,
+    Amount DECIMAL(20, 2)
+);
+
+INSERT INTO #tax_pay_sheets_T4
+(
+    Eor_Employee_Id,
+    Employee_Type_Id,
+    Pay_Sheet_Id,
+    Timecard_Header_Id,
+    Is_Negative_Adjustment,
+    Tax_Type_Id,
+    Amount
+)
 SELECT emp.Eor_Employee_Id,
        emp.Employee_Type_Id,
        tch.Pay_Sheet_Id,
        tch.Timecard_Header_Id,
        ISNULL(tcha.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment,
        pt.Tax_Type_Id,
-       tax.Amount_Calculated_On * @Us_To_CA_exchange_rate AS Amount_Calculated_On,
        tax.Amount * @Us_To_CA_exchange_rate AS Amount
-INTO #tax_pay_sheets_T4
 FROM #paysheet_T4 t
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
@@ -144,7 +214,65 @@ WHERE ps.Pay_Year = @P_Year
       AND (pt.Country = 'CA')
       AND empm.Last_Name != 'Test';
 
-
+INSERT INTO #tax_pay_sheets_T4
+(
+    Eor_Employee_Id,
+    Employee_Type_Id,
+    Pay_Sheet_Id,
+    Timecard_Header_Id,
+    Is_Negative_Adjustment,
+    Tax_Type_Id,
+    Amount_Calculated_On,
+    Amount
+)
+SELECT emp.Eor_Employee_Id,
+       emp.Employee_Type_Id,
+       ps.Pay_Sheet_Id,
+       tch.Timecard_Header_Id,
+       ISNULL(tcha.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment,
+       pt.Tax_Type_Id,
+       tcd.Amount * @Us_To_CA_exchange_rate AS Amount
+FROM #paysheet_T4 t
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
+           AND tch.Is_Deleted = 0
+    JOIN CapsPay.Ps_Pay_Sheet ps
+        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+           AND ps.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Deduction tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Pr_Deduction_Type dedtype
+        ON dedtype.Deduction_Type_Id = tcd.Deduction_Type_Id
+           AND dedtype.Is_Deleted = 0
+    JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ig.Is_Deleted = 0
+    LEFT JOIN CapsPay.Pr_Tax_Type pt
+        ON pt.State = CASE
+                          WHEN dedtype.Deduction_Type = 'canada' THEN
+                              ''
+                          ELSE
+                              REPLACE(dedtype.Deduction_Type, 'can-', '')
+                      END
+           AND pt.Country = 'CA'
+    JOIN CapsPay.Eo_Eor_Employee emp
+        ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
+           AND emp.Is_Deleted = 0
+    JOIN CapsPay.Eo_Eor_Employee_Master empm
+        ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+           AND empm.Is_Deleted = 0
+    LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcha.Is_Deleted = 0
+WHERE ps.Pay_Year = @P_Year
+      AND ig.Eor_Id = @P_Eor_Id
+      AND (emp.Employee_Type_Id != 2)
+      AND ig.Is_Sent_To_Accounting = 1
+      AND (pt.Country = 'CA')
+      AND empm.Last_Name != 'Test'
+      AND ps.Is_Deleted = 0
+      AND dedtype.Deduction_Class_Id = 13;
 
 DROP TABLE IF EXISTS #ps_T4;
 SELECT DISTINCT
