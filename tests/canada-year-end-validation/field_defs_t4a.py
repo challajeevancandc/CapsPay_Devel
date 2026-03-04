@@ -1,9 +1,9 @@
-"""FMO23 T4A form-specific field definitions (pos 801-1618) and balancing record."""
+"""FMO23 T4A form-specific field definitions (pos 801-1447) and balancing record."""
 from dat_parser import FieldDef
 
-# T4A detail record fields (positions 801-1618)
-# Source: SPEC_08b section 8.4
-# Key differences: 11-digit amounts, 3-digit box codes, no province field
+# T4A detail record fields (positions 801-1447)
+# Source: Actual T4A script output analysis
+# Key differences from T4/RL-1: 11-digit amounts, 3-digit box codes, no province field
 T4A_FIELDS = [
     FieldDef("form_type",             801,   5, "A/N"),
     FieldDef("pension",               806,  11, "N",    box="016"),
@@ -52,38 +52,35 @@ T4A_FIELDS = [
     FieldDef("source_file_line_num", 1374,   8, "N"),
     FieldDef("employee_id",          1382,  64, "A/N"),
     FieldDef("dpp_flag",             1446,   1, "A/N"),
-    # Field 91: spec says pos 1447-1618, len 1 for dental + implied filler
-    # The spec entry says "1447-1618 | 1" which is contradictory.
-    # Dental benefits is 1 byte at pos 1447; remaining 171 bytes is filler.
     FieldDef("dental_benefits",      1447,   1, "N",    box="015"),
-    FieldDef("filler_end",           1448, 171, "A/N"),
 ]
 
-# Verify T4A record ends at 1618
+# Verify T4A record ends at 1447
 _last = T4A_FIELDS[-1]
-assert _last.start + _last.length - 1 == 1618, (
-    f"T4A fields should end at 1618, got {_last.start + _last.length - 1}"
+assert _last.start + _last.length - 1 == 1447, (
+    f"T4A fields should end at 1447, got {_last.start + _last.length - 1}"
 )
 
-# T4A Balancing Record (Record Type 3) — 1266 bytes
-# Source: SPEC_08b section 8.6
+# T4A Balancing Record (Record Type 3) — 1254 bytes
+# Source: Actual T4A script output analysis
+# Note: total_income_tax, total_annuities, total_fees are 11 chars (not 15)
 T4A_BAL_FIELDS = [
     FieldDef("record_type",             1,    1, "N"),
     FieldDef("form_type",               2,    5, "A/N"),
     FieldDef("total_pension",            7,   15, "N",  box="016"),
     FieldDef("total_lump_sum",          22,   15, "N",  box="018"),
     FieldDef("total_commissions",       37,   15, "N",  box="020"),
-    FieldDef("total_income_tax",        52,   15, "N",  box="022"),
-    FieldDef("total_annuities",         67,   15, "N",  box="024"),
-    FieldDef("total_fees",              82,   15, "N",  box="048"),
+    FieldDef("total_income_tax",        52,   11, "N",  box="022"),
+    FieldDef("total_annuities",         63,   11, "N",  box="024"),
+    FieldDef("total_fees",              74,   11, "N",  box="048"),
     # Other info totals 1-12: 12 x 12 digits = 144 bytes
-    FieldDef("total_other_info",        97,  144, "N"),
-    FieldDef("payer_account_number",   241,   15, "A/N", box="061"),
-    FieldDef("filler_22",              256,  661, "A/N"),
-    FieldDef("equifax_filler",         917,  350, "A/N"),
+    FieldDef("total_other_info",        85,  144, "N"),
+    FieldDef("payer_account_number",   229,   15, "A/N", box="061"),
+    FieldDef("filler_22",              244,  661, "A/N"),
+    FieldDef("equifax_filler",         905,  350, "A/N"),
 ]
 
 _last_bal = T4A_BAL_FIELDS[-1]
-assert _last_bal.start + _last_bal.length - 1 == 1266, (
-    f"T4A balancing should end at 1266, got {_last_bal.start + _last_bal.length - 1}"
+assert _last_bal.start + _last_bal.length - 1 == 1254, (
+    f"T4A balancing should end at 1254, got {_last_bal.start + _last_bal.length - 1}"
 )
