@@ -1,9 +1,10 @@
 # T4, T4A, and RL-1 Calculation Logic Specification
 
-**Version:** 1.7
-**Date:** 2026-02-28
-**Status:** DRAFT - ISSUES IDENTIFIED (Audit 2026-02-28: 0 of 18 main issues fixed, 8 standalone issues found)
+**Version:** 1.8
+**Date:** 2026-03-03
+**Status:** DRAFT - ISSUES IDENTIFIED (Main script: 0 of 18 fixed. Claude standalone scripts: fixes applied, PR #26396)
 **Script:** `CPY-2685_Canada_Data_Extracts.sql`
+**Claude Scripts:** `Scripts/Year_End_Scripts/2025/Claude/` (CPY-4473 T4, CPY-4471 T4A, CPY-4476 RL-1)
 **Equifax FMO:** `FMO23_Dec2023v2 1.xlsx`
 
 ---

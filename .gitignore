@@ -10,3 +10,4 @@
 /tests/canada-year-end-validation/sam_crane_script_analysis_errors_and_warnings.md
 **/*.zip
 /tests/canada-year-end-validation/~$Canada YE Test Cases.xlsx
+/tests/canada-year-end-validation/output.txt

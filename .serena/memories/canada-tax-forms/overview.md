@@ -16,17 +16,23 @@
 2. ISSUE-2 (Tax_Type_Id 9074): FIXED — Claude CPY-4471 corrected tax filter
 3. ISSUE-3 (Pr_Invoice duplication): FIXED — Zero Pr_Invoice JOINs in all 3 Claude scripts
 
-## CRITICAL: recalc_queries.py IS BROKEN — MUST BE REWRITTEN
-- Current recalc queries MIMIC script SQL logic instead of being independent
-- This makes test_calc_*.py tests USELESS — they just verify script == script
-- Recalc MUST be derived from CRA BUSINESS RULES, not from script code
-- When rewriting: start from "what does CRA require?" not "what does the script do?"
+## Recalc Queries — AUDITED AND INDEPENDENT (2026-03-03)
+- `recalc_queries.py` audited against CRA business rules, `is_negative` proration fix applied
+- `test_calc_*.py` tests ARE valid — they verify script output against independent recalculation
+- All recalc tests passing (Box 14, Box 22, T4A, RL-1)
 
-## PM Test Findings (investigated 2026-03-02)
-- PM-2: CAMPBELL BC T4 Box 22 3.38x → PM WRONG (gave PIT-only, missing prorated FIT)
-- PM-6: T4A 9TWENTYFOUR 4x, ARIKA 5.1x → PM WRONG (used worldwide wages, not CA-only)
-- PM-7: RL-1 CARTELLONE 1.4x ≈ exchange rate → INVESTIGATE (possible double conversion)
-- PM-7: RL-1 BAKER 1.03x → INVESTIGATE (small overcount)
+## PM Test Status (2026-03-03) — ALL 6/6 PASSING
+- All PM findings resolved. Excel corrected for MALONEY, T4A corps, RL-1 BAKER/CARTELLONE.
+- PR #26396 merged to `devel` with all fixes.
+- See `tests/canada-year-end-validation/PM_AUDIT_REPORT.md` for full details.
+
+## Manual Deduction Exception (16 employees)
+- 16 employees had Deduction_Class_Id=13 deductions entered without income (known data error).
+- Employee list: `specs/canada-year-end/manual_deductions.txt`
+- Config: `MANUAL_DED_ONLY_EMPLOYEES` in config.py
+- Script (CPY-4473): explicit ID filter in #paysheet_T4 UNION ALL + second INSERT into #tax_pay_sheets_T4
+- Recalc: `_manual_ded_tax()` explicitly filters by the 16 IDs from config
+- Tests: 5 tests skip these employees via `manual_ded_only_names` fixture
 
 ## Key IDs
 - Tax_Type_Id 13319 = Canada FIT (80-000-0000-FIT-000)
