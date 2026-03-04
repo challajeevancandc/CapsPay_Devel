@@ -89,6 +89,13 @@ TAX_TYPE_IDS = {
     "QC_PIT": 13330,
 }
 
+# Employees with manual deductions entered without income (known data error).
+# See specs/canada-year-end/manual_deductions.txt
+MANUAL_DED_ONLY_EMPLOYEES = {
+    1319696, 1493276, 1563856, 1617242, 1633789, 1738492, 1740881, 1751225,
+    1806272, 1832839, 1858994, 1942241, 1961842, 1990540, 1992583, 1997611,
+}
+
 EXPECTED_RECORD_LENGTHS = {
     "T4": 1553,
     "T4A": 1447,

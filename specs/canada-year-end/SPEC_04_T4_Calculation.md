@@ -296,5 +296,28 @@ FROM (
 
 This ensures Quebec provincial tax does NOT flow into T4/T4A Box 22, only into RL-1 Box E.
 
+### 4.8 Manual Deduction Exception (Deduction_Class_Id=13)
+
+**Problem:** 16 employees had Canadian tax deductions manually entered via `Tc_Timecard_Deduction` (Deduction_Class_Id=13) without corresponding income. This is a known data error — deductions were entered but no wages were recorded for these employees.
+
+**Business requirement:** These deductions must still be reported on T4 Box 22 (income tax deducted). Box 14 will be $0 for these employees (no income), which is expected.
+
+**Employee list:** `specs/canada-year-end/manual_deductions.txt` (16 Eor_Employee_Ids).
+Test config constant: `MANUAL_DED_ONLY_EMPLOYEES` in `tests/canada-year-end-validation/config.py`.
+
+**Implementation in CPY-4473 T4 Script:**
+
+1. **`#paysheet_T4` UNION ALL** (lines ~103-134): Second branch collects pay sheets for these 16 employees that have `Deduction_Class_Id=13` deductions. Filtered by explicit employee ID list.
+
+2. **Second INSERT into `#tax_pay_sheets_T4`** (lines ~213-270): Maps manual deductions to tax types via `Pr_Tax_Type.State` ↔ `Pr_Deduction_Type.Deduction_Type` (e.g., `'can-on'` → `'ON'`). Filtered by explicit employee ID list.
+
+3. **`#tmp_T4` UNION** (line ~584-588): Includes employees from `#tax_pay_sheets_T4` so they get detail records even without gross income.
+
+**Implementation in recalc (`recalc_queries.py`):**
+- `_manual_ded_tax()` queries `Tc_Timecard_Deduction` with `Deduction_Class_Id=13`, maps province from `Pr_Deduction_Type.Deduction_Type`, explicitly filters by `MANUAL_DED_ONLY_EMPLOYEES`.
+
+**Test handling (`test_calc_t4.py`):**
+- 5 tests skip/exclude these employees via `manual_ded_only_names` fixture (Box 14 extra records, Box 22 per-employee, Box 22 total, Box 22 missing records, tax-exceeds-income).
+
 ---
 

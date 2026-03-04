@@ -1,7 +1,7 @@
 """Independent recalculation queries for verifying .dat output values."""
 from typing import Dict
 
-from config import ScriptParams, TAX_TYPE_IDS, DBConfig
+from config import ScriptParams, TAX_TYPE_IDS, DBConfig, MANUAL_DED_ONLY_EMPLOYEES
 
 _DB = DBConfig.from_env().schema
 
@@ -133,6 +133,36 @@ def _proration_gross_src(p, table, amt, state_flt=""):
       AND emp.Employee_Type_Id != 2 {state_flt} {_pye(p.p_year)}"""
 
 
+def _manual_ded_tax(p, emp_flt="AND emp.Employee_Type_Id != 2",
+                    prov_filter="IN ('AB','BC','MB','NB','NL','NS','NT','NU','ON','PE','SK','YT')"):
+    """Manual deduction tax (Deduction_Class_Id=13) per employee per province.
+
+    Province filter: validates mapped state is a real CA province/territory.
+    Default excludes QC (CRA RC4120: QC income tax -> RL-1 Box E, not T4 Box 22).
+    Also rejects non-province deduction types (CPP/EI adjustments etc.).
+    """
+    return f"""SELECT emp.Eor_Employee_Id,
+        UPPER(REPLACE(dedtype.Deduction_Type, 'can-', '')) AS State,
+        SUM(tcd.Amount * {p.exchange_rate}) AS amount
+    FROM {_DB}.Tc_Timecard_Deduction tcd
+    JOIN {_DB}.Tc_Timecard_Header tch
+        ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id AND tch.Is_Deleted = 0
+    JOIN {_DB}.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    JOIN {_DB}.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    JOIN {_DB}.Eo_Eor_Employee emp
+        ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted = 0
+    JOIN {_DB}.Pr_Deduction_Type dedtype
+        ON dedtype.Deduction_Type_Id = tcd.Deduction_Type_Id AND dedtype.Is_Deleted = 0
+    WHERE ps.Pay_Year = {p.p_year} AND ig.Eor_Id = {p.p_eor_id}
+      AND ig.Is_Sent_To_Accounting = 1 AND tcd.Is_Deleted = 0 {emp_flt}
+      AND dedtype.Deduction_Class_Id = 13
+      AND UPPER(REPLACE(dedtype.Deduction_Type, 'can-', '')) {prov_filter}
+      AND emp.Eor_Employee_Id IN ({','.join(str(e) for e in sorted(MANUAL_DED_ONLY_EMPLOYEES))})
+      {_pye(p.p_year)}
+    GROUP BY emp.Eor_Employee_Id, UPPER(REPLACE(dedtype.Deduction_Type, 'can-', ''))"""
+
+
 def _t4_box22_sql(p: ScriptParams) -> str:
     """T4 Box 22: PIT + per-pay-sheet prorated FIT, is_negative bucketed."""
     tf = _TF.format(year=p.p_year, eor_id=p.p_eor_id)
@@ -191,19 +221,22 @@ def _t4_box22_sql(p: ScriptParams) -> str:
         GROUP BY n.Pay_Sheet_Id, n.pay_sheet_fit, n.is_negative) a
     ON a.Pay_Sheet_Id=g.Pay_Sheet_Id AND a.is_negative=g.is_negative AND g.rownum=1;
     SET NOCOUNT OFF;
-    SELECT COALESCE(pit.Eor_Employee_Id, pf.Eor_Employee_Id),
-        COALESCE(pit.State, pf.Work_State) AS State,
-        CAST(ROUND((COALESCE(pit.pit_amount,0)+COALESCE(pf.pf,0))*100,0) AS INT) AS box22_cents
-    FROM (SELECT emp.Eor_Employee_Id, pt.State,
+    SELECT Eor_Employee_Id, State,
+        CAST(ROUND(SUM(amount)*100,0) AS INT) AS box22_cents
+    FROM (
+        SELECT emp.Eor_Employee_Id, pt.State,
             SUM(CASE WHEN pt.Tax_Type_Id={QC} THEN 0.0
-                     ELSE tax.Amount*{p.exchange_rate} END) AS pit_amount
+                     ELSE tax.Amount*{p.exchange_rate} END) AS amount
         {_tax_joins()}
         WHERE {tf} AND emp.Employee_Type_Id!=2
             AND pt.Tax_Type!='80-000-0000-FIT-000' {pye}
-        GROUP BY emp.Eor_Employee_Id, pt.State) pit
-    FULL OUTER JOIN (SELECT Eor_Employee_Id, Work_State, SUM(ISNULL(prorated_fit,0)) AS pf
-        FROM #rc_gps GROUP BY Eor_Employee_Id, Work_State) pf
-    ON pit.Eor_Employee_Id=pf.Eor_Employee_Id AND pit.State=pf.Work_State;
+        GROUP BY emp.Eor_Employee_Id, pt.State
+        UNION ALL
+        SELECT Eor_Employee_Id, Work_State, SUM(ISNULL(prorated_fit,0))
+        FROM #rc_gps GROUP BY Eor_Employee_Id, Work_State
+        UNION ALL
+        {_manual_ded_tax(p)}
+    ) combined GROUP BY Eor_Employee_Id, State;
     DROP TABLE IF EXISTS #rc_gd; DROP TABLE IF EXISTS #rc_gps; DROP TABLE IF EXISTS #rc_fps;"""
 
 

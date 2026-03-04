@@ -100,6 +100,10 @@ FROM
               AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
               AND pso.Pay_Year < @P_Year
     )
+    -- Manual deduction exception: include pay sheets for 16 employees whose
+    -- tax deductions (Deduction_Class_Id=13) were entered without income.
+    -- Known data error — deductions must still appear on T4 Box 22.
+    -- Employee list: specs/canada-year-end/manual_deductions.txt
     UNION ALL
     SELECT ps.Pay_Sheet_Id
     FROM CapsPay.Ps_Pay_Sheet ps
@@ -115,23 +119,12 @@ FROM
         JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
-        LEFT JOIN CapsPay.Pr_Tax_Type pt
-            ON pt.State = CASE
-                              WHEN dedtype.Deduction_Type = 'canada' THEN
-                                  ''
-                              ELSE
-                                  REPLACE(dedtype.Deduction_Type, 'can-', '')
-                          END
-               AND pt.Country = 'CA'
         JOIN CapsPay.Eo_Eor_Employee emp
             ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
                AND emp.Is_Deleted = 0
         JOIN CapsPay.Eo_Eor_Employee_Master empm
             ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
                AND empm.Is_Deleted = 0
-        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
-            ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcha.Is_Deleted = 0
     WHERE ps.Pay_Year = @P_Year
           AND ig.Eor_Id = @P_Eor_Id
           AND (emp.Employee_Type_Id != 2)
@@ -139,6 +132,10 @@ FROM
           AND empm.Last_Name != 'Test'
           AND ps.Is_Deleted = 0
           AND dedtype.Deduction_Class_Id = 13
+          AND emp.Eor_Employee_Id IN (
+              1319696,1493276,1563856,1617242,1633789,1738492,1740881,1751225,
+              1806272,1832839,1858994,1942241,1961842,1990540,1992583,1997611
+          )
           AND NOT EXISTS
     (
         SELECT 1
@@ -161,7 +158,7 @@ CREATE TABLE #tax_pay_sheets_T4
     Timecard_Header_Id BIGINT,
     Is_Negative_Adjustment BIT,
     Tax_Type_Id INT,
-    Amount DECIMAL(20, 2)
+    Amount DECIMAL(20, 6)
 );
 
 INSERT INTO #tax_pay_sheets_T4
@@ -213,6 +210,10 @@ WHERE ps.Pay_Year = @P_Year
       AND (pt.Country = 'CA')
       AND empm.Last_Name != 'Test';
 
+-- Manual deduction exception: collect tax amounts from Tc_Timecard_Deduction
+-- (Deduction_Class_Id=13) for the 16 employees with deductions entered without
+-- income (known data error). Maps province from Deduction_Type via Pr_Tax_Type.
+-- These amounts feed into T4 Box 22. Employee list: specs/canada-year-end/manual_deductions.txt
 INSERT INTO #tax_pay_sheets_T4
 (
     Eor_Employee_Id,
@@ -270,7 +271,11 @@ WHERE ps.Pay_Year = @P_Year
       AND (pt.Country = 'CA')
       AND empm.Last_Name != 'Test'
       AND ps.Is_Deleted = 0
-      AND dedtype.Deduction_Class_Id = 13;
+      AND dedtype.Deduction_Class_Id = 13
+      AND emp.Eor_Employee_Id IN (
+          1319696,1493276,1563856,1617242,1633789,1738492,1740881,1751225,
+          1806272,1832839,1858994,1942241,1961842,1990540,1992583,1997611
+      );
 
 DROP TABLE IF EXISTS #ps_T4;
 SELECT DISTINCT
@@ -576,17 +581,24 @@ WHERE pt.Tax_Type != '80-000-0000-FIT-000'
 GROUP BY t.Eor_Employee_Id,
          pt.State;
 
+-- #tmp_T4: all employees eligible for T4 detail records.
+-- UNION includes manual-deduction-only employees (from #tax_pay_sheets_T4)
+-- who have no gross income but must still get a T4 slip for their tax amounts.
 DROP TABLE IF EXISTS #tmp_T4;
 SELECT DISTINCT
        emp.Eor_Id,
        emp.Eor_Employee_Master_Id,
-       t.Eor_Employee_Id,
+       a.Eor_Employee_Id,
        emp.Eor_Loan_Out_Corp_Id,
        emp.Employee_Type_Id
 INTO #tmp_T4
-FROM #gross_ps_T4 t
+FROM (
+    SELECT Eor_Employee_Id FROM #gross_ps_T4
+    UNION
+    SELECT Eor_Employee_Id FROM #tax_pay_sheets_T4
+) a
     JOIN CapsPay.Eo_Eor_Employee emp
-        ON emp.Eor_Employee_Id = t.Eor_Employee_Id;
+        ON emp.Eor_Employee_Id = a.Eor_Employee_Id;
 
 DROP TABLE IF EXISTS #taxes_T4;
 CREATE TABLE [#taxes_T4]
