@@ -222,7 +222,6 @@ INSERT INTO #tax_pay_sheets_T4
     Timecard_Header_Id,
     Is_Negative_Adjustment,
     Tax_Type_Id,
-    Amount_Calculated_On,
     Amount
 )
 SELECT emp.Eor_Employee_Id,
