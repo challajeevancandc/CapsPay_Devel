@@ -9,6 +9,7 @@ DECLARE @P_Year INT = 2025,
 IF (@P_Year IS NULL)
     RETURN;
 
+	DECLARE @ban varchar(16)= CASE WHEN @P_Eor_Id = 3 THEN '1233568941RS0001' ELSE '1233568909RS0001' END;
 
 DROP TABLE IF EXISTS #paysheets_RL_1;
 CREATE TABLE #paysheets_RL_1
@@ -301,9 +302,9 @@ DROP TABLE IF EXISTS #taxes_province_RL_1;
 SELECT t.Eor_Employee_Id,
        CASE
            WHEN @P_Eor_Id = 1 THEN
-               '1233568909RS0001'
+               '808872808RP0002'
            ELSE
-               '1233568941RS0001'
+               '808871404RP0002'
        END AS pan,
        'QC' AS State,
        SUM(t.Amount_Calculated_On) AS grossTaxableForCAFIT,
@@ -513,7 +514,7 @@ BEGIN
            c.contactAreaCode,
            c.contactTelephoneNumber AS contactTelephoneNumber,
            'RL-1' AS formatType,
-		   t.row_Num AS ban,
+		   t.row_Num AS taxSlipnumber,
            t.pan AS pan,
            t.State AS province,
            t.grossTaxableForCAFIT AS Wages,
@@ -653,7 +654,7 @@ SELECT t.row_Num,CONCAT(
                  REPLICATE(0, 9),
                  SPACE(9),
 				 SPACE(9),
-                 CONCAT(LEFT(t.pan, 16), IIF(LEN(t.pan) < 16, SPACE(16 - LEN(t.pan)), '')),
+                 CONCAT(LEFT(@ban, 16), IIF(LEN(@ban) < 16, SPACE(16 - LEN(@ban)), '')),
                  SPACE(40),
                  SPACE(40),
                  SPACE(40),
