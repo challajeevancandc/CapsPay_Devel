@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="union_summary_subreport" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="20" bottomMargin="15" uuid="11111111-2222-3333-4444-555555555555">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="P_Office" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Client_Id" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_Project_Id" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Invoice_Group_From" class="java.lang.String"/>
+	<parameter name="P_Invoice_Group_To" class="java.lang.String"/>
+	<parameter name="P_Invoice_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Invoice_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Batch_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Batch_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Union_Local_Id_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Union_Local_Id_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Contract_Id_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Contract_Id_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Work_State_From" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_Work_State_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Rate_Group_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Rate_Group_To" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_Invoice_Date_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Invoice_Date_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Check_Date_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Check_Date_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Work_Date_From" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Work_Date_To" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="P_Sort_By" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_Aggregate_By" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[new String("Invoice")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_Show_Adjustment" class="java.lang.Byte" isForPrompting="false"/>
+	<parameter name="P_Print_Params" class="java.lang.Boolean" isForPrompting="false"/>
+	<parameter name="P_Eor_Id" class="java.lang.String"/>
+	<parameter name="P_User_Id" class="java.lang.String"/>
+	<parameter name="P_Is_Gtn" class="java.lang.Boolean"/>
+	<queryString>
+		<![CDATA[EXEC CapsPay.rp_union_new_summary
+            $P{P_Office},
+            $P{P_Client_Id},
+            $P{P_Project_Id},
+            $P{P_Invoice_Group_From},
+            $P{P_Invoice_Group_To},
+            $P{P_Invoice_From},
+            $P{P_Invoice_To},
+            $P{P_Batch_From},
+            $P{P_Batch_To},
+            $P{P_Union_Local_Id_From},
+            $P{P_Union_Local_Id_To},
+            $P{P_Contract_Id_From},
+            $P{P_Contract_Id_To},
+            $P{P_Work_State_From},
+            $P{P_Work_State_To},
+            $P{P_Rate_Group_From},
+            $P{P_Rate_Group_To},
+            $P{P_Invoice_Date_From},
+            $P{P_Invoice_Date_To},
+            $P{P_Check_Date_From},
+            $P{P_Check_Date_To},
+            $P{P_Work_Date_From},
+            $P{P_Work_Date_To},
+            $P{P_Sort_By},
+            $P{P_Aggregate_By},
+            $P{P_Show_Adjustment},
+            $P{P_Print_Params},
+            $P{P_Eor_Id},
+            $P{P_User_Id},
+            $P{P_Is_Gtn}]]>
+	</queryString>
+	<field name="FeeType" class="java.lang.String"/>
+	<field name="TotalAmount" class="java.math.BigDecimal"/>
+	<variable name="GrandTotal" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{TotalAmount}]]></variableExpression>
+	</variable>
+	<columnHeader>
+		<band height="20">
+			<staticText>
+				<reportElement uuid="13041454-56be-432e-80cd-dafd43f34bf3" positionType="Float" x="0" y="0" width="184" height="15"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Fringe Type]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e231a5bc-1899-4aa4-a282-dd2c2ddbbf43" positionType="Float" x="320" y="0" width="178" height="15"/>
+				<textElement textAlignment="Right">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Amount]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="16">
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="f3734710-4b7f-45ab-a2af-77d1edd78572" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="259" height="14"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{FeeType}]]></textFieldExpression>
+			</textField>
+			<textField pattern="$#,##0.00;-$#,##0.00">
+				<reportElement uuid="dea2cb2c-f092-44b8-bd78-8a68afd9b7a1" positionType="Float" x="320" y="0" width="178" height="14"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{TotalAmount}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="22">
+			<staticText>
+				<reportElement uuid="eb5ff884-be10-42be-9571-ca5d20a15ae6" positionType="Float" x="0" y="5" width="184" height="15"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Total]]></text>
+			</staticText>
+			<textField pattern="$#,##0.00;-$#,##0.00">
+				<reportElement uuid="c216525b-144b-45ec-bed0-8bfd20dbb3aa" positionType="Float" x="320" y="5" width="178" height="15"/>
+				<textElement textAlignment="Right">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{GrandTotal}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>
