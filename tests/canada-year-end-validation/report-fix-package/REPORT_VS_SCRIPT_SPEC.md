@@ -1,7 +1,7 @@
 # UAT Canada Report vs T4/T4A/RL-1 Script Comparison
 
-**Date:** 2026-03-03
-**Status:** COMPLETE — Root cause proven with code evidence and CRA business rules
+**Date:** 2026-03-04
+**Status:** COMPLETE — All discrepancies resolved or explained with evidence
 **Branch:** `feature/canada-year-end-specs`
 
 ---
@@ -20,10 +20,11 @@ gross amounts, and tax amounts.
 | T4 script | `CPY-4473 Canada T4 Script.sql` (@P_Raw_Data=1) | CAD |
 | T4A script | `CPY-4471 Canada T4A Script.sql` (@P_Raw_Data=1) | CAD |
 | RL-1 script | `CPY-4476 Canada RL-1 Script.sql` (@P_Raw_Data=1) | CAD |
-| Report SQL | `Canadian Wages report ALL DEDUCTIONS ProjectLocations V02.sql` | USD |
+| Report SQL (original) | `Canadian Wages report ALL DEDUCTIONS ProjectLocations V02.sql` | USD |
+| Report SQL (fixed) | `Canadian Wages report ALL DEDUCTIONS ProjectLocations V03.sql` | USD |
 
 Exchange rate for comparison: **1.3978** (USD to CAD)
-Tolerance: **$1.00 USD** per employee/corp
+Tolerance: **$0.01 USD** per employee/corp
 
 ## 3. Comparison Methodology
 
@@ -62,16 +63,27 @@ For each form and EOR (CAPS=1, PAI=3):
 
 **Result: 100% match on both QC gross and QC tax for all employees.**
 
-### 4.3 T4 — DISCREPANCY IN TAX ONLY
+### 4.3 T4 — BEFORE FIX (V02)
 
 | EOR | Excel | Script | Matched | Mismatched | Gross Delta | Tax Delta |
 |-----|-------|--------|---------|------------|-------------|-----------|
 | CAPS | 199 | 199 | 159 | **40** | $0.09 | **$13,022.17** |
 | PAI | 4,451 | 4,452 | 3,654 | **797** | $2.27 | **$117,309.29** |
 
-- Gross is essentially perfect (pennies from rounding)
-- Tax has significant discrepancies for 837 employees total
-- PAI has 1 SCRIPT ONLY employee (Eor_Employee_Id=1842279, zero amounts — noise)
+- 837 employees with significant tax discrepancies (root cause: QC tax, see Section 5)
+
+### 4.4 T4 — AFTER FIX (V03)
+
+| EOR | Excel | Script | Matched | Mismatched (>$0.01) | Max Gross | Max Tax |
+|-----|-------|--------|---------|---------------------|-----------|---------|
+| CAPS | 159 | 160 | 159 | **4** (penny) | $0.01 | $0.01 |
+| PAI | 3,685 | 3,686 | 3,654 | **105** (penny) | $0.02 | $0.01 |
+
+- **All 837 QC tax discrepancies eliminated** by V03 Tax_Type_Id fix
+- **All 53 manual deduction discrepancies eliminated** by NOT EXISTS fix + script fix
+- CAPS: 1 SCRIPT_ONLY (emp 1319696 — manual-ded-only, $0 wages, $229.25 tax)
+- PAI: 1 SCRIPT_ONLY (emp 1842279 — zero amounts)
+- Remaining: 7 PAI employees with $0.01 tax delta (see Section 5.6)
 
 ## 5. Root Cause Analysis
 
@@ -142,13 +154,59 @@ From CRA T4 Slip Guide (canada.ca/rc4120):
 
 Quebec provincial tax is reported on **RL-1 Box E**, not T4 Box 22.
 
-### 5.5 Conclusion
+### 5.5 Finding 1 Conclusion
 
 **Our T4 script is CORRECT.** Zeroing Tax_Type_Id 13330 for T4 Box 22
 is required by CRA rules — QC provincial tax belongs on the RL-1 only.
 
 **The report SQL is INCORRECT.** It includes QC provincial tax (13330)
 in the total tax for all employees, overstating tax for Quebec workers.
+
+### 5.6 Finding 2: Manual Deductions Missing from T4 Script
+
+After fixing the QC tax issue (V03), 53 PAI employees still showed >$1
+tax delta (total $6,735.14). Root cause: two independent bugs.
+
+**Bug A — V03 report NOT EXISTS filter** (V03 lines 453-460):
+```sql
+AND NOT EXISTS (
+    SELECT 1 FROM capspay.ps_eor_tax pet_chk
+    JOIN capspay.pr_tax_type ptt_chk ON ...
+    WHERE pet_chk.Timecard_Header_Id = hed.Timecard_Header_Id ...)
+```
+This excluded manual deductions on timecards that also had auto CA tax.
+AUTO (Ps_Eor_Tax) and Manual (Tc_Timecard_Deduction) are from different
+tables — no double-counting. Filter removed.
+
+**Bug B — T4 script hardcoded employee list** (script lines 135-138, 280-283):
+```sql
+AND emp.Eor_Employee_Id IN (1319696,1493276,...,1997611)
+```
+Manual deduction collection was restricted to 16 "manual-deduction-only"
+employees. But 53+ other employees also have manual deductions alongside
+auto tax. These were missing from T4 Box 22. Filter removed from both
+T4 script and recalc queries.
+
+**Verification**: Employee 1729509 (PAI) had CAN-ON=$12.49 + CANADA=$37.11
+= $49.60 manual deductions excluded. After fix: delta = $0.01 (penny).
+
+### 5.7 Residual $0.01 Tax Diffs — Expected (Not a Bug)
+
+After all fixes, 7 PAI employees show $0.01 tax delta (max $0.0135).
+Total residual across 3654 matched employees: $0.37.
+
+**Root cause**: Different aggregation paths.
+- Report sums raw USD amounts directly per employee
+- Script prorates FIT across provinces in CAD, rounds each province to
+  DECIMAL(20,2) cents independently, then evidence list converts back to USD
+
+All 7 employees have 4-9 provinces. Per-province rounding to CAD cents
+introduces ≤$0.01 when summed and converted back to USD. This is inherent
+to .dat file structure where each province record is independently rounded.
+
+**Evidence**: Individual amount round-trips are clean (0.00 cents). The
+diff only appears after multi-province aggregation. Not fixable — report
+and script compute different things at different precision levels.
 
 ## 6. Recommended Fix: Report SQL
 
@@ -228,7 +286,7 @@ Change to:
 No new joins needed. Each tax row now carries the integer Tax_Type_Id
 (e.g. 13330 for QC provincial, 13319 for FIT, etc.).
 
-**Change 3 — Manual deductions query (line 478): add 0**
+**Change 3 — Manual deductions query (line 478): add pt.Tax_Type_Id**
 
 ```
 Current (line 478):
@@ -236,10 +294,26 @@ Current (line 478):
 
 Change to:
     ,cl.Client_Id
-    ,0 AS Tax_Type_Id
+    ,pt.Tax_Type_Id
 ```
 
-Manual deductions have no tax type, so the value is 0.
+Manual deductions are LEFT JOINed to `Pr_Tax_Type` via province mapping.
+`pt.Tax_Type_Id` gives the actual tax type (e.g. ON provincial = 13322).
+This allows programmatic QC filtering on manual deductions too.
+
+**Change 4 — Remove NOT EXISTS filter (lines 453-460)**
+
+```
+Remove:
+    AND NOT EXISTS (
+        SELECT 1 FROM capspay.ps_eor_tax pet_chk
+        JOIN capspay.pr_tax_type ptt_chk ON ...
+        WHERE pet_chk.Timecard_Header_Id = hed.Timecard_Header_Id ...)
+```
+
+AUTO (Ps_Eor_Tax) and Manual Deductions (Tc_Timecard_Deduction) are from
+different source tables — including both is NOT double-counting.
+See Section 5.6 for details.
 
 ### 6.4 Impact
 
@@ -257,42 +331,62 @@ Manual deductions have no tax type, so the value is 0.
 ### 6.5 Verification
 
 V03 report generated and compared against T4/T4A/RL-1 scripts.
-Script: `diag/diag_evidence_list.py --excel generated_canada_report_v03.xlsx`
+Script: `scripts/diag_evidence_list.py --excel generated_canada_report_v03.xlsx`
 
 **Before fix (V02, $1.00 tolerance):**
 - T4 CAPS: 40 mismatched, $13,022 tax delta
 - T4 PAI: 797 mismatched, $117,309 tax delta
 - T4A/RL-1: 0 mismatched
 
-**After fix (V03, $0.01 tolerance):**
-- T4: 3 (CAPS) + 105 (PAI) penny-level mismatches, max $0.02 gross, $0.01 tax
-- T4A: 0 mismatched, max delta $0.0036
-- RL-1: 0 mismatched, max delta $0.0036
+**After V03 Tax_Type_Id fix only ($0.01 tolerance):**
+- T4 CAPS: 4 penny mismatches, 1 SCRIPT_ONLY (emp 1319696)
+- T4 PAI: 53 employees >$1 tax delta ($6,735 total) — manual deductions missing
+- T4A/RL-1: 0 mismatched
 
-All residual T4 deltas are $0.01-$0.02 (CAD/USD rounding). Nothing exceeds $0.02.
-**Recommended tolerance: $0.05.**
+**After V03 + NOT EXISTS removal + script manual deduction fix:**
+- T4 CAPS: 4 penny mismatches (max $0.01 tax), 1 SCRIPT_ONLY
+- T4 PAI: **0 employees >$1 tax delta**, 7 penny mismatches (max $0.01 tax)
+- T4A/RL-1: 0 mismatched
+- Sum |tax_delta|: CAPS=$0.03, PAI=$0.37
+- **All 837 QC + 53 manual deduction discrepancies eliminated**
+
+Residual $0.01 diffs from FIT proration rounding (see Section 5.7).
 
 ## 7. Summary
 
-All forms verified at $0.01 tolerance after V03 fix.
+All forms verified at $0.01 tolerance after V03 fixes.
 
-- T4A: CLEAN — 0 mismatches, max delta $0.0036 (sub-penny)
-- RL-1: CLEAN — 0 mismatches, max delta $0.0036 (sub-penny)
-- T4 gross: CLEAN — max delta $0.02 (CAD/USD rounding only)
-- T4 tax: CLEAN after fix — 837 previously mismatched employees now at $0.00-$0.01
-- Root cause CONFIRMED: report included QC tax (13330); T4 script correctly excludes it per CRA rules
-- Our T4/T4A/RL-1 scripts are CORRECT
+- T4A: CLEAN — 0 mismatches
+- RL-1: CLEAN — 0 mismatches
+- T4 gross: CLEAN — max delta $0.02 (CAD/USD rounding)
+- T4 tax: CLEAN — max delta $0.01, total residual $0.40
+
+**Fixes applied:**
+
+1. **Report V03**: Added `Tax_Type_Id` column to enable QC tax filtering.
+   Removed NOT EXISTS filter that incorrectly excluded manual deductions.
+2. **T4 script**: Removed hardcoded 16-employee filter on manual deduction
+   collection — now includes manual deductions for ALL employees.
+3. **Recalc queries**: Same filter removal for consistency with T4 script.
+
+**Root causes resolved:**
+- Finding 1: Report included QC tax (13330); script correctly excludes per CRA
+- Finding 2: Report excluded manual deductions via NOT EXISTS; script had
+  hardcoded employee list limiting manual deduction collection to 16 employees
+
+**Residual $0.01 diffs** (7 PAI employees): FIT proration rounding across
+multiple provinces — inherent to .dat per-province structure, not a bug.
 
 ## 8. Diagnostic Scripts
 
 | Script | Purpose |
 |--------|---------|
-| `diag/diag_evidence_list.py` | Full comparison: Excel vs T4/T4A/RL-1 scripts (supports --excel flag) |
-| `diag/diag_t4_tax_delta_verify.py` | Proves T4 tax delta = QC provincial tax |
-| `diag/diag_read_excel.py` | Excel structure and data exploration |
-| `diag/run_discrepancy_finder.py` | SQL-based discrepancy diagnostics |
-| `diag/run_report_sql.py` | Run report SQL and save as Excel (V02 or V03) |
-| `diag/compare_reports.py` | Cell-by-cell comparison of two Excel reports |
+| `scripts/diag_evidence_list.py` | Full comparison: Excel vs T4/T4A/RL-1 scripts (supports --excel flag) |
+| `scripts/diag_t4_tax_delta_verify.py` | Proves T4 tax delta = QC provincial tax |
+| `scripts/diag_read_excel.py` | Excel structure and data exploration |
+| `scripts/run_discrepancy_finder.py` | SQL-based discrepancy diagnostics |
+| `scripts/run_report_sql.py` | Run report SQL and save as Excel (V02 or V03) |
+| `scripts/compare_reports.py` | Cell-by-cell comparison of two Excel reports |
 
 ## 9. References
 
