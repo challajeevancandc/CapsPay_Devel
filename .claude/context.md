@@ -1,14 +1,12 @@
 # CAPSPay - Canada Year-End Tax Forms
 
-## Project Status: ACTIVE — Script Fixes Done, Next: Other System Discrepancies
+## Project Status: ACTIVE — Report Fix Package Complete, PR #26432 Pending
 
 ### Current State
-- **Spec version:** 1.8 (14 files under `specs/canada-year-end/`)
-- **Master TOC:** `specs/canada-year-end/SPEC_00_MASTER.md`
-- **Claude scripts:** `Scripts/Year_End_Scripts/2025/Claude/` (CPY-4473 T4, CPY-4471 T4A, CPY-4476 RL-1)
-- **PR #26396:** `feature/canada-year-end-specs` → `devel` (all fixes + test suite)
-- **PM audit:** v5, 6/6 passing. All findings resolved.
-- **Recalc queries:** Audited, independent, `is_negative` fix applied 2026-03-03.
+- **Branch:** `feature/canada-year-end-specs`
+- **PR #26432:** Manual deductions for all employees + report V03 fix (pending review)
+- **All tests passing** (recalc + PM, 2026-03-04)
+- **Report fix package:** `tests/canada-year-end-validation/report-fix-package/`
 
 ### Outstanding Issues (Main Script CPY-2685 — NOT yet fixed)
 1. **ISSUE-A** (CRITICAL) — Recipient BN has payer's PAN instead of corporation's BN
@@ -19,24 +17,21 @@
 6. Remaining: 2, B, C, D, E, F, G — see SPEC_13_Issues.md
 
 ### Key Architecture
-- SQL pipeline: `#timecards → #tax_timecards → #gross_details → #gross_tch → #taxes_by_type → #taxes_province → #taxes → output`
+- SQL pipeline: `#timecards -> #tax_timecards -> #gross_details -> #taxes_by_type -> #taxes_province -> #taxes -> output`
 - Output: fixed-width .dat files per Equifax FMO23 spec
 - Remote: Azure DevOps (`castandcrew.visualstudio.com`), use `az repos` for PRs
 
-### Manual Deduction Exception (16 employees)
-- 16 employees had tax deductions (Deduction_Class_Id=13) entered without income — known data error.
-- Their deductions must still appear on T4 Box 22, but Box 14=0 is expected (no income).
-- Employee list: `specs/canada-year-end/manual_deductions.txt`
-- Config constant: `MANUAL_DED_ONLY_EMPLOYEES` in `tests/canada-year-end-validation/config.py`
-- **Script** (CPY-4473): explicit employee ID filter in `#paysheet_T4` UNION ALL and second INSERT into `#tax_pay_sheets_T4`; `#tmp_T4` includes these employees via UNION with `#tax_pay_sheets_T4`.
-- **Recalc** (`recalc_queries.py`): `_manual_ded_tax()` explicitly filters by `MANUAL_DED_ONLY_EMPLOYEES`.
-- **Tests** (`test_calc_t4.py`): 5 tests skip/exclude these employees via `manual_ded_only_names` fixture.
+### Manual Deduction Handling
+- Manual deductions (Deduction_Class_Id=13) now collected for ALL employees (no employee filter)
+- `MANUAL_DED_ONLY_EMPLOYEES` config constant still used by test_cra_compliance.py and conftest.py
+- 16 employees have deductions without income — known data error, Box 14=0 expected
 
 ### Critical Rules
 - "Current SQL" in specs = exactly what the main script code is today
-- PM tolerance: ±1 cent per individual value
-- Recalc must be independent from scripts (CRA business logic, not script mimicking)
-- No hardcoded values — always calculate or derive from data
+- PM tolerance: +/-1 cent per individual value
+- Recalc must be independent from scripts (CRA business logic)
+- Azure DevOps for PRs: `az repos pr create/update`
 
 ### Hooks
 - PostToolUse file-size-guard: blocks file writes over 300 lines
+- Quality gate flags T-SQL UPDATE FROM JOIN and DROP TABLE IF EXISTS as false positives — ignore
