@@ -77,6 +77,26 @@ class TestRL1SlipNumberCheckDigit:
             f"{len(set(slips))} unique"
         )
 
+    def test_mag_and_ppr_slip_numbers_match(self, rl1_data_records):
+        """Field 69 (tax_slip_number_mag) must equal field 77 (tax_slip_number_ppr)."""
+        for i, rec in enumerate(rl1_data_records):
+            mag = rec.get_raw("tax_slip_number_mag")
+            ppr = rec.get_raw("tax_slip_number_ppr")
+            assert mag == ppr, (
+                f"Record {i}: mag={mag!r} != ppr={ppr!r}"
+            )
+
+    def test_mag_slip_number_is_9_digits(self, rl1_data_records):
+        """Field 69 (tax_slip_number_mag) must be a 9-digit number."""
+        for i, rec in enumerate(rl1_data_records):
+            raw = rec.get_raw("tax_slip_number_mag")
+            assert len(raw) == 9, (
+                f"Record {i}: mag slip length {len(raw)} != 9: {raw!r}"
+            )
+            assert raw.isdigit(), (
+                f"Record {i}: mag slip has non-digit chars: {raw!r}"
+            )
+
     def test_vendor_examples_modulus_7(self):
         """Verify Modulus 7 formula against all 14 vendor-confirmed examples."""
         vendor_examples = [
