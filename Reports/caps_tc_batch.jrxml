@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.6105100000000008"/>
-	<property name="ireport.x" value="11"/>
+	<property name="ireport.x" value="177"/>
 	<property name="ireport.y" value="191"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -979,6 +979,16 @@ $]]></text>
 					</graphicElement>
 				</line>
 			</band>
+			<band height="170">
+				<subreport>
+					<reportElement uuid="3513c477-ee54-4fcd-a4c8-41f95e81455b" key="subreport-3" positionType="Float" x="0" y="0" width="771" height="165"/>
+					<subreportParameter name="detail_header_key">
+						<subreportParameterExpression><![CDATA[$F{idTimecard_header}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"caps_tc_breakdown.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
 		</groupFooter>
 	</group>
 	<background>
@@ -1045,16 +1055,4 @@ $]]></text>
 			</staticText>
 		</band>
 	</pageFooter>
-	<summary>
-		<band height="170">
-			<subreport>
-				<reportElement uuid="3513c477-ee54-4fcd-a4c8-41f95e81455b" key="subreport-3" positionType="Float" x="0" y="0" width="134" height="165"/>
-				<subreportParameter name="detail_header_key">
-					<subreportParameterExpression><![CDATA[$F{idTimecard_header}]]></subreportParameterExpression>
-				</subreportParameter>
-				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
-				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"caps_tc_breakdown.jasper"]]></subreportExpression>
-			</subreport>
-		</band>
-	</summary>
 </jasperReport>

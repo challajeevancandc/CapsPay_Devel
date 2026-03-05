@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.4641000000000013"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="58"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -791,6 +791,16 @@ $]]></text>
 					</textElement>
 					<text><![CDATA[(Including Reimbursements/Expenses)]]></text>
 				</staticText>
+			</band>
+			<band height="170">
+				<subreport>
+					<reportElement uuid="83b9ecd0-b854-401a-ad8f-d333ff1c66c4" key="subreport-3" positionType="Float" x="0" y="0" width="771" height="165"/>
+					<subreportParameter name="detail_header_key">
+						<subreportParameterExpression><![CDATA[$F{idTimecard_header}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"caps_tc_breakdown.jasper"]]></subreportExpression>
+				</subreport>
 			</band>
 		</groupFooter>
 	</group>
