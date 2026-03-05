@@ -1,6 +1,7 @@
 package com.capspay.dao.gtn.impl;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -200,4 +201,11 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 			return null;
 		}
 	}
+
+    @Override
+    public List<String> getPayDatesForTimecardHeader(Long timecardHeaderId) {
+        List<String> payDates = new ArrayList<>();
+        payDates = sessionTemplate.selectList("gtnDeductionSqlMap.getPayDatesForTimecardHeader", timecardHeaderId);
+        return payDates;
+    }
 }

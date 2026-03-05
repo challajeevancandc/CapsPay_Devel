@@ -126,6 +126,8 @@ public class DeductionDto implements Serializable {
 	private Integer isAllow401KCatchUp;
     private Integer clientId;
     private Integer isNotTakenForEorDeduction = 0;
+    private String startPayPeriodDate;
+    private String endPayPeriodDate;
 
 	public Long getTimecardDeductionId() {
 		return timecardDeductionId;
@@ -987,5 +989,21 @@ public class DeductionDto implements Serializable {
     }
     public void setIsNotTakenForEorDeduction(Integer isNotTakenForEorDeduction) {
         this.isNotTakenForEorDeduction = isNotTakenForEorDeduction;
+    }
+
+    public String getStartPayPeriodDate() {
+        return startPayPeriodDate;
+    }
+
+    public void setStartPayPeriodDate(String startPayPeriodDate) {
+        this.startPayPeriodDate = startPayPeriodDate;
+    }
+
+    public String getEndPayPeriodDate() {
+        return endPayPeriodDate;
+    }
+
+    public void setEndPayPeriodDate(String endPayPeriodDate) {
+        this.endPayPeriodDate = endPayPeriodDate;
     }
 }

@@ -65,11 +65,18 @@
 
     <select id="getClientPayPeriodDetails" resultType="java.util.Map" parameterType = "java.lang.Integer">
         SELECT ISNULL(cl.Pay_Period_SOW, '') AS payPeriod,
-               ISNULL(cl.Pay_Period_Start_Date, '') AS payPeriodDate,
+               cl.Pay_Period_Start_Date AS payPeriodDate,
                ISNULL(cl.Client_Id, 0) AS clientId,
                ISNULL(cl.Has_Pay_Period, 0) hasPayPeriod
         FROM CapsPay.Cl_Client cl
         WHERE cl.Client_Id = #{clientId}
           AND cl.Is_Deleted = 0;
+    </select>
+
+    <select id="getPayDatesForTimecardHeader" resultType="java.lang.String" parameterType="java.lang.Long">
+        SELECT DISTINCT ttd.G_Date
+        FROM CapsPay.Tc_Timecard_Day AS ttd
+        WHERE ttd.Timecard_Header_Id = #{timecardHeaderId}
+          AND ttd.Is_Deleted = 0;
     </select>
 </mapper>
