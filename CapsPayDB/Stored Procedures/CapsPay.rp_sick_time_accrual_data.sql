@@ -312,8 +312,8 @@ AS
                           + CONVERT(VARCHAR(4), RIGHT(emp_master.SSN, 4))
                      ELSE emp_master.SSN
                 END AS ssn ,
-                tmp_sdata.work_state AS workState ,
-                tmp_sdata.city AS city ,
+				ISNULL(tmp_sdata.work_state, '') AS workState ,
+                ISNULL(tmp_sdata.city, '') AS city ,
                 ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)),0.00) AS workedHours ,
                 ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
                                               2)),0.00) AS totalHoursAccrued ,
@@ -366,8 +366,8 @@ AS
                           + CONVERT(VARCHAR(4), RIGHT(emp_master.SSN, 4))
                      ELSE emp_master.SSN
                 END AS ssn ,
-                tmp_sdata.work_state AS workState ,
-                tmp_sdata.city AS city ,
+                ISNULL(tmp_sdata.work_state, '') AS workState ,
+                ISNULL(tmp_sdata.city, '') AS city ,
                 ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)),0.00) AS workedHours ,
                 ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
                                               2)),0.00) AS totalHoursAccrued ,
