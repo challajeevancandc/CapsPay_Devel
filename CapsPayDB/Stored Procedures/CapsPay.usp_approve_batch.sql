@@ -412,10 +412,10 @@ AS
                               AND ISNULL(tch.timecard_type_id, 0) != 5
                               AND tch.batch_id = @P_Batch_Id) AS a;
 
-    DROP TABLE IF EXISTS #tmp_sick_accrual_rule 
-		SELECT *
+		DROP TABLE IF EXISTS #tmp_sick_accrual_rule 
+		SELECT Rule_Id, Rule_Name, state, City
 		INTO   #tmp_sick_accrual_rule
-		FROM   CapsPay.Sick_Time_Accrual_Rule scrle
+		FROM   CapsPay.Sick_Time_Accrual_Rule
 		WHERE  is_deleted = 0 AND is_active = 1 
 
 		CREATE INDEX IX_#tmp_sick_accrual_rule_work_state
@@ -452,8 +452,6 @@ AS
 																				AND map.is_deleted = 0
 																				
 		INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
-													AND sickRule.is_deleted = 0
-													AND sickrule.is_active = 1
 													AND (isnull(sickRule.city, '') = isnull(map.city, ''))
 														
 		WHERE  tch.batch_id = @P_Batch_Id
@@ -488,8 +486,6 @@ AS
 		JOIN   CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
 										AND pt.is_deleted = 0
 		INNER JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
-													AND sickRule.is_deleted = 0
-													AND sickrule.is_active = 1
 													AND isnull(sickRule.city, '') = ''
 														
 		WHERE  tch.batch_id = @P_Batch_Id
@@ -535,9 +531,12 @@ AS
              AND cc.is_negative_sick_time_warning = 1	
 			 AND  (EXISTS (SELECT 1 FROM CapsPay.Client_Sick_Time_Accrual_Rule csr
 			       WHERE cc.client_id = csr.Client_Id 
-			       AND csr.Is_Active = 1 AND csr.Is_Deleted = 0 AND csr.Sick_Time_Rule_Id = 47)
+			       AND csr.Is_Active = 1 AND csr.Is_Deleted = 0 AND csr.Sick_Time_Rule_Id = 47
+				   AND (csr.Front_Load_All_Employees > 0 or csr.Accrual_Rate > 0))
 				   OR EXISTS (SELECT 1 FROM CapsPay.Client_Employee_Sick_Time_Accrual cesr 
-				   WHERE cc.client_id = cesr.Client_Id 
+				   WHERE cesr.Is_Apply_Sick_Time = 1
+				   AND cc.client_id = cesr.Client_Id
+				   AND cesr.Front_Load_Hours > 0
 				   AND cesr.Is_Deleted = 0 AND cesr.Sick_Time_Rule_Id = 47	
 				   AND cesr.Eor_Employee_Id = tch.Eor_Employee_Id))
       GROUP  BY
