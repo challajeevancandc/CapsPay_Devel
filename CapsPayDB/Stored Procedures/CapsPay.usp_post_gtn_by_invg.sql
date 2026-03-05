@@ -59,7 +59,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
               OR @P_IsAdjust_Taxes_Billing = 1
             BEGIN
 		
-		EXEC CapsPay.usp_Insert_Data_Eor_Tax  @P_Invoice_Group_Id -- bigint
+		--EXEC CapsPay.usp_Insert_Data_Eor_Tax  @P_Invoice_Group_Id -- bigint
     
 		EXEC CapsPay.usp_update_invoice_net @P_Invoice_Group_Id;
 
