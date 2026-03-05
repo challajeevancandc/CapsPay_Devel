@@ -21,9 +21,9 @@
 - `test_calc_*.py` tests ARE valid — they verify script output against independent recalculation
 - All recalc tests passing (Box 14, Box 22, T4A, RL-1)
 
-## RL-1 Slip Number Fix (SPEC-15) — IMPLEMENTED (2026-03-05)
-- Revenue Quebec Modulus 7 check digit: 9th digit = `base8 % 7` (cycles 0-6, never >6)
-- CPY-4476: IDENTITY seed 32495001 (was 324950010), slip = `row_Num * 10 + (row_Num % 7)`
-- 3 SQL changes (lines 330, 517, 664), test: `test_rl1_slip_number.py` (7/7 passing)
+## RL-1 Slip Number Fixes (SPEC-15 + SPEC-16) — IMPLEMENTED (2026-03-05)
+- SPEC-15: Revenue Quebec Modulus 7 check digit: 9th digit = `base8 % 7` (cycles 0-6, never >6)
+- SPEC-16: `@P_Starting_Slip_Number` param for cross-EOR continuity; IDENTITY replaced with CTE+computed `slipNumber`; field 69 (mag) = field 77 (ppr); outputs `next_starting_slip_number`
+- Tests: `test_rl1_slip_number.py` (9/9), `test_rl1_slip_continuity.py` (6/6) — all passing
 
 ## PM Test Status (2026-03-03) — ALL 6/6 PASSING
