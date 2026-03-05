@@ -1,7 +1,7 @@
 """Independent recalculation queries for verifying .dat output values."""
 from typing import Dict
 
-from config import ScriptParams, TAX_TYPE_IDS, DBConfig, MANUAL_DED_ONLY_EMPLOYEES
+from config import ScriptParams, TAX_TYPE_IDS, DBConfig
 
 _DB = DBConfig.from_env().schema
 
@@ -158,7 +158,6 @@ def _manual_ded_tax(p, emp_flt="AND emp.Employee_Type_Id != 2",
       AND ig.Is_Sent_To_Accounting = 1 AND tcd.Is_Deleted = 0 {emp_flt}
       AND dedtype.Deduction_Class_Id = 13
       AND UPPER(REPLACE(dedtype.Deduction_Type, 'can-', '')) {prov_filter}
-      AND emp.Eor_Employee_Id IN ({','.join(str(e) for e in sorted(MANUAL_DED_ONLY_EMPLOYEES))})
       {_pye(p.p_year)}
     GROUP BY emp.Eor_Employee_Id, UPPER(REPLACE(dedtype.Deduction_Type, 'can-', ''))"""
 
@@ -173,7 +172,6 @@ def _manual_fit_dist_sql(p: ScriptParams) -> str:
     tf = _TF.format(year=p.p_year, eor_id=p.p_eor_id)
     pye = _pye(p.p_year)
     QC = TAX_TYPE_IDS['QC_PIT']
-    emp_list = ','.join(str(e) for e in sorted(MANUAL_DED_ONLY_EMPLOYEES))
     R = p.exchange_rate
     prov_list = "'AB','BC','MB','NB','NL','NS','NT','NU','ON','PE','SK','YT'"
     return f"""
@@ -195,7 +193,6 @@ def _manual_fit_dist_sql(p: ScriptParams) -> str:
       AND emp.Employee_Type_Id != 2
       AND dedtype.Deduction_Class_Id = 13
       AND dedtype.Deduction_Type = 'canada'
-      AND emp.Eor_Employee_Id IN ({emp_list})
       {pye}
     GROUP BY emp.Eor_Employee_Id
     HAVING SUM(tcd.Amount) != 0;

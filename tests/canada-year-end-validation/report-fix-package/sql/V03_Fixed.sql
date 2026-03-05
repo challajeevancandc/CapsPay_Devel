@@ -448,16 +448,9 @@ where
 	paysht.pay_date between @start_date and @end_date
 	and dty.Deduction_Class_Id = 13
 	and pt.Country = 'CA'
-	-- Exclude timecards where Ps_Eor_Tax already has CA employee tax records
-	-- (avoids double-counting: AUTO section already captures these amounts)
-	AND NOT EXISTS (
-		SELECT 1 FROM capspay.ps_eor_tax pet_chk
-		JOIN capspay.pr_tax_type ptt_chk ON ptt_chk.Tax_Type_Id = pet_chk.Tax_Type_Id
-			AND ptt_chk.Country = 'CA'
-		WHERE pet_chk.Timecard_Header_Id = hed.Timecard_Header_Id
-			AND pet_chk.Is_Deleted = 0
-			AND pet_chk.Is_Employee_Tax = 1
-	)
+	-- NOTE: No NOT EXISTS filter here. AUTO (Ps_Eor_Tax) and Manual Deductions
+	-- (Tc_Timecard_Deduction) are from different source tables — no double-counting.
+	-- Both are legitimate tax amounts that must appear in the report.
 	AND NOT EXISTS(
 	select 1
 	from capspay.tc_timecard_header tchadj
