@@ -21,7 +21,7 @@ WHERE ig.Is_Deleted = 0
       AND YEAR(ps.Pay_Date) = @P_Pay_Year
       AND ps.Is_Deleted = 0
       AND ig.Is_Deleted = 0
-      AND ps.Employee_Type_Id != 2
+      AND ee.Employee_Type_Id != 2
       AND
       (
           emp_master.SSN LIKE '8888%'
