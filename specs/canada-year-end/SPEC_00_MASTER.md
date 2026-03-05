@@ -30,6 +30,8 @@
 | [Issues: T4/T4A/RL-1](SPEC_13_Issues.md) | 13, 14 | Issues directly affecting T4/T4A/RL-1 output (ISSUE-A, 1, 2, 3, 9, 10, B, C, D, E, F, G), audit status, recommended fix order |
 | [Issues: Other & Overview](SPEC_13b_Issues_Other.md) | 15, 16 | Other issues (ISSUE-4 through ISSUE-12), all-issues overview table with audit status (main + standalone) |
 | [Split Scripts Audit](SPEC_14_Split_Scripts_Audit.md) | 17 | Audit of T4A (`cpy-4471`) and RL-1 (`cpy-4476`) split scripts — carried-over issues, new regressions (N1-N8) |
+| [RL-1 Slip Number Check Digit](SPEC_15_RL1_Slip_Number_CheckDigit.md) | 18 | Revenue Quebec Modulus 7 check digit for RL-1 slip numbers — IDENTITY seed fix + computed 9th digit |
+| [RL-1 Continuous Slip Numbering](SPEC_16_RL1_Dual_EOR_Sequential_Slips.md) | 19 | Parameterized starting slip number so EOR 3 continues from EOR 1's last number |
 
 ---
 
