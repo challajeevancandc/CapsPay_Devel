@@ -980,6 +980,16 @@ $]]></text>
 					</graphicElement>
 				</line>
 			</band>
+			<band height="170">
+				<subreport>
+					<reportElement uuid="053d3380-7076-4ec4-befa-55872a40a827" key="subreport-3" positionType="Float" x="20" y="0" width="733" height="165"/>
+					<subreportParameter name="detail_header_key">
+						<subreportParameterExpression><![CDATA[$F{idTimecard_header}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"caps_tc_breakdown.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
 		</groupFooter>
 	</group>
 	<background>
@@ -1046,16 +1056,4 @@ $]]></text>
 			</staticText>
 		</band>
 	</pageFooter>
-	<summary>
-		<band height="170">
-			<subreport>
-				<reportElement uuid="053d3380-7076-4ec4-befa-55872a40a827" key="subreport-3" positionType="Float" x="18" y="0" width="134" height="165"/>
-				<subreportParameter name="detail_header_key">
-					<subreportParameterExpression><![CDATA[$F{idTimecard_header}]]></subreportParameterExpression>
-				</subreportParameter>
-				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
-				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"caps_tc_breakdown.jasper"]]></subreportExpression>
-			</subreport>
-		</band>
-	</summary>
 </jasperReport>

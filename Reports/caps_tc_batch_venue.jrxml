@@ -992,6 +992,16 @@ $]]></text>
 					<textFieldExpression><![CDATA[$F{CAR_Code}]]></textFieldExpression>
 				</textField>
 			</band>
+			<band height="170">
+				<subreport>
+					<reportElement uuid="9df33701-9a8a-4fb0-805a-4389b8ad3b57" key="subreport-3" positionType="Float" x="20" y="5" width="733" height="165"/>
+					<subreportParameter name="detail_header_key">
+						<subreportParameterExpression><![CDATA[$F{idTimecard_header}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"caps_tc_breakdown.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
 		</groupFooter>
 	</group>
 	<background>
@@ -1062,15 +1072,6 @@ $]]></text>
 		</band>
 	</pageFooter>
 	<summary>
-		<band height="170">
-			<subreport>
-				<reportElement uuid="9df33701-9a8a-4fb0-805a-4389b8ad3b57" key="subreport-3" positionType="Float" x="22" y="5" width="134" height="165"/>
-				<subreportParameter name="detail_header_key">
-					<subreportParameterExpression><![CDATA[$F{idTimecard_header}]]></subreportParameterExpression>
-				</subreportParameter>
-				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
-				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"caps_tc_breakdown.jasper"]]></subreportExpression>
-			</subreport>
-		</band>
+		<band/>
 	</summary>
 </jasperReport>
