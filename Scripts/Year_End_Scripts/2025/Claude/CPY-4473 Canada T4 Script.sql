@@ -100,10 +100,8 @@ FROM
               AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
               AND pso.Pay_Year < @P_Year
     )
-    -- Manual deduction exception: include pay sheets for 16 employees whose
-    -- tax deductions (Deduction_Class_Id=13) were entered without income.
-    -- Known data error — deductions must still appear on T4 Box 22.
-    -- Employee list: specs/canada-year-end/manual_deductions.txt
+    -- Manual deduction: include pay sheets for employees with Canadian
+    -- tax deductions (Deduction_Class_Id=13). These must appear on T4 Box 22.
     UNION ALL
     SELECT ps.Pay_Sheet_Id
     FROM CapsPay.Ps_Pay_Sheet ps
@@ -132,10 +130,6 @@ FROM
           AND empm.Last_Name != 'Test'
           AND ps.Is_Deleted = 0
           AND dedtype.Deduction_Class_Id = 13
-          AND emp.Eor_Employee_Id IN (
-              1319696,1493276,1563856,1617242,1633789,1738492,1740881,1751225,
-              1806272,1832839,1858994,1942241,1961842,1990540,1992583,1997611
-          )
           AND NOT EXISTS
     (
         SELECT 1
@@ -276,11 +270,7 @@ WHERE ps.Pay_Year = @P_Year
       AND (pt.Country = 'CA')
       AND empm.Last_Name != 'Test'
       AND ps.Is_Deleted = 0
-      AND dedtype.Deduction_Class_Id = 13
-      AND emp.Eor_Employee_Id IN (
-          1319696,1493276,1563856,1617242,1633789,1738492,1740881,1751225,
-          1806272,1832839,1858994,1942241,1961842,1990540,1992583,1997611
-      );
+      AND dedtype.Deduction_Class_Id = 13;
 
 DROP TABLE IF EXISTS #ps_T4;
 SELECT DISTINCT
