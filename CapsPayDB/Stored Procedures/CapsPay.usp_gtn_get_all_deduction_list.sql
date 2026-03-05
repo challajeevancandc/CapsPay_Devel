@@ -307,7 +307,7 @@ BEGIN
                 DROP TABLE #tmp_eoremp_deds;
 
             SELECT emp.Eor_Employee_Id,
-                   tch.Timecard_Header_Id,
+                   MIN(tch.Timecard_Header_Id) AS Timecard_header_id,
                    un_cont.Union_Contract_Id,
                    emp_ded.Deduction_Type_Id,
                    emp_ded.[Description],
@@ -406,7 +406,7 @@ BEGIN
                       OR tch.Timecard_Header_Id IS NOT NULL
                   )
             GROUP BY emp.Eor_Employee_Id,
-                     tch.timecard_header_id,
+                     -- tch.timecard_header_id,
                      un_cont.Union_Contract_Id,
                      emp_ded.Deduction_Type_Id,
                      emp_ded.[Description],
@@ -828,8 +828,7 @@ END AS topUpLimit,
                        NULL AS note,
                        NULL AS workStartDate,
                        NULL AS effectiveDate,
-					   emp_ded.Wire_Template_Id AS wireTemplateId,
-					   cl.Client_Id as clientId
+					   emp_ded.Wire_Template_Id AS wireTemplateId
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -1179,8 +1178,7 @@ END AS topUpLimit,
                        NULL AS note,
                        #tmp_union_deds.work_start_date AS workStartDate,
                        un_ded.Effective_Date AS effectiveDate,
-					   NULL AS wireTemplateId,
-					   cl.Client_Id as clientId
+					   NULL AS wireTemplateId
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -1435,8 +1433,7 @@ END AS topUpLimit,
                        NULL AS note,
                        NULL AS workStartDate,
                        NULL AS effectiveDate,
-					   NULL AS wireTemplateId,
-					   cl.Client_Id as clientId
+					   NULL AS wireTemplateId
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -1941,8 +1938,7 @@ END AS topUpLimit,
                        one_Ded.Note AS note,
                        NULL AS workStartDate,
                        NULL AS effectiveDate,
-					   ISNULL(eor_ded.Wire_Template_Id,one_Ded.Wire_Template_Id) AS wireTemplateId,
-					   cl.Client_Id as clientId
+					   ISNULL(eor_ded.Wire_Template_Id,one_Ded.Wire_Template_Id) AS wireTemplateId
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
