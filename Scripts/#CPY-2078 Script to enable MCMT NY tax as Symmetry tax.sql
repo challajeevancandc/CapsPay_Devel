@@ -20,13 +20,12 @@ END;
 
 UPDATE tax
 SET 
-    tax.is_deleted = 1,
     tax.is_active = 0
 FROM Capspay.Pr_Tax_Non_Symmetry tax
 INNER JOIN Capspay.Pr_Tax_Type tax_type
     ON tax.tax_type_id = tax_type.tax_type_id
 WHERE tax_type.Tax_Type = '36-000-0000-ER_POP-008'
-  AND tax_type.is_deleted = 0;
+  AND tax_type.is_deleted = 0 and tax.Is_Deleted=0 and tax.is_active=1;
 
 
 --Adding new MCTMT tax type to represent Zone-2 tax
