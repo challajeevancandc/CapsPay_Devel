@@ -1,11 +1,13 @@
 DECLARE @P_Pay_Year INT = 2025,
         @P_Eor_Id TINYINT = 3;
 
-DROP TABLE IF EXISTS #fake;
+-- FIX-1: Select NRA employees by Employee_Type_Id (not SSN pattern)
+-- FIX-8: Exclude test employees
+DROP TABLE IF EXISTS #nra_employees;
 SELECT DISTINCT
        ee.Eor_Employee_Id,
        ee.Eor_Loan_Out_Corp_Id
-INTO #fake
+INTO #nra_employees
 FROM CapsPay.Pr_Invoice_Group ig
     INNER JOIN CapsPay.Ps_Pay_Sheet ps
         ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
@@ -13,20 +15,15 @@ FROM CapsPay.Pr_Invoice_Group ig
     INNER JOIN CapsPay.Eo_Eor_Employee ee
         ON ps.Eor_Employee_Id = ee.Eor_Employee_Id
            AND ee.Is_Deleted = 0
-    INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_master
-        ON emp_master.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
-           AND emp_master.Is_Deleted = 0
+    INNER JOIN CapsPay.Eo_Eor_Employee_Master empm
+        ON empm.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
+           AND empm.Is_Deleted = 0
 WHERE ig.Is_Deleted = 0
       AND ig.Is_Sent_To_Accounting = 1
-      AND YEAR(ps.Pay_Date) = @P_Pay_Year
-      AND ps.Is_Deleted = 0
-      AND ig.Is_Deleted = 0
-      AND ee.Employee_Type_Id != 2
-      AND
-      (
-          emp_master.SSN LIKE '8888%'
-          OR emp_master.SSN LIKE '999%'
-      );
+      AND ps.Pay_Year = @P_Pay_Year
+      AND ig.Eor_Id = @P_Eor_Id
+      AND ee.Employee_Type_Id IN (3, 13)
+      AND empm.Last_Name != 'Test';
 
 
 DROP TABLE IF EXISTS #tax_details;
@@ -66,32 +63,28 @@ SELECT tch.Timecard_Header_Id,
        ps.Eor_Loan_Out_Corp_Id,
        ps.Eor_Employee_Id,
        tax.Amount
-FROM CapsPay.Pr_Invoice_Group ig
+FROM #nra_employees nra
     JOIN CapsPay.Ps_Pay_Sheet ps
-        ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
-           AND ps.Is_Deleted = 0
+        ON ps.Eor_Employee_Id = nra.Eor_Employee_Id
+           AND ps.Is_Deleted = 0 AND ps.Pay_Year = @P_Pay_Year
+    JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ig.Is_Deleted = 0 AND ig.Is_Sent_To_Accounting = 1
+           AND ig.Eor_Id = @P_Eor_Id
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Ps_Eor_Tax tax
         ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tax.Is_Deleted = 0
-WHERE YEAR(ig.Pay_Date) = @P_Pay_Year
-      AND ig.Is_Deleted = 0
-      AND ig.Is_Sent_To_Accounting = 1
-      AND tax.Tax_Type_Id = 13181
-      AND ig.Eor_Id = @P_Eor_Id
-      AND NOT EXISTS
-(
-    SELECT 1
-    FROM CapsPay.Tc_Timecard_Header tcho
-        JOIN CapsPay.Ps_Pay_Sheet ps
-            ON ps.Pay_Sheet_Id = tcho.Pay_Sheet_Id
-               AND ps.Is_Deleted = 0
-    WHERE tch.Timecard_Header_Adjusted_From_Id = tcho.Timecard_Header_Id
-          AND tcho.Is_Deleted = 0
-          AND ps.Pay_Year < @P_Pay_Year
-);
+WHERE tax.Tax_Type_Id = 13181
+      AND NOT EXISTS (
+          SELECT 1 FROM CapsPay.Tc_Timecard_Header tcho
+              JOIN CapsPay.Ps_Pay_Sheet pso
+                  ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id AND pso.Is_Deleted = 0
+          WHERE tch.Timecard_Header_Adjusted_From_Id = tcho.Timecard_Header_Id
+                AND tcho.Is_Deleted = 0 AND pso.Pay_Year < @P_Pay_Year
+      );
 INSERT INTO #individual_taxes
 (
     Eor_Employee_Id,
@@ -146,28 +139,36 @@ INSERT INTO #gross_details
     Eor_Loan_Out_Corp_Id,
     Gross
 )
-SELECT emp.Eor_Employee_Id,
-       emp.Eor_Loan_Out_Corp_Id,
+-- FIX-2: Source gross from #nra_employees (not #tax_details) so employees
+-- with gross>0 but no tax records are included
+SELECT nra.Eor_Employee_Id,
+       nra.Eor_Loan_Out_Corp_Id,
        tcg.G_Gross
-FROM
-(SELECT DISTINCT Timecard_Header_Id, Eor_Employee_Id FROM #tax_details) t
+FROM #nra_employees nra
+    JOIN CapsPay.Ps_Pay_Sheet ps
+        ON ps.Eor_Employee_Id = nra.Eor_Employee_Id
+           AND ps.Is_Deleted = 0 AND ps.Pay_Year = @P_Pay_Year
+    JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ig.Is_Deleted = 0 AND ig.Is_Sent_To_Accounting = 1
+           AND ig.Eor_Id = @P_Eor_Id
     JOIN CapsPay.Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = t.Timecard_Header_Id
+        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
            AND tcg.Is_Taxable = 1
-    JOIN CapsPay.Eo_Eor_Employee emp
-        ON emp.Eor_Employee_Id = t.Eor_Employee_Id
-           AND emp.Is_Deleted = 0
-    JOIN CapsPay.Eo_Eor_Employee_Master empm
-        ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
-           AND empm.Is_Deleted = 0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
-WHERE projloc.Country = 'US';
+WHERE projloc.Country = 'US'
+      AND NOT EXISTS (
+          SELECT 1 FROM CapsPay.Tc_Timecard_Header tcho
+              JOIN CapsPay.Ps_Pay_Sheet pso ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id AND pso.Is_Deleted = 0
+          WHERE tch.Timecard_Header_Adjusted_From_Id = tcho.Timecard_Header_Id
+                AND tcho.Is_Deleted = 0 AND pso.Pay_Year < @P_Pay_Year
+      );
 
 INSERT INTO #gross_details
 (
@@ -175,27 +176,33 @@ INSERT INTO #gross_details
     Eor_Loan_Out_Corp_Id,
     Gross
 )
-SELECT emp.Eor_Employee_Id,
-       emp.Eor_Loan_Out_Corp_Id,
+SELECT nra.Eor_Employee_Id,
+       nra.Eor_Loan_Out_Corp_Id,
        tcg.Expense_Amount
-FROM
-(SELECT DISTINCT Timecard_Header_Id, Eor_Employee_Id FROM #tax_details) t
+FROM #nra_employees nra
+    JOIN CapsPay.Ps_Pay_Sheet ps
+        ON ps.Eor_Employee_Id = nra.Eor_Employee_Id
+           AND ps.Is_Deleted = 0 AND ps.Pay_Year = @P_Pay_Year
+    JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ig.Is_Deleted = 0 AND ig.Is_Sent_To_Accounting = 1
+           AND ig.Eor_Id = @P_Eor_Id
     JOIN CapsPay.Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = t.Timecard_Header_Id
+        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Expense tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
-    JOIN CapsPay.Eo_Eor_Employee emp
-        ON emp.Eor_Employee_Id = t.Eor_Employee_Id
-           AND emp.Is_Deleted = 0
-    JOIN CapsPay.Eo_Eor_Employee_Master empm
-        ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
-           AND empm.Is_Deleted = 0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
-WHERE projloc.Country = 'US';
+WHERE projloc.Country = 'US'
+      AND NOT EXISTS (
+          SELECT 1 FROM CapsPay.Tc_Timecard_Header tcho
+              JOIN CapsPay.Ps_Pay_Sheet pso ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id AND pso.Is_Deleted = 0
+          WHERE tch.Timecard_Header_Adjusted_From_Id = tcho.Timecard_Header_Id
+                AND tcho.Is_Deleted = 0 AND pso.Pay_Year < @P_Pay_Year
+      );
 
 INSERT INTO #gross_details
 (
@@ -203,25 +210,33 @@ INSERT INTO #gross_details
     Eor_Loan_Out_Corp_Id,
     Gross
 )
-SELECT emp.Eor_Employee_Id,
-       emp.Eor_Loan_Out_Corp_Id,
+SELECT nra.Eor_Employee_Id,
+       nra.Eor_Loan_Out_Corp_Id,
        tcg.Other_Pay_Total_Gross
-FROM
-(SELECT DISTINCT Timecard_Header_Id, Eor_Employee_Id FROM #tax_details) t
+FROM #nra_employees nra
+    JOIN CapsPay.Ps_Pay_Sheet ps
+        ON ps.Eor_Employee_Id = nra.Eor_Employee_Id
+           AND ps.Is_Deleted = 0 AND ps.Pay_Year = @P_Pay_Year
+    JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ig.Is_Deleted = 0 AND ig.Is_Sent_To_Accounting = 1
+           AND ig.Eor_Id = @P_Eor_Id
     JOIN CapsPay.Tc_Timecard_Header tch
-        ON tch.Timecard_Header_Id = t.Timecard_Header_Id
-           AND tch.Timecard_Header_Id = t.Timecard_Header_Id
+        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
     JOIN CapsPay.Tc_Other_Pay tcg
         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
            AND tcg.Is_Deleted = 0
-    JOIN CapsPay.Eo_Eor_Employee emp
-        ON emp.Eor_Employee_Id = t.Eor_Employee_Id
-           AND emp.Is_Deleted = 0
     JOIN CapsPay.Cl_Project_Location projloc
         ON projloc.Project_Location_Id = tch.Project_Location_Id
            AND projloc.Is_Deleted = 0
-WHERE projloc.Country = 'US';
+WHERE projloc.Country = 'US'
+      AND NOT EXISTS (
+          SELECT 1 FROM CapsPay.Tc_Timecard_Header tcho
+              JOIN CapsPay.Ps_Pay_Sheet pso ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id AND pso.Is_Deleted = 0
+          WHERE tch.Timecard_Header_Adjusted_From_Id = tcho.Timecard_Header_Id
+                AND tcho.Is_Deleted = 0 AND pso.Pay_Year < @P_Pay_Year
+      );
 
 INSERT INTO #individual_employee_gross
 (
@@ -255,9 +270,10 @@ SELECT CONCAT(
                  FORMAT(GETDATE(), 'MMddyyyyhhmm')
              ) AS fileName;
 
+-- FIX-4: Use @P_Pay_Year instead of hardcoded year
 SELECT CONCAT(
                  IIF(@P_Eor_Id = 1, '00001', '00003'),
-                 '-2025-',
+                 '-', CAST(@P_Pay_Year AS VARCHAR), '-',
                  FORMAT(ROW_NUMBER() OVER (ORDER BY a.BOX_13A_RECIPIENT_NAME), '0000')
              ) UNIQUE_FORM_IDENTIFIER,
        a.AMENDED,
@@ -329,19 +345,23 @@ SELECT CONCAT(
        a.BOX_17C_NAME_OF_STATE
 FROM
 (
+    -- Individual employees (Box 13F = '16')
     SELECT 'N' AMENDED,
            '' AMENDMENT_NO,
            @P_Pay_Year TAX_YEAR,
            '23' BOX_1_INCOME_CODE,
-           emp.Gross BOX_2_GROSS_INCOME,
+           ISNULL(emp.Gross, 0) BOX_2_GROSS_INCOME,
            '3' BOX_3_CHAPTER_INDICATOR,
            '' BOX_3A_EXEMPTION_CODE,
-           30 BOX_3B_TAX_RATE,
+           -- FIX-7: Calculate actual tax rate from tax/gross
+           CASE WHEN ISNULL(emp.Gross, 0) = 0 THEN 0
+                ELSE ROUND(ABS(ISNULL(t.Amount, 0)) / emp.Gross * 100, 2)
+           END BOX_3B_TAX_RATE,
            '15' BOX_4A_EXEMPTION_CODE,
            0 BOX_4B_TAX_RATE,
            '' BOX_5_WITHHOLDING_ALLOWANCE,
            '' BOX_6_NET_INCOME,
-           t.Amount AS BOX_7A_FEDERAL_TAX_WITHHELD,
+           ISNULL(t.Amount, 0) AS BOX_7A_FEDERAL_TAX_WITHHELD,
            '' BOX_7B_ESCROW_PROCEDURES,
            '' BOX_7C_SUBSEQUENT_YEAR_PARTNERSHIP,
            '' BOX_7D_QI_WFP_WFT_REVISING,
@@ -363,12 +383,14 @@ FROM
            UPPER(eor.Country) BOX_12I_WA_COUNTRY,
            UPPER(CONCAT(empm.First_Name, ' ', ISNULL(empm.Middle_Initial, ''), ' ', empm.Last_Name)) BOX_13A_RECIPIENT_NAME,
            UPPER(addr.Country) BOX_13B_RECIPIENT_COUNTRY_CODE,
-           UPPER(CONCAT(addr.Addr_Line_1, IIF(eor.Addr_Line_2 IS NULL, '', ' '), ISNULL(eor.Addr_Line_2, ''))) BOX_13C_RECIPIENT_ADDRESS,
+           -- FIX-5: Use addr.Addr_Line_2 (not eor.Addr_Line_2) for recipient address
+           UPPER(CONCAT(addr.Addr_Line_1, IIF(addr.Addr_Line_2 IS NULL, '', ' '), ISNULL(addr.Addr_Line_2, ''))) BOX_13C_RECIPIENT_ADDRESS,
            UPPER(addr.City) BOX_13D_RECIPIENT_CITY,
            UPPER(ISNULL(addr.State, '')) BOX_13D_RECIPIENT_State_Or_Province,
            UPPER(addr.Zip) BOX_13D_ZIP_OR_FOREIGN_POSTAL_CODE,
            UPPER(addr.Country) BOX_13D_RECIPIENT_COUNTRY,
-           empm.SSN BOX_13E_RECIPIENT_US_TIN,
+           -- FIX-11: CAPS does not store TIN for NRA individuals — leave blank
+           '' BOX_13E_RECIPIENT_US_TIN,
            '16' AS BOX_13F_RECIPIENT_CH3_STATUS_CODE,
            '' BOX_13G_RECIPIENT_CH4_STATUS_CODE,
            '' BOX_13H_RECIPIENT_GIIN,
@@ -396,38 +418,47 @@ FROM
            '' BOX_17A_STATE_TAX_WITHHELD,
            '' BOX_17B_PAYER_STATE_TAX_NO,
            '' BOX_17C_NAME_OF_STATE
-    FROM #individual_employee_gross emp
-        JOIN #individual_taxes t
-            ON t.Eor_Employee_Id = emp.Eor_Employee_Id
+    -- FIX-2/10: Use #nra_employees as base, LEFT JOIN tax, remove #fake
+    FROM (SELECT * FROM #nra_employees WHERE Eor_Loan_Out_Corp_Id IS NULL) nra
+        LEFT JOIN #individual_employee_gross emp
+            ON emp.Eor_Employee_Id = nra.Eor_Employee_Id
+        LEFT JOIN #individual_taxes t
+            ON t.Eor_Employee_Id = nra.Eor_Employee_Id
         JOIN CapsPay.Eo_Eor_Employee employee
-            ON employee.Eor_Employee_Id = emp.Eor_Employee_Id
+            ON employee.Eor_Employee_Id = nra.Eor_Employee_Id
                AND employee.Is_Deleted = 0
         JOIN CapsPay.Eo_Eor_Employee_Master empm
             ON empm.Eor_Employee_Master_Id = employee.Eor_Employee_Master_Id
                AND empm.Is_Deleted = 0
-        JOIN CapsPay.Eo_Eor_Employee_Address addr
-            ON addr.Eor_Employee_Id = emp.Eor_Employee_Id
-               AND addr.Is_Latest = 1
+        OUTER APPLY (
+            SELECT TOP 1 addr.Country, addr.Addr_Line_1, addr.Addr_Line_2,
+                   addr.City, addr.State, addr.Zip
+            FROM CapsPay.Eo_Eor_Employee_Address addr
+            WHERE addr.Eor_Employee_Id = nra.Eor_Employee_Id
+                  AND addr.Is_Latest = 1
+            ORDER BY addr.Eor_Employee_Address_Id DESC
+        ) addr
         JOIN CapsPay.Aa_Eor eor
             ON eor.Eor_Id = @P_Eor_Id
-        LEFT JOIN #fake f
-            ON f.Eor_Employee_Id = emp.Eor_Employee_Id
-    WHERE IIF(f.Eor_Employee_Id IS NOT NULL AND t.Amount = 0, 0, 1) = 1 --cpy-3562 remove fake ssn logic
-          AND (emp.Gross != 0)
+    WHERE NOT (ISNULL(emp.Gross, 0) = 0 AND ISNULL(t.Amount, 0) = 0)
     UNION ALL
+    -- Loan-out corporations (Box 13F = '15')
     SELECT 'N' AMENDED,
            '' AMENDMENT_NO,
            @P_Pay_Year TAX_YEAR,
            '23' BOX_1_INCOME_CODE,
-           emp.Gross BOX_2_GROSS_INCOME,
+           ISNULL(emp.Gross, 0) BOX_2_GROSS_INCOME,
            '3' BOX_3_CHAPTER_INDICATOR,
            '' BOX_3A_EXEMPTION_CODE,
-           30 BOX_3B_TAX_RATE,
+           -- FIX-7: Calculate actual tax rate from tax/gross
+           CASE WHEN ISNULL(emp.Gross, 0) = 0 THEN 0
+                ELSE ROUND(ABS(ISNULL(t.Amount, 0)) / emp.Gross * 100, 2)
+           END BOX_3B_TAX_RATE,
            '15' BOX_4A_EXEMPTION_CODE,
            0 BOX_4B_TAX_RATE,
            '' BOX_5_WITHHOLDING_ALLOWANCE,
            '' BOX_6_NET_INCOME,
-           t.Amount AS BOX_7A_FEDERAL_TAX_WITHHELD,
+           ISNULL(t.Amount, 0) AS BOX_7A_FEDERAL_TAX_WITHHELD,
            '' BOX_7B_ESCROW_PROCEDURES,
            '' BOX_7C_SUBSEQUENT_YEAR_PARTNERSHIP,
            '' BOX_7D_QI_WFP_WFT_REVISING,
@@ -482,16 +513,16 @@ FROM
            '' BOX_17A_STATE_TAX_WITHHELD,
            '' BOX_17B_PAYER_STATE_TAX_NO,
            '' BOX_17C_NAME_OF_STATE
-    FROM #loan_out_gross emp
-        JOIN #loan_out_taxes t
-            ON t.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+    -- FIX-2/10: Use #nra_employees as base, LEFT JOIN tax, remove #fake
+    FROM (SELECT DISTINCT Eor_Loan_Out_Corp_Id FROM #nra_employees WHERE Eor_Loan_Out_Corp_Id IS NOT NULL) nra
+        LEFT JOIN #loan_out_gross emp
+            ON emp.Eor_Loan_Out_Corp_Id = nra.Eor_Loan_Out_Corp_Id
+        LEFT JOIN #loan_out_taxes t
+            ON t.Eor_Loan_Out_Corp_Id = nra.Eor_Loan_Out_Corp_Id
         JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc
-            ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+            ON loc.Eor_Loan_Out_Corp_Id = nra.Eor_Loan_Out_Corp_Id
                AND loc.Is_Deleted = 0
         JOIN CapsPay.Aa_Eor eor
             ON eor.Eor_Id = @P_Eor_Id
-        LEFT JOIN #fake f
-            ON f.Eor_Loan_Out_Corp_Id = loc.Eor_Loan_Out_Corp_Id
-    WHERE IIF(f.Eor_Loan_Out_Corp_Id IS NOT NULL AND t.Amount = 0, 0, 1) = 1 --cpy-3562 remove fake ssn logic
-          AND (emp.Gross != 0)
+    WHERE NOT (ISNULL(emp.Gross, 0) = 0 AND ISNULL(t.Amount, 0) = 0)
 ) AS a;
