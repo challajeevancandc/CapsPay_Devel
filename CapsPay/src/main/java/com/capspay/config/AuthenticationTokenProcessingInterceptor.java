@@ -63,7 +63,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		}
 		if (shortURL.contains("submitReportController/submitReport")) {
 			String paramsJson = request.getParameter("params");
-			commonDao.saveAPILog("submitReportController/submitReport","INSIDE-submitReportController/submitReport", "paramsJson"+ paramsJson  , "");
+
 			if (paramsJson == null) {
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 				return false;
@@ -74,13 +74,12 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					mapper.readValue(paramsJson, Map.class);
 
 			String token = (String) paramsMap.get("submitReportT");
-			commonDao.saveAPILog("submitReportController/submitReport","INSIDE-submitReportController/submitReport-token", "token"+ token  , "");
+
 			if (token == null) {
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 				return false;
 			}
 			UserDto userDto = redisTokenService.validateToken(token);
-			commonDao.saveAPILog("submitReportController/submitReport","INSIDE-submitReportController/submitReport-userDto", "userDto"+ userDto  , "");
 			if (userDto == null) {
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 				return false;
@@ -122,7 +121,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 
 			if (isSwaggerRequest(request)) {
 				String sessionToken = (String) request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
-				commonDao.saveAPILog("sessionToken-125 Line","sessionToken", "sessionToken"+ sessionToken  , "");
 				if (sessionToken == null) {
 					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 					return false;
@@ -179,7 +177,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					&& !shortURL.contains("noteController")
 					&& !timecardGetSkip) {
 				boolean status = this.getAuthorizationStatus(userDto, shortURL);
-				commonDao.saveAPILog("this.getAuthorizationStatus(userDto, shortURL)-182 Line","getAuthorizationStatus", "status"+ status  , "");
 				if(!status) {
 					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 					return false;
@@ -237,7 +234,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					}
 				}
 			}
-			commonDao.saveAPILog("Authorization changes end here*-240 Line","isSecured", "isSecured"+ isSecured  , "");
 			// If token is not exists, it is un-authorized request.
 			if (!isSecured) {
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
