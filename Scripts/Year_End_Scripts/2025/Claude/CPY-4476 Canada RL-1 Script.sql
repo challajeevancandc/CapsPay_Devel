@@ -4,7 +4,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @P_Year INT = 2025,
         @P_Eor_Id INT = 3,
         @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1.3978,
-        @P_Raw_Data BIT = 1;
+        @P_Raw_Data BIT = 1,
+        @P_Starting_Slip_Number BIGINT = 32495001;
 
 IF (@P_Year IS NULL)
     RETURN;
@@ -327,7 +328,8 @@ FROM #gross_ps_RL_1 t
 DROP TABLE IF EXISTS #taxes_RL_1;
 CREATE TABLE [#taxes_RL_1]
 (
-    [row_Num] BIGINT IDENTITY (324950010,1),
+    [row_Num] BIGINT,
+    [slipNumber] AS (row_Num * 10 + (row_Num % 7)),
     [Eor_Employee_Id] INT NOT NULL,
     [pan] VARCHAR(200),
     [State] VARCHAR(2),
@@ -352,6 +354,12 @@ FROM #taxes_province_RL_1 t
 GROUP BY Eor_Employee_Id,
          pan,
          State;
+
+;WITH numbered AS (
+    SELECT row_Num, ROW_NUMBER() OVER (ORDER BY Eor_Employee_Id) AS rn
+    FROM #taxes_RL_1
+)
+UPDATE numbered SET row_Num = @P_Starting_Slip_Number + rn - 1;
 
 DROP TABLE IF EXISTS #taxes_RL_1_total;
 CREATE TABLE [#taxes_RL_1_total]
@@ -514,7 +522,7 @@ BEGIN
            c.contactAreaCode,
            c.contactTelephoneNumber AS contactTelephoneNumber,
            'RL-1' AS formatType,
-		   t.row_Num AS taxSlipnumber,
+		   t.slipNumber AS taxSlipnumber,
            t.pan AS pan,
            t.State AS province,
            t.grossTaxableForCAFIT AS Wages,
@@ -653,7 +661,7 @@ SELECT t.row_Num,CONCAT(
                  REPLICATE(0, 10),
                  REPLICATE(0, 9),
                  SPACE(9),
-				 SPACE(9),
+				 t.slipNumber,
                  CONCAT(LEFT(@ban, 16), IIF(LEN(@ban) < 16, SPACE(16 - LEN(@ban)), '')),
                  SPACE(40),
                  SPACE(40),
@@ -661,7 +669,7 @@ SELECT t.row_Num,CONCAT(
                  SPACE(2),
                  REPLICATE(0, 9),
                  SPACE(8),
-                 [row_Num],
+                 t.slipNumber,
                  SPACE(5),
                  SPACE(8),
                  SPACE(29),
@@ -727,10 +735,12 @@ SELECT 999999999,CONCAT(
              )
 FROM #taxes_RL_1_total t;
 
-SELECT 
+SELECT
        tr.dt
 FROM @tbl_results AS tr
-ORDER BY id 
+ORDER BY id
+
+SELECT MAX(row_Num) + 1 AS next_starting_slip_number FROM #taxes_RL_1;
 
 DROP TABLE IF EXISTS #address_RL_1
 DROP TABLE IF EXISTS #commonfields_RL_1

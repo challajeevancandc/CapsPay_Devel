@@ -21,21 +21,9 @@
 - `test_calc_*.py` tests ARE valid — they verify script output against independent recalculation
 - All recalc tests passing (Box 14, Box 22, T4A, RL-1)
 
+## RL-1 Slip Number Fixes (SPEC-15 + SPEC-16) — IMPLEMENTED (2026-03-05)
+- SPEC-15: Revenue Quebec Modulus 7 check digit: 9th digit = `base8 % 7` (cycles 0-6, never >6)
+- SPEC-16: `@P_Starting_Slip_Number` param for cross-EOR continuity; IDENTITY replaced with CTE+computed `slipNumber`; field 69 (mag) = field 77 (ppr); outputs `next_starting_slip_number`
+- Tests: `test_rl1_slip_number.py` (9/9), `test_rl1_slip_continuity.py` (6/6) — all passing
+
 ## PM Test Status (2026-03-03) — ALL 6/6 PASSING
-- All PM findings resolved. Excel corrected for MALONEY, T4A corps, RL-1 BAKER/CARTELLONE.
-- PR #26396 merged to `devel` with all fixes.
-- See `tests/canada-year-end-validation/PM_AUDIT_REPORT.md` for full details.
-
-## Manual Deduction Exception (16 employees)
-- 16 employees had Deduction_Class_Id=13 deductions entered without income (known data error).
-- Employee list: `specs/canada-year-end/manual_deductions.txt`
-- Config: `MANUAL_DED_ONLY_EMPLOYEES` in config.py
-- Script (CPY-4473): explicit ID filter in #paysheet_T4 UNION ALL + second INSERT into #tax_pay_sheets_T4
-- Recalc: `_manual_ded_tax()` explicitly filters by the 16 IDs from config
-- Tests: 5 tests skip these employees via `manual_ded_only_names` fixture
-
-## Key IDs
-- Tax_Type_Id 13319 = Canada FIT (80-000-0000-FIT-000)
-- Tax_Type_Id 13330 = Quebec PIT (91-000-0000-PIT-000) - zeroed for T4/T4A
-- Tax_Type_Id 9074 = Legacy non-Symmetry Canadian FWT (inactive since 2015)
-- Employee_Type_Id 2 = Corporation/loan-out (T4A recipients)
