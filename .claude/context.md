@@ -30,6 +30,8 @@
 - "Current SQL" in specs = exactly what the main script code is today
 - PM tolerance: +/-1 cent per individual value
 - Recalc must be independent from scripts (CRA business logic)
+- **ALWAYS FOLLOW BUSINESS LOGIC, NOT WHAT CURRENT SCRIPT DOES** ⭐⭐⭐ PLATINUM RULE — Tests and recalc implement CORRECT business logic. Current script may be WRONG. Never copy script behavior into tests.
+- **NEVER RIG TESTS TO MATCH THE SCRIPT** ⭐⭐⭐ PLATINUM RULE — Tests must ONLY be based on required business logic. NEVER adjust tests to make a broken script pass. If tests fail, FIX THE SCRIPT, not the tests.
 - Azure DevOps for PRs: `az repos pr create/update`
 
 ### Hooks
