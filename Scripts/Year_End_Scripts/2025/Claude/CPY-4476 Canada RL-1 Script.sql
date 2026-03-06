@@ -355,6 +355,30 @@ GROUP BY Eor_Employee_Id,
          pan,
          State;
 
+-- When running for EOR 3, offset starting slip by EOR 1's employee count
+IF @P_Eor_Id = 3
+BEGIN
+    DECLARE @eor1_count INT;
+    SELECT @eor1_count = COUNT(DISTINCT ps.Eor_Employee_Id)
+    FROM CapsPay.Ps_Pay_Sheet ps
+        JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+        JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted = 0
+        JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted = 0
+        JOIN CapsPay.Cl_Project_Location projloc ON projloc.Project_Location_Id = tcg.Project_Location_Id AND projloc.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted = 0
+    WHERE ps.Pay_Year = @P_Year AND ps.Is_Deleted = 0
+          AND ig.Eor_Id = 1 AND tcg.Work_State = 'QC'
+          AND emp.Employee_Type_Id != 2 AND ig.Is_Sent_To_Accounting = 1
+          AND projloc.Country = 'CA' AND empm.Last_Name != 'Test'
+          AND NOT EXISTS (
+              SELECT 1 FROM CapsPay.Tc_Timecard_Header tcho
+                  JOIN CapsPay.Ps_Pay_Sheet pso ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id AND pso.Is_Deleted = 0
+              WHERE tcho.Is_Deleted = 0 AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id AND pso.Pay_Year < @P_Year
+          );
+    SET @P_Starting_Slip_Number = @P_Starting_Slip_Number + @eor1_count;
+END
+
 ;WITH numbered AS (
     SELECT row_Num, ROW_NUMBER() OVER (ORDER BY Eor_Employee_Id) AS rn
     FROM #taxes_RL_1
