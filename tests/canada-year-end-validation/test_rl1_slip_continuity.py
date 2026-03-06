@@ -1,8 +1,9 @@
 """RL-1 slip number continuity across EOR 1 (CAPS) and EOR 3 (PAI).
 
-SPEC-16: When the script runs for EOR 1, it outputs the next available
-starting slip number.  EOR 3 receives that number and continues the
-sequence.  No duplicates across both files.
+SPEC-16: The script must automatically continue slip numbering for EOR 3
+from where EOR 1 left off.  Both EOR runs use the same default
+@P_Starting_Slip_Number, so the script itself must handle continuation.
+No duplicates across both files.
 
 The Modulus 7 check digit (SPEC-15) must be correct on all slips.
 """
@@ -21,17 +22,8 @@ from sql_runner import (
 )
 
 
-def _ensure_starting_slip(sql_text: str, starting_slip: int) -> str:
-    """Override @P_Starting_Slip_Number in DECLARE block."""
-    return re.sub(
-        r"(@P_Starting_Slip_Number\s+BIGINT\s*=\s*)\d+",
-        rf"\g<1>{starting_slip}",
-        sql_text,
-    )
-
-
-def _run_rl1_for_eor(eor_id: int, starting_slip: int = None):
-    """Run RL-1 script for a specific EOR, return parsed records + next slip.
+def _run_rl1_for_eor(eor_id: int):
+    """Run RL-1 script for a specific EOR with default params (no overrides).
 
     Returns dict with:
         - data_records: list of ParsedRecord
@@ -42,9 +34,6 @@ def _run_rl1_for_eor(eor_id: int, starting_slip: int = None):
     sql_text = ensure_raw_data_off(sql_text)
     sql_text = ensure_eor_id(sql_text, eor_id)
     sql_text = replace_schema_prefix(sql_text)
-
-    if starting_slip is not None:
-        sql_text = _ensure_starting_slip(sql_text, starting_slip)
 
     cfg = DBConfig.from_env()
     conn = pyodbc.connect(cfg.connection_string)
@@ -86,21 +75,22 @@ def _get_slip_numbers(records):
 @pytest.mark.format
 @pytest.mark.rl1
 class TestRL1SlipContinuity:
-    """Verify slip numbers are continuous across EOR 1 and EOR 3."""
+    """Verify slip numbers are continuous across EOR 1 and EOR 3.
+
+    Both EOR runs use DEFAULT parameters — no manual override of
+    @P_Starting_Slip_Number.  The script must handle continuation
+    automatically.
+    """
 
     @pytest.fixture(scope="class")
     def eor1_result(self):
-        """Run RL-1 for EOR 1 (CAPS)."""
+        """Run RL-1 for EOR 1 (CAPS) with default params."""
         return _run_rl1_for_eor(eor_id=1)
 
     @pytest.fixture(scope="class")
-    def eor3_result(self, eor1_result):
-        """Run RL-1 for EOR 3 (PAI), starting from EOR 1's next slip."""
-        next_slip = eor1_result["next_starting_slip"]
-        assert next_slip is not None, (
-            "Script did not output next_starting_slip_number"
-        )
-        return _run_rl1_for_eor(eor_id=3, starting_slip=next_slip)
+    def eor3_result(self):
+        """Run RL-1 for EOR 3 (PAI) with default params."""
+        return _run_rl1_for_eor(eor_id=3)
 
     def test_eor1_has_records(self, eor1_result):
         assert len(eor1_result["data_records"]) > 0, "No EOR 1 RL-1 records"
