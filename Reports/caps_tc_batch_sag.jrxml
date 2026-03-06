@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.4641000000000013"/>
-	<property name="ireport.x" value="58"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="131"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -160,7 +160,7 @@ $P{only_having_notes}]]>
 			</band>
 		</groupFooter>
 	</group>
-	<group name="Timecard" isStartNewPage="true" isReprintHeaderOnEachPage="true">
+	<group name="Timecard">
 		<groupExpression><![CDATA[$F{idTimecard_header}]]></groupExpression>
 		<groupHeader>
 			<band height="142">
