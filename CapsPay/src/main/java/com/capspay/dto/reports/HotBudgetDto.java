@@ -16,6 +16,7 @@ public class HotBudgetDto {
     private String dailyRate = EMPTY_STRING;
     private String ot150Hrs = EMPTY_STRING;
     private String ot200Hrs = EMPTY_STRING;
+    private String ot250Hrs = EMPTY_STRING;
     private String ot300Hrs = EMPTY_STRING;
     private String miscTax = EMPTY_STRING;
     private String miscNonTax = EMPTY_STRING;
