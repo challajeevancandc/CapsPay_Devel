@@ -4620,6 +4620,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			  .add("\"" + hotBudgetDto.getDailyRate() + "\"")
 			  .add("\"" + hotBudgetDto.getOt150Hrs() + "\"")
 			  .add("\"" + hotBudgetDto.getOt200Hrs() + "\"")
+			  .add("\"" + hotBudgetDto.getOt250Hrs() + "\"")
 			  .add("\"" + hotBudgetDto.getOt300Hrs() + "\"")
 			  .add("\"" + hotBudgetDto.getMiscTax() + "\"")
 			  .add("\"" + hotBudgetDto.getMiscNonTax() + "\"");
