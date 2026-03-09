@@ -1140,7 +1140,7 @@ AS
                                       END AS capPersonDayInvoiceAmount,
                                   SUM(actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
-                                  ig.project_id AS projectId,COALESCE(
+                                  ig.project_id AS projectId,
 						                      IIF(pb.Is_Pay_Sheet_Per_Timecard = 0,NULL,pb.Is_Pay_Sheet_Per_Timecard) As isCheckPerTimecard
                   FROM            Capspay.Pr_Invoice_Group ig WITH (NOLOCK)
                   INNER JOIN      Capspay.Pr_Invoice inv WITH (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
