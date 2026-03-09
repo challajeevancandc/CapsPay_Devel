@@ -150,11 +150,7 @@ AS
 
 		CREATE INDEX IX_#tmp_unconsol_rows_Eor_Employee_Id ON #tmp_unconsol_rows(Eor_Employee_Id)
 
-	  exec capspay.usp_sick_time_process_Chicago @P_Invoice_Group_Id , @P_User_Id, 1
-         exec capspay.usp_sick_time_process_west_hollywood @P_Invoice_Group_Id , @P_User_Id, 1
-         exec capspay.usp_sick_time_process  @P_Invoice_Group_Id , @P_User_Id, 1
-         exec capspay.usp_general_sick_time @P_Invoice_Group_Id , @P_User_Id, 1
-         exec capspay.usp_general_pool_sick_time @P_Invoice_Group_Id , @P_User_Id, 1
+
              
 
           SET @V_Num_Batches = 0
@@ -164,15 +160,27 @@ AS
 
           IF COALESCE(@V_Num_Batches, 0) = 0
             SET @V_Num_Batches = 0
+           
 
-          
           UPDATE tch
-          SET    pay_sheet_id = NULL,
+          SET   
 		   tch.Is_Sick_Time_Processed = 0
           FROM   Capspay.Tc_Timecard_Header tch
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tch.timecard_header_id
 
           SET @V_Pcg_Rows = @@ROWCOUNT
+
+	  exec capspay.usp_sick_time_process_Chicago @P_Invoice_Group_Id , @P_User_Id, 1
+         exec capspay.usp_sick_time_process_west_hollywood @P_Invoice_Group_Id , @P_User_Id, 1
+         exec capspay.usp_sick_time_process  @P_Invoice_Group_Id , @P_User_Id, 1
+         exec capspay.usp_general_sick_time @P_Invoice_Group_Id , @P_User_Id, 1
+         exec capspay.usp_general_pool_sick_time @P_Invoice_Group_Id , @P_User_Id, 1
+
+		
+	   UPDATE tch
+          SET    pay_sheet_id = NULL
+          FROM   Capspay.Tc_Timecard_Header tch
+                 INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tch.timecard_header_id
 
           UPDATE tcded
           SET    is_deleted = 1
