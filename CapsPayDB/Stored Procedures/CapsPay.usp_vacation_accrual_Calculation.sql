@@ -22,7 +22,8 @@ BEGIN
            tcg.Pay_Type,
            IIF(ISNULL(tcg.Exempt_Hours, 0.00) = 0.00, tcg.G_Hours, tcg.Exempt_Hours) AS Units,
            ISNULL(tcha.Is_Negative_Adjustment,0) AS Is_Negative_Adjustment,
-           tcho.Pay_Sheet_Id AS Void_Pay_Sheet_Id
+           tcho.Pay_Sheet_Id AS Void_Pay_Sheet_Id,
+           pt.Is_Vacation_Accrual_Taken
     INTO #tmp 
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Ps_Pay_Sheet ps
@@ -64,7 +65,7 @@ BEGIN
            t.Pay_Period_Start_Date,
 		   t.Pay_Period_End_Date,
            SUM(   CASE
-                      WHEN t.Pay_Type = '383' THEN
+                      WHEN t.Is_Vacation_Accrual_Taken =1  THEN
                           t.Units
                       ELSE
                           0
