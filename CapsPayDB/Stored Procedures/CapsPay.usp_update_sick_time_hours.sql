@@ -101,10 +101,8 @@ AS
                             1
                         ELSE
                             0
-                    END                          isSickTimeCalc,
-                    tcg.Actual_Work_Hours,
-					hgs.Is_Exempt_Ind,
-					 0                            AS IsExemptHoursCalc
+                    END                          isSickTimeCalc
+
             INTO
                     #tmp
             FROM
@@ -200,15 +198,6 @@ AS
                     AND isSickTimeCalc = 1;
 
 
---calculate actual work hours when zero 
-     UPDATE t
-	 SET t.Actual_Work_Hours=G_Hours
-	 FROM #tmp t
-	 WHERE t.Actual_Work_Hours=0
-	 AND t.Is_Exempt_Ind=1
-
-
-
             UPDATE
                 #tmp
             SET
@@ -224,22 +213,7 @@ AS
 				AND isSickTimeCalc = 1
                 AND G_Hours <= 1 AND  G_Hours>=-1;
 
-
-				UPDATE
-                #tmp
-            SET
-                
-                ExemptHours = Actual_Work_Hours * 8
-                              * IIF(Work_Start_Date != Work_End_Date,
-                                    DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1,
-                                    1),
-                IsExemptHoursCalc = 1
-            FROM
-                #tmp
-            WHERE IsExempt = 1
-                AND IsExemptHoursCalc = 0
-                AND G_Hours <= 1 AND  G_Hours>=-1;
-
+     
 
 
 
@@ -256,33 +230,7 @@ AS
                     ISNULL(tcg.Sick_Time_Hours, 0.00) != ISNULL(#tmp.Sick_Time_Hours, 0.00)
                     AND #tmp.isSickTimeCalc = 1;
 
-            UPDATE
-                    tcg
-            SET
-                    tcg.Exempt_Hours = #tmp.ExemptHours
-            FROM
-                    CapsPay.Tc_Timecard_Gross tcg
-                JOIN
-                    #tmp
-                        ON #tmp.Timecard_Gross_Id = tcg.Timecard_Gross_Id
-            WHERE
-                    ISNULL(tcg.Exempt_Hours, 0.00) != ISNULL(#tmp.ExemptHours, 0.00);
-
-
-
-            UPDATE
-                    tcg
-            SET
-                    tcg.Exempt_Hours = NULL
-            FROM
-                    CapsPay.Tc_Timecard_Gross tcg
-                JOIN
-                    #tmp
-                        ON #tmp.Timecard_Gross_Id = tcg.Timecard_Gross_Id
-            WHERE
-                    ISNULL(tcg.Exempt_Hours, 0.00) = 0.00
-                    AND #tmp.ExemptHours IS NULL;
-
+		 
 
 
             -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -350,25 +298,7 @@ AS
             WHERE
                     ISNULL(tcg.Sick_Time_Hours, 0.00) != ISNULL(i.G_Hours, 0.00)
                     AND i.isSickTimeCalc = 1;
-
-            UPDATE
-                    tcg
-            SET
-                    tcg.Exempt_Hours = i.G_Hours
-            FROM
-                    CapsPay.Tc_Timecard_Gross    tcg
-                JOIN
-                    #tmp_emp_greater_1_pay_range i
-                        ON i.Timecard_Gross_Id = tcg.Timecard_Gross_Id
-                JOIN
-                    #paidmorethanoneunit         pmu
-                        ON pmu.Eor_Employee_Id = i.Eor_Employee_Id
-                           AND pmu.Work_Start_Date = i.Work_Start_Date
-            WHERE
-                    tcg.Exempt_Hours IS NOT NULL;
-
           
- 
         END TRY
         BEGIN CATCH
 
