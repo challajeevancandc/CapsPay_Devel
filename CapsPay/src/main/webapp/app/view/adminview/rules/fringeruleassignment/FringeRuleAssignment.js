@@ -201,7 +201,12 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			hidden : true,
 			reference : 'txtContractType',
 			name : 'contractType'
-		}],
+		},
+			{
+				text : 'Residence State',
+				width : 100,
+				dataIndex : 'residenceState'
+			}],
 		bind : {
 			store : '{fringeRuleAssignmentList}'
 		},

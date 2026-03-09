@@ -89,5 +89,8 @@ Ext.define('CapsPay.model.rules.FringeRuleAssignment', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	}, {
+		name : 'residenceState',
+		type : 'string'
 	}]
 });
