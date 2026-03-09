@@ -84,6 +84,9 @@ public class FringeRuleAssignment implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
+	@Column(name = "Residence_State")
+	private String ResidenceState;
+
 	public Integer getFringeRuleAssignmentId() {
 		return fringeRuleAssignmentId;
 	}
@@ -260,5 +263,12 @@ public class FringeRuleAssignment implements Serializable {
 	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}
-	
+
+	public String getResidenceState() {
+		return ResidenceState;
+	}
+
+	public void setResidenceState(String residenceState) {
+		ResidenceState = residenceState;
+	}
 }

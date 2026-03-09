@@ -281,6 +281,21 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 		listeners : {
 			change : 'onFringeRuleSelect'
 		}
+	},{
+			xtype : 'combo',
+			selectOnFocus : true,
+			fieldLabel : 'Residence State',
+			maxWidth : 400,
+			bind : {
+				store : '{stateList}'
+			},
+			listConfig : {
+				minWidth : 300
+			},
+			valueField : 'state',
+			displayField : 'name',
+			queryMode : 'local',
+			name : 'residenceState'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
