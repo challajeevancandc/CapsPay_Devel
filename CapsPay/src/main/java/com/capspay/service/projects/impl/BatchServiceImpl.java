@@ -948,8 +948,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 			batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
 
-			if (getSourceByValue(13).equalsIgnoreCase(batchDto.getSource()) &&
-					officeList != null && !officeList.isEmpty()) {
+			if (officeList != null && !officeList.isEmpty()) {
 				batchDto.setOfficeId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
 				batchDto.setOfficeInvoiceId(CommonUtil.nullCheck((Integer) officeList.get(0).get("officeId")));
 			}
