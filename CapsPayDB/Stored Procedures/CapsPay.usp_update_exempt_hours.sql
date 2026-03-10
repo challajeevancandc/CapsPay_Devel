@@ -20,6 +20,7 @@ AS
                     tcg.Timecard_Gross_Id,
                     tcg.G_Hours,
                     tcg.Pay_Type_Id,
+					CONVERT(DECIMAL(9, 2), NULL) AS ExemptHours,
                    CASE
                        WHEN (	
 							  (sched_occ.description LIKE '%exempt%'
