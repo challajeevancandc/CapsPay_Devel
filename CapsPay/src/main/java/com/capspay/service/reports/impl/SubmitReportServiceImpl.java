@@ -1190,7 +1190,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			connection.setReadOnly(true);
 			String schema = connection.getMetaData().getURL();
 			commonDao.saveAPILog(methodName, "getAttributes", "Connecting to database schema: " +schema,  null);
-			String databaseName = schema.substring(schema.indexOf("DatabaseName"),schema.length());
+			String databaseName = schema.substring(schema.indexOf("databaseName"),schema.length());
 			commonDao.saveAPILog(methodName, "getAttributes", "Build Crystal Report with databaseName: " +databaseName,  null);
 			try {
 				databaseName=databaseName.substring(databaseName.indexOf("=")+1,databaseName.indexOf(";"));
@@ -1224,10 +1224,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				//nuBag.put("Connection String", schema);
 				nuBag.put("Trusted_Connection", "b(true)");
 				nuBag.put("Integrated Security", false);
-				nuBag.put("URI", "net.sourceforge.jtds.jdbc.Driver");
+				nuBag.put("URI", "com.microsoft.sqlserver.jdbc.SQLServerDriver");
 
 				//nuBag.put("Connection URL", schema);
-				nuBag.put("Database Class Name", "net.sourceforge.jtds.jdbc.Driver");
+				nuBag.put("Database Class Name", "com.microsoft.sqlserver.jdbc.SQLServerDriver");
 				nuBag.put("Use JDBC", "false");
 				nuBag.put("Server Type", "JDBC (JNDI)");
 				nuBag.put("Database DLL", "crdb_jdbc.dll");
@@ -1275,7 +1275,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					nuBag.put("Database Name", schema);
 					nuBag.put("Database", schema);
 					nuBag.put("Trusted_Connection", "b(true)");
-					nuBag.put("Database Class Name", "net.sourceforge.jtds.jdbc.Driver");
+					nuBag.put("Database Class Name", "com.microsoft.sqlserver.jdbc.SQLServerDriver");
 					nuBag.put("Server Type", "JDBC (JNDI)");
 					nuBag.put("Database DLL", "crdb_jdbc.dll");
 
