@@ -208,7 +208,7 @@ $P{detail_header_key}]]>
 						</textElement>
 						<textFieldExpression><![CDATA[$F{col1_units}]]></textFieldExpression>
 					</textField>
-					<textField>
+					<textField isStretchWithOverflow="true">
 						<reportElement uuid="9d112d48-17e9-4cc8-b13f-bc5286e34715" x="33" y="27" width="46" height="9" isRemoveLineWhenBlank="true">
 							<printWhenExpression><![CDATA[$F{col1_units} != null && $F{col1_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
@@ -370,7 +370,7 @@ $P{detail_header_key}]]>
 						</textElement>
 						<textFieldExpression><![CDATA[$F{colNP_units}]]></textFieldExpression>
 					</textField>
-					<textField>
+					<textField isStretchWithOverflow="true">
 						<reportElement uuid="5c34d26e-ca43-4da6-98d2-ab241aaca779" x="33" y="79" width="46" height="9" isRemoveLineWhenBlank="true">
 							<printWhenExpression><![CDATA[$F{colNP_units}!= null && $F{colNP_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
@@ -425,7 +425,7 @@ $P{detail_header_key}]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{colMP_units}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isStretchWithOverflow="true">
 					<reportElement uuid="de2546d6-574d-4f97-80dc-5f6eb00b301e" x="33" y="129" width="46" height="9" isRemoveLineWhenBlank="true">
 						<printWhenExpression><![CDATA[$F{MP1Units} != null && $F{MP1Units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 					</reportElement>
@@ -434,7 +434,7 @@ $P{detail_header_key}]]>
 					</textElement>
 					<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{colMP_gross})]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isStretchWithOverflow="true">
 					<reportElement uuid="fec98714-60c3-40b4-91fd-8d7e0d4569b5" x="20" y="145" width="59" height="11"/>
 					<textElement textAlignment="Left" verticalAlignment="Bottom">
 						<font size="7" isBold="true"/>
@@ -522,7 +522,7 @@ $P{detail_header_key}]]>
 						</textElement>
 						<textFieldExpression><![CDATA["=$" +  new java.text.DecimalFormat("#,##0.00").format($F{CAR_Amount})]]></textFieldExpression>
 					</textField>
-					<textField>
+					<textField isStretchWithOverflow="true">
 						<reportElement uuid="883bfb03-0277-457f-a36f-0eeed5c1ba25" mode="Opaque" x="25" y="54" width="54" height="13"/>
 						<textElement textAlignment="Left" verticalAlignment="Bottom">
 							<font size="9" isBold="true"/>
