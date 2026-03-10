@@ -144,7 +144,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					logger.info("===================================================");
 					
 					final Set<Long> perPaycheckAppliedHeaderIds = new HashSet<>();
-					final Set<Long> perPaycheckAppliedEmployeeIds = new HashSet<>();
+					final Set<Integer> perPaycheckAppliedEmployeeIds = new HashSet<>();
 
 					while (gtnTimecardBillingListDto != null && gtnTimecardBillingListDto.getEorEmployeeId() == previousEorEmployeeId) {
 						
