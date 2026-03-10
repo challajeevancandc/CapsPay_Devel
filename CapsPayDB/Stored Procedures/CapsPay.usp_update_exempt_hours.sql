@@ -34,9 +34,8 @@ AS
                     tcg.Work_Start_Date,
                     tcg.Work_End_Date,
                     tch.Eor_Employee_Id,
-                    cl.Eor_Id,
                     tcg.Actual_Work_Hours,
-					hgs.Is_Exempt_Ind,
+
 					 0                            AS IsExemptHoursCalc
             INTO
                     #tmp
@@ -56,14 +55,6 @@ AS
                            AND tcg.Is_Deleted = 0
                            AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                 INNER JOIN
-                    CapsPay.Cl_Project                    proj
-                        ON proj.Project_Id = pb.Project_Id
-                           AND proj.Is_Deleted = 0
-                INNER JOIN
-                    CapsPay.Cl_Client                     cl
-                        ON cl.Client_Id = proj.Client_Id
-                           AND cl.Is_Deleted = 0
-                INNER JOIN
                     CapsPay.Pr_Pay_Type                   pt
                         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
                            AND pt.Is_Deleted = 0
@@ -73,14 +64,6 @@ AS
                                                                         tcg.Schedule_Occupation_Id,
                                                                         tcd.Schedule_Occupation_Id
                                                                     )
-               INNER JOIN Capspay.hg_schedule hgs 
-			            ON hgs.Schedule_Id = sched_occ.Schedule_Id 
-			                AND hgs.is_deleted=0
-
-                LEFT JOIN
-                    CapsPay.Tc_Timecard_Header_Adjustment tcha
-                        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
-                           AND tcha.Is_Deleted = 0
             WHERE
                     pb.Is_Deleted = 0
                     AND pb.Batch_Id = @P_Batch_Id;
@@ -92,7 +75,7 @@ AS
 					t.Actual_Work_Hours=G_Hours
 			FROM #tmp t
 			WHERE t.Actual_Work_Hours=0
-			AND t.Is_Exempt_Ind=1
+			AND t.IsExempt=1
 
 			UPDATE
                 #tmp
