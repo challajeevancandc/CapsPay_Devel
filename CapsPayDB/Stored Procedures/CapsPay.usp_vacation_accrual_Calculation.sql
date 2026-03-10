@@ -23,7 +23,7 @@ BEGIN
            IIF(ISNULL(tcg.Exempt_Hours, 0.00) = 0.00, tcg.G_Hours, tcg.Exempt_Hours) AS Units,
            ISNULL(tcha.Is_Negative_Adjustment,0) AS Is_Negative_Adjustment,
            tcho.Pay_Sheet_Id AS Void_Pay_Sheet_Id,
-           pt.Is_Vacation_Accrual_Taken
+           isnull(pt.Is_Vacation_Accrual_Taken,0) AS Is_Vacation_Accrual_Taken
     INTO #tmp 
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Ps_Pay_Sheet ps
