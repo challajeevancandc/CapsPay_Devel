@@ -361,12 +361,8 @@ AS
                                       END AS capPersonDayInvoiceAmount,
                                   SUM(tcg.actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
-                                  ig.project_id AS projectId,
-							COALESCE(
-						  IIF(pb.Is_Pay_Sheet_Per_Timecard = 0,NULL,pb.Is_Pay_Sheet_Per_Timecard),
-						  IIF(proj.Is_Pay_Sheet_Per_Timecard = 0,NULL,proj.Is_Pay_Sheet_Per_Timecard),
-						  IIF(cl.Is_Pay_Sheet_Per_Timecard = 0,NULL,cl.Is_Pay_Sheet_Per_Timecard)
-						  ,0) As isCheckPerTimecard
+                                  ig.project_id AS projectId,							
+						                      IIF(pb.Is_Pay_Sheet_Per_Timecard = 0,NULL,pb.Is_Pay_Sheet_Per_Timecard) As isCheckPerTimecard
                   FROM            Capspay.Pr_Invoice_Group ig WITH (NOLOCK)
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ig.invoice_group_id = ps.invoice_group_id
                                                                            AND ps.is_deleted = 0
@@ -759,12 +755,8 @@ AS
                                       END AS capPersonDayInvoiceAmount,
                                   SUM(actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
-                                  ig.project_id AS projectId,
-							COALESCE(
-						  IIF(pb.Is_Pay_Sheet_Per_Timecard = 0,NULL,pb.Is_Pay_Sheet_Per_Timecard),
-						  IIF(proj.Is_Pay_Sheet_Per_Timecard = 0,NULL,proj.Is_Pay_Sheet_Per_Timecard),
-						  IIF(cl.Is_Pay_Sheet_Per_Timecard = 0,NULL,cl.Is_Pay_Sheet_Per_Timecard)
-						  ,0) As isCheckPerTimecard
+                                  ig.project_id AS projectId,				
+						                      IIF(pb.Is_Pay_Sheet_Per_Timecard = 0,NULL,pb.Is_Pay_Sheet_Per_Timecard) As isCheckPerTimecard
                   FROM            Capspay.Pr_Invoice_Group ig WITH (NOLOCK)
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ig.invoice_group_id = ps.invoice_group_id
                                                                            AND ig.invoice_group_id = @P_Invoice_Group_Id
@@ -1148,11 +1140,8 @@ AS
                                       END AS capPersonDayInvoiceAmount,
                                   SUM(actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
-                                  ig.project_id AS projectId,COALESCE(
-						  IIF(pb.Is_Pay_Sheet_Per_Timecard = 0,NULL,pb.Is_Pay_Sheet_Per_Timecard),
-						  IIF(proj.Is_Pay_Sheet_Per_Timecard = 0,NULL,proj.Is_Pay_Sheet_Per_Timecard),
-						  IIF(cl.Is_Pay_Sheet_Per_Timecard = 0,NULL,cl.Is_Pay_Sheet_Per_Timecard)
-						  ,0) As isCheckPerTimecard
+                                  ig.project_id AS projectId,
+						                      IIF(pb.Is_Pay_Sheet_Per_Timecard = 0,NULL,pb.Is_Pay_Sheet_Per_Timecard) As isCheckPerTimecard
                   FROM            Capspay.Pr_Invoice_Group ig WITH (NOLOCK)
                   INNER JOIN      Capspay.Pr_Invoice inv WITH (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
                                                                           AND ig.invoice_group_id = @P_Invoice_Group_Id
@@ -1532,10 +1521,7 @@ AS
                                   SUM(actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId,
-								COALESCE(IIF(pb.Is_Pay_Sheet_Per_Timecard = 0,NULL,pb.Is_Pay_Sheet_Per_Timecard),
-						  IIF(proj.Is_Pay_Sheet_Per_Timecard = 0,NULL,proj.Is_Pay_Sheet_Per_Timecard),
-						  IIF(cl.Is_Pay_Sheet_Per_Timecard = 0,NULL,cl.Is_Pay_Sheet_Per_Timecard)
-						  ,0) As isCheckPerTimecard
+							                    IIF(pb.Is_Pay_Sheet_Per_Timecard = 0,NULL,pb.Is_Pay_Sheet_Per_Timecard) As isCheckPerTimecard
                   FROM            Capspay.Pr_Invoice_Group ig WITH (NOLOCK)
                   INNER JOIN      Capspay.Pr_Invoice inv WITH (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
                                                                           AND ig.invoice_group_id = @P_Invoice_Group_Id
