@@ -14,10 +14,8 @@ AS
 			  -- Update_Paytype_codes
 		   -----------------------------*/
 
-			UPDATE
-					tch
-			SET
-					tch.Is_Sick_Time_Accrual = 1
+		    SELECT DISTINCT tch.Timecard_Header_Id 
+            INTO #timecard_sick_time_accrual
 			FROM
 					CapsPay.Tc_Timecard_Header tch
 				JOIN
@@ -38,12 +36,20 @@ AS
 					AND proj.Is_Sick_Time_Accrual = 1
 					AND ISNULL(tch.Is_Sick_Time_Accrual, 0) = 0
 					AND pb.Batch_Id = @P_Batch_Id;
-
+            
             UPDATE
-					tcg
+					tch
 			SET
-					tcg.Is_Pay_Type_Sick_Time_Accrual = pt.Is_Sicktime_Accrual,
-					tcg.Is_Sick_Pay = pt.Is_Sick_Pay
+					tch.Is_Sick_Time_Accrual = 1
+            FROM 
+                    timecard_sick_time_accrual tmp
+                INNER JOIN 
+                    CapsPay.Tc_Timecard_Header tch
+                        ON tmp.Timecard_Header_Id = tch.Timecard_Header_Id
+
+          
+            SELECT DISTINCT tch.Timecard_Header_Id ,pt.Is_Sicktime_Accrual,pt.Is_Sick_Pay
+            INTO #timecard_Pay_Type_Sick_Time_Accrual
 			FROM
 					CapsPay.Tc_Timecard_Header tch
 				JOIN
@@ -62,6 +68,17 @@ AS
 							OR ISNULL(pt.Is_Sick_Pay, 0) != ISNULL(tcg.Is_Sick_Pay, 0)
 						)
 					AND tch.Batch_Id = @P_Batch_Id;
+
+            UPDATE
+					tcg
+			SET
+					tcg.Is_Pay_Type_Sick_Time_Accrual = tmp.Is_Sicktime_Accrual,
+					tcg.Is_Sick_Pay = tmp.Is_Sick_Pay
+            FROM 
+                    timecard_Pay_Type_Sick_Time_Accrual tmp
+                INNER JOIN 
+                    CapsPay.Tc_Timecard_Gross tcg
+                        ON tmp.Timecard_Header_Id = tch.Timecard_Header_Id 
 
             IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
                 DROP TABLE #tmp;
@@ -87,7 +104,6 @@ AS
                     tcg.Work_Start_Date,
                     tcg.Work_End_Date,
                     tch.Eor_Employee_Id,
-                    cl.Eor_Id,
                     0                            AS IsCalculated,
                     CONVERT(DECIMAL(9, 2), NULL) AS ExemptHours,
                     pt.Is_Sicktime_Accrual,
@@ -120,14 +136,7 @@ AS
                         ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                            AND tcg.Is_Deleted = 0
                            AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
-                INNER JOIN
-                    CapsPay.Cl_Project                    proj
-                        ON proj.Project_Id = pb.Project_Id
-                           AND proj.Is_Deleted = 0
-                INNER JOIN
-                    CapsPay.Cl_Client                     cl
-                        ON cl.Client_Id = proj.Client_Id
-                           AND cl.Is_Deleted = 0
+
                 INNER JOIN
                     CapsPay.Pr_Pay_Type                   pt
                         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
@@ -138,14 +147,6 @@ AS
                                                                         tcg.Schedule_Occupation_Id,
                                                                         tcd.Schedule_Occupation_Id
                                                                     )
-               INNER JOIN Capspay.hg_schedule hgs 
-			            ON hgs.Schedule_Id = sched_occ.Schedule_Id 
-			                AND hgs.is_deleted=0
-
-                LEFT JOIN
-                    CapsPay.Tc_Timecard_Header_Adjustment tcha
-                        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
-                           AND tcha.Is_Deleted = 0
             WHERE
                     pb.Is_Deleted = 0
                     AND tch.Is_Sick_Time_Processed = 0
