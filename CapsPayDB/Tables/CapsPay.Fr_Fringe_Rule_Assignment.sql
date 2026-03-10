@@ -21,7 +21,8 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Rule_Assignment]
 [Budget_Type_Id] [tinyint] NULL,
 [Project_Category_Id] [tinyint] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Residence_State] [varchar] (5) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
  CONSTRAINT [PK_Fr_Fringe_Rule_Assignment] PRIMARY KEY CLUSTERED 
 (
 	[Fr_Fringe_Rule_Assignment_Id] ASC

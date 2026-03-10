@@ -77,16 +77,23 @@ VALID_PROVINCES = [
 
 PANS = {
     (1, "T4"):   "808872808RP0002",
-    (1, "RL-1"): "808872808RP0002",
+    (1, "RL-1"): "1233568909RS0001",
     (1, "T4A"):  "808872808RP0001",
     (3, "T4"):   "808871404RP0002",
-    (3, "RL-1"): "808871404RP0002",
+    (3, "RL-1"): "1233568941RS0001",
     (3, "T4A"):  "808871404RP0001",
 }
 
 TAX_TYPE_IDS = {
     "FIT": 13319,
     "QC_PIT": 13330,
+}
+
+# Employees with manual deductions entered without income (known data error).
+# See specs/canada-year-end/manual_deductions.txt
+MANUAL_DED_ONLY_EMPLOYEES = {
+    1319696, 1493276, 1563856, 1617242, 1633789, 1738492, 1740881, 1751225,
+    1806272, 1832839, 1858994, 1942241, 1961842, 1990540, 1992583, 1997611,
 }
 
 EXPECTED_RECORD_LENGTHS = {

@@ -3941,9 +3941,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var currentDeductionId = me.lookupReference('eorEmployeeDeductionForm').getValues().eorEmployeeDeductionId;
 		var currentDeductionTypeId = me.lookupReference('deductionTypeCombo').getValue();
 
-		console.log('ZERO NET CHECK: ============ STARTING CHECK ============');
-		console.log('ZERO NET CHECK: Current deduction ID:', currentDeductionId);
-		console.log('ZERO NET CHECK: Current deduction type ID:', currentDeductionTypeId);
 
 		// Pretax deductions that disable Zero Net Check:
 		// - Symmetry_Tax_Id = 1: S125 Pretax Insurance
@@ -3986,23 +3983,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		}
 
-		console.log('ZERO NET CHECK: ============ SUMMARY ============');
-		console.log('ZERO NET CHECK: Current symmetryTaxId:', currentSymmetryTaxId);
-		console.log('ZERO NET CHECK: Is current deduction pretax?', isCurrentDeductionPretax);
 
 		if (isCurrentDeductionPretax) {
 			// Current deduction IS pretax - disable Zero Net Check
-			console.log('ZERO NET CHECK: RESULT -> DISABLING checkbox (current deduction is pretax)');
 			rfZeroNetCheck.setDisabled(true);
 			rfZeroNetCheck.setValue(0);
-			rfZeroNetCheck.setFieldLabel('Zero Net Check (Disabled - Pretax deduction)');
+			rfZeroNetCheck.setFieldLabel('Zero Net Check');
 		} else {
 			// Current deduction is NOT pretax - enable Zero Net Check
-			console.log('ZERO NET CHECK: RESULT -> ENABLING checkbox (current deduction is NOT pretax)');
+
 			rfZeroNetCheck.setDisabled(false);
 			rfZeroNetCheck.setFieldLabel('Zero Net Check');
 		}
-		console.log('ZERO NET CHECK: ============ END ============');
+
 	},
 
 	displayRestrictToClient : function(disp, isRestrictToClient) {

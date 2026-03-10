@@ -192,6 +192,19 @@ def corp_name_map(db_conn, t4a_output) -> Dict:
 
 
 @pytest.fixture(scope="session")
+def manual_ded_only_names(employee_name_map) -> set:
+    """Set of (last_name, first_name) for employees with manual deductions
+    entered without income (known data error)."""
+    from config import MANUAL_DED_ONLY_EMPLOYEES
+    names = set()
+    for emp_id in MANUAL_DED_ONLY_EMPLOYEES:
+        n = employee_name_map.get(emp_id)
+        if n:
+            names.add(n)
+    return names
+
+
+@pytest.fixture(scope="session")
 def t4_recalc(db_conn, t4_output) -> Dict:
     """Run independent recalculation queries for T4."""
     from recalc_queries import run_t4_recalc

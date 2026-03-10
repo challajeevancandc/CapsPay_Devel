@@ -11,6 +11,9 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.HashSet;
+
 
 import com.capspay.service.setup.FeeCalculationService;
 import com.capspay.utils.CommonUtil;
@@ -140,6 +143,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					//logger.info("Fees for Employee #: " + gtnTimecardBillingListDto.getSsn());
 					logger.info("===================================================");
 					
+					final Set<Long> perPaycheckAppliedHeaderIds = new HashSet<>();
+
 					while (gtnTimecardBillingListDto != null && gtnTimecardBillingListDto.getEorEmployeeId() == previousEorEmployeeId) {
 						
 						if (!previousFeeTypeId.equals(gtnTimecardBillingListDto.getFeeTypeId())) {
@@ -194,9 +199,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								}
 							}
 							else if(CommonUtil.nullCheck(gtnTimecardBillingListDto.getIsCheckPerTimecard()) > 0 && "PER PAYCHECK".equalsIgnoreCase(gtnTimecardBillingListDto.getRateType())){
-
-								gtnTimecardBillingDto.setFeesable(gtnTimecardBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
-								gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getSumFeesableAmount());
+								Long headerId = gtnTimecardBillingListDto.getTimecardHeaderId();
+								if(!perPaycheckAppliedHeaderIds.contains(headerId)) {
+									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
+									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getSumFeesableAmount());
+									perPaycheckAppliedHeaderIds.add(headerId);
+									}
 
 							} else if (gtnTimecardBillingListDto.getRateType().equalsIgnoreCase("PER TIMECARD")) {
 								

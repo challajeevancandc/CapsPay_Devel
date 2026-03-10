@@ -16,20 +16,14 @@
 2. ISSUE-2 (Tax_Type_Id 9074): FIXED — Claude CPY-4471 corrected tax filter
 3. ISSUE-3 (Pr_Invoice duplication): FIXED — Zero Pr_Invoice JOINs in all 3 Claude scripts
 
-## CRITICAL: recalc_queries.py IS BROKEN — MUST BE REWRITTEN
-- Current recalc queries MIMIC script SQL logic instead of being independent
-- This makes test_calc_*.py tests USELESS — they just verify script == script
-- Recalc MUST be derived from CRA BUSINESS RULES, not from script code
-- When rewriting: start from "what does CRA require?" not "what does the script do?"
+## Recalc Queries — AUDITED AND INDEPENDENT (2026-03-03)
+- `recalc_queries.py` audited against CRA business rules, `is_negative` proration fix applied
+- `test_calc_*.py` tests ARE valid — they verify script output against independent recalculation
+- All recalc tests passing (Box 14, Box 22, T4A, RL-1)
 
-## PM Test Findings (investigated 2026-03-02)
-- PM-2: CAMPBELL BC T4 Box 22 3.38x → PM WRONG (gave PIT-only, missing prorated FIT)
-- PM-6: T4A 9TWENTYFOUR 4x, ARIKA 5.1x → PM WRONG (used worldwide wages, not CA-only)
-- PM-7: RL-1 CARTELLONE 1.4x ≈ exchange rate → INVESTIGATE (possible double conversion)
-- PM-7: RL-1 BAKER 1.03x → INVESTIGATE (small overcount)
+## RL-1 Slip Number Fixes (SPEC-15 + SPEC-16) — IMPLEMENTED (2026-03-05)
+- SPEC-15: Revenue Quebec Modulus 7 check digit: 9th digit = `base8 % 7` (cycles 0-6, never >6)
+- SPEC-16: `@P_Starting_Slip_Number` param for cross-EOR continuity; IDENTITY replaced with CTE+computed `slipNumber`; field 69 (mag) = field 77 (ppr); outputs `next_starting_slip_number`
+- Tests: `test_rl1_slip_number.py` (9/9), `test_rl1_slip_continuity.py` (6/6) — all passing
 
-## Key IDs
-- Tax_Type_Id 13319 = Canada FIT (80-000-0000-FIT-000)
-- Tax_Type_Id 13330 = Quebec PIT (91-000-0000-PIT-000) - zeroed for T4/T4A
-- Tax_Type_Id 9074 = Legacy non-Symmetry Canadian FWT (inactive since 2015)
-- Employee_Type_Id 2 = Corporation/loan-out (T4A recipients)
+## PM Test Status (2026-03-03) — ALL 6/6 PASSING

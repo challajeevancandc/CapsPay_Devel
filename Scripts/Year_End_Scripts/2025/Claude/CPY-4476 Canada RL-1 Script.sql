@@ -4,11 +4,13 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @P_Year INT = 2025,
         @P_Eor_Id INT = 3,
         @Us_To_CA_exchange_rate DECIMAL(8, 4) = 1.3978,
-        @P_Raw_Data BIT = 1;
+        @P_Raw_Data BIT = 1,
+        @P_Starting_Slip_Number BIGINT = 32495001;
 
 IF (@P_Year IS NULL)
     RETURN;
 
+	DECLARE @ban varchar(16)= CASE WHEN @P_Eor_Id = 3 THEN '1233568941RS0001' ELSE '1233568909RS0001' END;
 
 DROP TABLE IF EXISTS #paysheets_RL_1;
 CREATE TABLE #paysheets_RL_1
@@ -326,7 +328,8 @@ FROM #gross_ps_RL_1 t
 DROP TABLE IF EXISTS #taxes_RL_1;
 CREATE TABLE [#taxes_RL_1]
 (
-    [row_Num] BIGINT IDENTITY (324950010,1),
+    [row_Num] BIGINT,
+    [slipNumber] AS (row_Num * 10 + (row_Num % 7)),
     [Eor_Employee_Id] INT NOT NULL,
     [pan] VARCHAR(200),
     [State] VARCHAR(2),
@@ -351,6 +354,36 @@ FROM #taxes_province_RL_1 t
 GROUP BY Eor_Employee_Id,
          pan,
          State;
+
+-- When running for EOR 3, offset starting slip by EOR 1's employee count
+IF @P_Eor_Id = 3
+BEGIN
+    DECLARE @eor1_count INT;
+    SELECT @eor1_count = COUNT(DISTINCT ps.Eor_Employee_Id)
+    FROM CapsPay.Ps_Pay_Sheet ps
+        JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+        JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted = 0
+        JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted = 0
+        JOIN CapsPay.Cl_Project_Location projloc ON projloc.Project_Location_Id = tcg.Project_Location_Id AND projloc.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted = 0
+    WHERE ps.Pay_Year = @P_Year AND ps.Is_Deleted = 0
+          AND ig.Eor_Id = 1 AND tcg.Work_State = 'QC'
+          AND emp.Employee_Type_Id != 2 AND ig.Is_Sent_To_Accounting = 1
+          AND projloc.Country = 'CA' AND empm.Last_Name != 'Test'
+          AND NOT EXISTS (
+              SELECT 1 FROM CapsPay.Tc_Timecard_Header tcho
+                  JOIN CapsPay.Ps_Pay_Sheet pso ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id AND pso.Is_Deleted = 0
+              WHERE tcho.Is_Deleted = 0 AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id AND pso.Pay_Year < @P_Year
+          );
+    SET @P_Starting_Slip_Number = @P_Starting_Slip_Number + @eor1_count;
+END
+
+;WITH numbered AS (
+    SELECT row_Num, ROW_NUMBER() OVER (ORDER BY Eor_Employee_Id) AS rn
+    FROM #taxes_RL_1
+)
+UPDATE numbered SET row_Num = @P_Starting_Slip_Number + rn - 1;
 
 DROP TABLE IF EXISTS #taxes_RL_1_total;
 CREATE TABLE [#taxes_RL_1_total]
@@ -470,6 +503,19 @@ FROM #tmp_RL_1 t
 
 IF (@P_Raw_Data = 1)
 BEGIN
+
+	SELECT CONCAT(
+                 'CastCrew_',
+                 IIF(DB_NAME(DB_ID()) LIKE '%PROD', 'P', 'T'),
+                 'CAPS_',
+                 'RL-1',
+                 '_Data_file',
+                 IIF(@P_Eor_Id = 1, 1, 2),
+                 '_',
+                 FORMAT(GETDATE(), 'MMddyyyyHHmm'),
+                 '.xlsx'
+             ) AS filename;
+
     SELECT CASE
                WHEN @P_Eor_Id = 1 THEN
                    'CAPS'
@@ -500,6 +546,7 @@ BEGIN
            c.contactAreaCode,
            c.contactTelephoneNumber AS contactTelephoneNumber,
            'RL-1' AS formatType,
+		   t.slipNumber AS taxSlipnumber,
            t.pan AS pan,
            t.State AS province,
            t.grossTaxableForCAFIT AS Wages,
@@ -525,7 +572,14 @@ SELECT CONCAT(
                  '.dat'
              ) AS filename;
 
-SELECT CONCAT(
+DECLARE @tbl_results table
+(
+id bigint ,
+dt varchar(MAX)
+)
+
+INSERT INTO @tbl_results
+SELECT t.row_Num,CONCAT(
                  1,
                  SPACE(7),
                  SPACE(3),
@@ -631,15 +685,15 @@ SELECT CONCAT(
                  REPLICATE(0, 10),
                  REPLICATE(0, 9),
                  SPACE(9),
-				 SPACE(9),
-                 CONCAT(LEFT(t.pan, 16), IIF(LEN(t.pan) < 16, SPACE(16 - LEN(t.pan)), '')),
+				 t.slipNumber,
+                 CONCAT(LEFT(@ban, 16), IIF(LEN(@ban) < 16, SPACE(16 - LEN(@ban)), '')),
                  SPACE(40),
                  SPACE(40),
                  SPACE(40),
                  SPACE(2),
                  REPLICATE(0, 9),
                  SPACE(8),
-                 [row_Num],
+                 t.slipNumber,
                  SPACE(5),
                  SPACE(8),
                  SPACE(29),
@@ -666,8 +720,10 @@ FROM #commonfields_RL_1 c
     JOIN #taxes_RL_1 t
         ON t.Eor_Employee_Id = c.Eor_Employee_Id
         WHERE NOT(t.grossTaxableForCAFIT=0 AND t.incomeTax=0)
-UNION ALL
-SELECT CONCAT(
+ORDER BY t.row_Num
+
+INSERT INTO @tbl_results
+SELECT 999999999,CONCAT(
                  3,
                  CONCAT(LEFT('RL-1', 5), IIF(LEN('RL-1') < 5, SPACE(5 - LEN('RL-1')), '')),
                  RIGHT(REPLICATE('0', 12) + CAST(CAST(ROUND(t.grossTaxableForCAFIT * 100,0) AS BIGINT) AS VARCHAR(12)), 12),
@@ -702,6 +758,13 @@ SELECT CONCAT(
                  SPACE(842)
              )
 FROM #taxes_RL_1_total t;
+
+SELECT
+       tr.dt
+FROM @tbl_results AS tr
+ORDER BY id
+
+SELECT MAX(row_Num) + 1 AS next_starting_slip_number FROM #taxes_RL_1;
 
 DROP TABLE IF EXISTS #address_RL_1
 DROP TABLE IF EXISTS #commonfields_RL_1

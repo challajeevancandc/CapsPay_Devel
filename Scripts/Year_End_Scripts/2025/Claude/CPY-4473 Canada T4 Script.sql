@@ -100,18 +100,81 @@ FROM
               AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
               AND pso.Pay_Year < @P_Year
     )
+    -- Manual deduction: include pay sheets for employees with Canadian
+    -- tax deductions (Deduction_Class_Id=13). These must appear on T4 Box 22.
+    UNION ALL
+    SELECT ps.Pay_Sheet_Id
+    FROM CapsPay.Ps_Pay_Sheet ps
+        JOIN CapsPay.Tc_Timecard_Header tch
+            ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+               AND tch.Is_Deleted = 0
+        JOIN CapsPay.Tc_Timecard_Deduction tcd
+            ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tcd.Is_Deleted = 0
+        JOIN CapsPay.Pr_Deduction_Type dedtype
+            ON dedtype.Deduction_Type_Id = tcd.Deduction_Type_Id
+               AND dedtype.Is_Deleted = 0
+        JOIN CapsPay.Pr_Invoice_Group ig
+            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+               AND ig.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee emp
+            ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
+               AND emp.Is_Deleted = 0
+        JOIN CapsPay.Eo_Eor_Employee_Master empm
+            ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+               AND empm.Is_Deleted = 0
+    WHERE ps.Pay_Year = @P_Year
+          AND ig.Eor_Id = @P_Eor_Id
+          AND (emp.Employee_Type_Id != 2)
+          AND ig.Is_Sent_To_Accounting = 1
+          AND empm.Last_Name != 'Test'
+          AND ps.Is_Deleted = 0
+          AND dedtype.Deduction_Class_Id = 13
+          AND NOT EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Tc_Timecard_Header tcho
+            JOIN CapsPay.Ps_Pay_Sheet pso
+                ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id
+                   AND pso.Is_Deleted = 0
+        WHERE tcho.Is_Deleted = 0
+              AND tcho.Timecard_Header_Id = tch.Timecard_Header_Adjusted_From_Id
+              AND pso.Pay_Year < @P_Year
+    )
 ) AS A;
 
 DROP TABLE IF EXISTS #tax_pay_sheets_T4;
+CREATE TABLE #tax_pay_sheets_T4
+(
+    Eor_Employee_Id INT,
+    Employee_Type_Id INT,
+    Pay_Sheet_Id BIGINT,
+    Timecard_Header_Id BIGINT,
+    Is_Negative_Adjustment BIT,
+    Tax_Type_Id INT,
+    Amount DECIMAL(20, 6),
+    Is_Manual BIT NOT NULL DEFAULT 0
+);
+
+INSERT INTO #tax_pay_sheets_T4
+(
+    Eor_Employee_Id,
+    Employee_Type_Id,
+    Pay_Sheet_Id,
+    Timecard_Header_Id,
+    Is_Negative_Adjustment,
+    Tax_Type_Id,
+    Amount,
+    Is_Manual
+)
 SELECT emp.Eor_Employee_Id,
        emp.Employee_Type_Id,
        tch.Pay_Sheet_Id,
        tch.Timecard_Header_Id,
        ISNULL(tcha.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment,
        pt.Tax_Type_Id,
-       tax.Amount_Calculated_On * @Us_To_CA_exchange_rate AS Amount_Calculated_On,
-       tax.Amount * @Us_To_CA_exchange_rate AS Amount
-INTO #tax_pay_sheets_T4
+       tax.Amount * @Us_To_CA_exchange_rate AS Amount,
+       0 AS Is_Manual
 FROM #paysheet_T4 t
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
@@ -144,7 +207,70 @@ WHERE ps.Pay_Year = @P_Year
       AND (pt.Country = 'CA')
       AND empm.Last_Name != 'Test';
 
-
+-- Manual deduction exception: collect tax amounts from Tc_Timecard_Deduction
+-- (Deduction_Class_Id=13) for the 16 employees with deductions entered without
+-- income (known data error). Maps province from Deduction_Type via Pr_Tax_Type.
+-- These amounts feed into T4 Box 22. Employee list: specs/canada-year-end/manual_deductions.txt
+INSERT INTO #tax_pay_sheets_T4
+(
+    Eor_Employee_Id,
+    Employee_Type_Id,
+    Pay_Sheet_Id,
+    Timecard_Header_Id,
+    Is_Negative_Adjustment,
+    Tax_Type_Id,
+    Amount,
+    Is_Manual
+)
+SELECT emp.Eor_Employee_Id,
+       emp.Employee_Type_Id,
+       ps.Pay_Sheet_Id,
+       tch.Timecard_Header_Id,
+       ISNULL(tcha.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment,
+       pt.Tax_Type_Id,
+       tcd.Amount * @Us_To_CA_exchange_rate AS Amount,
+       1 AS Is_Manual
+FROM #paysheet_T4 t
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Pay_Sheet_Id = t.Pay_Sheet_Id
+           AND tch.Is_Deleted = 0
+    JOIN CapsPay.Ps_Pay_Sheet ps
+        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+           AND ps.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Deduction tcd
+        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcd.Is_Deleted = 0
+    JOIN CapsPay.Pr_Deduction_Type dedtype
+        ON dedtype.Deduction_Type_Id = tcd.Deduction_Type_Id
+           AND dedtype.Is_Deleted = 0
+    JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ig.Is_Deleted = 0
+    LEFT JOIN CapsPay.Pr_Tax_Type pt
+        ON pt.State = CASE
+                          WHEN dedtype.Deduction_Type = 'canada' THEN
+                              ''
+                          ELSE
+                              REPLACE(dedtype.Deduction_Type, 'can-', '')
+                      END
+           AND pt.Country = 'CA'
+    JOIN CapsPay.Eo_Eor_Employee emp
+        ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
+           AND emp.Is_Deleted = 0
+    JOIN CapsPay.Eo_Eor_Employee_Master empm
+        ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+           AND empm.Is_Deleted = 0
+    LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcha.Is_Deleted = 0
+WHERE ps.Pay_Year = @P_Year
+      AND ig.Eor_Id = @P_Eor_Id
+      AND (emp.Employee_Type_Id != 2)
+      AND ig.Is_Sent_To_Accounting = 1
+      AND (pt.Country = 'CA')
+      AND empm.Last_Name != 'Test'
+      AND ps.Is_Deleted = 0
+      AND dedtype.Deduction_Class_Id = 13;
 
 DROP TABLE IF EXISTS #ps_T4;
 SELECT DISTINCT
@@ -270,7 +396,7 @@ SELECT t.Pay_Sheet_Id,
        t.Is_Negative_Adjustment,
        SUM(t.Amount) AS fit
 FROM #tax_pay_sheets_T4 t
-WHERE t.Tax_Type_Id = 13319
+WHERE t.Tax_Type_Id = 13319 AND t.Is_Manual = 0
 GROUP BY t.Pay_Sheet_Id,
          t.Timecard_Header_Id,
          t.Is_Negative_Adjustment;
@@ -430,6 +556,62 @@ FROM
 GROUP BY a.Eor_Employee_Id,
          a.Tax_Type_Id;
 
+-- Manual FIT bypass: distribute manual FIT to provinces by PIT proportion.
+-- Manual-deduction employees' FIT cannot be prorated by gross (no Canadian gross).
+-- CRA RC4120 requires all deducted tax in Box 22.
+-- Distributes in CENTS (integer) to preserve exact total, then converts to dollars.
+DROP TABLE IF EXISTS #manual_fit_dist_T4;
+SELECT mf.Eor_Employee_Id,
+       pa.Tax_Type_Id,
+       CAST(ROUND(mf.total_fit_cents * pa.prov_amt
+           / NULLIF(pa.emp_total, 0), 0) AS INT) AS fit_cents,
+       ROW_NUMBER() OVER (PARTITION BY mf.Eor_Employee_Id
+                          ORDER BY pa.State) AS rn,
+       mf.total_fit_cents
+INTO #manual_fit_dist_T4
+FROM (
+    SELECT Eor_Employee_Id,
+           CAST(ROUND(SUM(Amount) * 100, 0) AS INT) AS total_fit_cents
+    FROM #tax_pay_sheets_T4
+    WHERE Tax_Type_Id = 13319 AND Is_Manual = 1
+    GROUP BY Eor_Employee_Id
+    HAVING SUM(Amount) != 0
+) mf
+JOIN (
+    SELECT s.Eor_Employee_Id,
+           s.Tax_Type_Id,
+           s.State,
+           s.prov_amt,
+           SUM(s.prov_amt) OVER (PARTITION BY s.Eor_Employee_Id) AS emp_total
+    FROM (
+        SELECT t.Eor_Employee_Id,
+               MIN(t.Tax_Type_Id) AS Tax_Type_Id,
+               pt.State,
+               SUM(t.Amount) AS prov_amt
+        FROM #taxes_by_type_T4 t
+        JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = t.Tax_Type_Id
+        WHERE t.Amount != 0
+          AND pt.State IN ('AB','BC','MB','NB','NL','NS','NT','NU','ON','PE','SK','YT')
+        GROUP BY t.Eor_Employee_Id, pt.State
+    ) s
+) pa ON pa.Eor_Employee_Id = mf.Eor_Employee_Id;
+
+-- Rounding correction in cents: first province absorbs remainder (exact)
+UPDATE d
+SET d.fit_cents = d.total_fit_cents - ISNULL((
+    SELECT SUM(d2.fit_cents)
+    FROM #manual_fit_dist_T4 d2
+    WHERE d2.Eor_Employee_Id = d.Eor_Employee_Id
+      AND d2.rn > 1
+), 0)
+FROM #manual_fit_dist_T4 d
+WHERE d.rn = 1;
+
+INSERT INTO #taxes_by_type_T4 (Eor_Employee_Id, Tax_Type_Id, Amount_Calculated_On, Amount)
+SELECT Eor_Employee_Id, Tax_Type_Id, 0,
+       CONVERT(DECIMAL(20, 2), fit_cents / 100.0)
+FROM #manual_fit_dist_T4;
+
 DROP TABLE IF EXISTS #taxes_province_T4;
 
 SELECT t.Eor_Employee_Id,
@@ -450,17 +632,24 @@ WHERE pt.Tax_Type != '80-000-0000-FIT-000'
 GROUP BY t.Eor_Employee_Id,
          pt.State;
 
+-- #tmp_T4: all employees eligible for T4 detail records.
+-- UNION includes manual-deduction-only employees (from #tax_pay_sheets_T4)
+-- who have no gross income but must still get a T4 slip for their tax amounts.
 DROP TABLE IF EXISTS #tmp_T4;
 SELECT DISTINCT
        emp.Eor_Id,
        emp.Eor_Employee_Master_Id,
-       t.Eor_Employee_Id,
+       a.Eor_Employee_Id,
        emp.Eor_Loan_Out_Corp_Id,
        emp.Employee_Type_Id
 INTO #tmp_T4
-FROM #gross_ps_T4 t
+FROM (
+    SELECT Eor_Employee_Id FROM #gross_ps_T4
+    UNION
+    SELECT Eor_Employee_Id FROM #tax_pay_sheets_T4
+) a
     JOIN CapsPay.Eo_Eor_Employee emp
-        ON emp.Eor_Employee_Id = t.Eor_Employee_Id;
+        ON emp.Eor_Employee_Id = a.Eor_Employee_Id;
 
 DROP TABLE IF EXISTS #taxes_T4;
 CREATE TABLE [#taxes_T4]
@@ -636,16 +825,32 @@ BEGIN
            t.pan AS pan,
            t.State AS province,
            t.grossTaxableForCAFIT AS "Wages(CAD)",
-           t.incomeTax "incomeTax(CAD)"
+           t.incomeTax "incomeTax(CAD)",
+           ISNULL(fit.fit, 0.00) AS "FIT(CAD)",
+           (t.incomeTax - ISNULL(fit.fit, 0.00)) AS "PIT(CAD)"
     FROM #commonfields_T4 c
         JOIN #taxes_T4 t
             ON t.Eor_Employee_Id = c.Eor_Employee_Id
         LEFT JOIN CapsPay.Sys_Iso_Country iso
             ON c.foreignCountryName = iso.Iso
+        LEFT JOIN
+        (
+            SELECT ps.Eor_Employee_Id,
+                   Work_State,
+                   SUM(prorated_fit) AS fit
+            FROM #gross_ps_T4 fit
+                JOIN CapsPay.Ps_Pay_Sheet ps
+                    ON ps.Pay_Sheet_Id = fit.Pay_Sheet_Id
+                       AND ps.Is_Deleted = 0
+            GROUP BY ps.Eor_Employee_Id,
+                     Work_State
+        ) AS fit
+            ON fit.Eor_Employee_Id = c.Eor_Employee_Id
+               AND fit.Work_State = t.State
     WHERE NOT (
                   t.grossTaxableForCAFIT = 0
                   AND t.incomeTax = 0
-              )
+              );
     RETURN;
 END;
 
@@ -861,6 +1066,7 @@ DROP TABLE IF EXISTS #taxes_by_type_T4;
 DROP TABLE IF EXISTS #taxes_province_T4;
 DROP TABLE IF EXISTS #taxes_T4_total;
 DROP TABLE IF EXISTS #tax_pay_sheets_T4;
+DROP TABLE IF EXISTS #manual_fit_dist_T4;
 DROP TABLE IF EXISTS #ps_T4;
 DROP TABLE IF EXISTS #tax_pay_sheets_T4;
 DROP TABLE IF EXISTS #taxes_T4_total;

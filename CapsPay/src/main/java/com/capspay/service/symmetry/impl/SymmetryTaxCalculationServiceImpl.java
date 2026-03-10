@@ -3550,6 +3550,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							// NY
 
 							if (tax.getUniqueTaxID().equals("36-000-0000-ER_POP-008")) {
+
+                                if (gtnData.getCalculatedTaxList() != null &&
+                                        gtnData.getCalculatedTaxList()
+                                                .stream()
+                                                .anyMatch(taxes -> "36-000-0000-ER_POP-008".equals(taxes.getTaxId()) ||
+																	"36-000-0000-ER_POP-008-Zone_2".equals(taxes.getTaxId()))) {
+
+                                    isNyMcmt = true;
+                                }
 								if (!isNyMcmt) {
 									String mcmtLocation = GtnServiceHelper.getErPopMcMtLocation(gtnData, stateCode);
 									if (StringUtils.isNotBlank(mcmtLocation)) {

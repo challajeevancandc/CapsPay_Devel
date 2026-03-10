@@ -26,7 +26,7 @@ BEGIN
 					   AND ISNULL(emp.Client_Id,0) != 0
                 )
             SELECT ISNULL(cl.Pay_Period_SOW, '') AS payPeriod,
-                   ISNULL(cl.Pay_Period_Start_Date, '') AS payPeriodDate,
+                   cl.Pay_Period_Start_Date AS payPeriodDate,
 				   ISNULL(cl.Client_Id, 0) AS clientId,
 				   ISNULL(cl.Has_Pay_Period, 0) AS hasPayPeriod
             FROM CapsPay.Cl_Client cl

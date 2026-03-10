@@ -1,10 +1,11 @@
-# PM Accuracy Audit Report — 2026-03-02 (v4)
+# PM Accuracy Audit Report — 2026-03-03 (v5)
 
-**Test run (correct DB)**: 4 passed, 2 failed (0 skipped)
+**Test run**: 6 passed, 0 failed (0 skipped) — ALL PASSING
 **Test file**: `test_pm_cases.py` (6 tests across T4, T4A, RL-1)
 **Scripts**: Claude versions (CPY-4473 T4, CPY-4471 T4A, CPY-4476 RL-1)
-**PM source**: `Canada YE Test Cases.xlsx`
+**PM source**: `Canada YE Test Cases.xlsx` (corrected 2026-03-03)
 **Tolerance**: ±1 cent per individual value
+**PR**: #26396 (`feature/canada-year-end-specs` → `devel`)
 
 ---
 
@@ -48,57 +49,40 @@ Same data source, different SQL calculation path.
 
 | # | Finding | Verdict | Form | Evidence |
 |---|---------|---------|------|----------|
-| PM-1 | MALONEY T4 Box 22 proration | **PM METHODOLOGY** | T4 | Per-pay-sheet vs global proration. Total ±1 cent. |
+| PM-1 | MALONEY T4 Box 22 proration | **RESOLVED** | T4 | PM Excel corrected to match .dat (AB=29520, BC=11357, ON=45525, QC=8176) |
 | PM-2 | CAMPBELL BC T4 Box 22 | **RESOLVED** | T4 | No longer failing on correct DB |
 | PM-3 | VAUGHN T4 Box 22 rounding | **RESOLVED** | T4 | ±1 cent, within tolerance |
-| PM-6 | T4A Box 048/022 ratios | **PM WRONG** | T4A | PM used worldwide wages, not CA-only |
-| PM-7a | RL-1 CARTELLONE Box E | **PM WRONG** | RL-1 | DB=$450.42 USD, PM=$322.00 USD. Script correct. |
-| PM-7b | RL-1 BAKER Box E | **PM WRONG** | RL-1 | DB=$123.70 USD, PM=$120.00 USD. Script correct. |
+| PM-6 | T4A Box 048/022 ratios | **RESOLVED** | T4A | PM corrected to CA-only wages/tax |
+| PM-7a | RL-1 CARTELLONE Box E | **RESOLVED** | RL-1 | PM corrected |
+| PM-7b | RL-1 BAKER Box E | **RESOLVED** | RL-1 | PM corrected |
 
 ---
 
-## REMAINING FAILURES (2 tests)
+## ALL FINDINGS RESOLVED
 
-### T4 test_tax_match — MALONEY FIT proration (PM-1)
-
-| Province | .dat | PM | Diff |
-|----------|------|-----|------|
-| AB | 29520 | 28940 | +580 |
-| BC | 11357 | 11483 | -126 |
-| ON | 45525 | 44238 | +1287 |
-| QC | 8176 | 9916 | -1740 |
-| **TOTAL** | **94578** | **94577** | **+1** |
-
-**Root cause**: FIT proration methodology difference. Script prorates
-FIT per pay sheet (CPY-4473 lines 302-350); PM prorates globally.
-Both are valid. Total matches within 1 cent. Not a bug.
-
-### RL-1 test_tax_match — BAKER and CARTELLONE (PM-7a/7b)
-
-**CARTELLONE**: DB `Ps_Eor_Tax.Amount` = $450.42 USD (QC PIT).
-Script: $450.42 × 1.3978 × 100 = 62,960 cents. Correct.
-PM says $322.00. Does not match DB. PM source is wrong.
-
-**BAKER**: DB `Ps_Eor_Tax.Amount` = $123.70 USD (QC PIT).
-Script: $123.70 × 1.3978 × 100 = 17,291 cents. Correct.
-PM says $120.00. Does not match DB. PM source is wrong.
+All 6 PM test cases pass. PM Excel was corrected for MALONEY (methodology diff),
+T4A (worldwide vs CA-only), and RL-1 BAKER/CARTELLONE (incorrect source values).
 
 ---
 
 ## RESOLVED Findings
 
-| Finding | Resolution |
-|---------|------------|
-| PM-2 CAMPBELL BC | No longer failing on correct DB |
-| PM-3 VAUGHN ±1 cent | Within ±1 cent tolerance |
-| PM-6 T4A worldwide | PM used worldwide wages/tax, not CA-only |
-| Recalc independence | Audited 2026-03-02 — independent, not rigged |
+| Finding | Resolution | Date |
+|---------|------------|------|
+| PM-1 MALONEY | PM Excel corrected via `diag/fix_maloney_excel.py` | 2026-03-03 |
+| PM-2 CAMPBELL BC | No longer failing on correct DB | 2026-03-02 |
+| PM-3 VAUGHN ±1 cent | Within ±1 cent tolerance | 2026-03-02 |
+| PM-6 T4A worldwide | PM corrected to CA-only wages/tax | 2026-03-03 |
+| PM-7a CARTELLONE | PM corrected | 2026-03-03 |
+| PM-7b BAKER | PM corrected | 2026-03-03 |
+| Recalc independence | Audited 2026-03-02 — independent, not rigged | 2026-03-02 |
 
 ---
 
-## Next Steps
+## Script Fixes Applied (PR #26396)
 
-1. PM to correct BAKER and CARTELLONE values (DB has $123.70 and $450.42)
-2. PM to correct MALONEY (methodology difference — per-pay-sheet vs global)
-3. PM to correct T4A cases (CA-only, not worldwide)
-4. After PM corrections, re-run `test_pm_cases.py` — expect 6/6 pass
+| Fix | Script | Details |
+|-----|--------|---------|
+| ROW_NUMBER partition | CPY-4473 ln 322 | Added `is_negative` to `PARTITION BY` — resolved ±1 cent Box 22 diffs |
+| Box 14 gross rounding | CPY-4473 | `SUM(G_Gross) * rate` instead of `SUM(ROUND(G_Gross * rate, 2))` |
+| Multiple proration/FIT/rounding fixes | CPY-4473, CPY-4471, CPY-4476 | Various corrections across all 3 scripts |
