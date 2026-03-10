@@ -1848,13 +1848,18 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
 						getMoney(splitYTDWages(false, gtnData.getYtdFitWages(), gtnData.getYtdFicaWages()))); // YTD
+				commonDao.saveAPILog("//Fica-splitYTDWages(false", "ste.setWages(GtnConstants.TAX_CODE_FEDERAL-step", "splitYTDWages(false, gtnData.getYtdFitWages(), gtnData.getYtdFicaWages())) : " + splitYTDWages(false, gtnData.getYtdFitWages(), gtnData.getYtdFicaWages()) + " gtnData.getYtdFitWages() :" + gtnData.getYtdFitWages(),  "");
 				//ER Fica
 				BigDecimal erFicaYtdWages = BigDecimal.ZERO;
 				if (gtnData.getIsBilling() == 1) {
 					erFicaYtdWages = splitYTDBillingWages(false, gtnData.getYtdErFutaCalculatedOn(), gtnData.getYtdErFicaWages());
+					commonDao.saveAPILog("loadFederalWagesAndParms", "splitYTDBillingWages-step", "erFicaYtdWages : " + erFicaYtdWages + " gtnData.getYtdErFutaCalculatedOn() :" + gtnData.getYtdErFutaCalculatedOn(),  "");
 				} else {
 					erFicaYtdWages = splitYTDWages(false, gtnData.getYtdFitWages(), gtnData.getYtdErFicaWages());
+					commonDao.saveAPILog("loadFederalWagesAndParms", "splitYTDWages-step", "erFicaYtdWages : " + erFicaYtdWages + " gtnData.getYtdErFicaWages() :" + gtnData.getYtdErFicaWages(),  "");
 				}
+				commonDao.saveAPILog("loadFederalWagesAndParms", erFicaYtdWages +"", "after if conditions erFicaYtdWages: " + erFicaYtdWages + " and gtnData.getYtdFitWages() :" + gtnData.getYtdFitWages(),  "");
+
 				WageType fica_ER = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_FICA-000");
 				ste.setWages(TAX_CODE_FEDERAL,
 						fica_ER,
