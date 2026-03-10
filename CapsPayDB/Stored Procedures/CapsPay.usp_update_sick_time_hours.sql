@@ -42,7 +42,7 @@ AS
 			SET
 					tch.Is_Sick_Time_Accrual = 1
             FROM 
-                    timecard_sick_time_accrual tmp
+                    #timecard_sick_time_accrual tmp
                 INNER JOIN 
                     CapsPay.Tc_Timecard_Header tch
                         ON tmp.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -75,10 +75,10 @@ AS
 					tcg.Is_Pay_Type_Sick_Time_Accrual = tmp.Is_Sicktime_Accrual,
 					tcg.Is_Sick_Pay = tmp.Is_Sick_Pay
             FROM 
-                    timecard_Pay_Type_Sick_Time_Accrual tmp
+                    #timecard_Pay_Type_Sick_Time_Accrual tmp
                 INNER JOIN 
                     CapsPay.Tc_Timecard_Gross tcg
-                        ON tmp.Timecard_Header_Id = tch.Timecard_Header_Id 
+                        ON tmp.Timecard_Header_Id = tcg.Timecard_Header_Id 
 
             IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
                 DROP TABLE #tmp;
