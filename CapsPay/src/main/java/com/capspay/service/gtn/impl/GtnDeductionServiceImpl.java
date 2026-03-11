@@ -122,6 +122,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                                     String anchorDate;
                                     Integer clientId = "".equals(CommonUtil.nullCheck(payPeriodMap.get("clientId").toString())) ? 0 : Integer.parseInt(payPeriodMap.get("clientId").toString());
                                     String payPeriod = "".equals(CommonUtil.nullCheck(payPeriodMap.get("payPeriod").toString())) ? ApplicationConstants.EMPTY_STRING : payPeriodMap.get("payPeriod").toString();
+                                    Object restrictToClientParentObj = payPeriodMap.get("isRestrictToClientParent");
                                     Object hasPayPeriodObj = payPeriodMap.get("hasPayPeriod");
                                     Integer hasPayPeriod = 0;
                                     if (hasPayPeriodObj != null) {
@@ -150,6 +151,21 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                                         // We will derive Sunday from timecard StartOfWeek
                                         anchorDate = startOfWeek;
                                     }
+                                    Integer isRestrictToClientParent = 0;
+                                    if (restrictToClientParentObj != null) {
+                                        if (restrictToClientParentObj instanceof Boolean) {
+                                            isRestrictToClientParent = (Boolean) restrictToClientParentObj ? 1 : 0;
+                                        } else {
+                                            String value = restrictToClientParentObj.toString().trim();
+                                            if ("true".equalsIgnoreCase(value)) {
+                                                isRestrictToClientParent = 1;
+                                            } else if ("false".equalsIgnoreCase(value)) {
+                                                isRestrictToClientParent = 0;
+                                            } else if (!value.isEmpty()) {
+                                                isRestrictToClientParent = Integer.parseInt(value);
+                                            }
+                                        }
+                                    }
                                     Map<String, String> dates = null;
                                     try {
                                         dates = this.calculateRollingPayPeriod(payPeriodType, anchorDate, startOfWeek, hasPayPeriod, timecardHeaderId);
@@ -168,6 +184,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                                         dto.setStartPayPeriodDate(startPayPeriodDate);
                                         dto.setEndPayPeriodDate(endPayPeriodDate);
                                         dto.setClientId(clientId);
+                                        dto.setIsRestrictToClientParent(isRestrictToClientParent);
                                         typeTimecardByPeriod.putIfAbsent(workPeriodKey, new HashMap<>());
                                         Map<Integer, Long> typeMap = typeTimecardByPeriod.get(workPeriodKey);
                                         if (!typeMap.containsKey(typeId)) {
@@ -894,7 +911,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                     && "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalculateBy()))
                     && "AP".equals(gtnDeductionDto.getPayCycle())) {
                 BigDecimal deductedAmount = gtnDeductionDao.getEmployeeFlatDeductedAmount(invoiceGroupId, gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getEorEmployeeDeductionId(),
-                        gtnDeductionDto.getStartPayPeriodDate(), gtnDeductionDto.getEndPayPeriodDate(), gtnDeductionDto.getClientId());
+                        gtnDeductionDto.getStartPayPeriodDate(), gtnDeductionDto.getEndPayPeriodDate(), gtnDeductionDto.getClientId(), gtnDeductionDto.getIsRestrictToClientParent());
                 if (gtnDeductionDto.getCalculateRate().compareTo(CommonUtil.nullCheck(deductedAmount)) <= 0) {
                     gtnDeductionDto.setIsNotTaken(1);
                     deductionDto.setIsNotTaken(1);

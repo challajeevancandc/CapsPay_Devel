@@ -14,7 +14,8 @@ BEGIN
     BEGIN TRY
         BEGIN
             ;WITH employeeDeductionDetail
-             AS (SELECT emp.Client_Id AS Client_Id
+             AS (SELECT emp.Client_Id AS Client_Id,
+					    emp.Is_Restrict_To_Client_Parent AS Is_Restrict_To_Client_Parent
                  FROM CapsPay.Eo_Eor_Employee_Deduction emp
                      LEFT JOIN CapsPay.Cl_Client cli
                          ON cli.Client_Id = emp.Client_Id
@@ -28,7 +29,8 @@ BEGIN
             SELECT ISNULL(cl.Pay_Period_SOW, '') AS payPeriod,
                    cl.Pay_Period_Start_Date AS payPeriodDate,
 				   ISNULL(cl.Client_Id, 0) AS clientId,
-				   ISNULL(cl.Has_Pay_Period, 0) AS hasPayPeriod
+				   ISNULL(cl.Has_Pay_Period, 0) AS hasPayPeriod,
+				   ISNULL(emp_ded.Is_Restrict_To_Client_Parent, 0) AS isRestrictToClientParent
             FROM CapsPay.Cl_Client cl
                 JOIN employeeDeductionDetail emp_ded
                     ON ISNULL(emp_ded.Client_Id, 0) = cl.Client_Id

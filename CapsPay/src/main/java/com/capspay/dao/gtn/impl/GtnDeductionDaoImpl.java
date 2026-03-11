@@ -184,7 +184,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	}
 
 	@Override
-	public BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientId){
+	public BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientId, Integer isRestrictToClientParent){
 		try{
 			Map<String, Object> params  = new HashMap<String, Object>();
 			params.put("invoiceGroupId", invoiceGroupId);
@@ -193,6 +193,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 			params.put("startPayPeriodDate", startPayPeriodDate);
 			params.put("endPayPeriodDate", endPayPeriodDate);
 			params.put("clientId", clientId);
+            params.put("isRestrictToClientParent", isRestrictToClientParent);
             BigDecimal flatDeductedAmount;
             flatDeductedAmount = sessionTemplate.selectOne("gtnDeductionSqlMap.getEmployeeFlatDeductedAmount", params);
 			return flatDeductedAmount;
