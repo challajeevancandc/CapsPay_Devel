@@ -216,7 +216,7 @@ public class FeePeriodValidatorTest {
 
     @Test
     public void testValidateForCreate_OneDayPeriod_NoError() {
-        // Arrange
+        // Arranges
         Date sqlStartDate = Date.valueOf(startDate);
         feePeriodDto.setStartDate(startDate);
         feePeriodDto.setEndDate(startDate); // Same day
