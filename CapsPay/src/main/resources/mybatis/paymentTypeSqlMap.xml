@@ -51,7 +51,8 @@
                         ISNULL(t1.Is_Exclude_From_Vacation_Accruals,0) AS isExcludeFromVacationAccruals,
                         t1.Is_Auto_Deduction_Default AS isAutoDeductionDefault,
                         t1.Is_Apply_Auto_Deduction AS isApplyAutoDeduction,
-                        t1.Deduction_Type_Id as deductionTypeId
+                        t1.Deduction_Type_Id as deductionTypeId,
+                        t1.Is_Vacation_Accrual_Taken as isVacationAccrualTaken
 		FROM            capspay.Pr_Pay_Type t1 WITH(NOLOCK)
 		LEFT OUTER JOIN capspay.Sys_Security_User t2 WITH(NOLOCK) ON t1.updated_by = t2.security_user_id
 		WHERE           t1.is_deleted = 0
