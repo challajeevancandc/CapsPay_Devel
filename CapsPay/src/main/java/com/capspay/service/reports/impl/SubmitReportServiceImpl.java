@@ -1058,9 +1058,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			results.put("ERROR", e.getMessage());
 		} finally {
 			try {
-				//if (connection != null && !connection.isClosed()) {
+				if (connection != null && !connection.isClosed()) {
 					connection.close();
-				//}
+				}
 				results.put("fileName", uniqueFilename);
 			} catch (Exception e) {
 				logger.error(e.getMessage());
@@ -1462,9 +1462,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			results.put("ERROR", e.getMessage());
 		} finally {
 			try {
-				//if (connection != null && !connection.isClosed()) {
+				if (connection != null && !connection.isClosed()) {
 					connection.close();
-				//}
+				}
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));
