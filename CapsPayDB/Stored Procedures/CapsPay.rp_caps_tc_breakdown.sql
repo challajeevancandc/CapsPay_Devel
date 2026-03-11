@@ -68,7 +68,9 @@ BEGIN
         [MIL_Code] VARCHAR(20),
         [MIL_Amount] DECIMAL(18, 2),
         [CAR_Code] VARCHAR(20),
-        [CAR_Amount] DECIMAL(18, 2)
+        [CAR_Amount] DECIMAL(18, 2),
+		[Other_Code] VARCHAR(20),
+        [Other_Amount] DECIMAL(18, 2)
     );
     INSERT INTO #tresult
     (
@@ -124,7 +126,9 @@ BEGIN
         MIL_Code,
         MIL_Amount,
         CAR_Code,
-        CAR_Amount
+        CAR_Amount,
+		Other_Code,
+		Other_Amount
     )
     SELECT idtimecard_header,
            g_date,
@@ -201,7 +205,9 @@ BEGIN
            'MIL' AS MIL_Code,
            CONVERT(DECIMAL(18, 2), 0.00) AS MIL_Amount,
            'CAR' AS CAR_Code,
-           CONVERT(DECIMAL(18, 2), 0.00) AS CAR_Amount
+           CONVERT(DECIMAL(18, 2), 0.00) AS CAR_Amount,
+		   'OT' AS Other_Code,
+           CONVERT(DECIMAL(18, 2), 0.00) AS Other_Amount
     --INTO #tresult*/
     FROM
     (
@@ -640,7 +646,12 @@ BEGIN
            CASE
                WHEN (Expense_Code = 'CAR') THEN
                    SUM(ISNULL(Expense_Amount, 0))
-           END AS CAR_Amount
+           END AS CAR_Amount,		  
+           CASE
+             WHEN NOT (expense_code IN ('CAR', 'KIT', 'KITN', 'PD',
+                                        'PDN', 'MIL', 'MILN')) THEN
+               SUM(isnull(expense_amount, 0))
+           END AS Other_Amount
     INTO #texpense
     FROM CapsPay.Tc_Timecard_Header tch
         JOIN CapsPay.Tc_Expense tx
@@ -655,15 +666,29 @@ BEGIN
              tch.Timecard_Header_Id,
              exp_def.Expense_Code;
 
+DROP TABLE IF EXISTS #sumexpense
+SELECT G_Date,
+       Timecard_Header_Id,
+       SUM(KIT_Amount) AS  KIT_Amount,
+       sum(PD_Amount) AS PD_Amount,
+       sum(MIL_Amount) AS MIL_Amount,
+       sum(CAR_Amount) AS CAR_Amount,
+       sum(Other_Amount) AS Other_Amount
+	   INTO #sumexpense
+FROM #texpense
+GROUP BY 
+G_Date,
+Timecard_Header_Id
 
 
     UPDATE t
     SET t.KIT_Amount = ex.KIT_Amount,
         t.PD_Amount = ex.PD_Amount,
         t.MIL_Amount = ex.MIL_Amount,
-        t.CAR_Amount = ex.CAR_Amount
+        t.CAR_Amount = ex.CAR_Amount,
+		t.Other_Amount=ex.Other_Amount
     FROM #tresult t
-        LEFT JOIN #texpense ex
+        LEFT JOIN #sumexpense ex
             ON ex.G_Date = t.g_date
                AND ex.Timecard_Header_Id = t.idtimecard_header;
 
@@ -721,7 +746,9 @@ BEGIN
            MIL_Code,
            MIL_Amount,
            CAR_Code,
-           CAR_Amount
+           CAR_Amount,
+		   Other_Code,
+		   Other_Amount
     FROM #tresult
     WHERE g_gross > 0;
 
