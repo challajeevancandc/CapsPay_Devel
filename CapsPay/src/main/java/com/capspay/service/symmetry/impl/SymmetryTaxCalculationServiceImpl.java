@@ -2971,6 +2971,58 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				loadStateMiscellaneousParams(ste, gtnData, gtnData.getResLocationCode().substring(0, 2));
 			}
 		}
+		String residentGeoCode = gtnData.getResLocationCode();
+		if("39".equals(residentGeoCode.substring(0, 2))) {
+			String schoolDistCode = gtnData.getResSchoolDistrictCode();
+			commonDao.saveAPILog("loadStateWagesAndParms", "OH-CSD", "schoolDistCode: " + schoolDistCode, "");
+			//OHIO CSD Tax
+			if (!EMPTY_STRING.equals(schoolDistCode)) {
+				ste.setJurisdictionData("39-000-0000-SCHL-" + schoolDistCode,
+						residentGeoCode,
+						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, residentGeoCode.substring(0, 2)),
+						true,
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						getStateAdditinalWh(gtnData, residentGeoCode.substring(0, 2)),
+						JurisdictionRounding.DEFAULT,
+						false,
+						false,
+						new Rate(0),
+						Money.zero(),
+						new Rate(0),
+						Money.zero());
+			}
+			//OHIO CITY Tax
+			List<GtnStateGrossDataDetails> gtngrossDetails = gtnData.getStateGrossDetails();
+			if(!gtngrossDetails.isEmpty()){
+				List<String> stateList = gtngrossDetails.stream().map(d -> d.getStateCode()).collect(Collectors.toList());
+				if(!stateList.isEmpty() && !stateList.contains("39")) {
+					commonDao.saveAPILog("loadStateWagesAndParms", "OH-wyomming-City", "wyomming-CityCode: " + residentGeoCode, "");
+					String[] parts = residentGeoCode.split("-");
+					String cityCode = parts[2];
+					if (!EMPTY_STRING.equals(cityCode)) {
+						ste.setJurisdictionData("39-000-" + cityCode + "-CITY-000",
+								residentGeoCode,
+								gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, parts[0]),
+								true,
+								Money.zero(),
+								Money.zero(),
+								Money.zero(),
+								Money.zero(),
+								getStateAdditinalWh(gtnData, parts[0]),
+								JurisdictionRounding.DEFAULT,
+								false,
+								false,
+								new Rate(0),
+								Money.zero(),
+								new Rate(0),
+								Money.zero());
+					}
+				}
+			}
+		}
 	}
 
 	// Load miscellaneous parameters for the state
