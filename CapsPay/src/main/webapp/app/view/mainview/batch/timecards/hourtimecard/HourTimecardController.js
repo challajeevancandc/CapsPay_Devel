@@ -807,10 +807,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var payUnitsField = me.lookupReference('payUnitsField');
 		var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
 		var isExemptJobCheck = (jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && jobDescription.indexOf("NON EXEMPT") < 0);
-		if (isExemptJobCheck && Helper.getEorId() === 1 && payTypeField != undefined
+		if (isExemptJobCheck && payTypeField != undefined
 			&& payTypeField.getValue() != null && payUnitsField != undefined && payUnitsField.getValue() != null
             && (me.batchStatus == undefined || me.batchStatus == 'Open')) {
 			me.calculateAmount();
+		} else if(payTypeField != undefined
+			&& payTypeField.getValue() != null && payUnitsField != undefined && payUnitsField.getValue() != null
+			&& (me.batchStatus == undefined || me.batchStatus == 'Open')) {
+			me.lookupReference('sickTimeHoursField').setValue(payUnitsField.getValue());
 		}
 	},
 	onScaleEnter : function(field, e) {
@@ -994,9 +998,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if ((me.batchStatus == undefined || me.batchStatus == 'Open') && me.isSickTimeHours === 1 && workStartDate != null && workEndDate != null
 			&& parseFloat(payUnitsField.getValue()) <= 1.00) {
 			var betweenDays = me.daysBetween(new Date(workStartDate), new Date(workEndDate)) + 1;
-			if (Helper.getEorId() === 3 && me.isDailyPay === 1) {
-				return (parseFloat(payUnitsField.getValue()) * 8) * betweenDays;
-			} else if (Helper.getEorId() === 1 && (me.isDailyPay === 1 || (jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && jobDescription.indexOf("NON EXEMPT") < 0))) {
+			if ((jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && jobDescription.indexOf("NON EXEMPT") < 0) || me.isDailyPay === 1) {
 				return (parseFloat(payUnitsField.getValue()) * 8) * betweenDays;
 			}
 		}
