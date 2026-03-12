@@ -30,7 +30,8 @@ public class DeductionTypeComboDto implements Serializable {
 	private Integer isRecoup;
 	private String w2Code;
 	private Integer isPreTax;
-	
+	private Integer symmetryTaxId;
+
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
 	}
@@ -213,4 +214,11 @@ public class DeductionTypeComboDto implements Serializable {
 		this.isPreTax = isPreTax;
 	}
 	
+	public Integer getSymmetryTaxId() {
+		return symmetryTaxId;
+	}
+	public void setSymmetryTaxId(Integer symmetryTaxId) {
+		this.symmetryTaxId = symmetryTaxId;
+	}
+
 }

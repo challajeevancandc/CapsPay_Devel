@@ -73,6 +73,7 @@ public class EorEmployeeDeductionDto implements Serializable {
 	private String wireTemplateId;
 	private Integer isAllow401KCatchUp;
 	private Integer isHighlyCompensated;
+	private Integer symmetryTaxId;
 
 	public Integer getEorEmployeeDeductionId() {
 		return eorEmployeeDeductionId;
@@ -578,6 +579,14 @@ public class EorEmployeeDeductionDto implements Serializable {
 
 	public void setIsHighlyCompensated(Integer isHighlyCompensated) {
 		this.isHighlyCompensated = isHighlyCompensated;
+	}
+
+	public Integer getSymmetryTaxId() {
+		return symmetryTaxId;
+	}
+
+	public void setSymmetryTaxId(Integer symmetryTaxId) {
+		this.symmetryTaxId = symmetryTaxId;
 	}
 
 }

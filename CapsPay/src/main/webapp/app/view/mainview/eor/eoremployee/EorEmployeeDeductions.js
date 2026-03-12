@@ -89,6 +89,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				minWidth : 90,
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
+				text : 'Top Up Limit',
+				dataIndex : 'topUpLimit',
+				filterField : true,
+				// flex : 1,
+				minWidth : 100,
+				renderer : Ext.util.Format.numberRenderer('0.00')
+			}, {
 				text : 'Monthly Limit',
 				dataIndex : 'capMonthAmount',
 				filterField : true,
