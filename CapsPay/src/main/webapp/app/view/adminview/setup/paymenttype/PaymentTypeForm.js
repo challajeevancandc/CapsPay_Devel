@@ -463,6 +463,16 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 				maxWidth : 150,
 				name : 'isDailyPay',
 				reference :'isDailyPay'
+			},
+			{
+				xtype : 'checkbox',
+				fieldLabel : 'Vacation Accrual Taken',
+				labelWidth : 127,
+				margin : '0 0 0 10',
+				width : '25%',
+				maxWidth : 155,
+				name : 'isVacationAccrualTaken',
+				reference :'isVacationAccrualTaken'
 			}]
 		}, {
 		xtype : 'container',

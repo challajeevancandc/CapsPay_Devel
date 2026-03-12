@@ -159,6 +159,9 @@ public class PaymentType implements Serializable {
 	private Integer isDailyPay;
 
 
+	@Column(name = "Is_Vacation_Accrual_Taken")
+	private Integer isVacationAccrualTaken;
+
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
 	}
@@ -511,5 +514,13 @@ public class PaymentType implements Serializable {
 	public void setIsDailyPay(Integer isDailyPay) {
 		this.isDailyPay = isDailyPay;
 
+	}
+
+	public Integer getIsVacationAccrualTaken() {
+		return isVacationAccrualTaken;
+	}
+
+	public void setIsVacationAccrualTaken(Integer isVacationAccrualTaken) {
+		this.isVacationAccrualTaken = isVacationAccrualTaken;
 	}
 }

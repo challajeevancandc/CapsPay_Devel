@@ -137,5 +137,8 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 	},{
 		name : 'isDailyPay',
 		type : 'int'
+	},{
+		name : 'isVacationAccrualTaken',
+		type : 'int'
 	}]
 });

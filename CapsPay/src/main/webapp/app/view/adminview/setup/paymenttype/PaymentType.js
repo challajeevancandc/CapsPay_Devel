@@ -319,6 +319,15 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
+			text : 'Vacation Accrual Taken',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'isVacationAccrualTaken',
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
+			}
+		}, {
 			text : 'Exclude from Vacation Accruals',
 			minWidth : 120,
 			hidden : true,

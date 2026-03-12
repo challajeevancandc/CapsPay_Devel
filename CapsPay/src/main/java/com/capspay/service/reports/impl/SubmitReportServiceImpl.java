@@ -319,7 +319,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRED, timeout = 3600)
+	@Transactional (propagation = Propagation.NOT_SUPPORTED)
 	public Map<String, String> buildReport(Map<String, String> parameters) throws Exception {
 		boolean isAutomated = false;
 		if(parameters.get("isAutomated")!=null && "true".equalsIgnoreCase(parameters.get("isAutomated"))) {
@@ -505,7 +505,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRED, timeout = 3600)
+	@Transactional (propagation = Propagation.NOT_SUPPORTED)
 	public Map<String, String> buildReportForFMS(Map<String, String> parameters) throws Exception {
 		logger.debug("*********buildReportForFMS '" + parameters.get("reportName") + "'");
 
@@ -1118,6 +1118,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		Connection connection = null;
 		InputStream inputStream = null;
+		ReportClientDocument reportClientDocument = null;
 		try {
 			ReportEvent fileReadEvent = new ReportEvent(
 					"'" + reportName + "' file load and build to JasperReport - JRLoader.loadObject(" + fileName + ")");
@@ -1149,7 +1150,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			connection.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
 			connection.setReadOnly(true);
 			String schema = connection.getMetaData().getURL();
-			commonDao.saveAPILog(methodName, "getAttributes", "Connecting to database schema: " +schema,  null);
+			//commonDao.saveAPILog(methodName, "getAttributes", "Connecting to database schema: " +schema,  null);
 			String databaseName = schema.substring(schema.indexOf("DatabaseName"),schema.length());
 			commonDao.saveAPILog(methodName, "getAttributes", "Build Crystal Report with databaseName: " +databaseName,  null);
 			try {
@@ -1160,8 +1161,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					auditRow.setError(true);
 				}
 			}
-			commonDao.saveAPILog(methodName, "getAttributes", "Build Crystal Report with Schema: " +schema+" databaseName: "+databaseName ,  null);
-			ReportClientDocument reportClientDocument = null;
+			//commonDao.saveAPILog(methodName, "getAttributes", "Build Crystal Report with Schema: " +schema+" databaseName: "+databaseName ,  null);
 			reportClientDocument = new ReportClientDocument();
 			reportClientDocument.setReportAppServer(ReportClientDocument.inprocConnectionString);
 			reportClientDocument.open(sourceFile.getAbsolutePath(), OpenReportOptions._openAsReadOnly);
@@ -1421,6 +1421,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.error(e.getLocalizedMessage());
 			results.put("ERROR", e.getMessage());
 		} finally {
+			if (reportClientDocument != null) {
+				try {
+					reportClientDocument.close();
+				} catch (Exception e) {
+					logger.error("Error closing report document", e);
+				}
+			}
 			try {
 				if (connection != null && !connection.isClosed()) {
 					connection.close();
@@ -1566,6 +1573,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		Connection con = null;
 		CallableStatement cs = null;
+		ResultSet rs =null;
 		BufferedWriter bfw = null;
 		try {
 			Context context = new InitialContext();
@@ -1638,7 +1646,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			//logger.info("The query params for telemax3: "+callParms);
 			commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "The query params  : "+callParms , report.getUserId());
 			
-			ResultSet rs = cs.executeQuery();
+			rs = cs.executeQuery();
 			callSproc.setEndTime();
 
 			// Print results to file
@@ -1802,6 +1810,17 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
 			results.put("ERROR", msg);
 		} finally {
+			if (rs != null) {
+				try {
+					rs.close();
+				} catch (Exception e) {
+					if (auditRow != null && auditRow.getReportAuditId() != null) {
+						auditRow.setException(ExceptionUtils.getStackTrace(e));
+						auditRow.setError(true);
+					}
+					logger.error("Error closing ResultSet", e);
+				}
+			}
 			if (cs != null) {
 				try {
 					cs.close();
@@ -2178,7 +2197,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
+	@Transactional (propagation = Propagation.NOT_SUPPORTED)
 	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {		
 		//logger.info("SubmitReportServiceImpl -> generateReports");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();		
@@ -2700,7 +2719,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
+	@Transactional (propagation = Propagation.NOT_SUPPORTED)
 	public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -3453,16 +3472,29 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					auditRowDto.setError(true);
 				}
 				logger.error("Exception in class "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			} finally {
-				IOUtils.closeQuietly(fos);
 			}
-
 		} catch (Exception e) {
 			if (auditRowDto != null && auditRowDto.getReportAuditId() != null) {
 				auditRowDto.setException(ExceptionUtils.getStackTrace(e));
 				auditRowDto.setError(true);
 			}
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}finally {
+			IOUtils.closeQuietly(fos);
+			if (reportClientDocument != null) {
+				try {
+					reportClientDocument.close();
+				} catch (Exception e) {
+					logger.error("Error closing report document", e);
+				}
+			}
+			if (con != null) {
+				try {
+					con.close();
+				} catch (Exception e) {
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				}
+			}
 		}
 		auditRowDto= gtnCalculationService.saveReportAuditRow(auditRowDto);
 		return uniqFilename + ".pdf";
@@ -4039,6 +4071,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		Connection con = null;
 		CallableStatement cs = null;
+		ResultSet rs = null;
 		//BufferedWriter bfw = null;
 		try {
 			Context context = new InitialContext();
@@ -4111,7 +4144,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			System.err.println(callParms);
 			
-			ResultSet rs = cs.executeQuery();
+			rs = cs.executeQuery();
 			callSproc.setEndTime();
 
 			// Print results to file
@@ -4161,6 +4194,17 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
 			results.put("ERROR", msg);
 		} finally {
+			if (rs != null) {
+				try {
+					rs.close();
+				} catch (Exception e) {
+					if (auditRow != null && auditRow.getReportAuditId() != null) {
+						auditRow.setException(ExceptionUtils.getStackTrace(e));
+						auditRow.setError(true);
+					}
+					logger.error("Error closing ResultSet", e);
+				}
+			}
 			if (cs != null) {
 				try {
 					cs.close();
