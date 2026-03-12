@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.6500000000000004"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="48"/>
+	<property name="ireport.y" value="240"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1006,7 +1006,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="50">
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="ff4e30cd-70c0-4c43-bf91-7b53a93e0d4d" x="382" y="11" width="80" height="11">
+				<reportElement uuid="ff4e30cd-70c0-4c43-bf91-7b53a93e0d4d" x="379" y="11" width="80" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1071,7 +1071,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[($F{Is_Staffing}.equals("0") ? "Worksite Employer": "Staffing Employer")]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="4970df63-7096-44d1-887e-470b29b20ef6" x="78" y="0" width="300" height="11">
+				<reportElement uuid="4970df63-7096-44d1-887e-470b29b20ef6" x="78" y="0" width="279" height="11">
 					<printWhenExpression><![CDATA[$F{proj_productioncompany}!=null]]></printWhenExpression>
 				</reportElement>
 				<textElement>
@@ -1098,7 +1098,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Gross]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b9ed2a2b-1df2-490d-af63-fd8abda7892a" x="357" y="0" width="105" height="11">
+				<reportElement uuid="b9ed2a2b-1df2-490d-af63-fd8abda7892a" x="357" y="0" width="102" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
