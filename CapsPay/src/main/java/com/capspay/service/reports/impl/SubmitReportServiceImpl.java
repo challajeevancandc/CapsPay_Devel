@@ -1566,6 +1566,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		Connection con = null;
 		CallableStatement cs = null;
+		ResultSet rs =null;
 		BufferedWriter bfw = null;
 		try {
 			Context context = new InitialContext();
@@ -1638,7 +1639,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			//logger.info("The query params for telemax3: "+callParms);
 			commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "The query params  : "+callParms , report.getUserId());
 			
-			ResultSet rs = cs.executeQuery();
+			rs = cs.executeQuery();
 			callSproc.setEndTime();
 
 			// Print results to file
@@ -1802,6 +1803,17 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
 			results.put("ERROR", msg);
 		} finally {
+			if (rs != null) {
+				try {
+					rs.close();
+				} catch (Exception e) {
+					if (auditRow != null && auditRow.getReportAuditId() != null) {
+						auditRow.setException(ExceptionUtils.getStackTrace(e));
+						auditRow.setError(true);
+					}
+					logger.error("Error closing ResultSet", e);
+				}
+			}
 			if (cs != null) {
 				try {
 					cs.close();
@@ -4039,6 +4051,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		Connection con = null;
 		CallableStatement cs = null;
+		ResultSet rs = null;
 		//BufferedWriter bfw = null;
 		try {
 			Context context = new InitialContext();
@@ -4111,7 +4124,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			System.err.println(callParms);
 			
-			ResultSet rs = cs.executeQuery();
+			rs = cs.executeQuery();
 			callSproc.setEndTime();
 
 			// Print results to file
@@ -4161,6 +4174,17 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
 			results.put("ERROR", msg);
 		} finally {
+			if (rs != null) {
+				try {
+					rs.close();
+				} catch (Exception e) {
+					if (auditRow != null && auditRow.getReportAuditId() != null) {
+						auditRow.setException(ExceptionUtils.getStackTrace(e));
+						auditRow.setError(true);
+					}
+					logger.error("Error closing ResultSet", e);
+				}
+			}
 			if (cs != null) {
 				try {
 					cs.close();
