@@ -517,8 +517,8 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA["=$" +  new java.text.DecimalFormat("#,##0.00").format($F{Other_Amount})]]></textFieldExpression>
 					</textField>
 				</frame>
-				<textField>
-					<reportElement uuid="883bfb03-0277-457f-a36f-0eeed5c1ba25" stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" mode="Transparent" x="2" y="187" width="78" height="13"/>
+				<textField isStretchWithOverflow="true">
+					<reportElement uuid="883bfb03-0277-457f-a36f-0eeed5c1ba25" stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" mode="Transparent" x="2" y="187" width="78" height="13" isRemoveLineWhenBlank="true"/>
 					<textElement textAlignment="Left" verticalAlignment="Bottom">
 						<font size="8" isBold="true"/>
 					</textElement>
