@@ -319,7 +319,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRED, timeout = 3600)
+	@Transactional (propagation = Propagation.NOT_SUPPORTED)
 	public Map<String, String> buildReport(Map<String, String> parameters) throws Exception {
 		boolean isAutomated = false;
 		if(parameters.get("isAutomated")!=null && "true".equalsIgnoreCase(parameters.get("isAutomated"))) {
@@ -528,7 +528,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRED, timeout = 3600)
+	@Transactional (propagation = Propagation.NOT_SUPPORTED)
 	public Map<String, String> buildReportForFMS(Map<String, String> parameters) throws Exception {
 		logger.debug("*********buildReportForFMS '" + parameters.get("reportName") + "'");
 
@@ -2218,7 +2218,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
+	@Transactional (propagation = Propagation.NOT_SUPPORTED)
 	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {		
 		//logger.info("SubmitReportServiceImpl -> generateReports");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();		
@@ -2740,7 +2740,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
+	@Transactional (propagation = Propagation.NOT_SUPPORTED)
 	public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
