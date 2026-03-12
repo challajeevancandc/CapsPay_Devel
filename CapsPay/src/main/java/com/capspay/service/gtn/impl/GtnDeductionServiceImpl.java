@@ -936,6 +936,16 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
             LocalDate endPayPeriodDate;
             // Fetch actual pay dates
             List<String> payDates = gtnDeductionDao.getPayDatesForTimecardHeader(timecardHeaderId);
+            if (payDates == null || payDates.isEmpty()) {
+                return Collections.emptyMap();
+            }
+
+            List<LocalDate> localPayDates = payDates.stream()
+                    .map(d -> LocalDate.parse(d, formatter))
+                    .sorted()
+                    .collect(Collectors.toList());
+
+            LocalDate firstDate = localPayDates.get(0);
             switch (payPeriod.toLowerCase()) {
                 case "weekly":
                     if (hasPayPeriod == 1 && !"".equals(CommonUtil.nullCheck(anchorDateStr))) {
@@ -946,8 +956,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                         endPayPeriodDate = startPayPeriodDate.plusDays(6);
 
                     } else {
-                        // Default Sun–Sat
-                        startPayPeriodDate = timecardDate.with(DayOfWeek.SUNDAY);
+                        // Default Sun-Sat week containing worked date
+                        startPayPeriodDate = firstDate.minusDays(firstDate.getDayOfWeek().getValue() % 7);
                         endPayPeriodDate = startPayPeriodDate.plusDays(6);
                     }
                     break;
@@ -961,57 +971,38 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                         endPayPeriodDate = startPayPeriodDate.plusDays(13);
                     } else {
                         // Default: treat as weekly x2 starting Sunday
-                        startPayPeriodDate = timecardDate.with(DayOfWeek.SUNDAY);
+                        startPayPeriodDate = firstDate.minusDays(firstDate.getDayOfWeek().getValue() % 7);
                         endPayPeriodDate = startPayPeriodDate.plusDays(13);
                     }
                     break;
+
                 case "semi-monthly":
-                case "monthly":
-                case "quarterly":
-                case "annually":
-                    if (payDates == null || payDates.isEmpty()) {
-                        return Collections.emptyMap();
-                    }
-
-                    List<LocalDate> localPayDates = payDates.stream()
-                            .map(d -> LocalDate.parse(d, formatter))
-                            .sorted()
-                            .collect(Collectors.toList());
-
-                    LocalDate firstDate = localPayDates.get(0);
-                    switch (payPeriod.toLowerCase()) {
-
-                        case "semi-monthly":
-                            if (firstDate.getDayOfMonth() <= 15) {
-                                startPayPeriodDate = firstDate.withDayOfMonth(1);
-                                endPayPeriodDate = firstDate.withDayOfMonth(15);
-                            } else {
-                                startPayPeriodDate = firstDate.withDayOfMonth(16);
-                                endPayPeriodDate = firstDate.with(TemporalAdjusters.lastDayOfMonth());
-                            }
-                            break;
-
-                        case "monthly":
-                            startPayPeriodDate = firstDate.withDayOfMonth(1);
-                            endPayPeriodDate = firstDate.with(TemporalAdjusters.lastDayOfMonth());
-                            break;
-
-                        case "quarterly":
-                            int month = firstDate.getMonthValue();
-                            int startMonth = ((month - 1) / 3) * 3 + 1;
-                            startPayPeriodDate = LocalDate.of(firstDate.getYear(), startMonth, 1);
-                            endPayPeriodDate = startPayPeriodDate.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());
-                            break;
-
-                        case "annually":
-                            startPayPeriodDate = LocalDate.of(firstDate.getYear(), 1, 1);
-                            endPayPeriodDate = LocalDate.of(firstDate.getYear(), 12, 31);
-                            break;
-
-                        default:
-                            return Collections.emptyMap();
+                    if (firstDate.getDayOfMonth() <= 15) {
+                        startPayPeriodDate = firstDate.withDayOfMonth(1);
+                        endPayPeriodDate = firstDate.withDayOfMonth(15);
+                    } else {
+                        startPayPeriodDate = firstDate.withDayOfMonth(16);
+                        endPayPeriodDate = firstDate.with(TemporalAdjusters.lastDayOfMonth());
                     }
                     break;
+
+                case "monthly":
+                    startPayPeriodDate = firstDate.withDayOfMonth(1);
+                    endPayPeriodDate = firstDate.with(TemporalAdjusters.lastDayOfMonth());
+                    break;
+
+                case "quarterly":
+                    int month = firstDate.getMonthValue();
+                    int startMonth = ((month - 1) / 3) * 3 + 1;
+                    startPayPeriodDate = LocalDate.of(firstDate.getYear(), startMonth, 1);
+                    endPayPeriodDate = startPayPeriodDate.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());
+                    break;
+
+                case "annually":
+                    startPayPeriodDate = LocalDate.of(firstDate.getYear(), 1, 1);
+                    endPayPeriodDate = LocalDate.of(firstDate.getYear(), 12, 31);
+                    break;
+
                 default:
                     return Collections.emptyMap();
             }
