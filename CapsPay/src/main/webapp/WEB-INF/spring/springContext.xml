@@ -172,10 +172,22 @@
 		<property name="testWhileIdle" value="true" />
 	</bean>
   
-  <bean id="jedisConnectionFactory" class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory"
+ <!-- <bean id="jedisConnectionFactory" class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory"
        p:host-name="${REDIS_IP}" p:port="6379" p:use-pool="true" p:password="${REDIS_PWD}">
           <constructor-arg ref="jedisPoolConfig"/>
   </bean>
+-->
+	<bean id="jedisConnectionFactory"
+		  class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory">
+
+		<property name="usePool" value="true"/>
+
+		<property name="hostName" value="${REDIS_IP}"/>
+		<property name="port" value="6379"/>
+		<property name="password" value="${REDIS_PWD}"/>
+
+		<property name="poolConfig" ref="jedisPoolConfig"/>
+	</bean>
 
 	<bean id="stringSerializer" class="org.springframework.data.redis.serializer.StringRedisSerializer" />
 
@@ -199,13 +211,23 @@
     </bean>
 
 
-	<bean id="jsonRedisTemplate" class="org.springframework.data.redis.core.RedisTemplate"
+	<!--<bean id="jsonRedisTemplate" class="org.springframework.data.redis.core.RedisTemplate"
 		  p:connection-factory-ref="jedisConnectionFactory" p:enable-transaction-support="true">
 		<property name="connectionFactory" ref="jedisConnectionFactory" />
 		<property name="keySerializer" ref="stringSerializer" />
 		<property name="valueSerializer">
 			<bean class="org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer">
 				<constructor-arg ref="objectMapper" />
+			</bean>
+		</property>
+	</bean>-->
+	<bean id="jsonRedisTemplate"
+		  class="org.springframework.data.redis.core.RedisTemplate">
+		<property name="connectionFactory" ref="jedisConnectionFactory"/>
+		<property name="keySerializer" ref="stringSerializer"/>
+		<property name="valueSerializer">
+			<bean class="org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer">
+				<constructor-arg ref="objectMapper"/>
 			</bean>
 		</property>
 	</bean>
