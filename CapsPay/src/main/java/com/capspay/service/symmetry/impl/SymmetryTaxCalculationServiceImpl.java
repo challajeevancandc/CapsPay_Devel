@@ -1456,7 +1456,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
 
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
-		
+		for (TaxCalculation symmetryTax: symmetryTaxList) {
+			commonDao.saveAPILog("retrieveTaxes", "symmetryTaxList-FOr loop Timecard Unique TaxId" + symmetryTax.getUniqueTaxID() +"Location Code" symmetryTax.getLocationCode() + "Description" + symmetryTax.getDescription()+ symmetryTax.getGrossWages() +"", " " +
+					"symmetryTax.getTaxGrossSubjectWages()" + symmetryTax.getGrossSubjectWages() + " and symmetryTax. taxData.getTaxSubjectWages()() :" + symmetryTax.getSubjectWages(),  "");
+
+		}
 		//capture calculated tax list from symmetry into logs
 			try {
 				String taxDataJson = CommonUtil.buildTaxJson(symmetryTaxList);
