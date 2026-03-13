@@ -999,6 +999,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		taxData.setTaxGrossWages(taxGrossWages);
 		taxData.setTaxGrossSubjectWages(taxGrossSubjectWages);
 		taxData.setTaxSubjectWages(taxSubjectWages);
+		commonDao.saveAPILog("saveEorTax", "taxData.getTaxGrossWages()-saveEorTax" + taxData.getTaxGrossWages() +"", " " +
+				"taxData.getTaxGrossSubjectWages()" + taxData.getTaxGrossSubjectWages() + " and taxData. taxData.getTaxSubjectWages()() :" + taxData.getTaxSubjectWages(),  "");
 		taxData.setTaxAmount(taxAmount);
 		taxData.setTaxDescription(descriptin);
 		taxData.setTaxPayType(payType);
@@ -1247,6 +1249,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					taxData.setTaxGrossSubjectWages(taxCalculation.getGrossSubjectWages().toBigDecimal());
 					taxData.setTaxSubjectWages(taxCalculation.getSubjectWages().toBigDecimal());
 					taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
+					commonDao.saveAPILog("retrieveEmployeeResSutaTaxes", "taxData.getTaxGrossWages()-saveEorTax" + taxData.getTaxGrossWages() +"", " " +
+							"taxData.getTaxGrossSubjectWages()" + taxData.getTaxGrossSubjectWages() + " and taxData. taxData.getTaxSubjectWages()() :" + taxData.getTaxSubjectWages(),  "");
 					taxData.setTaxDescription(taxDescription);
 					taxData.setTaxPayType(payType);
 					taxData.setTaxPercentage(percent);
@@ -1409,6 +1413,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					taxData.setTaxGrossWages(actualTaxableWages);
 					taxData.setTaxGrossSubjectWages(actualTaxableWages);
 					taxData.setTaxSubjectWages(actualTaxableWages);
+					commonDao.saveAPILog("retrievePopAndHeadTaxes", "taxData.getTaxGrossWages()-saveEorTax" + taxData.getTaxGrossWages() +"", " " +
+							"taxData.getTaxGrossSubjectWages()" + taxData.getTaxGrossSubjectWages() + " and taxData. taxData.getTaxSubjectWages()() :" + taxData.getTaxSubjectWages(),  "");
 					taxData.setTaxAmount(taxAmount);
 					taxData.setTaxDescription(taxDescription);
 					taxData.setTaxPayType(payType);
@@ -1429,6 +1435,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						taxData.setTaxGrossSubjectWages(actualTaxableWages);
 						taxData.setTaxSubjectWages(actualTaxableWages);
 						taxData.setTaxAmount(cityTaxData.getCityTaxAmount());
+						commonDao.saveAPILog("retrievePopAndHeadTaxes", "taxData.getTaxGrossWages()-saveEorTax" + taxData.getTaxGrossWages() +"", " " +
+								"taxData.getTaxGrossSubjectWages()" + taxData.getTaxGrossSubjectWages() + " and taxData. taxData.getTaxSubjectWages()() :" + taxData.getTaxSubjectWages(),  "");
 						taxData.setTaxDescription(cityTaxData.getCityTaxDescription());
 						taxData.setTaxPayType(payType);
 						taxData.setTaxPercentage(percent);
@@ -1626,6 +1634,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				taxData.setTaxSubjectWages(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000") ? gtnData.getLocationGrossDetails().get(0).getHours() : taxCalculation.getSubjectWages().toBigDecimal());
 				taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
 				taxData.setTaxDescription(taxDescription);
+				commonDao.saveAPILog("retrieveTaxes", "taxData.getTaxGrossWages()-saveEorTax" + taxData.getTaxGrossWages() +"", " " +
+						"taxData.getTaxGrossSubjectWages()" + taxData.getTaxGrossSubjectWages() + " and taxData. taxData.getTaxSubjectWages()() :" + taxData.getTaxSubjectWages(),  "");
 				taxData.setTaxPayType(payType);
 				taxData.setTaxPercentage(percent);
 				taxData.setCalcBy(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000") ? "H" : calcBy);
@@ -1803,6 +1813,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					taxData.setTaxSubjectWages(taxCalculation.getSubjectWages().toBigDecimal());
 					taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
 					taxData.setTaxDescription(taxDescription);
+					commonDao.saveAPILog("retrieveFLITaxes", "taxData.getTaxGrossWages()-saveEorTax" + taxData.getTaxGrossWages() +"", " " +
+							"taxData.getTaxGrossSubjectWages()" + taxData.getTaxGrossSubjectWages() + " and taxData. taxData.getTaxSubjectWages()() :" + taxData.getTaxSubjectWages(),  "");
+
 					taxData.setTaxPayType(payType);
 					taxData.setTaxPercentage(percent);
 					taxData.setCalcBy(calcBy);
@@ -1908,6 +1921,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
 						getMoney(splitYTDWages(false, gtnData.getYtdFitWages(), gtnData.getYtdFicaWages()))); // YTD
+				commonDao.saveAPILog("loadFederalWagesAndParms-TAX_CODE_FEDERAL", "TAX_CODE_FEDERAL-step", " gtnData.getYtdFicaWages() : " +  gtnData.getYtdFicaWages() + " gtnData.getTimecardHeaderId() :" + gtnData.getTimecardHeaderId(),  "");
 				//ER Fica
 				BigDecimal erFicaYtdWages = BigDecimal.ZERO;
 				if (gtnData.getIsBilling() == 1) {
@@ -3140,6 +3154,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(),
 						Money.zero(),
 						getMoney(ytdWages));
+				commonDao.saveAPILog("loadLocalFedFicaMediWages-TAX_CODE_FEDERAL", "TAX_CODE_FEDERAL-step", " gtnData.getYtdFicaWages() : " +  gtnData.getYtdFicaWages() + " gtnData.getTimecardHeaderId() :" + gtnData.getTimecardHeaderId(),  "");
 			}
 			if (isCalc) {
 				ste.setCalculationMethod(TAX_CODE_FEDERAL, CalcMethod.ANNUALIZED, CalcMethod.NONE);
@@ -3162,6 +3177,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(),
 						Money.zero(),
 						getMoney(ytdSupplementWages));
+				commonDao.saveAPILog("loadLocalFedFicaMediWages-TAX_CODE_FEDERAL", "TAX_CODE_FEDERAL-step", " ytdSupplementWages : " +  ytdSupplementWages+ " gtnData.getTimecardHeaderId() :" + gtnData.getTimecardHeaderId(),  "");
 			}
 			if (isCalc) {
 				ste.setCalculationMethod(TAX_CODE_FEDERAL, CalcMethod.ANNUALIZED, CalcMethod.FLAT);

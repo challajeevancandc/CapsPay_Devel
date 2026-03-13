@@ -434,7 +434,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							// START STE Process
 							
 							gtnData.setIsBilling(1);
-							
+							commonDao.saveAPILog("loadLocalFedFicaMediWages-TAX_CODE_FEDERAL", "BEforecalculateTaxes-step", " gtnData.getYtdErFicaWages() : " +  gtnData.getYtdErFicaWages() + "gtnData.getYtdErFicaCalculatedOn() "+gtnData.getYtdErFicaCalculatedOn()+ " gtnData.getTimecardHeaderId() :" + gtnData.getTimecardHeaderId(),  "");
 							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
 							
 							// Calculate non symmetry taxes
