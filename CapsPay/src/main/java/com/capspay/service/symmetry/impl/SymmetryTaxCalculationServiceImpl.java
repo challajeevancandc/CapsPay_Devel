@@ -1457,7 +1457,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
 		for (TaxCalculation symmetryTax: symmetryTaxList) {
-			commonDao.saveAPILog("retrieveTaxes", "symmetryTaxList-FOr loop Timecard Unique TaxId" + symmetryTax.getUniqueTaxID() +"Location Code" symmetryTax.getLocationCode() + "Description" + symmetryTax.getDescription()+ symmetryTax.getGrossWages() +"", " " +
+			commonDao.saveAPILog("retrieveTaxes", "symmetryTaxList-FOr loop Timecard Unique TaxId" + symmetryTax.getUniqueTaxID() +"Location Code" +symmetryTax.getLocationCode() + "Description" + symmetryTax.getDescription()+ symmetryTax.getGrossWages() +"", " " +
 					"symmetryTax.getTaxGrossSubjectWages()" + symmetryTax.getGrossSubjectWages() + " and symmetryTax. taxData.getTaxSubjectWages()() :" + symmetryTax.getSubjectWages(),  "");
 
 		}
