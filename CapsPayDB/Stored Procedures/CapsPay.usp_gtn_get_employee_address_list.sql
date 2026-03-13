@@ -48,7 +48,6 @@ AS
                      WHERE  iemp_addr.eor_employee_id = @P_Eor_Employee_Id
                             AND iemp_addr.addr_type = 'P'
                             AND iemp_addr.is_deleted = 0
-                            AND iemp_addr.is_latest = 1
                             AND CAST(iemp_addr.effective_date AS DATE) <= @P_Effective_Date
                      ORDER  BY
                       iemp_addr.effective_date DESC) perm_addr_id ON emp_addr.eor_employee_address_id = perm_addr_id.eor_employee_address_id
