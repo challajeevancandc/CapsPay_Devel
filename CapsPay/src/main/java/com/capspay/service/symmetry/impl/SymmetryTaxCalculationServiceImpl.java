@@ -2108,42 +2108,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 				}
 
-				//Wyoming CSD (3122) Tax & City taxes
-				if(stateGrossDto.getStateGeoCode().contains("39-061")){
-					ste.setJurisdictionData("39-000-0000-SCHL-3122",
-						stateGrossDto.getStateGeoCode(),
-						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
-						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
-						Money.zero(),
-						Money.zero(),
-						Money.zero(),
-						Money.zero(),
-						getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
-						JurisdictionRounding.DEFAULT,
-						false,
-						nonResCertificate,
-						new Rate(0),
-						Money.zero(),
-						new Rate(0),
-						Money.zero());
-				ste.setJurisdictionData("39-000-1049349-CITY-000",
-						stateGrossDto.getStateGeoCode(),
-						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
-						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
-						Money.zero(),
-						Money.zero(),
-						Money.zero(),
-						Money.zero(),
-						getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
-						JurisdictionRounding.DEFAULT,
-						false,
-						nonResCertificate,
-						new Rate(0),
-						Money.zero(),
-						new Rate(0),
-						Money.zero());
-				}
-
+				
 				/*if (stateGrossDto.getStateCode().equals("39")) {
 					//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132",
@@ -2987,6 +2952,58 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				//ste.setWages(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, WageType.SUPPLEMENTAL, new Hours(0.00), new Money(0.00), Money.zero(), Money.zero(), Money.zero());
 
 				loadStateMiscellaneousParams(ste, gtnData, gtnData.getResLocationCode().substring(0, 2));
+			}
+		}
+		String residentGeoCode = gtnData.getResLocationCode();
+		if("39".equals(residentGeoCode.substring(0, 2))) {
+			String schoolDistCode = gtnData.getResSchoolDistrictCode();
+			commonDao.saveAPILog("loadStateWagesAndParms", "OH-CSD", "schoolDistCode: " + schoolDistCode, "");
+			//OHIO CSD Tax
+			if (!EMPTY_STRING.equals(schoolDistCode)) {
+				ste.setJurisdictionData("39-000-0000-SCHL-" + schoolDistCode,
+						residentGeoCode,
+						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, residentGeoCode.substring(0, 2)),
+						true,
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						getStateAdditinalWh(gtnData, residentGeoCode.substring(0, 2)),
+						JurisdictionRounding.DEFAULT,
+						false,
+						false,
+						new Rate(0),
+						Money.zero(),
+						new Rate(0),
+						Money.zero());
+			}
+			//OHIO CITY Tax
+			List<GtnStateGrossDataDetails> gtngrossDetails = gtnData.getStateGrossDetails();
+			if(!gtngrossDetails.isEmpty()){
+				List<String> stateList = gtngrossDetails.stream().map(d -> d.getStateCode()).collect(Collectors.toList());
+				if(!stateList.isEmpty() && !stateList.contains("39")) {
+					commonDao.saveAPILog("loadStateWagesAndParms", "OH-wyomming-City", "wyomming-CityCode: " + residentGeoCode, "");
+					String[] parts = residentGeoCode.split("-");
+					String cityCode = parts[2];
+					if (!EMPTY_STRING.equals(cityCode)) {
+						ste.setJurisdictionData("39-000-" + cityCode + "-CITY-000",
+								residentGeoCode,
+								gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, parts[0]),
+								true,
+								Money.zero(),
+								Money.zero(),
+								Money.zero(),
+								Money.zero(),
+								getStateAdditinalWh(gtnData, parts[0]),
+								JurisdictionRounding.DEFAULT,
+								false,
+								false,
+								new Rate(0),
+								Money.zero(),
+								new Rate(0),
+								Money.zero());
+					}
+				}
 			}
 		}
 	}
