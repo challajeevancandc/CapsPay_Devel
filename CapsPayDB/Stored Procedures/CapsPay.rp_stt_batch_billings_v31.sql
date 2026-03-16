@@ -89,12 +89,21 @@ AS
    )  
   
     
-   DECLARE @sqltext NVARCHAR(MAX)  
-   DECLARE @where NVARCHAR(MAX)  
-  
+   DECLARE @sqltext NVARCHAR(MAX)
+   DECLARE @where NVARCHAR(MAX)
+
+   DECLARE @sqlproj NVARCHAR(MAX)
+   SET @sqlproj = ''
+
+   IF(@P_Project_Id IS NOT NULL OR @P_Client_Id IS NOT NULL)
+   BEGIN
+       SET @sqlproj = '
+           INNER JOIN #tmp_project_id p ON p.project_id = pb.project_id'
+   END
+
    --1.Batch Billing keys
    DECLARE @sqltax NVARCHAR(MAX)
-   SET @sqltax = '' 
+   SET @sqltax = ''
      
    SET @sqltax='  
     SELECT
@@ -155,6 +164,7 @@ AS
 
 		 SET @sqltext = 'INSERT INTO #tmp_billingkeys (Tcbillingkey_Id)
 		 '+@sqltax
+		 +@sqlproj
 		 +@where
 
 		 EXEC SP_EXECUTESQL @sqltext
