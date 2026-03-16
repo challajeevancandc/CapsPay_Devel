@@ -854,8 +854,8 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 						taxData.setTaxGrossSubjectWages(locationGrossDetail.getWages());
 						taxData.setTaxSubjectWages(locationGrossDetail.getWages());
 						taxData.setTaxAmount(BigDecimal.ZERO);
-						commonDao.saveAPILog("saveEorTax", "taxData.getTaxGrossWages()-saveEorTax-857" + taxData.getTaxGrossWages() +"", " " +
-								"taxData.getTaxGrossSubjectWages()" + taxData.getTaxGrossSubjectWages() + " and taxData. taxData.getTaxSubjectWages()() :" + taxData.getTaxSubjectWages(),  "");
+						commonDao.saveAPILog("saveEorTax", "taxData.getTaxGrossWages()-saveEorTax-857 " + taxData.getTaxGrossWages() +"", " " +
+								"taxData.getTaxGrossSubjectWages()" + taxData.getTaxGrossSubjectWages() + " and taxData. taxData.getTaxSubjectWages()() :" + taxData.getTaxSubjectWages() + "taxData.getTimecardHeaderId() " + taxData.getTimecardHeaderId(),"");
 						taxData.setTaxDescription(gtnData.getApplicableTaxList().get(taxData.getTaxId()));
 						if (locationGrossDetail.getIsSupplementalPay() == 0) {
 							taxData.setTaxPayType(PAY_TYPE_REG);
@@ -926,18 +926,18 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 					tax.setTaxableAmount(eorTax.getTaxGrossSubjectWages());
 					tax.setAmountCalculatedOn(eorTax.getTaxSubjectWages());
 					commonDao.saveAPILog("saveEorTax", "eorTax.getTaxGrossWages()-saveEorTax-928" + eorTax.getTaxGrossWages() +"", " " +
-							"eorTax.getTaxGrossSubjectWages()" + eorTax.getTaxGrossSubjectWages() + " and eorTax. taxData.getTaxSubjectWages()() :" + eorTax.getTaxSubjectWages(),  "");
+							"eorTax.getTaxGrossSubjectWages()" + eorTax.getTaxGrossSubjectWages() + " and eorTax. eorTax.getTaxSubjectWages()() :" + eorTax.getTaxSubjectWages()+ "eorTax.getTimecardHeaderId() " + eorTax.getTimecardHeaderId(),  "");
 					if (eorTax.getTaxId().contains("-SIT-") && (eorTax.getIsCourtesyTax() != null && eorTax.getIsCourtesyTax() == 1)) {
 						tax.setAmountCalculatedOn(eorTax.getTaxId().contains("34") ?eorTax.getTaxGrossWages(): eorTax.getTaxGrossSubjectWages());
 						commonDao.saveAPILog("saveEorTax", "TaxId().contains(-SIT-) &&-saveEorTax-932" + eorTax.getTaxGrossWages() +"", " " +
-								"eorTax.getTaxGrossSubjectWages()" + eorTax.getTaxGrossSubjectWages() + " and eorTax. taxData.getTaxSubjectWages()() :" + eorTax.getTaxSubjectWages(),  "");
+								"eorTax.getTaxGrossSubjectWages()" + eorTax.getTaxGrossSubjectWages() + " and eorTax. taxData.getTaxSubjectWages()() :" + eorTax.getTaxSubjectWages()+ "eorTax.getTimecardHeaderId() " + eorTax.getTimecardHeaderId(),  "");
 					}
 
 					if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxGrossSubjectWages().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxId().contains("-SIT-")) {
 						tax.setTaxableAmount(eorTax.getTaxGrossWages());
 						tax.setAmountCalculatedOn(eorTax.getTaxGrossWages());
 						commonDao.saveAPILog("saveEorTax", "TaxId().contains(-SIT-) &&-saveEorTax-939" + tax.getTaxableAmount() +"", " " +
-								"tax.getAmountCalculatedOn()" + tax.getAmountCalculatedOn() + " and eorTax. taxData.getTaxSubjectWages()() :" + eorTax.getTaxSubjectWages(),  "");
+								"tax.getAmountCalculatedOn()" + tax.getAmountCalculatedOn() + " and eorTax. eorTax.getTaxSubjectWages()() :" + eorTax.getTaxSubjectWages()+ "eorTax.getTimecardHeaderId() " + eorTax.getTimecardHeaderId(),  "");
 					}
 					
 					if (eorTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
