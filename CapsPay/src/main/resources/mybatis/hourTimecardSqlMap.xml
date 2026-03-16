@@ -752,7 +752,7 @@
             ELSE 0
             END AS isCapsValidation
         FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-        LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
+        JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
             ON tch.Timecard_Header_Id = ie.Source_Id
             AND ie.Source_Type = 'TIMECARD_HEADER'
             AND ie.Msg IS NOT NULL
@@ -789,7 +789,7 @@
             ELSE 0
             END AS isCapsValidation
         FROM CapsPay.Tc_Timecard_Day tcd WITH (NOLOCK)
-        LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
+        JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
             ON tcd.Timecard_Day_Id = ie.Source_Id
             AND ie.Source_Type = 'TIMECARD_DAY'
             AND ie.Msg IS NOT NULL
@@ -825,7 +825,7 @@
             ELSE 0
             END AS isCapsValidation
         FROM CapsPay.Tc_Timecard_Gross tcg WITH (NOLOCK)
-            LEFT JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
+            JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
                 ON tcg.Timecard_Gross_Id = ie.Source_Id
             AND ie.Source_Type = 'TIMECARD_DAY'
             AND ie.Msg IS NOT NULL

@@ -20,3 +20,7 @@ CREATE TABLE CapsPay.Import_Errors
         CONSTRAINT PK_Import_Errors
             PRIMARY KEY (Import_Error_Id) ON [PRIMARY]
     ) ON [PRIMARY];
+	
+GO
+CREATE INDEX IX_Import_Errors_Source_Id_Source_Type_Msg_Is_Deleted ON CapsPay.Import_Errors(Source_Id,Source_Type,Is_Deleted) INCLUDE(Is_Resolved,Import_Error_Id,Updated_On,Created_On,Severity,Msg)
+GO
