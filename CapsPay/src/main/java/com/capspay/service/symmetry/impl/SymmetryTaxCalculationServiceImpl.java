@@ -1458,7 +1458,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
 		for (TaxCalculation symmetryTax: symmetryTaxList) {
 			commonDao.saveAPILog("retrieveTaxes", "symmetryTaxList-FOr loop Timecard Unique TaxId" + symmetryTax.getUniqueTaxID() +"Location Code" +symmetryTax.getLocationCode() + "Description" + symmetryTax.getDescription()+ symmetryTax.getGrossWages() +"", " " +
-					"symmetryTax.getTaxGrossSubjectWages()" + symmetryTax.getGrossSubjectWages() + " and symmetryTax. taxData.getTaxSubjectWages()() :" + symmetryTax.getSubjectWages(),  "");
+					"symmetryTax.getTaxGrossSubjectWages()" + symmetryTax.getGrossSubjectWages() + " and symmetryTax. taxData.getTaxSubjectWages()() :" + symmetryTax.getSubjectWages() + "getTimecardHeaderId: " + gtnData.getTimecardHeaderId(),  "");
 
 		}
 		//capture calculated tax list from symmetry into logs
@@ -1639,7 +1639,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
 				taxData.setTaxDescription(taxDescription);
 				commonDao.saveAPILog("retrieveTaxes", "taxData.getTaxGrossWages()-saveEorTax" + taxData.getTaxGrossWages() +"", " " +
-						"taxData.getTaxGrossSubjectWages()" + taxData.getTaxGrossSubjectWages() + " and taxData. taxData.getTaxSubjectWages()() :" + taxData.getTaxSubjectWages(),  "");
+						"taxData.getTaxGrossSubjectWages()" + taxData.getTaxGrossSubjectWages() + " and taxData. taxData.getTaxSubjectWages()() :" + taxData.getTaxSubjectWages() + "getTimecardHeaderId: " + gtnData.getTimecardHeaderId(),  "");
 				taxData.setTaxPayType(payType);
 				taxData.setTaxPercentage(percent);
 				taxData.setCalcBy(taxId.contains("41-000-0000-WC-000") || taxId.contains("41-000-0000-ER_WC-000") ? "H" : calcBy);
