@@ -205,7 +205,6 @@ BEGIN
 								  = vac.Vacation_Accrual_Processed_Data_Id
                                   and v.Is_deleted=0
 						  )*/
-           
     DROP TABLE IF EXISTS #vaccdetails;
     SELECT b.Client_Id,
            b.Eor_Employee_Id,
@@ -311,7 +310,7 @@ BEGIN
                                      AND ta.Eor_Employee_Id = wh.Eor_Employee_Id
                              )
                 THEN
-                CONVERT(DECIMAL(18, 6), ISNULL(vs.Flat_Units, 0.00))
+                CONVERT(DECIMAL(18, 6), ISNULL(vs.Flat_Units, 0.00))				
             ELSE
                 0.00 END
 				ELSE CONVERT(DECIMAL(18,6),wh.workedHours * vs.AccrualRate)  END AS Pay_Sheet_Accrued,
@@ -335,6 +334,25 @@ FROM
                             AND voidid.is_deleted = 0
 	WHERE vacemp.Is_Exclude_From_Calculation = 0;
 
+
+	UPDATE c
+SET c.Pay_Sheet_Accrued = CASE
+                              WHEN c.Is_Per_Pay_Period = 1
+                                   AND c.workedHours < 0 THEN
+                                  - (c.Flat_Units)
+                              ELSE
+                                  c.Pay_Sheet_Accrued
+                          END
+FROM #calcnumbers c
+    JOIN CapsPay.Vacation_Accrual_Process_Data va
+        ON va.Vacation_Accrual_Processed_Data_Id = c.Vacation_Accrual_Processed_Data_Void_From_Id
+           AND va.Is_Deleted = 0
+    JOIN CapsPay.Ps_Pay_Sheet ps
+        ON ps.Pay_Sheet_Id = va.Pay_Sheet_Id
+           AND ps.Is_Deleted = 0
+WHERE c.Is_Per_Pay_Period = 1
+      AND c.Pay_Sheet_Accrued > 0
+      AND ps.Paysheet_Vacation_Accrued > 0
 
     ;WITH cte
 AS (   SELECT
@@ -568,21 +586,7 @@ WHERE
 
 			
 			
-    	UPDATE
-			ps
-	SET
-			ps.Paysheet_Vacation_Hours	  = 0.00,
-			ps.Paysheet_Vacation_Accrued  = 0.00,
-            ps.Vacation_Accrued=ps.Vacation_Accrued-cal.Flat_Units,
-			ps.Vacation_Balance=ps.Vacation_Balance-cal.Flat_Units
-	FROM
-			CapsPay.Ps_Pay_Sheet ps
-		JOIN
-			#calcnumbers         cal
-				ON cal.Pay_Sheet_Id = ps.Pay_Sheet_Id
-					   AND ps.Is_Deleted = 0
-					   WHERE Paysheet_Vacation_Hours<=0 AND cal.Flat_Units IS NOT NULL
-					   AND Paysheet_Vacation_Accrued>0.00
+    
 
 		IF  ( SELECT COUNT(ps.Pay_Sheet_Id)
 			  FROM
