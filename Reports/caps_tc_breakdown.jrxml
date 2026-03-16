@@ -105,9 +105,9 @@ $P{detail_header_key}]]>
 		</band>
 	</title>
 	<detail>
-		<band height="204">
+		<band height="221">
 			<frame>
-				<reportElement uuid="d1b90d07-bfa6-42cb-ab2d-4e47caa602d9" isPrintRepeatedValues="false" x="1" y="0" width="80" height="200">
+				<reportElement uuid="d1b90d07-bfa6-42cb-ab2d-4e47caa602d9" isPrintRepeatedValues="false" x="1" y="0" width="80" height="220">
 					<printWhenExpression><![CDATA[$F{g_gross} != null && $F{g_gross}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 				</reportElement>
 				<box>
@@ -138,9 +138,9 @@ $P{detail_header_key}]]>
 					<textFieldExpression><![CDATA[new java.text.SimpleDateFormat("MM/dd").format($F{g_date})]]></textFieldExpression>
 				</textField>
 				<frame>
-					<reportElement uuid="a1b2c3d4-e5f6-4a5b-6c7d-8e9f0a1b2c3d" x="0" y="40" width="80" height="91"/>
+					<reportElement uuid="a1b2c3d4-e5f6-4a5b-6c7d-8e9f0a1b2c3d" x="0" y="41" width="80" height="100"/>
 					<textField>
-						<reportElement uuid="4aab467b-bd1c-45d9-a1b4-2c7c1245f12c" x="2" y="0" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="4aab467b-bd1c-45d9-a1b4-2c7c1245f12c" x="2" y="0" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{col100_units} != null && $F{col100_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement>
@@ -149,7 +149,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col_hdr100}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="43fa0ed7-c0b7-4778-b425-073e044e01c9" x="18" y="0" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="43fa0ed7-c0b7-4778-b425-073e044e01c9" x="18" y="0" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{col100_units} != null && $F{col100_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Right">
@@ -158,7 +158,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col100_units}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="43fa0ed7-c0b7-4778-b425-073e044e01ca" x="33" y="0" width="46" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="43fa0ed7-c0b7-4778-b425-073e044e01ca" x="33" y="0" width="46" height="9">
 							<printWhenExpression><![CDATA[$F{col100_units} != null && $F{col100_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Left">
@@ -167,7 +167,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{col100_gross})]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="ac5b793f-5f36-4179-988a-a5ec2cdc074d" x="2" y="9" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="ac5b793f-5f36-4179-988a-a5ec2cdc074d" x="2" y="18" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{col151_units} != null && $F{col151_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement>
@@ -176,7 +176,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col_hdr151}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="b07b5202-2dfa-4ae2-bb23-eb280d1238ec" x="18" y="9" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="b07b5202-2dfa-4ae2-bb23-eb280d1238ec" x="18" y="18" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{col151_units} != null && $F{col151_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Right">
@@ -185,7 +185,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col151_units}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="b07b5202-2dfa-4ae2-bb23-eb280d1238ed" x="33" y="9" width="46" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="b07b5202-2dfa-4ae2-bb23-eb280d1238ed" x="33" y="18" width="46" height="9">
 							<printWhenExpression><![CDATA[$F{col151_units} != null && $F{col151_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Left">
@@ -194,7 +194,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{col151_gross})]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="757ade92-ecd2-42b9-94b0-d74781473957" x="2" y="18" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="757ade92-ecd2-42b9-94b0-d74781473957" x="2" y="27" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{col1_units} != null && $F{col1_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement>
@@ -203,7 +203,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col_hdr1}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="9d112d48-17e9-4cc8-b13f-bc5286e34714" x="18" y="18" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="9d112d48-17e9-4cc8-b13f-bc5286e34714" x="18" y="27" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{col1_units} != null && $F{col1_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Right">
@@ -212,7 +212,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col1_units}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="9d112d48-17e9-4cc8-b13f-bc5286e34715" x="33" y="18" width="46" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="9d112d48-17e9-4cc8-b13f-bc5286e34715" x="33" y="27" width="46" height="9">
 							<printWhenExpression><![CDATA[$F{col1_units} != null && $F{col1_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Left">
@@ -221,7 +221,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{col1_gross})]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="db916ba6-9971-4658-80b4-b956bcfb54c2" x="2" y="27" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="db916ba6-9971-4658-80b4-b956bcfb54c2" x="2" y="36" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{col2_units} != null && $F{col2_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement>
@@ -230,7 +230,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col_hdr2}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="6603671d-08a0-4113-b454-e4c6cf5d7cc6" x="18" y="27" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="6603671d-08a0-4113-b454-e4c6cf5d7cc6" x="18" y="36" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{col2_units} != null && $F{col2_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Right">
@@ -239,7 +239,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col2_units}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="6603671d-08a0-4113-b454-e4c6cf5d7cc7" x="33" y="27" width="46" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="6603671d-08a0-4113-b454-e4c6cf5d7cc7" x="33" y="36" width="46" height="9">
 							<printWhenExpression><![CDATA[$F{col2_units} != null && $F{col2_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Left">
@@ -248,7 +248,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{col2_gross})]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="f6beaacd-453b-48f3-8751-d802ccbf3214" x="2" y="36" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="f6beaacd-453b-48f3-8751-d802ccbf3214" x="2" y="45" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{col3_units} != null && $F{col3_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement>
@@ -257,7 +257,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col_hdr3}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="e51f0d2b-932c-41f5-a770-3a3de7d207a1" x="18" y="36" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="e51f0d2b-932c-41f5-a770-3a3de7d207a1" x="18" y="45" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{col3_units} != null && $F{col3_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Right">
@@ -266,7 +266,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col3_units}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="e51f0d2b-932c-41f5-a770-3a3de7d207a2" x="33" y="36" width="46" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="e51f0d2b-932c-41f5-a770-3a3de7d207a2" x="33" y="45" width="46" height="9">
 							<printWhenExpression><![CDATA[$F{col3_units} != null && $F{col3_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Left">
@@ -275,7 +275,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{col3_gross})]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="f624170e-6ac7-4cef-9f20-73904c11eb62" x="2" y="45" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="f624170e-6ac7-4cef-9f20-73904c11eb62" x="2" y="54" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{col4_units} != null && $F{col4_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement>
@@ -284,7 +284,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col_hdr4}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="207dcc7f-0ead-4292-b4ed-93d4b6707763" x="18" y="45" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="207dcc7f-0ead-4292-b4ed-93d4b6707763" x="18" y="54" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{col4_units} != null && $F{col4_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Right">
@@ -293,7 +293,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col4_units}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="207dcc7f-0ead-4292-b4ed-93d4b6707764" x="33" y="45" width="46" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="207dcc7f-0ead-4292-b4ed-93d4b6707764" x="33" y="54" width="46" height="9">
 							<printWhenExpression><![CDATA[$F{col4_units} != null && $F{col4_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Left">
@@ -302,7 +302,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{col4_gross})]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="786858e9-2afc-4294-b413-073268e9f897" x="2" y="54" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="786858e9-2afc-4294-b413-073268e9f897" x="2" y="63" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{colRV_units}!= null && $F{colRV_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement>
@@ -311,7 +311,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col_hdrTR}=="TURN-AROUND"?"TR":"TR"]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="484cb92d-666a-412b-a1ac-f682b7c22cd0" x="18" y="54" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="484cb92d-666a-412b-a1ac-f682b7c22cd0" x="18" y="63" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{colRV_units}!= null && $F{colRV_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Right">
@@ -320,7 +320,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{colRV_units}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="8c10986c-8592-477f-ac58-2f80f9d7c03e" x="2" y="63" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="8c10986c-8592-477f-ac58-2f80f9d7c03e" x="2" y="72" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{colTR_units}!= null && $F{colTR_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement>
@@ -329,7 +329,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col_hdrTR}=="TRAVEL"?"TRAVEL":"TRAVEL"]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="259ce6c0-a67a-4eb3-9249-713ee68f8c96" x="18" y="63" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="259ce6c0-a67a-4eb3-9249-713ee68f8c96" x="18" y="72" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{colTR_units}!= null && $F{colTR_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Right">
@@ -338,7 +338,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{colTR_units}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="259ce6c0-a67a-4eb3-9249-713ee68f8c97" x="33" y="63" width="46" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="259ce6c0-a67a-4eb3-9249-713ee68f8c97" x="33" y="72" width="46" height="9">
 							<printWhenExpression><![CDATA[$F{colTR_units}!= null && $F{colTR_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Left">
@@ -347,7 +347,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{colTR_gross})]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="3de4f01d-fb3c-47b8-be90-60bd8081c84a" x="2" y="72" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="3de4f01d-fb3c-47b8-be90-60bd8081c84a" x="2" y="81" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{colNP_units}!= null && $F{colNP_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement>
@@ -356,7 +356,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col_hdrNP}=="OTHER"?"OR":"OR"]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="5c34d26e-ca43-4da6-98d2-ab241aaca778" x="18" y="72" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="5c34d26e-ca43-4da6-98d2-ab241aaca778" x="18" y="81" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{colNP_units}!= null && $F{colNP_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Right">
@@ -365,7 +365,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{colNP_units}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="5c34d26e-ca43-4da6-98d2-ab241aaca779" x="33" y="72" width="46" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="5c34d26e-ca43-4da6-98d2-ab241aaca779" x="33" y="81" width="46" height="9">
 							<printWhenExpression><![CDATA[$F{colNP_units}!= null && $F{colNP_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Left">
@@ -374,7 +374,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{colNP_gross})]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="484cb92d-666a-412b-a1ac-f682b7c22cd1" x="33" y="54" width="46" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="484cb92d-666a-412b-a1ac-f682b7c22cd1" x="33" y="63" width="46" height="9">
 							<printWhenExpression><![CDATA[$F{colRV_units}!= null && $F{colRV_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Left">
@@ -383,7 +383,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{colRV_gross})]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="6fa1bab9-3390-4906-9f2f-c0e1fa2c69c2" x="2" y="80" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="6fa1bab9-3390-4906-9f2f-c0e1fa2c69c2" x="2" y="89" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{MP1Units} != null && $F{MP1Units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement>
@@ -392,7 +392,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col_hdrMP}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="8f20be0c-db8e-42aa-9a8c-7fed7ea1118f" x="18" y="80" width="15" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="8f20be0c-db8e-42aa-9a8c-7fed7ea1118f" x="18" y="89" width="15" height="9">
 							<printWhenExpression><![CDATA[$F{MP1Units} != null && $F{MP1Units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Right">
@@ -401,7 +401,7 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{colMP_units}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="907fae3a-e004-4fe7-97c2-3224e83ec069" x="33" y="80" width="46" height="9" isRemoveLineWhenBlank="true">
+						<reportElement uuid="907fae3a-e004-4fe7-97c2-3224e83ec069" x="33" y="89" width="46" height="9">
 							<printWhenExpression><![CDATA[$F{MP1Units} != null && $F{MP1Units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Left">
@@ -409,23 +409,59 @@ $P{detail_header_key}]]>
 						</textElement>
 						<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{colMP_gross})]]></textFieldExpression>
 					</textField>
+					<textField>
+						<reportElement uuid="328c9a35-4e35-4151-bc3e-0b5560154c69" x="6" y="-159" width="15" height="9">
+							<printWhenExpression><![CDATA[$F{col100_units} != null && $F{col100_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
+						</reportElement>
+						<textElement>
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{col_hdr100}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement uuid="dd46407c-85fd-4e2a-993a-fb1a34a09fb4" x="2" y="9" width="15" height="9">
+							<printWhenExpression><![CDATA[$F{col150_units} != null && $F{col150_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
+						</reportElement>
+						<textElement>
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{col_hdr150}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement uuid="9f530008-e126-4105-a5d9-a35c8623ef78" x="18" y="9" width="15" height="9">
+							<printWhenExpression><![CDATA[$F{col150_units} != null && $F{col150_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
+						</reportElement>
+						<textElement textAlignment="Right">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{col150_units}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement uuid="568da295-c452-4f76-9d85-765fd0967b1a" x="33" y="9" width="46" height="9">
+							<printWhenExpression><![CDATA[$F{col150_units} != null && $F{col150_units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
+						</reportElement>
+						<textElement textAlignment="Left">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{col150_gross})]]></textFieldExpression>
+					</textField>
 				</frame>
 				<textField>
-					<reportElement uuid="fec98714-60c3-40b4-91fd-8d7e0d4569b5" x="20" y="131" width="59" height="11"/>
+					<reportElement uuid="fec98714-60c3-40b4-91fd-8d7e0d4569b5" x="20" y="141" width="59" height="11"/>
 					<textElement textAlignment="Left" verticalAlignment="Bottom">
 						<font size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[" = $" + new java.text.DecimalFormat("#,##0.00").format($V{Gross total})]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="fecc510e-7223-4808-8690-0c66ea0064f1" x="0" y="131" width="17" height="11"/>
+					<reportElement uuid="fecc510e-7223-4808-8690-0c66ea0064f1" x="0" y="141" width="17" height="11"/>
 					<textElement textAlignment="Right" verticalAlignment="Bottom" markup="none">
 						<font size="7" isBold="true"/>
 					</textElement>
 					<text><![CDATA[SUB]]></text>
 				</staticText>
 				<frame>
-					<reportElement uuid="b1c2d3e4-f5a6-4b5c-6d7e-8f9a0b1c2d3e" x="0" y="142" width="80" height="45"/>
+					<reportElement uuid="b1c2d3e4-f5a6-4b5c-6d7e-8f9a0b1c2d3e" x="0" y="154" width="80" height="52"/>
 					<textField>
 						<reportElement uuid="b2d7dc08-2512-46a3-ba13-d778a3098b27" x="2" y="0" width="25" height="9">
 							<printWhenExpression><![CDATA[$F{KIT_Amount} != null && $F{KIT_Amount}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
@@ -517,10 +553,10 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA["=$" +  new java.text.DecimalFormat("#,##0.00").format($F{Other_Amount})]]></textFieldExpression>
 					</textField>
 				</frame>
-				<textField isStretchWithOverflow="true">
-					<reportElement uuid="883bfb03-0277-457f-a36f-0eeed5c1ba25" stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" mode="Transparent" x="2" y="187" width="78" height="13" isRemoveLineWhenBlank="true"/>
+				<textField>
+					<reportElement uuid="883bfb03-0277-457f-a36f-0eeed5c1ba25" stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" mode="Transparent" x="2" y="206" width="78" height="13"/>
 					<textElement textAlignment="Left" verticalAlignment="Bottom">
-						<font size="8" isBold="true"/>
+						<font size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA["Total  =$ " + $V{Total}.setScale(2, java.math.RoundingMode.HALF_UP)]]></textFieldExpression>
 				</textField>
@@ -528,7 +564,7 @@ $P{detail_header_key}]]>
 		</band>
 	</detail>
 	<pageFooter>
-		<band height="20">
+		<band height="36">
 			<textField>
 				<reportElement uuid="184345a7-082a-419a-8983-73bbd03c7450" x="432" y="0" width="126" height="18"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
