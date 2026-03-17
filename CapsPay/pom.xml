@@ -12,38 +12,39 @@
 		<org.springframework.security-version>5.8.15</org.springframework.security-version>
 		<hibernate.version>6.0.0.Alpha7</hibernate.version>
 		<hibernate-validator.version>6.2.5.Final</hibernate-validator.version>
-        <org.aspectj-version>1.9.19</org.aspectj-version>
-        <org.slf4j-version>2.0.6</org.slf4j-version>
-        <org.apache.poi.ooxml-version>5.2.3</org.apache.poi.ooxml-version>
-        <jackson.databind-version>2.14.1</jackson.databind-version>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <buildNumber>${build.number}</buildNumber>
-        <serverEnvironment>${siteEnv}</serverEnvironment>
-        <oktaClientId>${clientId}</oktaClientId>
-        <oktaIssuerUrl>${issuerUrl}</oktaIssuerUrl>
-        <oktaIssuer>${issuer}</oktaIssuer>
-        <oktaLoginUrl>${loginUrlForOkta}</oktaLoginUrl>
-        <oktaLogoutUrl>${logoutUrlForOkta}</oktaLogoutUrl>
-        <oktaClosingUrlForInternal>${closingUrlForInternal}</oktaClosingUrlForInternal>
-        <oktaClosingUrlForExternal>${closingUrlForExternal}</oktaClosingUrlForExternal>
-        <currentHost>${currentHostURL}</currentHost>
-        <currentHostExternal>${currentHostURLExt}</currentHostExternal>
-        <!-- newrel version 999 is mentioned to avoid vulnerable log4j, actual version is replaced in azure pipeline -->
-        <newrelic-version>999</newrelic-version>
-        <org.mapstruct.version>1.6.3</org.mapstruct.version>
-    </properties>
-    <dependencies>
-        <!--Removing Jackson library as it is depricated, Conflicts with Spring, Redis, and Okta and Causes subtle serialization bugs (especially with Redis) -->
-        <!--<dependency>
-            <groupId>org.codehaus.jackson</groupId>
-            <artifactId>jackson-mapper-asl</artifactId>
-            <version>1.9.13</version>
-        </dependency>-->
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-annotations</artifactId>
-            <version>${jackson.databind-version}</version>
-        </dependency>
+
+		<org.aspectj-version>1.9.19</org.aspectj-version>
+		<org.slf4j-version>2.0.6</org.slf4j-version>
+		<org.apache.poi.ooxml-version>5.2.3</org.apache.poi.ooxml-version>
+		<jackson.databind-version>2.14.1</jackson.databind-version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<buildNumber>${build.number}</buildNumber>
+		<serverEnvironment>${siteEnv}</serverEnvironment>
+		<oktaClientId>${clientId}</oktaClientId>
+		<oktaIssuerUrl>${issuerUrl}</oktaIssuerUrl>
+		<oktaIssuer>${issuer}</oktaIssuer>
+		<oktaLoginUrl>${loginUrlForOkta}</oktaLoginUrl>
+		<oktaLogoutUrl>${logoutUrlForOkta}</oktaLogoutUrl>
+		<oktaClosingUrlForInternal>${closingUrlForInternal}</oktaClosingUrlForInternal>
+		<oktaClosingUrlForExternal>${closingUrlForExternal}</oktaClosingUrlForExternal>
+		<currentHost>${currentHostURL}</currentHost>
+		<currentHostExternal>${currentHostURLExt}</currentHostExternal>
+		<!-- newrel version 999 is mentioned to avoid vulnerable log4j, actual version is replaced in azure pipeline -->
+		<newrelic-version>999</newrelic-version>
+		<org.mapstruct.version>1.6.3</org.mapstruct.version>
+	</properties>
+	<dependencies>
+		<!-- Jackson -->
+		<dependency>
+			<groupId>org.codehaus.jackson</groupId>
+			<artifactId>jackson-mapper-asl</artifactId>
+			<version>1.9.13</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-annotations</artifactId>
+			<version>${jackson.databind-version}</version>
+		</dependency>
 
 		<!-- Spring -->
 		<dependency>
