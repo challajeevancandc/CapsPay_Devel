@@ -128,7 +128,6 @@ public class DeductionDto implements Serializable {
     private Integer isNotTakenForEorDeduction = 0;
     private String startPayPeriodDate;
     private String endPayPeriodDate;
-    private Integer isRestrictToClientParent;
 
     public Long getTimecardDeductionId() {
         return timecardDeductionId;
@@ -1006,13 +1005,5 @@ public class DeductionDto implements Serializable {
 
     public void setEndPayPeriodDate(String endPayPeriodDate) {
         this.endPayPeriodDate = endPayPeriodDate;
-    }
-
-    public Integer getIsRestrictToClientParent() {
-        return isRestrictToClientParent;
-    }
-
-    public void setIsRestrictToClientParent(Integer isRestrictToClientParent) {
-        this.isRestrictToClientParent = isRestrictToClientParent;
     }
 }
