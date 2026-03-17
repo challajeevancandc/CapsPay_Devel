@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.TimecardMessageDao;
@@ -30,6 +32,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.dto.timecard.TotalTrackingKeysUpdateDto;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
@@ -257,6 +260,31 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 			return oneDaySagTimecardService.getIsStandardTimeDataFromBatch(batchId);
 		} catch (Exception e) {
 			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/oneDaySagTimecardController/updateBulkTotalTrackingKeys", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Map<String, Object> updateBulkTotalTrackingKeys(@RequestBody List<TotalTrackingKeysUpdateDto> updateDtoList) throws Exception {
+		logger.info("OneDaySagTimecardController -> updateBulkTotalTrackingKeys");
+		Map<String, Object> response = new HashMap<String, Object>();
+		try {
+			updateDtoList = encodeClassList(new TypeReference<List<TotalTrackingKeysUpdateDto>>(){}, updateDtoList);
+			Integer result = oneDaySagTimecardService.updateBulkTotalTrackingKeys(updateDtoList);
+
+			if (result > 0) {
+				response.put("success", true);
+				response.put("message", "Tracking keys updated successfully");
+			} else {
+				response.put("success", false);
+				response.put("message", "No records were updated");
+			}
+			return response;
+		} catch (Exception e) {
+			logger.error("Error updating tracking keys: " + e.getMessage(), e);
+			response.put("success", false);
+			response.put("message", "Error updating tracking keys: " + e.getMessage());
+			return response;
 		}
 	}
 

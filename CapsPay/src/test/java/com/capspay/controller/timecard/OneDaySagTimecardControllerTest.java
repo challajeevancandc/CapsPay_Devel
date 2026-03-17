@@ -1,17 +1,40 @@
 package com.capspay.controller.timecard;
 
+import com.capspay.dto.timecard.TotalTrackingKeysUpdateDto;
 import com.capspay.service.timecard.OneDaySagTimecardService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Test class for OneDaySagTimecardController
+ * Tests REST endpoint with positive and negative scenarios
+ */
 @ExtendWith(MockitoExtension.class)
 class OneDaySagTimecardControllerTest {
+
+    private MockMvc mockMvc;
+
+    private ObjectMapper objectMapper;
 
     @Mock
     private OneDaySagTimecardService oneDaySagTimecardService;
@@ -19,191 +42,98 @@ class OneDaySagTimecardControllerTest {
     @InjectMocks
     private OneDaySagTimecardController controller;
 
-    @Test
-    void controllerNotNull() {
-        assertNotNull(controller);
+    @BeforeEach
+    void setUp() {
+        mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
+        objectMapper = new ObjectMapper();
     }
 
     @Test
-    void setOneDaySagTimecardServiceTest() {
-        OneDaySagTimecardService newService = mock(OneDaySagTimecardService.class);
-        assertDoesNotThrow(() -> controller.setOneDaySagTimecardService(newService));
+    void updateBulkTotalTrackingKeys_shouldReturnSuccessForMultipleRows() throws Exception {
+        // Arrange
+        List<TotalTrackingKeysUpdateDto> dtoList = Arrays.asList(
+                buildDto(100L, "GROSS", 1L, 2L),
+                buildDto(100L, "EXPENSE", 10L));
+
+        when(oneDaySagTimecardService.updateBulkTotalTrackingKeys(any())).thenReturn(3);
+
+        // Act & Assert
+        mockMvc.perform(post("/oneDaySagTimecardController/updateBulkTotalTrackingKeys")
+                        .header("Accept", "application/json")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dtoList)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Tracking keys updated successfully"));
     }
 
     @Test
-    void testOneDaySagTimecardControllerInstantiation() {
-        assertNotNull(controller);
-        assertNotNull(oneDaySagTimecardService);
+    void updateBulkTotalTrackingKeys_shouldReturnFailureWhenZeroRecordsUpdated() throws Exception {
+        // Arrange
+        List<TotalTrackingKeysUpdateDto> dtoList = Collections.singletonList(
+                buildDto(100L, "GROSS", 1L));
+
+        when(oneDaySagTimecardService.updateBulkTotalTrackingKeys(any())).thenReturn(0);
+
+        // Act & Assert
+        mockMvc.perform(post("/oneDaySagTimecardController/updateBulkTotalTrackingKeys")
+                        .header("Accept", "application/json")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dtoList)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No records were updated"));
     }
 
     @Test
-    void testControllerType() {
-        assertNotNull(controller);
+    void updateBulkTotalTrackingKeys_shouldReturnErrorWhenServiceThrowsException() throws Exception {
+        // Arrange
+        List<TotalTrackingKeysUpdateDto> dtoList = Collections.singletonList(
+                buildDto(100L, "GROSS", 1L));
+
+        when(oneDaySagTimecardService.updateBulkTotalTrackingKeys(any()))
+                .thenThrow(new RuntimeException("Database connection failed"));
+
+        // Act & Assert
+        mockMvc.perform(post("/oneDaySagTimecardController/updateBulkTotalTrackingKeys")
+                        .header("Accept", "application/json")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dtoList)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value(containsString("Database connection failed")));
     }
 
     @Test
-    void testControllerClass() {
-        assertEquals(OneDaySagTimecardController.class, controller.getClass());
+    void updateBulkTotalTrackingKeys_shouldAcceptDtoWithAllTrackingKeys() throws Exception {
+        // Arrange
+        TotalTrackingKeysUpdateDto dto = buildDto(100L, "GROSS", 1L);
+        dto.setTk1Val("2103");
+        dto.setTk2Val("DEPT-A");
+        dto.setTk3Val("LOC-1");
+        dto.setTk4Val("SUB-1");
+        dto.setTk5Val("SET-1");
+
+        when(oneDaySagTimecardService.updateBulkTotalTrackingKeys(any())).thenReturn(1);
+
+        // Act & Assert
+        mockMvc.perform(post("/oneDaySagTimecardController/updateBulkTotalTrackingKeys")
+                        .header("Accept", "application/json")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Collections.singletonList(dto))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Tracking keys updated successfully"));
+
+        verify(oneDaySagTimecardService).updateBulkTotalTrackingKeys(any());
     }
 
-    @Test
-    void testControllerHashCodeNotZero() {
-        assertNotEquals(0, controller.hashCode());
-    }
-
-    @Test
-    void testControllerToStringNotEmpty() {
-        assertFalse(controller.toString().isEmpty());
-    }
-
-    @Test
-    void testControllerEqualsItself() {
-        assertEquals(controller, controller);
-    }
-
-    @Test
-    void testControllerNotEqualsNull() {
-        assertNotEquals(null, controller);
-    }
-
-    @Test
-    void testControllerNotEqualsOtherClass() {
-        assertNotEquals("String", controller);
-    }
-
-    @Test
-    void testMultipleInstancesDifferentHashCodes() {
-        OneDaySagTimecardController controller1 = new OneDaySagTimecardController();
-        OneDaySagTimecardController controller2 = new OneDaySagTimecardController();
-        assertNotEquals(controller1.hashCode(), controller2.hashCode());
-    }
-
-    @Test
-    void testServiceMockNotNull() {
-        assertNotNull(oneDaySagTimecardService);
-    }
-
-    @Test
-    void testControllerInstanceOf() {
-        assertTrue(controller instanceof OneDaySagTimecardController);
-    }
-
-    @Test
-    void testControllerInstanceOfObject() {
-        assertTrue(controller instanceof Object);
-    }
-
-    @Test
-    void testMultipleHashCodeCalls() {
-        int hash1 = controller.hashCode();
-        int hash2 = controller.hashCode();
-        assertEquals(hash1, hash2);
-    }
-
-    @Test
-    void testMultipleToStringCalls() {
-        String str1 = controller.toString();
-        String str2 = controller.toString();
-        assertNotNull(str1);
-        assertNotNull(str2);
-    }
-
-    @Test
-    void testControllerConstructor() {
-        OneDaySagTimecardController newController = new OneDaySagTimecardController();
-        assertNotNull(newController);
-        assertNotSame(controller, newController);
-    }
-
-    @Test
-    void testGetTimecardDefaultsSettingBySsn() throws Exception {
-        try {
-            controller.getTimecardDefaultsSettingBySsn(1, 1, 1, 1L, "123456789", 1, 1L, "1DSAG", 0);
-        } catch (Exception e) {
-            // May throw exception in unit test
-            assertNotNull(controller);
-        }
-    }
-
-    @Test
-    void testSaveOrUpdateOneDaySagTimecardWithNull() throws Exception {
-        try {
-            controller.saveOrUpdateOneDaySagTimecard(null);
-        } catch (Exception e) {
-            // Expected - null input should cause exception
-            assertNotNull(e);
-        }
-    }
-
-    @Test
-    void testGetTimecardHeaderDetail() throws Exception {
-        try {
-            controller.getTimecardHeaderDetail(1L, "1DSAG", 0);
-        } catch (Exception e) {
-            // May throw exception in unit test
-            assertNotNull(controller);
-        }
-    }
-
-    @Test
-    void testGetIsStandardTimeDataWithNull() throws Exception {
-        try {
-            controller.getIsStandardTimeData(1L);
-        } catch (Exception e) {
-            // May throw exception in unit test
-            assertNotNull(controller);
-        }
-    }
-
-    @Test
-    void testControllerHasExpectedMethods() throws Exception {
-        assertNotNull(controller.getClass().getMethod("saveOrUpdateOneDaySagTimecard", com.capspay.dto.timecard.OneDaySagHeaderDto.class));
-        assertNotNull(controller.getClass().getMethod("getTimecardHeaderDetail", Long.class, String.class, Integer.class));
-        assertNotNull(controller.getClass().getMethod("getIsStandardTimeData", Long.class));
-    }
-
-    @Test
-    void testMultipleSaveAttempts() {
-        for (int i = 0; i < 3; i++) {
-            try {
-                controller.saveOrUpdateOneDaySagTimecard(null);
-            } catch (Exception e) {
-                // Expected
-            }
-        }
-        assertNotNull(controller);
-    }
-
-    @Test
-    void testMultipleGetTimecardDetailsCalls() {
-        for (int i = 0; i < 3; i++) {
-            try {
-                controller.getTimecardHeaderDetail(1L, "1DSAG", 0);
-            } catch (Exception e) {
-                // Expected
-            }
-        }
-        assertNotNull(controller);
-    }
-
-    @Test
-    void testServiceInjection() {
-        assertNotNull(oneDaySagTimecardService);
-        verifyNoInteractions(oneDaySagTimecardService);
-    }
-
-    @Test
-    void testControllerInheritance() {
-        assertNotNull(controller.getClass().getSuperclass());
-    }
-
-    @Test
-    void testMultipleControllerInstancesNotSame() {
-        OneDaySagTimecardController c1 = new OneDaySagTimecardController();
-        OneDaySagTimecardController c2 = new OneDaySagTimecardController();
-        OneDaySagTimecardController c3 = new OneDaySagTimecardController();
-        assertNotSame(c1, c2);
-        assertNotSame(c2, c3);
-        assertNotSame(c1, c3);
+    private TotalTrackingKeysUpdateDto buildDto(Long timecardHeaderId, String sourceType, Long... sourceIds) {
+        TotalTrackingKeysUpdateDto dto = new TotalTrackingKeysUpdateDto();
+        dto.setTimecardHeaderId(timecardHeaderId);
+        dto.setSourceType(sourceType);
+        dto.setSourceIds(Arrays.asList(sourceIds));
+        dto.setUpdatedBy("testUser");
+        return dto;
     }
 }

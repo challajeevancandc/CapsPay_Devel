@@ -2,7 +2,7 @@ package com.capspay.dao.timecard;
 
 import java.util.List;
 
-import com.capspay.dto.common.KeyValuePairDto;
+import com.capspay.dto.timecard.OneDaySagTotalDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.BatchDetailsData;
@@ -11,6 +11,7 @@ import com.capspay.dto.timecard.ExpenseScaleRateData;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.OtherPayScaleRateData;
 import com.capspay.dto.timecard.SagExpenseDataDto;
+import com.capspay.dto.timecard.TotalTrackingKeysUpdateDto;
 import com.capspay.model.timecard.TimecardOtherPay;
 
 public interface OneDaySagTimecardDao {
@@ -39,7 +40,7 @@ public interface OneDaySagTimecardDao {
 	
 	OtherPayScaleRateData getBatchOtherPayDefAndAssignment(String otherPayCode, Integer hireLocationId, Integer contractUnionScheduleOccupationId, Integer contractUnionId, Integer clientId, Integer contractId, Integer contractUnionScheduleId, String contractType, Long batchId);
 	
-	List<KeyValuePairDto> getPayDetails(Long timecardHeaderId);	
+	List<OneDaySagTotalDto> getPayDetails(Long timecardHeaderId);	
 	
 	List<ExpenseScaleRateData> getClientDefaultExpenseDefinition(Integer clientId, Integer contractId);
 	
@@ -48,4 +49,16 @@ public interface OneDaySagTimecardDao {
 	SagExpenseDataDto getSagExpenseDetails(Long timecardHeaderId);
 	
 	SagExpenseDataDto getOtherPayDetails(Long timecardHeaderId);
+
+	// Tracking key update methods
+	Integer updateGrossTrackingKeys(TotalTrackingKeysUpdateDto dto);
+
+	Integer updateExpenseTrackingKeys(TotalTrackingKeysUpdateDto dto);
+
+	Integer updateOtherPayTrackingKeys(TotalTrackingKeysUpdateDto dto);
+
+	// Cost group validation methods
+	Integer getEffectiveCostGroupId(Long timecardHeaderId);
+
+	Integer validateTk1InCostGroup(String tk1Val, Integer costGroupId);
 }

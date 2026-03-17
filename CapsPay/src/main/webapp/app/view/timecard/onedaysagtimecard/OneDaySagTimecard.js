@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 	extend : 'Ext.form.Panel',
 	xtype : 'onedaysagtimecard',
-	requires : ['Ext.container.Container', 'CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController', 'CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardModel'],
+	requires : ['Ext.container.Container', 'CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController', 'CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardModel', 'Ext.grid.plugin.CellEditing'],
 	controller : 'onedaysagtimecard-viewctrl',
 	viewModel : {
 		type : 'onedaysagtimecard-viewmodel'
@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 		xtype : 'form',
 		reference : 'oneDaySagVoucherForm',
 		// frame : true,
-		width : 920,
+		width : 1200,
 		layout : {
 			type : 'vbox'
 		},
@@ -1225,22 +1225,159 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						margin : '10 0 10 0',
 						style : 'border : 1px solid #d0d0d0',
 						height : 200,
-						width : 800,
+						width : 1100,
+						selModel : 'cellmodel',
+						plugins : [{
+							ptype : 'cellediting',
+							clicksToEdit : 1,
+							listeners : {
+								beforeedit : function(editor, context) {
+									return context.record.get('sourceType') !== 'TOTAL';
+								},
+								edit : function(editor, context) {
+									// Prevent null-to-empty-string from marking record dirty
+									var oldVal = context.originalValue;
+									var newVal = context.value;
+									if ((oldVal == null || oldVal === '') && (newVal == null || newVal === '')) {
+										context.record.reject();
+									}
+								}
+							}
+						}],
 						columns : [{
 							text : 'Pay Details',
 							flex : 1,
+							minWidth : 450,
 							dataIndex : 'keyField'
-						/* dataIndex : 'payDetails' */
 						}, {
 							text : 'Amount',
 							dataIndex : 'valueField'
-						/* dataIndex : 'amount' */
 						}, {
-							text : 'Account',
-							dataIndex : 'account'
+							text : 'Key 1',
+							dataIndex : 'tk1Val',
+							reference : 'totalsTk1Column',
+							hidden : true,
+							hideable : false,
+							editor : {
+								xtype : 'customtextfield',
+								maxLength : 20,
+								selectOnFocus : true,
+								uppercaseValue : true
+							}
+						}, {
+							text : 'Key 2',
+							dataIndex : 'tk2Val',
+							reference : 'totalsTk2Column',
+							hidden : true,
+							hideable : false,
+							editor : {
+								xtype : 'customtextfield',
+								maxLength : 20,
+								selectOnFocus : true,
+								uppercaseValue : true
+							}
+						}, {
+							text : 'Key 3',
+							dataIndex : 'tk3Val',
+							reference : 'totalsTk3Column',
+							hidden : true,
+							hideable : false,
+							editor : {
+								xtype : 'customtextfield',
+								maxLength : 20,
+								selectOnFocus : true,
+								uppercaseValue : true
+							}
+						}, {
+							text : 'Key 4',
+							dataIndex : 'tk4Val',
+							reference : 'totalsTk4Column',
+							hidden : true,
+							hideable : false,
+							editor : {
+								xtype : 'customtextfield',
+								maxLength : 20,
+								selectOnFocus : true,
+								uppercaseValue : true
+							}
+						}, {
+							text : 'Key 5',
+							dataIndex : 'tk5Val',
+							reference : 'totalsTk5Column',
+							hidden : true,
+							hideable : false,
+							editor : {
+								xtype : 'customtextfield',
+								maxLength : 20,
+								selectOnFocus : true,
+								uppercaseValue : true
+							}
+						}, {
+							text : 'Key 6',
+							dataIndex : 'tk6Val',
+							reference : 'totalsTk6Column',
+							hidden : true,
+							hideable : false,
+							editor : {
+								xtype : 'customtextfield',
+								maxLength : 20,
+								selectOnFocus : true,
+								uppercaseValue : true
+							}
+						}, {
+							text : 'Key 7',
+							dataIndex : 'tk7Val',
+							reference : 'totalsTk7Column',
+							hidden : true,
+							hideable : false,
+							editor : {
+								xtype : 'customtextfield',
+								maxLength : 20,
+								selectOnFocus : true,
+								uppercaseValue : true
+							}
+						}, {
+							text : 'Key 8',
+							dataIndex : 'tk8Val',
+							reference : 'totalsTk8Column',
+							hidden : true,
+							hideable : false,
+							editor : {
+								xtype : 'customtextfield',
+								maxLength : 20,
+								selectOnFocus : true,
+								uppercaseValue : true
+							}
+						}, {
+							text : 'Key 9',
+							dataIndex : 'tk9Val',
+							reference : 'totalsTk9Column',
+							hidden : true,
+							hideable : false,
+							editor : {
+								xtype : 'customtextfield',
+								maxLength : 20,
+								selectOnFocus : true,
+								uppercaseValue : true
+							}
+						}, {
+							text : 'Key 10',
+							dataIndex : 'tk10Val',
+							reference : 'totalsTk10Column',
+							hidden : true,
+							hideable : false,
+							editor : {
+								xtype : 'customtextfield',
+								maxLength : 20,
+								selectOnFocus : true,
+								uppercaseValue : true
+							}
 						}],
 						store : {
-							fields : ['keyField', 'valueField', 'account'],
+							fields : ['keyField', 'valueField', 'sortOrder',
+								'sourceIds', 'sourceType',
+								'tk1Val', 'tk2Val', 'tk3Val', 'tk4Val', 'tk5Val',
+								'tk6Val', 'tk7Val', 'tk8Val', 'tk9Val', 'tk10Val'],
 							data : []
 						}
 					}, {
@@ -1348,6 +1485,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						text : 'Compute+Save',
 						reference : 'computeAndSaveButton',
 						handler : 'onComputeAndSaveClick'
+					}, {
+						xtype : 'button',
+						text : 'Save COA',
+						reference : 'updateCoAButton',
+						margin : '0 0 0 5',
+						handler : 'onUpdateCoAClick'
 					}, {
 						xtype : 'button',
 						text : 'Save Only',

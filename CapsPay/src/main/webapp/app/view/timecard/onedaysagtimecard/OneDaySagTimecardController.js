@@ -930,9 +930,18 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.expenseList = [];
 		// to clear deduction list
 		me.tempDeductionList = [];
+		var trackingKeyInfo = Helper.getCurrentTrackingKeyData();
+		var hasTrackingKeys = trackingKeyInfo && trackingKeyInfo.setName
+				&& trackingKeyInfo.setName.toUpperCase() !== 'NONE';
 		if (me.isOpen()) {
 			me.lookupReference('saveOnlyButton').enable();
 			me.lookupReference('computeAndSaveButton').enable();
+			if (hasTrackingKeys) {
+				me.lookupReference('updateCoAButton').show();
+				me.lookupReference('updateCoAButton').enable();
+			} else {
+				me.lookupReference('updateCoAButton').hide();
+			}
 			me.lookupReference('inputNextTimecardButton').enable();
 			me.lookupReference('retainTimesForNextTimecardButton').enable();
 			if (sagTimecardData.timecardHeaderId != null && sagTimecardData.timecardHeaderId > 0) {
@@ -946,6 +955,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			// Don't allow any changes if Batch not in "Open" Status
 			me.lookupReference('saveOnlyButton').disable();
 			me.lookupReference('computeAndSaveButton').disable();
+			me.lookupReference('updateCoAButton').disable();
 			me.lookupReference('duplicateEmployeeToFollowingdayButton').disable();
 			me.lookupReference('duplicateEmployeeAndTimesToFollowingday').disable();
 			me.lookupReference('inputNextTimecardButton').disable();
@@ -956,6 +966,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.isNegativeTimeCard = true;
 			me.lookupReference('saveOnlyButton').disable();
 			me.lookupReference('computeAndSaveButton').disable();
+			me.lookupReference('updateCoAButton').disable();
 			me.lookupReference('duplicateEmployeeToFollowingdayButton').disable();
 			me.lookupReference('duplicateEmployeeAndTimesToFollowingday').disable();
 			me.lookupReference('inputNextTimecardButton').disable();
@@ -1089,12 +1100,29 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 							totalsStore.add({
 								'keyField' : sagTimecardTotal[i].keyField,
 								'valueField' : sagTimecardTotal[i].valueField,
-								'account' : sagTimecardTotal[i].account
+								'sortOrder' : sagTimecardTotal[i].sortOrder,
+								'sourceIds' : sagTimecardTotal[i].sourceIds,
+								'sourceType' : sagTimecardTotal[i].sourceType,
+								'tk1Val' : sagTimecardTotal[i].tk1Val,
+								'tk2Val' : sagTimecardTotal[i].tk2Val,
+								'tk3Val' : sagTimecardTotal[i].tk3Val,
+								'tk4Val' : sagTimecardTotal[i].tk4Val,
+								'tk5Val' : sagTimecardTotal[i].tk5Val,
+								'tk6Val' : sagTimecardTotal[i].tk6Val,
+								'tk7Val' : sagTimecardTotal[i].tk7Val,
+								'tk8Val' : sagTimecardTotal[i].tk8Val,
+								'tk9Val' : sagTimecardTotal[i].tk9Val,
+								'tk10Val' : sagTimecardTotal[i].tk10Val
 							});
 						}
 					}
 				}
 			}
+			// Commit store so freshly-loaded rows are not phantom/dirty;
+			// only subsequent CellEditing changes will mark rows as modified.
+			var totalsStoreRef = me.lookupReference('totalsGrid').getStore();
+			totalsStoreRef.commitChanges();
+			me.setTotalsTrackingKeysColumns();
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
@@ -2570,5 +2598,148 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 
 		rows.push('</tbody></table>');
 		return rows.join('');
+	},
+
+	/**
+	 * Shows/hides tracking key columns in the totals grid based on project configuration.
+	 * Modeled after CrewTimecardController.setTrackingKeysColumn.
+	 */
+	setTotalsTrackingKeysColumns : function() {
+		var me = this;
+		try {
+			var trackingKeyInfo = Helper.getCurrentTrackingKeyData();
+			for (var i = 1; i <= 10; i++) {
+				var col = me.lookupReference('totalsTk' + i + 'Column');
+				if (col) {
+					if (trackingKeyInfo && trackingKeyInfo['tk' + i + 'Allow'] == 1
+							&& !(trackingKeyInfo.setName && trackingKeyInfo.setName.toUpperCase() === 'NONE')) {
+						var headerText = trackingKeyInfo['tk' + i + 'Name'];
+						if (trackingKeyInfo['tk' + i + 'Req'] != null && trackingKeyInfo['tk' + i + 'Req'] == 1) {
+							headerText = headerText + ' *';
+						}
+						col.setText(headerText);
+						col.show();
+					} else {
+						col.hide();
+					}
+				}
+			}
+		} catch (e) {
+			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			throw e;
+		}
+	},
+
+	/**
+	 * Handler for Save COA button click.
+	 * Collects modified totals grid rows and sends a bulk update to the backend.
+	 */
+	onUpdateCoAClick : function() {
+		var me = this;
+		var totalsStore = me.lookupReference('totalsGrid').getStore();
+		var trackingKeyInfo = Helper.getCurrentTrackingKeyData();
+
+		// Collect only modified non-TOTAL rows
+		var modifiedRecords = totalsStore.getModifiedRecords();
+		var updateList = [];
+		for (var i = 0; i < modifiedRecords.length; i++) {
+			var rec = modifiedRecords[i];
+			if (rec.get('sourceType') === 'TOTAL') {
+				continue;
+			}
+
+			// Parse sourceIds from comma-separated string to array of numbers
+			var sourceIdsList = [];
+			if (rec.get('sourceIds')) {
+				sourceIdsList = rec.get('sourceIds').split(',').map(function(id) {
+					return parseInt(id.trim(), 10);
+				});
+			}
+
+			updateList.push({
+				timecardHeaderId : me.sagTimecardData.timecardHeaderId,
+				sourceType : rec.get('sourceType'),
+				sourceIds : sourceIdsList,
+				tk1Val : rec.get('tk1Val') || null,
+				tk2Val : rec.get('tk2Val') || null,
+				tk3Val : rec.get('tk3Val') || null,
+				tk4Val : rec.get('tk4Val') || null,
+				tk5Val : rec.get('tk5Val') || null,
+				tk6Val : rec.get('tk6Val') || null,
+				tk7Val : rec.get('tk7Val') || null,
+				tk8Val : rec.get('tk8Val') || null,
+				tk9Val : rec.get('tk9Val') || null,
+				tk10Val : rec.get('tk10Val') || null,
+				updatedBy : Helper.getLoginUserId()
+			});
+		}
+
+		if (updateList.length === 0) {
+			Helper.showMessage('Info', 'No tracking key changes to update.', null, Ext.MessageBox.INFO);
+			return;
+		}
+
+		// Validate required tracking keys and character format on modified rows only
+		var errorList = [];
+		if (trackingKeyInfo && !(trackingKeyInfo.setName && trackingKeyInfo.setName.toUpperCase() === 'NONE')) {
+			// Determine allowed character pattern
+			if (Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == null) {
+				Helper.getCurrentClientData().isAllowSpecialCharacterTKValues = 0;
+			}
+			var charRegExp;
+			if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0
+					&& Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
+				charRegExp = /^[a-zA-Z0-9]*$/;
+			} else {
+				charRegExp = /^[-a-zA-Z0-9._]*$/;
+			}
+
+			for (var r = 0; r < modifiedRecords.length; r++) {
+				var valRec = modifiedRecords[r];
+				if (valRec.get('sourceType') === 'TOTAL') {
+					continue;
+				}
+				var rowLabel = valRec.get('keyField');
+				for (var j = 1; j <= 10; j++) {
+					if (trackingKeyInfo['tk' + j + 'Allow'] == 1) {
+						var tkName = trackingKeyInfo['tk' + j + 'Name'];
+						var tkVal = valRec.get('tk' + j + 'Val');
+						if (trackingKeyInfo['tk' + j + 'Req'] == 1
+								&& (tkVal == null || tkVal.trim().length <= 0)) {
+							errorList.push(tkName + ' is required on ' + rowLabel);
+						} else if (tkVal != null && tkVal.trim().length > 0 && !charRegExp.test(tkVal)) {
+							errorList.push('Please enter valid ' + tkName + ' on ' + rowLabel);
+						}
+					}
+				}
+			}
+		}
+
+		if (errorList.length > 0) {
+			Helper.showMessage('Validation Error', errorList.join('<br>'), null, Ext.MessageBox.ERROR);
+			return;
+		}
+
+		Helper.showProgressWin('Saving...', 'Please wait...');
+
+		Ext.Ajax.request({
+			url : 'oneDaySagTimecardController/updateBulkTotalTrackingKeys',
+			method : 'POST',
+			jsonData : updateList,
+			success : function(response) {
+				var result = Ext.decode(response.responseText);
+				if (result && result.success) {
+					Helper.showProgressWin('Loading...', 'Please wait...');
+					me.loadSagOrExtraExistingTimecard(me.timecardHeaderId, me.timecardType, 'Read');
+				} else {
+					Ext.MessageBox.hide();
+					Helper.showMessage('Error', result.message || 'Failed to update tracking keys.', null, Ext.MessageBox.ERROR);
+				}
+			},
+			failure : function(response) {
+				Ext.MessageBox.hide();
+				Helper.showMessage('Error', 'Failed to update tracking keys. Please try again.', null, Ext.MessageBox.ERROR);
+			}
+		});
 	}
 });

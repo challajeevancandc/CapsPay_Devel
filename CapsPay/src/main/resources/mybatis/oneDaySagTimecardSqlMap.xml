@@ -410,7 +410,7 @@
     
     </select>
     
-    <select id="getPayDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.common.KeyValuePairDto">
+    <select id="getPayDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.OneDaySagTotalDto">
    		 EXECUTE CapsPay.usp_get_1daysag_timecard_totals #{timecardHeaderId};
     </select>
     
@@ -614,4 +614,92 @@
 		        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;     
     
     </select>
+
+	<!-- Update tracking keys for gross records by IDs -->
+	<update id="updateGrossTrackingKeys" parameterType="com.capspay.dto.timecard.TotalTrackingKeysUpdateDto">
+		UPDATE CapsPay.Tc_Timecard_Gross
+		SET Tk1_Val = #{tk1Val},
+			Tk2_Val = #{tk2Val},
+			Tk3_Val = #{tk3Val},
+			Tk4_Val = #{tk4Val},
+			Tk5_Val = #{tk5Val},
+			Tk6_Val = #{tk6Val},
+			Tk7_Val = #{tk7Val},
+			Tk8_Val = #{tk8Val},
+			Tk9_Val = #{tk9Val},
+			Tk10_Val = #{tk10Val},
+			Updated_By = #{updatedBy},
+			Updated_On = GETDATE()
+		WHERE Timecard_Gross_Id IN
+		<foreach item="id" collection="sourceIds" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+		AND Timecard_Header_Id = #{timecardHeaderId}
+		AND Is_Deleted = 0
+	</update>
+
+	<!-- Update tracking keys for expense records by IDs -->
+	<update id="updateExpenseTrackingKeys" parameterType="com.capspay.dto.timecard.TotalTrackingKeysUpdateDto">
+		UPDATE CapsPay.Tc_Expense
+		SET Tk1_Val = #{tk1Val},
+			Tk2_Val = #{tk2Val},
+			Tk3_Val = #{tk3Val},
+			Tk4_Val = #{tk4Val},
+			Tk5_Val = #{tk5Val},
+			Tk6_Val = #{tk6Val},
+			Tk7_Val = #{tk7Val},
+			Tk8_Val = #{tk8Val},
+			Tk9_Val = #{tk9Val},
+			Tk10_Val = #{tk10Val},
+			Updated_By = #{updatedBy},
+			Updated_On = GETDATE()
+		WHERE Timecard_Expense_Id IN
+		<foreach item="id" collection="sourceIds" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+		AND Timecard_Header_Id = #{timecardHeaderId}
+		AND Is_Deleted = 0
+	</update>
+
+	<!-- Update tracking keys for other pay records by IDs -->
+	<update id="updateOtherPayTrackingKeys" parameterType="com.capspay.dto.timecard.TotalTrackingKeysUpdateDto">
+		UPDATE CapsPay.Tc_Other_Pay
+		SET Tk1_Val = #{tk1Val},
+			Tk2_Val = #{tk2Val},
+			Tk3_Val = #{tk3Val},
+			Tk4_Val = #{tk4Val},
+			Tk5_Val = #{tk5Val},
+			Tk6_Val = #{tk6Val},
+			Tk7_Val = #{tk7Val},
+			Tk8_Val = #{tk8Val},
+			Tk9_Val = #{tk9Val},
+			Tk10_Val = #{tk10Val},
+			Updated_By = #{updatedBy},
+			Updated_On = GETDATE()
+		WHERE Timecard_Other_Pay_Id IN
+		<foreach item="id" collection="sourceIds" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+		AND Timecard_Header_Id = #{timecardHeaderId}
+		AND Is_Deleted = 0
+	</update>
+
+	<select id="getEffectiveCostGroupId" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		SELECT ISNULL(p.Cost_Group_Id, c.Cost_Group_Id)
+		FROM capspay.Tc_Timecard_Header th WITH (NOLOCK)
+		INNER JOIN capspay.Pa_Batch b WITH (NOLOCK) ON th.Batch_Id = b.Batch_Id
+		INNER JOIN capspay.Cl_Project p WITH (NOLOCK) ON b.Project_Id = p.Project_Id
+		INNER JOIN capspay.Cl_Client c WITH (NOLOCK) ON p.Client_Id = c.Client_Id
+		WHERE th.Timecard_Header_Id = #{timecardHeaderId}
+	</select>
+
+	<select id="validateTk1InCostGroup" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT COUNT(*)
+		FROM capspay.Cc_Cost_Code cc WITH (NOLOCK)
+		INNER JOIN capspay.Cc_Cost_Group_Detail cgd WITH (NOLOCK) ON cc.cost_code_id = cgd.cost_code_id
+		WHERE cc.tk1_val = #{tk1Val}
+		  AND cgd.cost_group_id = #{costGroupId}
+		  AND cc.is_deleted = 0
+		  AND cgd.is_deleted = 0
+	</select>
 </mapper>
