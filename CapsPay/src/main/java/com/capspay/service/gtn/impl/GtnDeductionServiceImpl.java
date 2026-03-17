@@ -987,20 +987,55 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                     break;
 
                 case "monthly":
-                    startPayPeriodDate = firstDate.withDayOfMonth(1);
-                    endPayPeriodDate = firstDate.with(TemporalAdjusters.lastDayOfMonth());
+                    if (hasPayPeriod == 1 && !"".equals(CommonUtil.nullCheck(anchorDateStr))) {
+                        LocalDate anchorDate = LocalDate.parse(anchorDateStr, formatter);
+                        long monthsBetween = ChronoUnit.MONTHS.between(anchorDate, firstDate);
+                        LocalDate adjusted = anchorDate.plusMonths(monthsBetween);
+                        if (firstDate.isBefore(adjusted)) {
+                            monthsBetween--;
+                        }
+                        long monthOffset = monthsBetween;
+                        startPayPeriodDate = anchorDate.plusMonths(monthOffset);
+                        endPayPeriodDate = startPayPeriodDate.plusMonths(1).minusDays(1);
+                    } else {
+                        startPayPeriodDate = firstDate.withDayOfMonth(1);
+                        endPayPeriodDate = firstDate.with(TemporalAdjusters.lastDayOfMonth());
+                    }
                     break;
 
                 case "quarterly":
-                    int month = firstDate.getMonthValue();
-                    int startMonth = ((month - 1) / 3) * 3 + 1;
-                    startPayPeriodDate = LocalDate.of(firstDate.getYear(), startMonth, 1);
-                    endPayPeriodDate = startPayPeriodDate.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());
+                    if (hasPayPeriod == 1 && !"".equals(CommonUtil.nullCheck(anchorDateStr))) {
+                        LocalDate anchorDate = LocalDate.parse(anchorDateStr, formatter);
+                        long monthsBetween = ChronoUnit.MONTHS.between(anchorDate, firstDate);
+                        LocalDate adjusted = anchorDate.plusMonths(monthsBetween);
+                        if (firstDate.isBefore(adjusted)) {
+                            monthsBetween--;
+                        }
+                        long quarterOffset = Math.floorDiv(monthsBetween, 3);
+                        startPayPeriodDate = anchorDate.plusMonths(quarterOffset * 3);
+                        endPayPeriodDate = startPayPeriodDate.plusMonths(3).minusDays(1);
+                    } else {
+                        int currentMonth = firstDate.getMonthValue();
+                        int startMonth = ((currentMonth - 1) / 3) * 3 + 1;
+                        startPayPeriodDate = LocalDate.of(firstDate.getYear(), startMonth, 1);
+                        endPayPeriodDate = startPayPeriodDate.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());
+                    }
                     break;
 
                 case "annually":
-                    startPayPeriodDate = LocalDate.of(firstDate.getYear(), 1, 1);
-                    endPayPeriodDate = LocalDate.of(firstDate.getYear(), 12, 31);
+                    if (hasPayPeriod == 1 && !"".equals(CommonUtil.nullCheck(anchorDateStr))) {
+                        LocalDate anchorDate = LocalDate.parse(anchorDateStr, formatter);
+                        long yearsBetween = ChronoUnit.YEARS.between(anchorDate, firstDate);
+                        LocalDate adjusted = anchorDate.plusYears(yearsBetween);
+                        if (firstDate.isBefore(adjusted)) {
+                            yearsBetween--;
+                        }
+                        startPayPeriodDate = anchorDate.plusYears(yearsBetween);
+                        endPayPeriodDate = startPayPeriodDate.plusYears(1).minusDays(1);
+                    } else {
+                        startPayPeriodDate = LocalDate.of(firstDate.getYear(), 1, 1);
+                        endPayPeriodDate = LocalDate.of(firstDate.getYear(), 12, 31);
+                    }
                     break;
 
                 default:
