@@ -56,7 +56,7 @@
     </select>
 
     <select id="getEmployeeFlatDeductedAmount" resultType="java.math.BigDecimal" parameterType = "java.util.Map">
-        EXEC CapsPay.usp_gtn_get_employee_flat_deducted_amount #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{startPayPeriodDate}, #{endPayPeriodDate}, #{clientId};
+        EXEC CapsPay.usp_gtn_get_employee_flat_deducted_amount #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{startPayPeriodDate}, #{endPayPeriodDate};
     </select>
 
     <select id="getClientPayPeriodDetails" resultType="com.capspay.dto.client.ClientDto" parameterType = "java.lang.Integer">
