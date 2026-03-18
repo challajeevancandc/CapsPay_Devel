@@ -192,19 +192,19 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									
 								}
 							} else if (gtnTimecardBillingListDto.getRateType().equalsIgnoreCase("PER PAYCHECK") && CommonUtil.nullCheck(gtnTimecardBillingListDto.getIsCheckPerTimecard()) == 0) {
-									Integer eorEmployeeId = gtnTimecardBillingListDto.getEorEmployeeId();
-								if (!perPaycheckPerFeeTypeAppliedEmployeeIds.contains(gtnTimecardBillingListDto.getFeeTypeId()+"-"+eorEmployeeId)) {									
+									String feeTypeEmpId = gtnTimecardBillingListDto.getFeeTypeId()+"-"+eorEmployeeId;
+								if (!perPaycheckPerFeeTypeAppliedEmployeeIds.contains(feeTypeEmpId)) {									
 									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getSumFeesableAmount());
-									perPaycheckPerFeeTypeAppliedEmployeeIds.add(gtnTimecardBillingListDto.getFeeTypeId()+"-"+eorEmployeeId);
+									perPaycheckPerFeeTypeAppliedEmployeeIds.add(feeTypeEmpId);
 								}
 							}
 							else if(CommonUtil.nullCheck(gtnTimecardBillingListDto.getIsCheckPerTimecard()) > 0 && "PER PAYCHECK".equalsIgnoreCase(gtnTimecardBillingListDto.getRateType())){
-									Long headerId = gtnTimecardBillingListDto.getTimecardHeaderId();
-								if(!perPaycheckPerFeeTypeAppliedHeaderIds.contains(gtnTimecardBillingListDto.getFeeTypeId()+"-"+headerId)) {
+									String feeTypeHeaderId = gtnTimecardBillingListDto.getFeeTypeId()+"-"+headerId;
+								if(!perPaycheckPerFeeTypeAppliedHeaderIds.contains(feeTypeHeaderId) {
 									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getSumFeesableAmount());
-									perPaycheckPerFeeTypeAppliedHeaderIds.add(gtnTimecardBillingListDto.getFeeTypeId()+"-"+headerId);
+									perPaycheckPerFeeTypeAppliedHeaderIds.add(feeTypeHeaderId);
 									}
 
 							} else if (gtnTimecardBillingListDto.getRateType().equalsIgnoreCase("PER TIMECARD")) {
