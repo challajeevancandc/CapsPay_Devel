@@ -119,5 +119,7 @@ public interface HourTimecardDao {
     Integer checkIs111MpFlagForContract(Integer contractId);
 
 	Integer resolveScheduleOccupationId(Long timecardDayId, Integer occupationId);
+
+    Integer getDistinctWarningTimecardCount(Long batchId);
 }
  

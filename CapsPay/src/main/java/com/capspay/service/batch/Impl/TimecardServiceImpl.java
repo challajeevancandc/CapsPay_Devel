@@ -298,8 +298,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDto.setImportFileReference(timecardHeaderDetailsDto.getImportFileReference());
                 timecardDto.setExpectedTimecardGross(timecardHeaderDetailsDto.getExpectedTimecardGross());
                 timecardDto.setExpectedTimecardCount(timecardHeaderDetailsDto.getExpectedTimecardCount());
-				List<Long> timecardHeaderIds = hourTimecardDao.getTimecardHeaderIdList(batchId);
-				Integer warningMessagesCount = 0;
+				Integer warningCount = hourTimecardDao.getDistinctWarningTimecardCount(batchId);
+
+
+				/*Integer warningMessagesCount = 0;
 				for (Long timecardHeaderId : timecardHeaderIds) {
 					Integer messagesCount = 0;
 					List<ImportTimecardMessageDto> importTimecardMessageDtos = hourTimecardDao.getHourTimecardIssues(timecardHeaderId);
@@ -314,8 +316,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						}
 					}
 					warningMessagesCount += messagesCount;
-				}
-				timecardDto.setBatchWarningCount(warningMessagesCount);
+				}*/
+				timecardDto.setBatchWarningCount(warningCount);
 			}
 			return timecardDto;
 		} catch (Exception e) {

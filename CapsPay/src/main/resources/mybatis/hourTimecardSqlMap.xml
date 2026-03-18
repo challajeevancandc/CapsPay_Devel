@@ -858,7 +858,7 @@
 
 	<select id="getTimecardHeaderIdList" parameterType="java.lang.Long" resultType="java.lang.Long">
 			SELECT
-				tch.Timecard_Header_Id AS timecardHeaderId FROM CapsPay.Tc_Timecard_Header tch with(NOLOCK) where tch.Batch_Id = #{batchId} AND tch.Is_Deleted = 0
+				tch.Timecard_Header_Id AS timecardHeaderId FROM CapsPay.Tc_Timecard_Header tch with(NOLOCK) where tch.Batch_Id = #{batchId} AND tch.Is_Deleted = 0 AND timecard_Type_Id = 5
 	</select>
 
 	<select id="getContractIdList" parameterType="java.lang.Long" resultType="java.lang.Long">
@@ -932,5 +932,39 @@
 		  AND tcg.pay_type_code != 'FR-VAC'
 		ORDER BY tcg.timecard_gross_id DESC;
 	</select>
+
+	<select id= "getDistinctWarningTimecardCount" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		SELECT COUNT(*) AS distinct_timecard_count
+		FROM (
+				 SELECT ie.Source_Id
+				 FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    JOIN CapsPay.Import_Errors ie WITH (NOLOCK)
+				 ON tch.Timecard_Header_Id = ie.Source_Id
+				 WHERE tch.Batch_Id = #{batchId}
+				   AND ie.Source_Type = 'TIMECARD_HEADER'
+				   AND ie.Msg IS NOT NULL
+				   AND ie.Is_Deleted = 0
+				   AND tch.Is_Deleted = 0
+				   AND tch.Timecard_Type_Id = 5
+				   AND ie.Is_Resolved = 0
+				   AND ie.Severity = 'W'
+				 GROUP BY ie.Source_Id
+
+				 UNION
+
+				 SELECT tch.Timecard_Header_Id
+				 FROM CapsPay.Tc_Timecard_Msgs tc_msg WITH (NOLOCK)
+					 JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+				 ON tch.Timecard_Header_Id = tc_msg.Timecard_Header_Id
+				 WHERE tch.Batch_Id = #{batchId}
+				   AND tch.Is_Deleted = 0
+				   AND tc_msg.Is_Deleted = 0
+				   AND tc_msg.Is_Resolved = 0
+				   AND tc_msg.Severity = 'W'
+				   AND tch.Timecard_Type_Id = 5
+				 GROUP BY tch.Timecard_Header_Id
+			 ) t
+	</select>
+
 
 </mapper>
