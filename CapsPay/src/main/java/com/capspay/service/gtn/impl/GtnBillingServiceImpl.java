@@ -192,7 +192,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									
 								}
 							} else if (gtnTimecardBillingListDto.getRateType().equalsIgnoreCase("PER PAYCHECK") && CommonUtil.nullCheck(gtnTimecardBillingListDto.getIsCheckPerTimecard()) == 0) {
-									String feeTypeEmpId = gtnTimecardBillingListDto.getFeeTypeId()+"-"+eorEmployeeId;
+									String feeTypeEmpId = gtnTimecardBillingListDto.getFeeTypeId()+"-"+gtnTimecardBillingListDto.getEorEmployeeId();
 								if (!perPaycheckPerFeeTypeAppliedEmployeeIds.contains(feeTypeEmpId)) {									
 									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getSumFeesableAmount());
@@ -200,7 +200,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								}
 							}
 							else if(CommonUtil.nullCheck(gtnTimecardBillingListDto.getIsCheckPerTimecard()) > 0 && "PER PAYCHECK".equalsIgnoreCase(gtnTimecardBillingListDto.getRateType())){
-									String feeTypeHeaderId = gtnTimecardBillingListDto.getFeeTypeId()+"-"+headerId;
+									String feeTypeHeaderId = gtnTimecardBillingListDto.getFeeTypeId()+"-"+gtnTimecardBillingListDto.getTimecardHeaderId();
 								if(!perPaycheckPerFeeTypeAppliedHeaderIds.contains(feeTypeHeaderId)) {
 									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getSumFeesableAmount());
