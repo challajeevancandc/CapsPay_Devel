@@ -110,13 +110,7 @@ public class ExcelExportService {
 							cell.setCellValue(cellData.getColumnValue());
 						}
 						break;
-					case STRING:
-						if (StringUtils.isNotBlank(cellData.getColumnValue())) {
-							cell.setCellValue(Long.valueOf(cellData.getColumnValue()));
-						} else {
-							cell.setCellValue(cellData.getColumnValue());
-						}
-						break;
+	
 					case DATE:
 						cell.setCellStyle(dateStyle);
 						break;
