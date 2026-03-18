@@ -967,7 +967,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                         if (firstDate.isBefore(adjusted)) {
                             monthsBetween--;
                         }
-                        long quarterOffset = Math.floorDiv(monthsBetween, 3);
+                        long quarterOffset = Math.floorDiv(monthsBetween, 3L);
                         startPayPeriodDate = anchorDate.plusMonths(quarterOffset * 3);
                         endPayPeriodDate = startPayPeriodDate.plusMonths(3).minusDays(1);
                     } else {
