@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
 import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
 import com.capspay.dto.timecard.HtgDeductionDto;
@@ -32,9 +33,9 @@ public interface GtnDeductionDao {
 	
 	VacationHolidayGross getVacationHolidayGross(Long timecardHeaderId);
 
-	Map<String, Object> getPayPeriodAndPayPeriodDate(Integer eorEmployeeDeductionId, Integer eorEmployeeId, Integer clientId);
+    public ClientDto getClientPayPeriodDetails(Integer clientId);
 
-	BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientId, Integer isRestrictToClientParent);
+    BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientId);
 
     List<String> getPayDatesForTimecardHeader(Long timecardHeaderId);
 }
