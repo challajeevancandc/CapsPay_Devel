@@ -35,7 +35,7 @@ public interface GtnDeductionDao {
 
     public ClientDto getClientPayPeriodDetails(Integer clientId);
 
-    BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientId);
+    BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate);
 
     List<String> getPayDatesForTimecardHeader(Long timecardHeaderId);
 }

@@ -867,7 +867,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                     && "F".equalsIgnoreCase(CommonUtil.nullCheck(gtnDeductionDto.getCalculateBy()))
                     && "AP".equals(gtnDeductionDto.getPayCycle())) {
                 BigDecimal deductedAmount = gtnDeductionDao.getEmployeeFlatDeductedAmount(invoiceGroupId, gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getEorEmployeeDeductionId(),
-                        gtnDeductionDto.getStartPayPeriodDate(), gtnDeductionDto.getEndPayPeriodDate(), gtnDeductionDto.getClientId());
+                        gtnDeductionDto.getStartPayPeriodDate(), gtnDeductionDto.getEndPayPeriodDate());
                 if (gtnDeductionDto.getCalculateRate().compareTo(CommonUtil.nullCheck(deductedAmount)) <= 0) {
                     gtnDeductionDto.setIsNotTaken(1);
                     deductionDto.setIsNotTaken(1);
