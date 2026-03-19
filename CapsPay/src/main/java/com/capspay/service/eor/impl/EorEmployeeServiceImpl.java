@@ -3055,16 +3055,23 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					}
 			}
 
-			// Validate Zero Net Check against Pretax deductions
-			// Zero Net Check should NOT be allowed for Pretax 401K, 403B, 457, and S125 (Pretax Insurance)
-			if(eorEmployeeDeductionDto.getIsZeroNet() == 1 && isValidNumber(eorEmployeeDeductionDto.getDeductionTypeId(), true)) {
-				boolean isCurrentDeductionPretax = isDeductionTypePretax(eorEmployeeDeductionDto.getDeductionTypeId());
-				if(isCurrentDeductionPretax) {
-					errorMessage += errorMessage.length() > 0
-						? " | " + ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR
-						: ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR;
-				}
+		// Validate Zero Net Check against Pretax deductions
+		// Zero Net Check should NOT be allowed for NEW Pretax 401K, 403B, 457, and S125 (Pretax Insurance) deductions
+		// However, allow existing deductions in the DB to maintain their Zero Net Check state
+		if(eorEmployeeDeductionDto.getIsZeroNet() == 1 && isValidNumber(eorEmployeeDeductionDto.getDeductionTypeId(), true)) {
+			boolean isCurrentDeductionPretax = isDeductionTypePretax(eorEmployeeDeductionDto.getDeductionTypeId());
+			
+			// Only validate if this is a NEW deduction (no ID means it's being created)
+			boolean isNewDeduction = !isValidNumber(eorEmployeeDeductionDto.getEorEmployeeDeductionId(), true);
+			
+			if(isCurrentDeductionPretax && isNewDeduction) {
+				// Block only NEW pretax deductions with Zero Net Check enabled
+				errorMessage += errorMessage.length() > 0
+					? " | " + ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR
+					: ApplicationConstants.ZERO_NET_CHECK_PRETAX_ERROR;
 			}
+			// Note: Existing deductions with pretax + Zero Net Check are allowed to maintain their state
+		}
 
 			if(eorEmployeeDeductionDto.getUpdateCount() == null) {
 			     eorEmployeeDeductionDto.setUpdateCount(0);
