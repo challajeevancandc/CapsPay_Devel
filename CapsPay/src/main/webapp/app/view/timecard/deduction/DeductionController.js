@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		var zeroNet = me.lookupReference('zeroNetCheckBox');
 
 		if (preTax === 'Y' || preTax === true  || preTax == 1) {
-			zeroNet.setValue(0);
+			// Pretax deduction - disable Zero Net Check but keep its value from DB.
 			zeroNet.setDisabled(true);
 		} else {
 			zeroNet.setDisabled(false);
@@ -166,18 +166,18 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 				me.lookupReference('billableDeduction').setValue(selectedRecord.get('isBillableDeduction') == 1 ? 'Yes' : 'No');
 			}
 
-			var preTax = selectedRecord.get('isPreTax');
-			var zeroNet = me.lookupReference('zeroNetCheckBox');
+		var preTax = selectedRecord.get('isPreTax');
+		var zeroNet = me.lookupReference('zeroNetCheckBox');
 
-			if (preTax === 'Y' || preTax === true  || preTax == 1) {
-				zeroNet.setValue(0);
-				zeroNet.setDisabled(true);
-			} else {
-				zeroNet.setDisabled(false);
-			}
+		if (preTax === 'Y' || preTax === true  || preTax == 1) {
+			// Pretax deduction - disable Zero Net Check but keep its value from DB
+			zeroNet.setDisabled(true);
 		} else {
-			me.lookupReference('deleteButton').disable();
+			zeroNet.setDisabled(false);
 		}
+	} else {
+		me.lookupReference('deleteButton').disable();
+	}
 		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
 			if(me.lookupReference('saveButton').disabled && selectedRecord.get('isBillableDeduction') == 1 && isFinalized == 1){
 				me.lookupReference('saveCCButton').enable(); 

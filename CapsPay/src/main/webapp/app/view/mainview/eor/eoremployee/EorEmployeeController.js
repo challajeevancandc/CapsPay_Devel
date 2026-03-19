@@ -3982,10 +3982,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 
 		if (isCurrentDeductionPretax) {
-			// Current deduction IS pretax - disable Zero Net Check
-
+			// Current deduction IS pretax - disable Zero Net Check but keep its value from the DB
 			rfZeroNetCheck.setDisabled(true);
-			rfZeroNetCheck.setValue(0);
 			rfZeroNetCheck.setFieldLabel('Zero Net Check');
 		} else {
 			// Current deduction is NOT pretax - enable Zero Net Check
