@@ -644,7 +644,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
         BigDecimal periodDeduction = getPreviousDeductionAmount(deductionDto, "PERIOD");
 
         // Get Curreent period Deduction Amount
-        htgCurrentPeriodDeductionDto = gtnDeductionDao.getSumOfDeductionForCurrentPeriod(deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getEorEmployeeDeductionId(), deductionDto.getContractUnionDeductionId(), deductionDto.getWorkPeriod(), deductionDto.getPayDate());
+        htgCurrentPeriodDeductionDto = gtnDeductionDao.getSumOfDeductionForCurrentPeriod(deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getEorEmployeeDeductionId(), deductionDto.getContractUnionDeductionId(), deductionDto.getWorkPeriod(), deductionDto.getPayDate(), deductionDto.getPayFrequency());
 
         if (htgCurrentPeriodDeductionDto != null) {
 

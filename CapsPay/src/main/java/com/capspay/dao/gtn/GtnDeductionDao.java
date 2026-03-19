@@ -19,7 +19,7 @@ public interface GtnDeductionDao {
 	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long invoiceGroupId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, Integer employeeTypeId, Integer unionLocalId, Integer workPeriod, String effectiveDate, Integer contractUnionDeductionId,Integer deductionTypeId);
 	
 	public HtgCurrentPeriodDeductionDto getSumOfDeductionForCurrentPeriod(Long invoiceGroupId, Integer eorEmployeeId, 
-			Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer workPeriod, String payDate);
+			Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer workPeriod, String payDate, String payFrequency);
 	
 	public HtgCurrentPeriodDeductionDto getSumOfDeductionMtd(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, String payDate); 
 	
