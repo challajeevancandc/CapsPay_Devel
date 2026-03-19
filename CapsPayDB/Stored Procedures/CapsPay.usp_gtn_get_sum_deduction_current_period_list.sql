@@ -8,7 +8,8 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_deduction_current_period_list] @P_In
                                                                            @P_Eor_Employee_Deduction_Id   INT,
                                                                            @P_Union_Contract_Deduction_Id INT,
                                                                            @P_Work_Period                 INT,
-                                                                           @P_Pay_Date                    DATE
+                                                                           @P_Pay_Date                    DATE,
+																		   @P_Pay_Freq					  VARCHAR(2)
 AS
   BEGIN
 SET NOCOUNT ON;
@@ -49,21 +50,21 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                      AND YEAR(tch.start_of_week) = YEAR(@P_Pay_Date)
                      AND tc_ded.is_not_taken = 0
                      AND ((COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'D'
-                           AND tch.work_period_d = @P_Work_Period)
+                           AND tch.work_period_d = @P_Work_Period AND @P_Pay_Freq = 'D')
                            OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'W'
-                               AND tch.work_period_w = @P_Work_Period)
+                               AND tch.work_period_w = @P_Work_Period AND @P_Pay_Freq = 'W')
                            OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'BW'
-                               AND tch.work_period_bw = @P_Work_Period)
+                               AND tch.work_period_bw = @P_Work_Period AND @P_Pay_Freq = 'BW')
                            OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'SM'
-                               AND tch.work_period_sm = @P_Work_Period)
+                               AND tch.work_period_sm = @P_Work_Period AND @P_Pay_Freq = 'SM')
                            OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'M'
-                               AND tch.work_period_m = @P_Work_Period)
+                               AND tch.work_period_m = @P_Work_Period AND @P_Pay_Freq = 'M')
                            OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'Q'
-                               AND tch.work_period_q = @P_Work_Period)
+                               AND tch.work_period_q = @P_Work_Period AND @P_Pay_Freq = 'Q')
                            OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'SA'
-                               AND tch.work_period_sa = @P_Work_Period)
+                               AND tch.work_period_sa = @P_Work_Period AND @P_Pay_Freq = 'SA')
                            OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'A'
-                               AND tch.work_period_a = @P_Work_Period))
+                               AND tch.work_period_a = @P_Work_Period AND @P_Pay_Freq = 'A'))
       END Try
 
       BEGIN Catch

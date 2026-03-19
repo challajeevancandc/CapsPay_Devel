@@ -79,7 +79,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
     }
 
     @Override
-    public HtgCurrentPeriodDeductionDto getSumOfDeductionForCurrentPeriod(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer workPeriod, String payDate) {
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionForCurrentPeriod(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer workPeriod, String payDate, String payFrequency) {
         logger.info("GtnDeductionDaoImpl -> getSumOfDeductionForCurrentPeriod");
 
         Map<String, Object> params  = new HashMap<String, Object>();
@@ -89,6 +89,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
         params.put("contractUnionDeductionId", contractUnionDeductionId);
         params.put("workPeriod", workPeriod);
         params.put("payDate", payDate);
+        params.put("payFrequency", payFrequency);
 
         return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionForCurrentPeriod", params);
     }
