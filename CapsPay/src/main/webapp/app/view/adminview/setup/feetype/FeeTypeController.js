@@ -180,5 +180,15 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 			return false;
 		}
 		return true;
+	},
+	onRateTypeChange: function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord && selectedRecord.data.id === 'Per Paycheck') {
+			// Uncheck the relevant flags
+			me.lookupReference('isCalculateOnTaxableGross').setValue(false);
+			me.lookupReference('isCalculateOnNonTaxableGross').setValue(false);
+			me.lookupReference('isCalculateOnTaxableExpenses').setValue(false);
+			me.lookupReference('isCalculateOnNonTaxableExpenses').setValue(false);
+		}
 	}
 });
