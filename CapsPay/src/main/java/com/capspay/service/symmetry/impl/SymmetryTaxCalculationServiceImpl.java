@@ -150,6 +150,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						// New Jersey wages
 						gtnData.setTotalNjWages(gtnData.getTotalNjWages().add(locationGrossDetail.getWages()));
 					}
+					if (Long.valueOf(12542179).equals(gtnData.getTimecardHeaderId())) {
+						logger.info("Debug for TimecardHeaderId 12542179: LocationCode: {}, Wages: {}, NonTaxableSDIValue: {}, NonTaxableSDISuppValue: {}",
+								locationGrossDetail.getLocationCode(), locationGrossDetail.getWages(), locationGrossDetail.getNonTaxableSDIValue(), locationGrossDetail.getNonTaxableSDISuppValue());
+					}
 
 					if (!GtnServiceHelper.stateHasSwt(locationGrossDetail.getLocationCode().substring(0, 2))) {
 						gtnData.setNumberOfNonWhStates(gtnData.getNumberOfNonWhStates() + 1);
@@ -586,6 +590,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				} else 	if ("34".equals(locationGrossDetail.getLocationCode().substring(0, 2))) {
 					// New Jersey wages
 					gtnData.setTotalNjWages(gtnData.getTotalNjWages().add(locationGrossDetail.getWages()));
+				}
+				if (Long.valueOf(12542179).equals(gtnData.getTimecardHeaderId())) {
+					logger.info("Debug for TimecardHeaderId 12542179 before setting wages: ResLocationCode: {}, TotalTaxableStateWages: {}, TotalNonTaxableStateWages: {}",
+							gtnData.getResLocationCode(), gtnData.getTotalTaxableStateWages(), gtnData.getTotalNonTaxableStateWages());
 				}
 
 				if (!GtnServiceHelper.stateHasSwt(locationGrossDetail.getLocationCode().substring(0, 2))) {
@@ -1099,8 +1107,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 									&& ("42".equals(stateGrossDetail.getStateCode()) //|| "34".equals(stateGrossDetail.getStateCode())
 							))) {
 								continue;
+							}							commonDao.saveAPILog("loadPreTaxDeductions - 1102", "inside for stateGrossDetail ", "stateGrossDetail.getStateCode():" + stateGrossDetail.getStateCode() +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
+							if (Long.valueOf(12542179).equals(gtnData.getTimecardHeaderId())) {
+								logger.info("Debug for 12542179 - stateGrossDetail.getStateCode():" + stateGrossDetail.getStateCode() +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId());
 							}
-							commonDao.saveAPILog("loadPreTaxDeductions - 1102", "inside for stateGrossDetail ", "stateGrossDetail.getStateCode():" + stateGrossDetail.getStateCode() +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
 							BigDecimal taxableWagesForDeduction = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());
 							BigDecimal stateWages = stateGrossDetail.getStateWages();
 							commonDao.saveAPILog("loadPreTaxDeductions - 1105", "inside for stateGrossDetail ", "stateGrossDetail.getStateCode():" + stateGrossDetail.getStateCode()+"gtnData.getFedSupplementalWages()" + gtnData.getFedSupplementalWages() +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
