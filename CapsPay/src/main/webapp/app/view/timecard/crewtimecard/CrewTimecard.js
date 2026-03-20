@@ -1787,46 +1787,66 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								}
 								field.clearInvalid();
 							},
-							blur: function (field, e) {
-								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
 
-								var result = ctrl.validateTimeEntry(field.getValue(), field);
-								if (result !== true) {
-									field.markInvalid(result);
-									if (editor) editor.allowCommit = false;
-									return;
-								}
+                            blur: function (field) {
+                                var ctrl = field.lookupController();
+                                var editor = field.up('editor');
 
-								ctrl.formatTimeEntry(field);
-								field.clearInvalid();
+                                // FORMAT FIRST
+                                ctrl.formatTimeEntry(field);
 
-								if (editor && editor.completeEdit) editor.completeEdit();
-							},
-							specialkey: function(field, e) {
-								if (!e || !e.getKey) return;
-								var ctrl = field.lookupController();
-								var editor = field.up('editor');
+                                // THEN VALIDATE
+                                var result = ctrl.validateTimeEntry(field.getValue(), field);
+                                if (result !== true) {
+                                    field.markInvalid(result);
+                                    // CLEAR RECORD
+                                    if (editor && editor.context && editor.context.record) {
+                                        editor.context.record.set(editor.context.field, null);
+                                    }
+                                    field.setValue('');
+                                    field.clearInvalid();
+                                    return;
+                                }
+                                field.clearInvalid();
+                                if (editor && editor.completeEdit) editor.completeEdit();
+                            },
+                            specialkey: function(field, e) {
+                                if (!e || !e.getKey) return;
 
-								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
-									var result = ctrl.validateTimeEntry(field.getValue(), field);
-									if (result !== true) {
-										field.markInvalid(result);
-										e.stopEvent();
-										editor.allowCommit = false;
-										return;
-									}
-									ctrl.formatTimeEntry(field);
-									field.clearInvalid();
-									if (editor && editor.completeEdit) editor.completeEdit();
-								}
-							},
+                                var ctrl = field.lookupController();
+                                var editor = field.up('editor');
+
+                                if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+
+                                    // FORMAT FIRST
+                                    ctrl.formatTimeEntry(field);
+
+                                    // THEN VALIDATE
+                                    var result = ctrl.validateTimeEntry(field.getValue(), field);
+
+                                    if (result !== true) {
+                                        field.markInvalid(result);
+
+                                        if (editor && editor.context && editor.context.record) {
+                                            editor.context.record.set(editor.context.field, null);
+                                        }
+
+                                        field.setValue('');
+                                        field.clearInvalid();
+                                        return;
+                                    }
+
+                                    field.clearInvalid();
+
+                                    if (editor && editor.completeEdit) editor.completeEdit();
+                                }
+                            },
 							beforeeditcomplete: function(editor, value, startValue) {
-								// 🔴 Prevent commit if marked invalid
+								// Prevent commit if marked invalid
 								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
 									return false;
 								}
-								// 🔴 Prevent commit if our flag says invalid
+								// Prevent commit if our flag says invalid
 								if (editor.allowCommit === false) {
 									return false;
 								}
@@ -2414,38 +2434,61 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								}
 								field.clearInvalid();
 							},
-							blur: function (field, e) {
-								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+                            blur: function (field) {
+                                var ctrl = field.lookupController();
+                                var editor = field.up('editor');
 
-								var result = ctrl.validateTimeEntry(field.getValue(), field);
-								if (result !== true) {
-									field.markInvalid(result);
-									if (editor) editor.allowCommit = false;
-									return;
-								}
+                                // FORMAT FIRST
+                                ctrl.formatTimeEntry(field);
 
-								ctrl.formatTimeEntry(field);
-								field.clearInvalid();
+                                // THEN VALIDATE
+                                var result = ctrl.validateTimeEntry(field.getValue(), field);
 
-								if (editor && editor.completeEdit) editor.completeEdit();
-							},
-							specialkey: function(field, e) {
-								if (!e || !e.getKey) return;
-								var ctrl = field.lookupController();
-								var editor = field.up('editor');
+                                if (result !== true) {
+                                    field.markInvalid(result);
 
-								if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
-									var result = ctrl.validateTimeEntry(field.getValue(), field);
-									if (result !== true) {
-										field.markInvalid(result);
-										return;
-									}
-									ctrl.formatTimeEntry(field);
-									field.clearInvalid();
-									if (editor && editor.completeEdit) editor.completeEdit();
-								}
-							}
+                                    if (editor && editor.context && editor.context.record) {
+                                        editor.context.record.set(editor.context.field, null);
+                                    }
+
+                                    field.setValue('');
+                                    field.clearInvalid();
+                                    return;
+                                }
+
+                                field.clearInvalid();
+
+                                if (editor && editor.completeEdit) editor.completeEdit();
+                            },
+                            specialkey: function(field, e) {
+                                if (!e || !e.getKey) return;
+
+                                var ctrl = field.lookupController();
+                                var editor = field.up('editor');
+
+                                if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
+
+                                    // FORMAT FIRST
+                                    ctrl.formatTimeEntry(field);
+
+                                    // THEN VALIDATE
+                                    var result = ctrl.validateTimeEntry(field.getValue(), field);
+
+                                    if (result !== true) {
+                                        field.markInvalid(result);
+                                        if (editor && editor.context && editor.context.record) {
+                                            editor.context.record.set(editor.context.field, null);
+                                        }
+                                        field.setValue('');
+                                        field.clearInvalid();
+                                        return;
+                                    }
+
+                                    field.clearInvalid();
+
+                                    if (editor && editor.completeEdit) editor.completeEdit();
+                                }
+                            }
 						}
 					}
 				}, {
