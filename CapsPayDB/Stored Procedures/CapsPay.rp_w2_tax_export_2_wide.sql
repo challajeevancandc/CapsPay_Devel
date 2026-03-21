@@ -795,8 +795,7 @@ AND f.State!='CA')
 
 DROP TABLE IF EXISTS #otwages;
 
-SELECT ps.Pay_Sheet_Id,
-       ps.Eor_Employee_Id,
+SELECT ps.Eor_Employee_Id,
        ps.Ssn,
        tcg.G_Hours,
        pt.Scale,
@@ -829,27 +828,27 @@ FROM #tmp_all_keys t
 WHERE pt.is_worked_hours = 1
 
 
-DELETE ot
-FROM #otwages ot
-WHERE NOT EXISTS
-(
-    SELECT 1
-    FROM #otwages iot
-    WHERE ot.Pay_Sheet_Id = iot.Pay_Sheet_Id
-          AND iot.Is_Overtime_Pay = 1
-);
+--DELETE ot
+--FROM #otwages ot
+--WHERE NOT EXISTS
+--(
+--    SELECT 1
+--    FROM #otwages iot
+--    WHERE ot.Week_Ending_Date = iot.Week_Ending_Date
+--          AND iot.Is_Overtime_Pay = 1
+--);
+
+
 
 DROP TABLE IF EXISTS #qualifiedpaysheets;
-SELECT Pay_Sheet_Id,
-       Eor_Employee_Id,
+SELECT Eor_Employee_Id,
        Week_Ending_Date,
        SUM(G_Hours) AS totalHours
 INTO #qualifiedpaysheets
 FROM #otwages
 --WHERE Is_Overtime_Pay = 1
 GROUP BY Eor_Employee_Id,
-         Week_Ending_Date,
-         Pay_Sheet_Id
+         Week_Ending_Date
 HAVING SUM(G_Hours) > 40;
 
 /*
@@ -869,16 +868,15 @@ UPDATE ot
 SET ot.isQualifiedOTPrem = 1
 FROM #otwages ot
     JOIN #qualifiedpaysheets q
-        ON q.Pay_Sheet_Id = ot.Pay_Sheet_Id
-           AND q.Eor_Employee_Id = ot.Eor_Employee_Id
+        ON q.Eor_Employee_Id = ot.Eor_Employee_Id
            AND q.Week_Ending_Date = ot.Week_Ending_Date
            --AND ot.Is_Overtime_Pay = 1;
 
 DROP TABLE IF EXISTS #otprem;
 SELECT Eor_Employee_Id,
        Ssn,
-       SUM((CASE WHEN Is_Overtime_Pay=1 THEN G_Hours ELSE 0 END) * Hourly_Pay_Rate * Scale) otWages,
-       SUM((CASE WHEN Is_Overtime_Pay=1 THEN G_Hours ELSE 0 END) * Hourly_Pay_Rate * Scale) * 0.5 AS otPrem
+       SUM(g_hours * Hourly_Pay_Rate * Scale) otWages,
+       SUM(g_hours * Hourly_Pay_Rate * Scale) * 0.5 AS otPrem
        INTO #otprem
 FROM #otwages
 WHERE isQualifiedOTPrem = 1
