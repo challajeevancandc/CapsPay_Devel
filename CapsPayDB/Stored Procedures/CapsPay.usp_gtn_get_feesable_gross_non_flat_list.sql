@@ -573,9 +573,7 @@ AS
                         cl_fee.cap_person_invoice_amt
                     END,
                     ig.project_id,
-					pb.Is_Pay_Sheet_Per_Timecard ,
-					proj.Is_Pay_Sheet_Per_Timecard,
-					cl.Is_Pay_Sheet_Per_Timecard ,
+				          	pb.Is_Pay_Sheet_Per_Timecard ,
 					CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.min_person_period_invoice_amt
@@ -940,10 +938,7 @@ AS
                         cl_fee.not_before_client_payroll_weeks
                     END,
                     ig.project_id,
-					pb.Is_Pay_Sheet_Per_Timecard ,
-					proj.Is_Pay_Sheet_Per_Timecard,
-					cl.Is_Pay_Sheet_Per_Timecard ,
-					
+					          pb.Is_Pay_Sheet_Per_Timecard ,
                                   CASE
                                         WHEN cl_fee.is_default = 1 THEN
                                           fee_type.min_invoice_amt
@@ -1324,9 +1319,7 @@ AS
                     fee_type.not_before_client_total_gross,
                     fee_type.not_before_client_payroll_weeks,
                     ig.project_id,
-					pb.Is_Pay_Sheet_Per_Timecard ,
-					proj.Is_Pay_Sheet_Per_Timecard,
-					cl.Is_Pay_Sheet_Per_Timecard ,
+					          pb.Is_Pay_Sheet_Per_Timecard ,
 					  CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.min_invoice_amt
@@ -1696,9 +1689,7 @@ AS
                     fee_type.not_before_client_total_gross,
                     fee_type.not_before_client_payroll_weeks,
                     ig.project_id,
-					pb.Is_Pay_Sheet_Per_Timecard ,
-					proj.Is_Pay_Sheet_Per_Timecard,
-					cl.Is_Pay_Sheet_Per_Timecard ,
+				          	pb.Is_Pay_Sheet_Per_Timecard ,
 					 CASE
                                         WHEN pb_fee.is_default = 1 THEN
                                           fee_type.min_invoice_amt
