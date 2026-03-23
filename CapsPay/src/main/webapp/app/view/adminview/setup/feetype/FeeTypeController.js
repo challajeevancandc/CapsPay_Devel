@@ -124,7 +124,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 			me.lookupReference('isCalculateOnNonTaxableExpenses').setDisabled(false);
 		}
 		}catch(err){
-			 console.error('An error occurred in onRateTypeChange:', error);
+			 console.error('An error occurred in onRateTypeChange:', err);
 		}
 			feeWorkersCompensationListStore.load(function(records, operation, success) {
 				if (success) {
@@ -224,7 +224,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 			me.lookupReference('isCalculateOnNonTaxableExpenses').setDisabled(false);
 		}
 		}catch(err){
-			 console.error('An error occurred in onRateTypeChange:', error);
+			 console.error('An error occurred in onRateTypeChange:', err);
 		}
 
 	}
