@@ -98,13 +98,34 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
-
+			
 			// Load effective dated rows combo store
 			var feeWorkersCompensationListStore = me.getStore('feeWorkersCompensationList');
 			feeWorkersCompensationListStore.getProxy().setExtraParams({
 				feeTypeId : selectedRecord.get('feeTypeId')
 			});
+		try{
+		if (selectedRecord && selectedRecord.data.rateType === 'Per Paycheck') {
+			me.lookupReference('isCalculateOnTaxableGross').setValue(false);
+			me.lookupReference('isCalculateOnTaxableGross').setDisabled(true);
 
+			me.lookupReference('isCalculateOnNonTaxableGross').setValue(false);
+			me.lookupReference('isCalculateOnNonTaxableGross').setDisabled(true);
+
+			me.lookupReference('isCalculateOnTaxableExpenses').setValue(false);
+			me.lookupReference('isCalculateOnTaxableExpenses').setDisabled(true);
+
+			me.lookupReference('isCalculateOnNonTaxableExpenses').setValue(false);
+			me.lookupReference('isCalculateOnNonTaxableExpenses').setDisabled(true);
+		} else {
+			me.lookupReference('isCalculateOnTaxableGross').setDisabled(false);
+			me.lookupReference('isCalculateOnNonTaxableGross').setDisabled(false);
+			me.lookupReference('isCalculateOnTaxableExpenses').setDisabled(false);
+			me.lookupReference('isCalculateOnNonTaxableExpenses').setDisabled(false);
+		}
+		}catch(err){
+			 console.error('An error occurred in onRateTypeChange:', error);
+		}
 			feeWorkersCompensationListStore.load(function(records, operation, success) {
 				if (success) {
 					Ext.MessageBox.hide();
@@ -183,12 +204,28 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	},
 	onRateTypeChange: function(view, selectedRecord, item, index, event) {
 		var me = this;
+		try{
 		if (selectedRecord && selectedRecord.data.id === 'Per Paycheck') {
-			// Uncheck the relevant flags
 			me.lookupReference('isCalculateOnTaxableGross').setValue(false);
+			me.lookupReference('isCalculateOnTaxableGross').setDisabled(true);
+
 			me.lookupReference('isCalculateOnNonTaxableGross').setValue(false);
+			me.lookupReference('isCalculateOnNonTaxableGross').setDisabled(true);
+
 			me.lookupReference('isCalculateOnTaxableExpenses').setValue(false);
+			me.lookupReference('isCalculateOnTaxableExpenses').setDisabled(true);
+
 			me.lookupReference('isCalculateOnNonTaxableExpenses').setValue(false);
+			me.lookupReference('isCalculateOnNonTaxableExpenses').setDisabled(true);
+		} else {
+			me.lookupReference('isCalculateOnTaxableGross').setDisabled(false);
+			me.lookupReference('isCalculateOnNonTaxableGross').setDisabled(false);
+			me.lookupReference('isCalculateOnTaxableExpenses').setDisabled(false);
+			me.lookupReference('isCalculateOnNonTaxableExpenses').setDisabled(false);
 		}
+		}catch(err){
+			 console.error('An error occurred in onRateTypeChange:', error);
+		}
+
 	}
 });
