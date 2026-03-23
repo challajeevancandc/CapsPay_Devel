@@ -1488,8 +1488,8 @@ public class SubmitReportController extends ErrorHandlingController {
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.LONG);
-				columnData.setStyleType(ExcelStyleTypeEnum.NUMBER);
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(employeeCheckDto.getBatchId());
 				columnDataList.add(columnData);
 				
