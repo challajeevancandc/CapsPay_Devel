@@ -896,7 +896,7 @@ AS
                  COALESCE(tk1_val, '') AS tk1_val
       FROM       #stt_billings b
       INNER JOIN Capspay.Cl_Client cl ON b.idclient = cl.client_id
-	  INNER JOIN Capspay.Cl_Project proj ON proj.client_id = cl.client_id
+	  INNER JOIN Capspay.Cl_Project proj ON proj.project_id = b.idproject
 
       IF OBJECT_ID('tempdb..#stt_fringes2') IS NOT NULL
         DROP TABLE #stt_fringes2
@@ -915,7 +915,7 @@ AS
                  COALESCE(tk1_val, '') AS tk1_val
       FROM       #stt_fringes b
       INNER JOIN Capspay.Cl_Client cl ON b.idclient = cl.client_id
-	  INNER JOIN Capspay.Cl_Project proj ON proj.client_id = cl.client_id
+	  INNER JOIN Capspay.Cl_Project proj ON proj.project_id = b.idproject
 
       IF OBJECT_ID('tempdb..#stt_batch_billings2') IS NOT NULL
         DROP TABLE #stt_batch_billings2
@@ -934,7 +934,7 @@ AS
                  COALESCE(tk1_val, '') AS tk1_val
       FROM       #stt_batch_billings b
       INNER JOIN Capspay.Cl_Client cl ON b.idclient = cl.client_id
-	  INNER JOIN Capspay.Cl_Project proj ON proj.client_id = cl.client_id
+	  INNER JOIN Capspay.Cl_Project proj ON proj.project_id = b.idproject
       -- call rp_stt_cost_codes(peor)
       -- ;
       INSERT INTO #tworking

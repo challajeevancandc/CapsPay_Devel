@@ -10,6 +10,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.client.ClientDto;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -78,7 +79,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	}
 
 	@Override
-	public HtgCurrentPeriodDeductionDto getSumOfDeductionForCurrentPeriod(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer workPeriod, String payDate) {
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionForCurrentPeriod(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer workPeriod, String payDate, String payFrequency) {
 		logger.info("GtnDeductionDaoImpl -> getSumOfDeductionForCurrentPeriod");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
@@ -88,6 +89,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 		params.put("contractUnionDeductionId", contractUnionDeductionId);
 		params.put("workPeriod", workPeriod);
 		params.put("payDate", payDate);
+        params.put("payFrequency", payFrequency);
 		
 		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionForCurrentPeriod", params);
 	}
@@ -162,46 +164,35 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	}
 
 	@Override
-	public Map<String, Object> getPayPeriodAndPayPeriodDate(Integer eorEmployeeDeductionId, Integer eorEmployeeId, Integer clientId)
-	{
-		try{
-			Map<String, Integer> checkParams = new HashMap<>();
-            checkParams.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
-            checkParams.put("eorEmployeeId", eorEmployeeId);
-            Map<String, Object> getPayPeriodDetails = new HashMap<>();
-             getPayPeriodDetails = sessionTemplate.selectOne("gtnDeductionSqlMap.getPayPeriodAndPayPeriodDate", checkParams);
-            if (getPayPeriodDetails != null && !getPayPeriodDetails.isEmpty()) {
-                 return getPayPeriodDetails;
-            } else {
-                getPayPeriodDetails = sessionTemplate.selectOne("gtnDeductionSqlMap.getClientPayPeriodDetails", clientId);
-                }
-            return getPayPeriodDetails;
-		}catch (Exception e) {
-            commonDao.saveAPILog("getPayPeriodAndPayPeriodDate","Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e),null);
-			return null;
-		}
+    public ClientDto getClientPayPeriodDetails(Integer clientId)
+    {
+        try{
+            ClientDto clientDetails = sessionTemplate.selectOne("gtnDeductionSqlMap.getClientPayPeriodDetails", clientId);
+            return clientDetails;
+        }catch (Exception e) {
+            commonDao.saveAPILog("getClientPayPeriodDetails","Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e),null);
+            return null;
+        }
 
-	}
+    }
 
-	@Override
-	public BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate, Integer clientId, Integer isRestrictToClientParent){
-		try{
-			Map<String, Object> params  = new HashMap<String, Object>();
-			params.put("invoiceGroupId", invoiceGroupId);
-			params.put("eorEmployeeId", eorEmployeeId);
-			params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
-			params.put("startPayPeriodDate", startPayPeriodDate);
-			params.put("endPayPeriodDate", endPayPeriodDate);
-			params.put("clientId", clientId);
-            params.put("isRestrictToClientParent", isRestrictToClientParent);
+    @Override
+    public BigDecimal getEmployeeFlatDeductedAmount(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, String startPayPeriodDate, String endPayPeriodDate){
+        try{
+            Map<String, Object> params  = new HashMap<String, Object>();
+            params.put("invoiceGroupId", invoiceGroupId);
+            params.put("eorEmployeeId", eorEmployeeId);
+            params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
+            params.put("startPayPeriodDate", startPayPeriodDate);
+            params.put("endPayPeriodDate", endPayPeriodDate);
             BigDecimal flatDeductedAmount;
             flatDeductedAmount = sessionTemplate.selectOne("gtnDeductionSqlMap.getEmployeeFlatDeductedAmount", params);
-			return flatDeductedAmount;
-		}catch (Exception e) {
+            return flatDeductedAmount;
+        }catch (Exception e) {
             commonDao.saveAPILog("getEmployeeFlatDeductedAmount","Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e),null);
-			return null;
-		}
-	}
+            return null;
+        }
+    }
 
     @Override
     public List<String> getPayDatesForTimecardHeader(Long timecardHeaderId) {

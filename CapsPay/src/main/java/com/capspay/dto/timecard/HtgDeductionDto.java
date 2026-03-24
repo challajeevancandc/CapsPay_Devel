@@ -94,7 +94,6 @@ public class HtgDeductionDto implements Serializable {
 	private int isLastCanadaDeduction;
 
 	private String wireTemplateId;
-	private List<String> dates;
 	private String workPeriodKey;
 
 	private Integer isHighlyCompensated;
@@ -104,7 +103,6 @@ public class HtgDeductionDto implements Serializable {
     private Integer isNotTakenForEorDeduction = 0;
     private String startPayPeriodDate;
     private String endPayPeriodDate;
-    private Integer isRestrictToClientParent;
 	
 	public String getDeductionType() {
 		return deductionType;
@@ -774,14 +772,6 @@ public class HtgDeductionDto implements Serializable {
 
 	public void setWireTemplateId(String wireTemplateId) {this.wireTemplateId = wireTemplateId;}
 
-	public List<String> getDates() {
-		return dates;
-	}
-
-	public void setDates(List<String> dates) {
-		this.dates = dates;
-	}
-
 	public String getWorkPeriodKey() {
 		return workPeriodKey;
 	}
@@ -830,13 +820,5 @@ public class HtgDeductionDto implements Serializable {
 
     public void setEndPayPeriodDate(String endPayPeriodDate) {
         this.endPayPeriodDate = endPayPeriodDate;
-    }
-
-    public Integer getIsRestrictToClientParent() {
-        return isRestrictToClientParent;
-    }
-
-    public void setIsRestrictToClientParent(Integer isRestrictToClientParent) {
-        this.isRestrictToClientParent = isRestrictToClientParent;
     }
 }

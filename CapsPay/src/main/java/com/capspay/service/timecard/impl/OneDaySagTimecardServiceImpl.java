@@ -13,9 +13,11 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import com.capspay.dao.projects.BatchDao;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.util.CollectionUtils;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,7 +37,7 @@ import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dao.timecard.OneDaySagTimecardDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
-import com.capspay.dto.common.KeyValuePairDto;
+import com.capspay.dto.timecard.OneDaySagTotalDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.htg.HtgDayPunchData;
@@ -58,6 +60,7 @@ import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardOtherPayDto;
+import com.capspay.dto.timecard.TotalTrackingKeysUpdateDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.projects.ProjectEmployee;
@@ -1581,7 +1584,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 	}
 
 	@Override
-	public List<KeyValuePairDto> getPayDetails(Long timecardHeaderId) {
+	public List<OneDaySagTotalDto> getPayDetails(Long timecardHeaderId) {
 		return oneDaySagTimecardDao.getPayDetails(timecardHeaderId);
 	}
 
@@ -1638,6 +1641,74 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 	@Override
 	public Integer getIsStandardTimeDataFromBatch(Long batchId) {
 		return batchDao.getIsStandardTimeDataFromBatch(batchId);
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public Integer updateBulkTotalTrackingKeys(List<TotalTrackingKeysUpdateDto> updateDtoList) throws Exception {
+		logger.info("OneDaySagTimecardServiceImpl -> updateBulkTotalTrackingKeys");
+
+		if (CollectionUtils.isEmpty(updateDtoList)) {
+			throw new IllegalArgumentException("Update list cannot be null or empty");
+		}
+
+		// Validate TK1 (Account) values against Cost Group Details
+		Long timecardHeaderId = updateDtoList.get(0).getTimecardHeaderId();
+		Integer costGroupId = oneDaySagTimecardDao.getEffectiveCostGroupId(timecardHeaderId);
+
+		if (costGroupId != null && costGroupId > 0) {
+			List<String> invalidTk1Values = updateDtoList.stream()
+				.map(TotalTrackingKeysUpdateDto::getTk1Val)
+				.filter(StringUtils::isNotBlank)
+				.map(String::trim)
+				.distinct()
+				.filter(tk1Val -> {
+					Integer count = oneDaySagTimecardDao.validateTk1InCostGroup(tk1Val, costGroupId);
+					return count == null || count == 0;
+				})
+				.collect(Collectors.toList());
+
+			if (!invalidTk1Values.isEmpty()) {
+				throw new IllegalArgumentException("Account value(s) not found in Cost Group Details: " + StringUtils.join(invalidTk1Values, ", "));
+			}
+		}
+
+		int totalResult = 0;
+		for (TotalTrackingKeysUpdateDto updateDto : updateDtoList) {
+			if (updateDto == null || updateDto.getTimecardHeaderId() == null) {
+				throw new IllegalArgumentException("Update DTO and Timecard Header ID cannot be null");
+			}
+
+			if (CollectionUtils.isEmpty(updateDto.getSourceIds())) {
+				throw new IllegalArgumentException("Source IDs cannot be null or empty");
+			}
+
+			String sourceType = updateDto.getSourceType();
+			if (StringUtils.isBlank(sourceType)) {
+				throw new IllegalArgumentException("Source Type cannot be null or empty");
+			}
+
+			Integer result;
+			switch (sourceType.trim().toUpperCase()) {
+				case "GROSS":
+					result = oneDaySagTimecardDao.updateGrossTrackingKeys(updateDto);
+					break;
+				case "EXPENSE":
+					result = oneDaySagTimecardDao.updateExpenseTrackingKeys(updateDto);
+					break;
+				case "OTHER_PAY":
+					result = oneDaySagTimecardDao.updateOtherPayTrackingKeys(updateDto);
+					break;
+				default:
+					throw new IllegalArgumentException("Invalid source type: " + sourceType);
+			}
+
+			logger.info("Updated {} records for sourceType: {} on timecardHeaderId: {}",
+				result, sourceType, updateDto.getTimecardHeaderId());
+			totalResult += (result != null ? result : 0);
+		}
+
+		return totalResult;
 	}
 
 }

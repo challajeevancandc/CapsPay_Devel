@@ -9,7 +9,7 @@ import java.util.List;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.UnionComboDto;
-import com.capspay.dto.common.KeyValuePairDto;
+import com.capspay.dto.timecard.OneDaySagTotalDto;
 import com.capspay.dto.common.MessageDto;
 
 public class OneDaySagHeaderDto implements Serializable {
@@ -384,7 +384,7 @@ public class OneDaySagHeaderDto implements Serializable {
 	
     private List<TimecardDeductionDto> deductions;
     
-    private List<KeyValuePairDto> totalList = new ArrayList<KeyValuePairDto>();
+    private List<OneDaySagTotalDto> totalList = new ArrayList<OneDaySagTotalDto>();
     
     private List<MessageDto> messageList = new ArrayList<MessageDto>();
     
@@ -1689,11 +1689,11 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.deductions = deductions;
 	}
 
-	public List<KeyValuePairDto> getTotalList() {
+	public List<OneDaySagTotalDto> getTotalList() {
 		return totalList;
 	}
 
-	public void setTotalList(List<KeyValuePairDto> totalList) {
+	public void setTotalList(List<OneDaySagTotalDto> totalList) {
 		this.totalList = totalList;
 	}
 

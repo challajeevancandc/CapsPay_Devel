@@ -901,9 +901,9 @@ public class ConsumerProcessService {
 			gtnCalculationService.updateInvoiceGroupStatus(printJobs.get(0).getInvoiceGroupId(), GtnConstants.PROCESSED);
 			if (printJobs.get(0).getIsAutoMode().equalsIgnoreCase("Y")) {
 				gtnCalculationService.setIsReadyToPrint(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getBankId());
+			} else {
+				gtnCalculationService.setChecksPrinted(printJobs.get(0).getInvoiceGroupId());
 			}
-			gtnCalculationService.setChecksPrinted(printJobs.get(0).getInvoiceGroupId());
-
 			InvoiceGroup invoiceGroupData =null;
 			invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, printJobs.get(0).getInvoiceGroupId());
 			if(invoiceGroupData != null){

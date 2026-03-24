@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.timecard.TotalTrackingKeysUpdateDto;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.timecard.OneDaySagTimecardDao;
-import com.capspay.dto.common.KeyValuePairDto;
+import com.capspay.dto.timecard.OneDaySagTotalDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.BatchDetailsData;
@@ -159,7 +160,7 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 	}
 	
 	@Override
-	public List<KeyValuePairDto> getPayDetails(Long timecardHeaderId) {
+	public List<OneDaySagTotalDto> getPayDetails(Long timecardHeaderId) {
 		logger.info("OneDaySagTimecardDaoImpl -> getPayDetails");
 		return sessionTemplate.selectList("oneDaySagTimecardSqlMap.getPayDetails", timecardHeaderId);
 	}
@@ -211,6 +212,36 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getOtherPayDetails", timecardHeaderId);
 	}
 	
+	@Override
+	public Integer updateGrossTrackingKeys(TotalTrackingKeysUpdateDto dto) {
+		return sessionTemplate.update("oneDaySagTimecardSqlMap.updateGrossTrackingKeys", dto);
+	}
+
+	@Override
+	public Integer updateExpenseTrackingKeys(TotalTrackingKeysUpdateDto dto) {
+		return sessionTemplate.update("oneDaySagTimecardSqlMap.updateExpenseTrackingKeys", dto);
+	}
+
+	@Override
+	public Integer updateOtherPayTrackingKeys(TotalTrackingKeysUpdateDto dto) {
+		return sessionTemplate.update("oneDaySagTimecardSqlMap.updateOtherPayTrackingKeys", dto);
+	}
+
+	@Override
+	public Integer getEffectiveCostGroupId(Long timecardHeaderId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getEffectiveCostGroupId");
+		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getEffectiveCostGroupId", timecardHeaderId);
+	}
+
+	@Override
+	public Integer validateTk1InCostGroup(String tk1Val, Integer costGroupId) {
+		logger.info("OneDaySagTimecardDaoImpl -> validateTk1InCostGroup");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("tk1Val", tk1Val);
+		params.put("costGroupId", costGroupId);
+		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.validateTk1InCostGroup", params);
+	}
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

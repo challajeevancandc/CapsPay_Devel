@@ -383,8 +383,8 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA["=$" + new java.text.DecimalFormat("#,##0.00").format($F{colRV_gross})]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="6fa1bab9-3390-4906-9f2f-c0e1fa2c69c2" x="2" y="89" width="15" height="9">
-							<printWhenExpression><![CDATA[$F{MP1Units} != null && $F{MP1Units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
+						<reportElement uuid="6fa1bab9-3390-4906-9f2f-c0e1fa2c69c2" x="2" y="89" width="13" height="9">
+							<printWhenExpression><![CDATA[$F{colMP_gross}!= null && $F{colMP_gross}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement>
 							<font size="7"/>
@@ -392,8 +392,8 @@ $P{detail_header_key}]]>
 						<textFieldExpression><![CDATA[$F{col_hdrMP}]]></textFieldExpression>
 					</textField>
 					<textField>
-						<reportElement uuid="8f20be0c-db8e-42aa-9a8c-7fed7ea1118f" x="18" y="89" width="15" height="9">
-							<printWhenExpression><![CDATA[$F{MP1Units} != null && $F{MP1Units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
+						<reportElement uuid="8f20be0c-db8e-42aa-9a8c-7fed7ea1118f" x="15" y="89" width="18" height="9">
+							<printWhenExpression><![CDATA[$F{colMP_gross} != null && $F{colMP_gross}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Right">
 							<font size="7"/>
@@ -402,7 +402,7 @@ $P{detail_header_key}]]>
 					</textField>
 					<textField>
 						<reportElement uuid="907fae3a-e004-4fe7-97c2-3224e83ec069" x="33" y="89" width="46" height="9">
-							<printWhenExpression><![CDATA[$F{MP1Units} != null && $F{MP1Units}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
+							<printWhenExpression><![CDATA[ $F{colMP_gross}!= null && $F{colMP_gross}.compareTo(java.math.BigDecimal.ZERO) != 0]]></printWhenExpression>
 						</reportElement>
 						<textElement textAlignment="Left">
 							<font size="7"/>
@@ -554,7 +554,7 @@ $P{detail_header_key}]]>
 					</textField>
 				</frame>
 				<textField>
-					<reportElement uuid="883bfb03-0277-457f-a36f-0eeed5c1ba25" stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" mode="Transparent" x="2" y="206" width="78" height="13"/>
+					<reportElement uuid="883bfb03-0277-457f-a36f-0eeed5c1ba25" stretchType="RelativeToBandHeight" mode="Transparent" x="2" y="206" width="78" height="13"/>
 					<textElement textAlignment="Left" verticalAlignment="Bottom">
 						<font size="7" isBold="true"/>
 					</textElement>

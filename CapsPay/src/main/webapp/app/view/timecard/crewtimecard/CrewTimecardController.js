@@ -8605,6 +8605,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 
 			field.setValue(val);
+            // update record so renderer gets correct value
+            var editor = field.up('editor');
+            if (editor && editor.context && editor.context.record) {
+                editor.context.record.set(editor.context.field, val);
+            }
 			var parts = val.split(':');
 			var max = field && field.maxValue;
 
@@ -8671,6 +8676,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 
 			field.setValue(val);
+            // update record so renderer gets correct value
+            var editor = field.up('editor');
+            if (editor && editor.context && editor.context.record) {
+                editor.context.record.set(editor.context.field, val);
+            }
 			var parts = val.split('.');
 			var max = field && field.maxValue;
 			if (max && parts.length >= 1) {

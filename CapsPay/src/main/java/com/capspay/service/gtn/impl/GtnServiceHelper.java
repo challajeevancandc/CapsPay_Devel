@@ -130,6 +130,17 @@ public class GtnServiceHelper {
 	public static void updateFederalandStateWages(GtnGrossData gtnData) {
 		
 		List<GtnGrossDataDetail> grossDetails = gtnData.getLocationGrossDetails();
+		if (Long.valueOf(12542179).equals(gtnData.getTimecardHeaderId())) {
+			logger.info("updateFederalandStateWages - Started for TimecardHeaderId: " + gtnData.getTimecardHeaderId());
+			for (GtnGrossDataDetail gtnGrossDataDetail : grossDetails) {
+				logger.info("Location Code: " + gtnGrossDataDetail.getLocationCode()
+						+ ", Wages: " + gtnGrossDataDetail.getWages()
+						+ ", Hours: " + gtnGrossDataDetail.getHours()
+						+ ", IsSupplementalPay: " + gtnGrossDataDetail.getIsSupplementalPay()
+						+ ", NonTaxableSDIValue: " + gtnGrossDataDetail.getNonTaxableSDIValue()
+						+ ", NonTaxableSDISuppValue: " + gtnGrossDataDetail.getNonTaxableSDISuppValue());
+			}
+		}
 		
 		if (grossDetails != null && !grossDetails.isEmpty()) {
 			
@@ -1765,6 +1776,8 @@ public class GtnServiceHelper {
 		gtnData.setNonTaxableFicaAndMediGrossValue(BigDecimal.ZERO);
 		gtnData.setNonTaxableSDIGrossSupplementalValue(BigDecimal.ZERO);
 		gtnData.setNonTaxableSDIGrossValue(BigDecimal.ZERO);
+		gtnData.setTotalNonTaxableStateWages(BigDecimal.ZERO);
+		gtnData.setTotalTaxableStateWages(BigDecimal.ZERO);
 	}
 	
 	public static BigDecimal getTaxRateIfAny(GtnGrossData gtnData, String taxId, String payType) {
