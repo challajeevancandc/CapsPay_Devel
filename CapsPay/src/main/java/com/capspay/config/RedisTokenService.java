@@ -3,6 +3,7 @@ package com.capspay.config;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.security.UserDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,9 @@ public class RedisTokenService {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    CommonDao commonDao;
 
     public String generateToken(UserDto userDto) {
         String token = UUID.randomUUID().toString();
@@ -46,6 +50,7 @@ public class RedisTokenService {
     }
 
     public UserDto validateToken(String token) {
+        commonDao.saveAPILog("validateToken", "Validating token: " + token , "Redis key: "  + TOKEN_PREFIX + token, "");
         Object value = jsonRedisTemplate.opsForValue()
                 .get(TOKEN_PREFIX + token);
 

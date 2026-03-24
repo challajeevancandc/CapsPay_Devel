@@ -199,7 +199,7 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/submitReportController/submitReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, String> submitReport(String params) throws Exception {
+	public Map<String, String> submitReport(@RequestBody String params) throws Exception {
 
 		logger.info("SubmitReportController -> submitReport");
 		params = escapeHtml(params);
@@ -1889,6 +1889,7 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/submitReportController/init", method = RequestMethod.GET,headers = "Accept=application/json")
 	public Map<String, String> initSubmitReport(HttpServletRequest request) throws Exception {
+
 		UserDto userDto =
 				(UserDto) request.getSession()
 						.getAttribute(ApplicationConstants.USER_INFO);

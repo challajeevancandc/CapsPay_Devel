@@ -4,13 +4,16 @@ import java.net.URLDecoder;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -18,12 +21,22 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.login.LoginCredentialsDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
 import com.capspay.dto.security.UserDto;
@@ -61,34 +74,54 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		if(shortURL.contains("?")) {
 			shortURL = shortURL.split("?")[0];
 		}
+
 		if (shortURL.contains("submitReportController/submitReport")) {
-			String paramsJson = request.getParameter("params");
+			String baseUrl = requestUrl.split("CapsPay")[0];
+			String targetBaseUrl = environment.getProperty("REPORT_SERVER_URL").split("CapsPay")[0];
+			if (!targetBaseUrl.isEmpty()) {
+				if (!baseUrl.equalsIgnoreCase(targetBaseUrl)) {
+					String targetUrl = environment.getProperty("REPORT_SERVER_URL") + "submitReportController/submitReport";
 
-			if (paramsJson == null) {
-				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
-				return false;
+					String body = request.getReader()
+							.lines()
+							.collect(Collectors.joining());
+					String paramsJson;
+
+					if (body.startsWith("params=")) {
+						String encoded = body.substring(7); // remove "params="
+						paramsJson = URLDecoder.decode(encoded, "UTF-8");
+					} else {
+						paramsJson = body; // fallback (if already JSON)
+					}
+
+					ObjectMapper mapper = new ObjectMapper();
+					Map<String, Object> paramsMap = mapper.readValue(paramsJson, Map.class);
+					String token = (String) paramsMap.get("submitReportT");
+
+					HttpHeaders headers = new HttpHeaders();
+					headers.setContentType(MediaType.APPLICATION_JSON); // ✅ REQUIRED
+					headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+					headers.set("Authorization", "Basic " + token);
+
+					HttpEntity<String> entity = new HttpEntity<>(paramsJson, headers);
+
+					RestTemplate restTemplate = new RestTemplate();
+
+					ResponseEntity<String> responseEntity = restTemplate.exchange(
+							targetUrl,
+							HttpMethod.POST,
+							entity,
+							String.class
+					);
+
+					response.setContentType("application/json");
+					response.getWriter().write(responseEntity.getBody());
+
+					return false;
+				}
 			}
-
-			ObjectMapper mapper = new ObjectMapper();
-			Map<String, Object> paramsMap =
-					mapper.readValue(paramsJson, Map.class);
-
-			String token = (String) paramsMap.get("submitReportT");
-
-			if (token == null) {
-				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
-				return false;
-			}
-			UserDto userDto = redisTokenService.validateToken(token);
-
-			if (userDto == null) {
-				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
-				return false;
-			} else {
-				redisTokenService.storeToken(token, userDto);
-			}
-			return true;
 		}
+
 
 		// No security for Java scripts and login page.
 		String params = request.getQueryString();
@@ -153,8 +186,40 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 
 			//Validating ETC and Venue interface API's
+			if(request.getRequestURL().toString().contains("submitReportController/submitReport")) {
+				String baseUrl = requestUrl.split("CapsPay")[0];
+				String targetBaseUrl = environment.getProperty("REPORT_SERVER_URL").split("CapsPay")[0];
+				if (!targetBaseUrl.isEmpty()) {
+					commonDao.saveAPILog("submitReportController/submitReport", "AuthenticationTokenProcessingInterceptor", "Base URL : " + baseUrl + " Target Base URL : " + targetBaseUrl, "");
+					if (baseUrl.equalsIgnoreCase(targetBaseUrl)) {
+						String authHeader = request.getHeader("Authorization");
+						if (authHeader == null) {
+							return sendErrorResponse(response);
+						}
+						// Split the authorization header to extract the token
+						String[] authParts = authHeader.split(" ");
+
+						// Check if the authorization header is missing or in an invalid format
+						if (authParts.length != 2) {
+							return sendErrorResponse(response);
+						}
+						commonDao.saveAPILog("submitReportController/submitReport", "AuthenticationTokenProcessingInterceptor", "Token received for validation : " + authParts[1], "");
+						// Extract the token from the split array
+						String token = authParts[1];
+						UserDto userDto = redisTokenService.validateToken(token);
+
+						if (userDto == null) {
+							response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+							return false;
+						} else {
+							redisTokenService.storeToken(token, userDto);
+							return true;
+						}
+					}
+				}
+			}
 			Boolean apiAuthStatus = this.validateAPIFromEtcVenue(request, response);
-			if(apiAuthStatus != null) {
+			if (apiAuthStatus != null) {
 				return apiAuthStatus;
 			}
 
@@ -430,6 +495,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 
 			// Extract the token from the split array
 			String token = authParts[1];
+			commonDao.saveAPILog("validateAPIFromEtcVenue","AuthenticationTokenProcessingInterceptor", "Token received for validation : "+token, "");
 			if (token != null) {
 				String decoded = Base64Util.decode(token);
 				String dateStr = decoded.split(ApplicationConstants.TK_SEPERATOR)[1];
