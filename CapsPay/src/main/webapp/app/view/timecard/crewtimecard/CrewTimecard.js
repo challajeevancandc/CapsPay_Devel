@@ -988,16 +988,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						return true;
 					},
 					edit: function (editor, context) {
-						// handle final formatting if needed after edit
-						var grid = editor.grid,
-							column = context.column,
-							editorField = column.getEditor();
-						if (editorField) {
-							var ctrl = editorField.lookupController && editorField.lookupController();
-							if (ctrl && ctrl.formatTimeEntry) {
-								ctrl.formatTimeEntry(editorField);
-							}
-						}
+                        // Only apply to time fields
+                        if (context.column.isTimeField) {
+                            // handle final formatting if needed after edit
+                            var editorField = context.column.getEditor();
+                            if (editorField) {
+                                var ctrl = editorField.lookupController && editorField.lookupController();
+                                if (ctrl && ctrl.formatTimeEntry) {
+                                    ctrl.formatTimeEntry(editorField);
+                                }
+                            }
+                        }
 					}
 				}
 			}]
@@ -1328,6 +1329,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : 'Trv. St.',
 					dataIndex : 'travelToLeave',
+                    isTimeField: true,
 					reference : 'travelToLeaveColumn',
 					renderer : 'renderPunchTimes',
 					// flex : 1,
@@ -1420,6 +1422,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : 'Trv. End',
 					dataIndex : 'travelToArrive',
+                    isTimeField: true,
 					reference : 'travelToArriveColumn',
 					renderer : 'renderPunchTimes',
 					// flex : 1,
@@ -1511,6 +1514,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : 'Mkup In',
 					dataIndex : 'sagMakeUpWardToIn',
+                    isTimeField: true,
 					reference : 'sagMakeUpWardToInColumn',
 					renderer : 'renderPunchTimes',
 					// flex : 1,
@@ -1602,6 +1606,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : 'Mkup Out',
 					dataIndex : 'sagMakeUpWardToOut',
+                    isTimeField: true,
 					reference : 'sagMakeUpWardToOutColumn',
 					renderer : 'renderPunchTimes',
 					// flex : 1,
@@ -1693,6 +1698,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : "Hotel to Set Time",
 					dataIndex : 'unPaidTravelHoursTo',
+                    isTimeField: true,
 					reference : 'unPaidTravelHoursToColumn',
 					renderer : 'renderPunchTimes',
 					// flex : 1,
@@ -1746,6 +1752,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : 'Time In',
 					dataIndex : 'timeIn',
+                    isTimeField: true,
 					align : 'right',
 					hideable : false,
 					reference : 'timeInColumn',
@@ -1766,15 +1773,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								this.clearInvalid(); // user cleared manually
 								return true;
 							}
-
 							var ctrl = this.lookupController();
 							var result = ctrl.validateTimeEntry(value, this);
-
 							if (result !== true) {
 								this.markInvalid(result);
 								return result;
 							}
-
 							this.clearInvalid();
 							return true;
 						},
@@ -1790,55 +1794,30 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 
                             blur: function (field) {
                                 var ctrl = field.lookupController();
-                                var editor = field.up('editor');
-
                                 // FORMAT FIRST
                                 ctrl.formatTimeEntry(field);
-
                                 // THEN VALIDATE
                                 var result = ctrl.validateTimeEntry(field.getValue(), field);
                                 if (result !== true) {
                                     field.markInvalid(result);
-                                    // CLEAR RECORD
-                                    if (editor && editor.context && editor.context.record) {
-                                        editor.context.record.set(editor.context.field, null);
-                                    }
-                                    field.setValue('');
-                                    field.clearInvalid();
                                     return;
                                 }
                                 field.clearInvalid();
-                                if (editor && editor.completeEdit) editor.completeEdit();
                             },
                             specialkey: function(field, e) {
                                 if (!e || !e.getKey) return;
 
                                 var ctrl = field.lookupController();
-                                var editor = field.up('editor');
-
                                 if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
-
                                     // FORMAT FIRST
                                     ctrl.formatTimeEntry(field);
-
                                     // THEN VALIDATE
                                     var result = ctrl.validateTimeEntry(field.getValue(), field);
-
                                     if (result !== true) {
                                         field.markInvalid(result);
-
-                                        if (editor && editor.context && editor.context.record) {
-                                            editor.context.record.set(editor.context.field, null);
-                                        }
-
-                                        field.setValue('');
-                                        field.clearInvalid();
                                         return;
                                     }
-
                                     field.clearInvalid();
-
-                                    if (editor && editor.completeEdit) editor.completeEdit();
                                 }
                             },
 							beforeeditcomplete: function(editor, value, startValue) {
@@ -1866,6 +1845,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : 'NDB Out',
 					dataIndex : 'ndbTimeOut',
+                    isTimeField: true,
 					renderer : 'renderPunchTimesNDB',
 					// flex : 1,
 					align : 'right',
@@ -1945,6 +1925,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : 'NDB In',
 					dataIndex : 'ndbTimeIn',
+                    isTimeField: true,
 					renderer : 'renderPunchTimesNDB',
 					// flex : 1,
 					align : 'right',
@@ -2034,6 +2015,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : 'Meal1 Out',
 					dataIndex : 'meal1TimeOut',
+                    isTimeField: true,
 					reference : 'meal1TimeOutColumn',
 					// flex : 1,
 					align : 'right',
@@ -2113,6 +2095,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : 'Meal1 In',
 					dataIndex : 'meal1TimeIn',
+                    isTimeField: true,
 					reference : 'meal1TimeInColumn',
 					// flex : 1,
 					align : 'right',
@@ -2208,6 +2191,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : "Meal2 Out",
 					dataIndex : 'meal2TimeOut',
+                    isTimeField: true,
 					renderer : 'renderPunchTimes',
 					// flex : 1,
 					align : 'right',
@@ -2286,6 +2270,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : "Meal2 In",
 					dataIndex : 'meal2TimeIn',
+                    isTimeField: true,
 					reference : 'meal2TimeInColumn',
 					renderer : 'renderPunchTimes',
 					// flex : 1,
@@ -2393,6 +2378,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : "Time Out",
 					dataIndex : 'timeOut',
+                    isTimeField: true,
 					// flex : 1,
 					align : 'right',
 					reference : 'timeOutColumn',
@@ -2413,15 +2399,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								this.clearInvalid(); // user cleared manually
 								return true;
 							}
-
 							var ctrl = this.lookupController();
 							var result = ctrl.validateTimeEntry(value, this);
-
 							if (result !== true) {
 								this.markInvalid(result);
 								return result;
 							}
-
 							this.clearInvalid();
 							return true;
 						},
@@ -2436,57 +2419,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
                             blur: function (field) {
                                 var ctrl = field.lookupController();
-                                var editor = field.up('editor');
-
                                 // FORMAT FIRST
                                 ctrl.formatTimeEntry(field);
-
                                 // THEN VALIDATE
                                 var result = ctrl.validateTimeEntry(field.getValue(), field);
-
                                 if (result !== true) {
                                     field.markInvalid(result);
-
-                                    if (editor && editor.context && editor.context.record) {
-                                        editor.context.record.set(editor.context.field, null);
-                                    }
-
-                                    field.setValue('');
-                                    field.clearInvalid();
                                     return;
                                 }
-
                                 field.clearInvalid();
-
-                                if (editor && editor.completeEdit) editor.completeEdit();
                             },
                             specialkey: function(field, e) {
                                 if (!e || !e.getKey) return;
-
                                 var ctrl = field.lookupController();
-                                var editor = field.up('editor');
-
                                 if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
-
                                     // FORMAT FIRST
                                     ctrl.formatTimeEntry(field);
-
                                     // THEN VALIDATE
                                     var result = ctrl.validateTimeEntry(field.getValue(), field);
-
                                     if (result !== true) {
                                         field.markInvalid(result);
-                                        if (editor && editor.context && editor.context.record) {
-                                            editor.context.record.set(editor.context.field, null);
-                                        }
-                                        field.setValue('');
-                                        field.clearInvalid();
                                         return;
                                     }
-
                                     field.clearInvalid();
-
-                                    if (editor && editor.completeEdit) editor.completeEdit();
                                 }
                             }
 						}
@@ -2732,6 +2687,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : "Set to Hotel Time",
 					dataIndex : 'unPaidTravelHoursFrom',
+                    isTimeField: true,
 					reference : 'unPaidTravelHoursFromColumn',
 					renderer : 'renderPunchTimes',
 					// flex : 1,
@@ -2810,6 +2766,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : "Mkup In",
 					dataIndex : 'sagMakeUpWardFromIn',
+                    isTimeField: true,
 					reference : 'sagMakeUpWardFromInColumn',
 					renderer : 'renderPunchTimes',
 					// flex : 1,
@@ -2901,6 +2858,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : "Mkup Out",
 					dataIndex : 'sagMakeUpWardFromOut',
+                    isTimeField: true,
 					reference : 'sagMakeUpWardFromOutColumn',
 					renderer : 'renderPunchTimes',
 					// flex : 1,
@@ -2994,6 +2952,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				{
 					text : "Trv. St.",
 					dataIndex : 'travelFromLeave',
+                    isTimeField: true,
 					reference : 'travelFromLeaveColumn',
 					renderer : 'renderPunchTimes',
 					// flex : 1,
@@ -3081,6 +3040,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : "Trv. End",
 					dataIndex : 'travelFromArrive',
+                        isTimeField: true,
 					reference : 'travelFromArriveColumn',
 					renderer : 'renderPunchTimes',
 					// flex : 1,
@@ -3270,6 +3230,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					text : "Drive Time",
 					dataIndex : 'travelHours',
+                        isTimeField: true,
 					renderer : 'renderPunchTimes',
 					// flex : 1,
 					align : 'right',
