@@ -141,7 +141,7 @@ class PreInvoicePacketServiceImplTest {
                 JRSaver.saveObject(jasperPrint, jprintFile);
             }
             return new HashMap<String, String>();
-        }).when(submitReportService).buildReport(anyMap());
+        }).when(submitReportService).executorWithTimeout(any(), anyString());
 
         when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
         when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
@@ -160,25 +160,32 @@ class PreInvoicePacketServiceImplTest {
         // Then - Verify that generateClientBatchEntryAuditReportFromSubmitReport was called
         // by checking that buildReport was called with the correct parameters
         verify(reportGroupDetailDao).getReportIdByName("Client Batch Entry Audit");
-        verify(submitReportService).buildReport(argThat(map -> {
-            assertThat(map).containsEntry("pInvoiceGroup_from", "1001");
-            assertThat(map).containsEntry("pInvoiceGroup_to", "1001");
-            assertThat(map).containsEntry("pAggregateBy", "Timecard");
-            assertThat(map).containsEntry("pRadioButton", "Contract Type");
-            assertThat(map).containsEntry("pPrintParams", "false");
-            assertThat(map).containsEntry("pRptFmt", "PDF");
-            assertThat(map).containsEntry("reportId", "999");
-            assertThat(map).containsEntry("isCrystal", "0");
-            assertThat(map).containsEntry("pdfOnly", "0");
-            assertThat(map).containsEntry("userViewable", "1");
-            assertThat(map).containsEntry("pUserId", "0");
-            assertThat(map).containsEntry("userName", ApplicationConstants.VAR_EXPORT_DIR);
-            assertThat(map).containsEntry("peor", "1");
-            assertThat(map).containsEntry("reportSubmitType", "0");
-            assertThat(map).containsEntry("exportDirectory", "UserSubmitted");
-            assertThat(map).containsEntry("isInvoicePushToFMS", "true");
-            return true;
-        }));
+        verify(submitReportService).executorWithTimeout(
+                argThat(callable -> {
+                    try {
+                        Map<String, String> map = (Map<String, String>) callable.call();
+                        assertThat(map).containsEntry("pInvoiceGroup_from", "1001");
+                        assertThat(map).containsEntry("pInvoiceGroup_to", "1001");
+                        assertThat(map).containsEntry("pAggregateBy", "Timecard");
+                        assertThat(map).containsEntry("pRadioButton", "Contract Type");
+                        assertThat(map).containsEntry("pPrintParams", "false");
+                        assertThat(map).containsEntry("pRptFmt", "PDF");
+                        assertThat(map).containsEntry("reportId", "999");
+                        assertThat(map).containsEntry("isCrystal", "0");
+                        assertThat(map).containsEntry("pdfOnly", "0");
+                        assertThat(map).containsEntry("userViewable", "1");
+                        assertThat(map).containsEntry("pUserId", "0");
+                        assertThat(map).containsEntry("userName", ApplicationConstants.VAR_EXPORT_DIR);
+                        assertThat(map).containsEntry("peor", "1");
+                        assertThat(map).containsEntry("reportSubmitType", "0");
+                        assertThat(map).containsEntry("exportDirectory", "UserSubmitted");
+                        assertThat(map).containsEntry("isInvoicePushToFMS", "true");
+                        return true;
+                    } catch (Exception e) {
+                        return false;
+                    }
+                }),
+                anyString());
     }
 
     @Test
@@ -231,7 +238,7 @@ class PreInvoicePacketServiceImplTest {
         // Then - Verify that generateClientBatchEntryAuditReportFromSubmitReport was NOT called
         // because the PDF file already exists
         verify(reportGroupDetailDao, never()).getReportIdByName(anyString());
-        verify(submitReportService, never()).buildReport(anyMap());
+        verify(submitReportService, never()).executorWithTimeout(any(), anyString());
 
         // Verify the file upload still happened
         verify(studioPlusOrganizationService).uploadFileToStudioPlus(any(FileDataVO.class));
@@ -339,7 +346,7 @@ class PreInvoicePacketServiceImplTest {
                 JRSaver.saveObject(jasperPrint, jprintFile);
             }
             return new HashMap<String, String>();
-        }).when(submitReportService).buildReport(anyMap());
+        }).when(submitReportService).executorWithTimeout(any(), anyString());
 
         when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
         when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
@@ -354,13 +361,20 @@ class PreInvoicePacketServiceImplTest {
         );
 
         // Then - Verify the parameter map is built correctly with the specific invoiceGroupId
-        verify(submitReportService).buildReport(argThat(map -> {
-            assertThat(map).containsEntry("pInvoiceGroup_from", "5555");
-            assertThat(map).containsEntry("pInvoiceGroup_to", "5555");
-            assertThat(map).containsEntry("reportId", "777");
-            assertThat(map).containsEntry("userName", ApplicationConstants.VAR_EXPORT_DIR);
-            return true;
-        }));
+        verify(submitReportService).executorWithTimeout(
+                argThat(callable -> {
+                    try {
+                        Map<String, String> map = (Map<String, String>) callable.call();
+                        assertThat(map).containsEntry("pInvoiceGroup_from", "5555");
+                        assertThat(map).containsEntry("pInvoiceGroup_to", "5555");
+                        assertThat(map).containsEntry("reportId", "777");
+                        assertThat(map).containsEntry("userName", ApplicationConstants.VAR_EXPORT_DIR);
+                        return true;
+                    } catch (Exception e) {
+                        return false;
+                    }
+                }),
+                anyString());
     }
 
     @Test
@@ -413,7 +427,7 @@ class PreInvoicePacketServiceImplTest {
                 JRSaver.saveObject(jasperPrint, jprintFile);
             }
             return new HashMap<String, String>();
-        }).when(submitReportService).buildReport(anyMap());
+        }).when(submitReportService).executorWithTimeout(any(), anyString());
 
         when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
         when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
@@ -428,15 +442,24 @@ class PreInvoicePacketServiceImplTest {
         );
 
         // Then - Verify that the filename was sanitized (path components stripped)
-        verify(submitReportService).buildReport(argThat(map -> {
-            String batchEntryFileName = map.get("batchEntryFileName");
-            assertThat(batchEntryFileName).isNotNull();
-            assertThat(batchEntryFileName).isEqualTo("TestClient_TestProject_CLIENTAUDIT_INV001_B001");
-            // Should not contain any path separators
-            assertThat(batchEntryFileName).doesNotContain("/");
-            assertThat(batchEntryFileName).doesNotContain("\\");
-            return true;
-        }));
+        verify(submitReportService).executorWithTimeout(
+                argThat(callable -> {
+                    try {
+                        Map<String, String> map = (Map<String, String>) callable.call();
+                        String batchEntryFileName = map.get("batchEntryFileName");
+                        assertThat(batchEntryFileName).isNotNull();
+                        assertThat(batchEntryFileName).isEqualTo("TestClient_TestProject_CLIENTAUDIT_INV001_B001");
+                        // Should not contain any path separators
+                        assertThat(batchEntryFileName).doesNotContain("/");
+                        assertThat(batchEntryFileName).doesNotContain("\\");
+                        return true;
+                    } catch (Exception e) {
+                        return false;
+                    }
+                }),
+                anyString());
+
+
     }
 
     private PreInvoiceAuditDto createTestPreInvoiceAuditDto() {

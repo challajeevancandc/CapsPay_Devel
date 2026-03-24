@@ -346,8 +346,10 @@ class EtcControllerTest {
         java.util.Map<String, String> mockResult = new java.util.HashMap<>();
         mockResult.put("reportId", "716");
         mockResult.put("status", "success");
-
-        lenient().when(submitReportService.buildReport(any())).thenReturn(mockResult);
+        
+        lenient().when(
+                submitReportService.executorWithTimeout(any(), anyString())
+        ).thenReturn(mockResult);
 
         try {
             java.util.Map<String, String> result = controller.getInvoice(params);
