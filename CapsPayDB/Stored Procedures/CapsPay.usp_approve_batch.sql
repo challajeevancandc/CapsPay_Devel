@@ -1525,7 +1525,7 @@ AND
 			  RETURN;
 		  END; 
 
-		  ---- occupation unioun 
+		  ---- occupation unioun
 		  INSERT INTO @V_Error_Msg
             SELECT  DISTINCT
                     CONCAT('Union/Occupation/PayType are missing for the timecard', '  #', tch.Timecard_Header_Id) AS error_message,
@@ -1554,8 +1554,35 @@ AND
 			  FROM   @V_Error_Msg;
 
 			  RETURN;
-		  END; 
-	 INSERT INTO #corpEmployees
+		  END;
+
+		  ---- union local id
+        INSERT INTO @V_Error_Msg
+        SELECT  DISTINCT
+            CONCAT('unionLocalId in gross line is missing for the timecard', '  #', tch.Timecard_Header_Id, ' and pay type code ', tcg.Pay_Type_Code, ' and work start date ', tcg.Work_Start_Date ) AS error_message,
+            0
+        FROM
+            CapsPay.Tc_Timecard_Header tch
+                JOIN
+            CapsPay.Tc_Timecard_Gross  tcg
+            ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                AND tcg.Is_Deleted = 0
+        WHERE
+            tch.Is_Deleted = 0
+          AND tch.Batch_Id = @P_Batch_Id
+          AND isNUll(tcg.union_local_id,'')='';
+
+        IF EXISTS (SELECT 1
+                           FROM   @V_Error_Msg
+                           WHERE  iswarning = 0)
+        BEGIN
+        SELECT error_message
+        FROM   @V_Error_Msg;
+
+        RETURN;
+        END;
+
+    INSERT INTO #corpEmployees
 	     (
 	         last4SSN,eor_employee_id,eor_loan_out_corp_id,isActiveCorp
 	     )
