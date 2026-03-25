@@ -2568,8 +2568,7 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                  dues,
                  deductions_401k,
                  IAP,
-                 --fringe_effective_date
-				 NULL AS fringe_effective_date
+                 fringe_effective_date
 				 INTO #tmp_fringe_results
       FROM       #tmp_fringe_results_details
       GROUP      BY
@@ -2610,8 +2609,8 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                  Is_Negative_Adjustment,/*for fringes, need not show positive and negative amouts. hardcoded to zero*/
                  dues,
                  deductions_401k,
-                 IAP
-				 --,fringe_effective_date
+                 IAP,
+                 fringe_effective_date
 		 
 
 		INSERT INTO #tmp_results
@@ -2676,8 +2675,7 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                        SUM(ISNULL(dues,0)) AS dues,
                        SUM(ISNULL(deductions_401k,0)) AS deductions_401k,
                        SUM(ISNULL(iap ,0)) AS IAP,
-                       --tcg.fringe_effective_date,
-					   NULL AS fringe_effective_date,
+                       tcg.fringe_effective_date,
                        tcg.contract_id,
                        tcg.union_local_id
              FROM      #tmp_gross_results tcg
@@ -2728,7 +2726,7 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                benefit_group,
                work_dates,
                is_negative_adjustment,
-               --tcg.fringe_effective_date,
+               tcg.fringe_effective_date,
                tcg.contract_id,
                tcg.union_local_id
               UNION ALL
