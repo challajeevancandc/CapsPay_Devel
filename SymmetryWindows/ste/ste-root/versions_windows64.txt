@@ -1,4 +1,4 @@
-STE Version: 2026.2.2
+STE Version: 2026.3.1
 .NET Assemblies: 1.61.0.0
-ste.db: 2026.2.2
+ste.db: 2026.3.1
 ste.jar: 1.61.0
