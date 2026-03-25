@@ -45,7 +45,7 @@ BEGIN
       DECLARE @I INT=0
       DECLARE @J INT=0
       DECLARE @Sql NVARCHAR(MAX);
-	  DECLARE @override_Master_Employee_Name BIT = 0
+	  DECLARE @isAggregatingByEmploye BIT = 0;
 	  
 	  IF @P_Client_Prod_Job_Num_Id = ''
 	   SET @P_Client_Prod_Job_Num_Id = NULL
@@ -57,7 +57,7 @@ BEGIN
 	  SET @P_Invoice_Date_To = ISNULL(@P_Invoice_Date_To, @P_Invoice_Date_From)
 	  SET @P_Work_Date_To = ISNULL(@P_Work_Date_To, @P_Work_Date_From)
 	  SET @P_Check_Date_To = ISNULL(@P_Check_Date_To, @P_Check_Date_From) 
-	  SET @override_Master_Employee_Name = CASE WHEN @P_Aggregate_By IN ('Employee', 'Project') THEN 1 ELSE 0 END;
+	  SET @isAggregatingByEmploye = CASE WHEN @P_Aggregate_By IN ('Employee', 'Project') THEN 1 ELSE 0 END;
                                      
       IF ISNULL(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from dev IDE, not Application
         BEGIN
@@ -1915,11 +1915,7 @@ BEGIN
                  Ps.eor_employee_id AS Eor_employee_id,
                  Ps.ssn AS Ssn,
                  CONCAT('xxx-xx-', SUBSTRING(Ps.ssn, 6, 4)) AS Ssn_masked,
-                 CASE WHEN @override_Master_Employee_Name = 0 THEN
-					CONCAT(ISNULL(CONCAT(ps.last_name, ', '), ''), ISNULL(ps.first_name, ''), ISNULL(CONCAT(' ', ps.middle_initial), ''))
-				 ELSE 
-					CONCAT(ISNULL(CONCAT(eor_master.last_name, ', '), ''), ISNULL(eor_master.first_name, ''), ISNULL(CONCAT(' ', eor_master.middle_initial), '')) 
-				 END AS payee,                 
+                 CONCAT((ISNULL(CONCAT(Ps.last_name, ', '), '')), ISNULL(Ps.first_name, ''), (ISNULL(CONCAT(' ', Ps.middle_initial), ''))) AS Payee,
                  COALESCE((CASE
                              WHEN Eor_emp_addr_mail.addr_line_1 IS NULL THEN
                                NULL
