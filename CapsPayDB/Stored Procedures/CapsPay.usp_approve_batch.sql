@@ -1659,6 +1659,9 @@ WHERE pb.Batch_Id = @P_Batch_Id
 
       EXEC CapsPay.usp_update_sick_time_hours
         @P_Batch_Id;
+      
+      EXEC CapsPay.usp_update_exempt_hours
+        @P_Batch_Id;
 
 END
 
