@@ -31,6 +31,7 @@
         <!-- newrel version 999 is mentioned to avoid vulnerable log4j, actual version is replaced in azure pipeline -->
         <newrelic-version>999</newrelic-version>
         <org.mapstruct.version>1.6.3</org.mapstruct.version>
+        <mockito.version>4.11.0</mockito.version>
     </properties>
     <dependencies>
         <!--Removing Jackson library as it is depricated, Conflicts with Spring, Redis, and Okta and Causes subtle serialization bugs (especially with Redis) -->
@@ -703,6 +704,7 @@
 			<version>1.2.3</version>
 		</dependency>
 
+
 		<!-- Testing -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -728,8 +730,13 @@
 			<artifactId>byte-buddy</artifactId>
 			<version>1.17.6</version>
 		</dependency>
-	</dependencies>
-
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-inline</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 
 	<build>
 

@@ -205,7 +205,9 @@ public class TimecardController extends ErrorHandlingController {
 		parameters.put("isCrystal", "0");
 		parameters.put("pdfOnly", "0");
 		parameters.put("userViewable", "1");
-		return this.submitReportService.buildReport(parameters);
+		return submitReportService.executorWithTimeout(
+				() -> submitReportService.buildReport(parameters), "buildReport"
+				);
 	}
 
 	@RequestMapping(value = "/timecardController/batchEntryAuditReport", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -901,7 +903,9 @@ public class TimecardController extends ErrorHandlingController {
 			parameters.put("pdfOnly", "0");
 			parameters.put("userViewable", "1");
 			parameters.put("reportName", "Notes Report");
-			Map<String, String> results = submitReportService.buildReport(parameters);		
+			Map<String, String> results = submitReportService.executorWithTimeout(
+					() -> submitReportService.buildReport(parameters), "buildReport"
+					);
 			timecardService.processUploadNotes(results, parameter);
 			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Notes Report uploaded successfully for Batch "+batchId);

@@ -30,7 +30,12 @@ import java.sql.Time;
 import java.sql.Types;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -76,6 +81,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
@@ -211,7 +217,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	CommonDao commonDao;
-	
+
+	@Autowired
+	@Qualifier("reportExecutor")
+	private ExecutorService executorService;
 
 	private static Pattern trailingSpaces = Pattern.compile("\\s+,");
 	private  static String crystalSchema;
@@ -319,8 +328,34 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	@Transactional (propagation = Propagation.NOT_SUPPORTED)
-	public Map<String, String> buildReport(Map<String, String> parameters) throws Exception {
+	public <T> T executorWithTimeout(Callable<T> task, String method) {
+
+		Future<T> future = executorService.submit(task);
+
+		try {
+			return future.get(25, TimeUnit.MINUTES);
+
+		} catch (TimeoutException e) {
+			future.cancel(true);
+			commonDao.saveAPILog("executorWithTimeout", method ,"TimeoutException : " +ExceptionUtils.getStackTrace(e), null );
+			logger.error("Report timeout after 25 mins", method);
+			throw new RuntimeException("Timeout: " + method, e);
+
+		} catch (ExecutionException e) {
+			commonDao.saveAPILog("executorWithTimeout", method ,"ExecutionException : " +ExceptionUtils.getStackTrace(e), null );
+			logger.error("Report execution failed", method, e.getCause());
+			throw new RuntimeException(e.getCause());
+
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			commonDao.saveAPILog("executorWithTimeout", method ,"InterruptedException : " +ExceptionUtils.getStackTrace(e), null );
+			throw new RuntimeException("Thread Interrupted: " + method, e);
+		}
+	}
+
+	 	@Override
+		@Transactional (propagation = Propagation.NOT_SUPPORTED)
+		public Map<String, String> buildReport(Map<String, String> parameters) throws Exception {
 		boolean isAutomated = false;
 		if(parameters.get("isAutomated")!=null && "true".equalsIgnoreCase(parameters.get("isAutomated"))) {
 			isAutomated = true;
@@ -848,6 +883,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			connection = dataSource.getConnection();
 			connection.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
 			connection.setReadOnly(true);
+			//connection.setNetworkTimeout(executorService, ApplicationConstants.REPORT_TIMEOUT_MILLISECONDS); // JTDS driver won't support this
 
 			String printFile = uniqueFilename + ".jprint";
 			JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), environment.getProperty("FILESERVER_TMPPATH") + printFile, filledParametersMap, connection);
@@ -988,59 +1024,59 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			results.put("reportFormat", parameters.get("fileExt"));
 		} catch (JRException e) {
-			logger.error(e.getMessage());
-			logger.error(ExceptionUtils.getStackTrace(e));
-			commonDao.saveAPILog(methodName, params ,ExceptionUtils.getStackTrace(e),  null);
-			buildStartEvent.setEndTime();
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(), new DateTime());
-			reportEvents.add(reportError);
-			if (auditRow != null && auditRow.getReportAuditId() != null) {
-				auditRow.setException(ExceptionUtils.getStackTrace(e));
-				auditRow.setError(true);
-			}
-			logger.error(e.toString(), e);
-			results.put("ERROR", e.getMessage());
-		} catch (Exception e) {
-	
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			logger.error(e.getMessage());
-			logger.error(ExceptionUtils.getStackTrace(e));
-			commonDao.saveAPILog(methodName, params ,ExceptionUtils.getStackTrace(e),  null);
-			buildStartEvent.setEndTime();
-			ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(), new DateTime());
-			reportEvents.add(reportError);
-			if (auditRow != null && auditRow.getReportAuditId() != null) {
-				auditRow.setException(ExceptionUtils.getStackTrace(e));
-				auditRow.setError(true);
-			}
-			logger.error(e.getLocalizedMessage());
-			results.put("ERROR", e.getMessage());
-		} finally {
-			try {
-				if (connection != null && !connection.isClosed()) {
-					connection.close();
-				}
-				results.put("fileName", uniqueFilename);
-			} catch (Exception e) {
-				logger.error(e.getMessage());
-				logger.error(ExceptionUtils.getStackTrace(e));
-				if (auditRow != null && auditRow.getReportAuditId() != null) {
-					auditRow.setException(ExceptionUtils.getStackTrace(e));
-					auditRow.setError(true);
-				}
-				commonDao.saveAPILog(methodName, params ,ExceptionUtils.getStackTrace(e),  null);
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			}
-			IOUtils.closeQuietly(inputStream);
-			if (logger.isDebugEnabled()) {
-				logger.debug("******************* BWJasperReport.buildReport EVENTS");
-				for (ReportEvent event : reportEvents) {
-					logger.debug(event.getEventDescription() + " elapsed time = " + event.elapsed());
-				}
-				logger.debug("******************* END BWJasperReport.buildReport EVENTS");
-			}
+		logger.error(e.getMessage());
+		logger.error(ExceptionUtils.getStackTrace(e));
+		commonDao.saveAPILog(methodName, params ,ExceptionUtils.getStackTrace(e),  null);
+		buildStartEvent.setEndTime();
+		logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(), new DateTime());
+		reportEvents.add(reportError);
+		if (auditRow != null && auditRow.getReportAuditId() != null) {
+			auditRow.setException(ExceptionUtils.getStackTrace(e));
+			auditRow.setError(true);
 		}
+		logger.error(e.toString(), e);
+		results.put("ERROR", e.getMessage());
+	} catch (Exception e) {
+
+		logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		logger.error(e.getMessage());
+		logger.error(ExceptionUtils.getStackTrace(e));
+		commonDao.saveAPILog(methodName, params ,ExceptionUtils.getStackTrace(e),  null);
+		buildStartEvent.setEndTime();
+		ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(), new DateTime());
+		reportEvents.add(reportError);
+		if (auditRow != null && auditRow.getReportAuditId() != null) {
+			auditRow.setException(ExceptionUtils.getStackTrace(e));
+			auditRow.setError(true);
+		}
+		logger.error(e.getLocalizedMessage());
+		results.put("ERROR", e.getMessage());
+	} finally {
+		try {
+			if (connection != null && !connection.isClosed()) {
+				connection.close();
+			}
+			results.put("fileName", uniqueFilename);
+		} catch (Exception e) {
+			logger.error(e.getMessage());
+			logger.error(ExceptionUtils.getStackTrace(e));
+			if (auditRow != null && auditRow.getReportAuditId() != null) {
+				auditRow.setException(ExceptionUtils.getStackTrace(e));
+				auditRow.setError(true);
+			}
+			commonDao.saveAPILog(methodName, params ,ExceptionUtils.getStackTrace(e),  null);
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
+		IOUtils.closeQuietly(inputStream);
+		if (logger.isDebugEnabled()) {
+			logger.debug("******************* BWJasperReport.buildReport EVENTS");
+			for (ReportEvent event : reportEvents) {
+				logger.debug(event.getEventDescription() + " elapsed time = " + event.elapsed());
+			}
+			logger.debug("******************* END BWJasperReport.buildReport EVENTS");
+		}
+	}
 		reportAudit.setException(auditRow.getException());
 		reportAudit.setError(auditRow.isError());
 		reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
@@ -1149,6 +1185,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			connection = dataSource.getConnection();
 			connection.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
 			connection.setReadOnly(true);
+			//connection.setNetworkTimeout(executorService, ApplicationConstants.REPORT_TIMEOUT_MILLISECONDS); // JTDS driver won't support this
 			String schema = connection.getMetaData().getURL();
 			//commonDao.saveAPILog(methodName, "getAttributes", "Connecting to database schema: " +schema,  null);
 			String databaseName = schema.substring(schema.indexOf("DatabaseName"),schema.length());
@@ -1609,10 +1646,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			con = dataSource.getConnection();
 			con.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
 			con.setReadOnly(true);
+			//con.setNetworkTimeout(executorService, ApplicationConstants.REPORT_TIMEOUT_MILLISECONDS); // JTDS driver won't support this
 			String oldKey = null;
 			String oldVal = null;
 
 			cs = con.prepareCall(call.toString());
+			//cs.setQueryTimeout(ApplicationConstants.REPORT_TIMEOUT_SECONDS); // JTDS driver won't support this
 			String key, val;
 			String callParms = "";
 			for (int i = 0; i < paramKeys.size(); i++) {
@@ -2464,7 +2503,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											if (invoiceGroupReport.getReportName().equalsIgnoreCase("Alpha Deduction Register Report (AEG)")) {
 												parameters.put("pAggregateBy", "Invoice");
 											}
-											fileName = buildCrystalPDF(invoiceGroupReport, parameters, null, isAutomated);
+											fileName = executorWithTimeout(
+													() -> buildCrystalPDF(invoiceGroupReport, parameters, null, isAutomated), "Generate Reports -> buildCrystalPDF"
+													);
 										} else {
 											if (invoiceGroupReport.getReportName().equalsIgnoreCase("Invoice Wage/Payroll Register (CPJ#)")) {
 												parameters.put("pAggregateBy", "CPJN");
@@ -2477,7 +2518,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 												parameters.put("pShowAdjustment", "true");
 											}
 											
-											fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated, false);
+											fileName = executorWithTimeout(
+													() -> buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated, false), "GenerateReports -> buildJasperPDF"
+											);
 										}
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
@@ -2494,7 +2537,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							
 							for (ReportGroupAutomationDetailDto batchEntryAuditReport : batchEntryAuditReports) {
 								try {
-									String rpName = buildJasperPDF(batchEntryAuditReport, parameters, null, isAutomated, isConsolidatedAndAdjustmentInvoice);
+									final boolean isConsAdj = isConsolidatedAndAdjustmentInvoice;
+									String rpName =
+											executorWithTimeout(
+													() -> buildJasperPDF(batchEntryAuditReport, parameters, null, isAutomated, isConsAdj ), "GenerateReports -> buildJasperPDF"
+											);
 									String ext = ".pdf";
 									if(rpName != null && rpName.endsWith(ext)) {
 										rpName = rpName.substring(0,rpName.length() - ext.length());
@@ -2526,7 +2573,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										// for run-by-cpjn, loop around the reports, setting the cpjn param for each.
 										if (report.getIsCheck() == 0 && report.getIsRunByCPJN() == 1) {
 											try {
-												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated, false);
+												fileName = executorWithTimeout(
+														() -> buildJasperPDF(invoiceGroupReport, cpjnParams, cpjn, isAutomated, false), "GenerateReports -> buildJasperPDF"
+												);
+
 												finalReports.put(reportOrder + fileName, invoiceGroupReport);
 											} catch (Exception e) {
 												logger.info(e.getLocalizedMessage());
@@ -2572,7 +2622,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
 											parameters.put("pReportId","13");
 										}
-										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
+										fileName =executorWithTimeout(
+														() -> buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated, false), "GenerateReports -> buildJasperPDF"
+												);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
 										logger.info(e.getLocalizedMessage());
@@ -2888,9 +2940,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											if (invoiceGroupReport.getReportName().equalsIgnoreCase("Alpha Deduction Register Report (AEG)")) {
 												parameters.put("pAggregateBy", "Invoice");
 											}
-											fileName = buildCrystalPDF(invoiceGroupReport, parameters, null, isAutomated);
+											fileName = executorWithTimeout(
+													() -> buildCrystalPDF(invoiceGroupReport, parameters, null, isAutomated), "generateInvoicePacketReports -> buildCrystalPDF"
+											);
+
 										} else {
-											fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated, false);
+											fileName = executorWithTimeout(
+													() -> buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated, false), "generateInvoicePacketReports -> buildJasperPDF"
+											);
 										}
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
@@ -2918,7 +2975,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										// for run-by-cpjn, loop around the reports, setting the cpjn param for each.
 										if (report.getIsCheck() == 0 && report.getIsRunByCPJN() == 1) {
 											try {
-												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated, false);
+												fileName = executorWithTimeout(
+														() -> buildJasperPDF(invoiceGroupReport, cpjnParams, cpjn, isAutomated, false), "generateInvoicePacketReports -> buildJasperPDF"
+												);
 												finalReports.put(reportOrder + fileName, invoiceGroupReport);
 											} catch (Exception e) {
 												//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -2965,7 +3024,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
 											parameters.put("pReportId","13");
 										}
-										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
+										fileName = executorWithTimeout(
+												() -> buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated, false), "generateInvoicePacketReports -> buildJasperPDF"
+										);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
 										logger.info(e.getLocalizedMessage());
@@ -3218,6 +3279,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			con.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
 			con.setReadOnly(true);
+			//con.setNetworkTimeout(executorService, ApplicationConstants.REPORT_TIMEOUT_MILLISECONDS);// JTDS driver won't support this
 			
 			String printFile = uniqFilename + ".jprint";
 			try {
@@ -3382,6 +3444,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				con = dataSource.getConnection();
 				con.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
 				con.setReadOnly(true);
+				//con.setNetworkTimeout(executorService, ApplicationConstants.REPORT_TIMEOUT_MILLISECONDS); // JTDS driver won't support this
 				crystalSchema = con.getMetaData().getURL();
 			}
 			reportClientDocument = new ReportClientDocument();
@@ -3587,7 +3650,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	/************
 	 * | UTILITY FUNCTIONS...
 	 * 
-	 * @param <T>
+	 * @param
 	 */
 	@SuppressWarnings("unchecked")
 	<K, V> Map<K, V> copyMap(Map<K, V> map) {
@@ -4107,10 +4170,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			con = dataSource.getConnection();
 			con.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
 			con.setReadOnly(true);
+			//con.setNetworkTimeout(executorService, ApplicationConstants.REPORT_TIMEOUT_MILLISECONDS); // JTDS driver won't support this
 			String oldKey = null;
 			String oldVal = null;
 
 			cs = con.prepareCall(call.toString());
+			//cs.setQueryTimeout(ApplicationConstants.REPORT_TIMEOUT_SECONDS); // JTDS driver won't support this
 			String key, val;
 			String callParms = "";
 			
