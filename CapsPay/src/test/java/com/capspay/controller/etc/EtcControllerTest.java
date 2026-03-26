@@ -15,6 +15,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.concurrent.Callable;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -347,7 +349,9 @@ class EtcControllerTest {
         mockResult.put("reportId", "716");
         mockResult.put("status", "success");
 
-        lenient().when(submitReportService.buildReport(any())).thenReturn(mockResult);
+        lenient().when(
+                submitReportService.executorWithTimeout(any(Callable.class), anyString())
+        ).thenReturn(mockResult);
 
         try {
             java.util.Map<String, String> result = controller.getInvoice(params);

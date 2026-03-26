@@ -333,7 +333,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 				preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
 		if(!resultFile.exists()) {
-			submitReportService.buildReport(parameterMap);
+			submitReportService.executorWithTimeout(
+					() -> submitReportService.buildReport(parameterMap), "buildReport"
+			);
 			resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
 			File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"),
@@ -633,8 +635,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			parameters.put("userViewable", "1");
 			parameters.put("reportName", fileName);
 			parameters.put("outputFileName", fileName);
-			
-			submitReportService.buildReport(parameters);
+
+			submitReportService.executorWithTimeout(
+					() -> submitReportService.buildReport(parameters), "buildReport"
+			);
 			
 			preInvoiceAuditDto.setRpName(fileName);
 			fileDetails.setFileName(StringEscapeUtils.escapeHtml4(fileName));
