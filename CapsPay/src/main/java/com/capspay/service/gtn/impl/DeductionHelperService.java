@@ -189,7 +189,6 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				gtnDeductionDto.setPayPeriod(deductionDetailDto.getPayPeriod());
 				deductionList.add(gtnDeductionDto);
 			}
-            deductionDto.preTaxDeductions.remove(EMPTY_STRING + eorEmployeeId + HYPHEN + j);
 			j++;
 			deductionDetailDto = deductionDto.preTaxDeductions.get(EMPTY_STRING + eorEmployeeId + HYPHEN + j);
 		}
@@ -263,7 +262,6 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				gtnDeductionDto.setIsLastCanadaDeduction(deductionDetailDto.getIsLastCanadaDeduction());
 				deductionList.add(gtnDeductionDto);
 			}
-            deductionDto.postTaxDeductions.remove(EMPTY_STRING + eorEmployeeId + HYPHEN + j);
 			j++;
 			deductionDetailDto = deductionDto.postTaxDeductions.get(EMPTY_STRING + eorEmployeeId + HYPHEN + j);
 		}
