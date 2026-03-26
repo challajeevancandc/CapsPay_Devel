@@ -210,7 +210,9 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameterMap.put("exportDirectory" , "/var/export_dir");
 		parameterMap.put("isAutomated", "true");
 		parameterMap.put("submitReportT", null);
-		return this.submitReportService.buildReport(parameterMap);
+		return submitReportService.executorWithTimeout(
+				() -> submitReportService.buildReport(parameterMap), "buildReport"
+		);
 	}
 	@RequestMapping(value = "/submitReportController/timeSheetReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -254,7 +256,9 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("userViewable", "1");
 		parameters.put("reportName", "Timesheet Report");
 		
-		return this.submitReportService.buildReport(parameters);
+		return submitReportService.executorWithTimeout(
+				() -> submitReportService.buildReport(parameters), "buildReport"
+				);
 	}
 	
 	@RequestMapping(value = "/submitReportController/notesReport", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -280,7 +284,9 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("pdfOnly", "0");
 		parameters.put("userViewable", "1");
 		parameters.put("reportName", "Notes Report");
-		return this.submitReportService.buildReport(parameters);
+		return submitReportService.executorWithTimeout(
+				() -> submitReportService.buildReport(parameters), "buildReport"
+		);
 	}
 	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displaySubmitReport", method = RequestMethod.GET)
 	@ResponseBody
@@ -392,7 +398,9 @@ public class SubmitReportController extends ErrorHandlingController {
 		params.put("userViewable", "1");
 		params.put("exportDirectory", "1");
 
-		return this.submitReportService.buildReport(params);
+		return submitReportService.executorWithTimeout(
+				() -> submitReportService.buildReport(params), "buildReport"
+		);
 
 	}
 	@RequestMapping(value = "/submitReportController/getReportAuditIdByFuzzyName", method = RequestMethod.GET,headers = "Accept=application/json")
@@ -1806,7 +1814,9 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("pdfOnly", "0");
 		parameters.put("userViewable", "1");
 		parameters.put("reportName", "Batch Cover Sheet");
-		return this.submitReportService.buildReport(parameters);
+		return submitReportService.executorWithTimeout(
+				() -> submitReportService.buildReport(parameters), "buildReport"
+		);
 	}
 
 	@RequestMapping(value = "/submitReportController/downloadChecksFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")

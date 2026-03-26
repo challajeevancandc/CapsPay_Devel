@@ -543,7 +543,9 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 				sanitizedFileName + ".pdf");
 		if(!resultFile.exists()) {
-			submitReportService.buildReport(parameterMap);
+			submitReportService.executorWithTimeout(
+					() -> submitReportService.buildReport(parameterMap), "buildReport"
+			);
 			resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					sanitizedFileName + ".pdf");
 			File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"),

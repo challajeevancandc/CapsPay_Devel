@@ -231,7 +231,9 @@ public class EtcController extends ErrorHandlingController {
 		parameters.put("reportSubmitType", "USER_SUBMITTED");
 		parameters.put("userViewable", STR_ONE);
 		
-		return submitReportService.buildReport(parameters);
+		return submitReportService.executorWithTimeout(
+				() -> submitReportService.buildReport(parameters), "buildReport"
+		);
 	}
 	
 	@RequestMapping(value = "/etcController/getEmpoyeeCheck", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -263,7 +265,9 @@ public class EtcController extends ErrorHandlingController {
 		commonDao.saveAPILog(methodName, "fileRefId", "fileRefId is: "+fileRefID, etcReportParams.getUserId());
 		if(fileRefID == null) {
 			commonDao.saveAPILog(methodName, "fileRefId", "Generate new report frm capspay,fileRefId is: "+fileRefID, etcReportParams.getUserId());
-			Map<String, String> resultParam = this.submitReportService.buildReport(params);
+			Map<String, String> resultParam = submitReportService.executorWithTimeout(
+					() -> submitReportService.buildReport(params), "buildReport"
+			);
 			// Get PDF file.
 			if (resultParam != null) {
 				File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), 4, response);
@@ -490,7 +494,9 @@ public class EtcController extends ErrorHandlingController {
 		params.put("reportSubmitType", "USER_SUBMITTED");
 		params.put("userViewable", STR_ONE);
 		
-		Map<String, String> resultParam = this.submitReportService.buildReport(params);
+		Map<String, String> resultParam = submitReportService.executorWithTimeout(
+				() -> submitReportService.buildReport(params), "buildReport"
+		);
 		
 		// Get PDF file.
 		if (resultParam != null) {

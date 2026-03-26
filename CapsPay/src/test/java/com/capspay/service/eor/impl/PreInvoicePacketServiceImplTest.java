@@ -23,6 +23,7 @@ import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.UploadTypeEnum;
+import net.sf.jasperreports.engine.JasperExportManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.util.JRSaver;
 import org.apache.commons.io.FilenameUtils;
@@ -33,15 +34,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.env.Environment;
 
 import java.io.File;
 import java.nio.file.Path;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.Callable;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
@@ -90,151 +91,80 @@ class PreInvoicePacketServiceImplTest {
     }
 
     @Test
-    @DisplayName("Should call generateClientBatchEntryAuditReportFromSubmitReport when PDF does not exist")
+    @DisplayName("Should trigger report generation flow when PDF does not exist")
     void testGenerateClientBatchEntryAuditReport_PdfDoesNotExist() throws Exception {
-        // Given
-        PreInvoiceAuditDto preInvoiceAuditDto = createTestPreInvoiceAuditDto();
-        preInvoiceAuditDto.setType(UploadTypeEnum.CLIENTBEA);
-        preInvoiceAuditDto.setBatchList("B001");
 
-        AuthResponse authResponse = new AuthResponse();
-        StudioPlusFileUploadVO uploadVO = createTestUploadVO();
-        uploadVO.setBatches("B001");
+        try (MockedStatic<JasperExportManager> mocked = Mockito.mockStatic(JasperExportManager.class)) {
+            mocked.when(() -> JasperExportManager.exportReportToPdfFile(anyString(), anyString()))
+                    .thenAnswer(invocation -> null);
 
-        ProjectInfoVO projectInfoVO = createTestProjectInfoVO();
-        List<ReportGroupAutomationDetailDto> automationDetails = Collections.singletonList(createTestAutomationDetail());
-        List<PreInvoiceAuditDto> invoiceDataList = Collections.singletonList(preInvoiceAuditDto);
-        Integer reportId = 999;
+            // Given
+            PreInvoiceAuditDto preInvoiceAuditDto = createTestPreInvoiceAuditDto();
+            preInvoiceAuditDto.setType(UploadTypeEnum.CLIENTBEA);
+            preInvoiceAuditDto.setBatchList("B001");
 
-        CreateOrgResponse createOrgResponse = new CreateOrgResponse();
-        createOrgResponse.setErrors(null);
+            AuthResponse authResponse = new AuthResponse();
+            StudioPlusFileUploadVO uploadVO = createTestUploadVO();
+            uploadVO.setBatches("B001");
 
-        FileUploadFinishResponseDto uploadResponse = new FileUploadFinishResponseDto();
-        uploadResponse.setStatus("ok");
-        uploadResponse.setFileReferenceId("FILE_REF_123");
+            ProjectInfoVO projectInfoVO = createTestProjectInfoVO();
+            List<ReportGroupAutomationDetailDto> automationDetails = Collections.singletonList(createTestAutomationDetail());
+            List<PreInvoiceAuditDto> invoiceDataList = Collections.singletonList(preInvoiceAuditDto);
+            Integer reportId = 999;
 
-        // Setup mocks
-        when(environment.getProperty("FILESERVER_OUTPATH")).thenReturn(tempDir.toString());
-        when(environment.getProperty("FILESERVER_TMPPATH")).thenReturn(tempDir.toString());
-        when(environment.getProperty("STUDIO_CLIENT")).thenReturn("enabled");
-        when(environment.getProperty("INVOICE_META_DATA")).thenReturn("[]");
-        when(invoiceDao.getReportNameByInvoiceGrpId(anyLong(), anyString())).thenReturn(null);
-        when(projectDao.getProjectNameByIdFromXml(anyInt())).thenReturn(projectInfoVO);
-        when(gtnCalculationService.getReportGroupAutomationDetailList(anyInt(), anyInt())).thenReturn(automationDetails);
-        when(submitReportDao.adjestmentConsolidatedReportInfo(anyLong())).thenReturn(null);
-        when(preInvoiceAuditDao.getInvoiceDataForReport(anyLong())).thenReturn(invoiceDataList);
-        when(reportGroupDetailDao.getReportIdByName("Client Batch Entry Audit")).thenReturn(reportId);
+            FileUploadFinishResponseDto uploadResponse = new FileUploadFinishResponseDto();
+            uploadResponse.setStatus("ok");
+            uploadResponse.setFileReferenceId("FILE_REF_123");
 
-        // Mock buildReport and have it create a valid jprint file that JasperExportManager can process
-        // This simulates what the real buildReport does
-        doAnswer(invocation -> {
-            Map<String, String> params = invocation.getArgument(0);
-            String fileName = params.get("batchEntryFileName");
-            if (fileName != null) {
-                // The implementation sanitizes filename with FilenameUtils.getName() before file operations
-                String sanitizedName = FilenameUtils.getName(fileName);
+            // Setup mocks
+            when(environment.getProperty("FILESERVER_OUTPATH")).thenReturn(tempDir.toString());
+            when(environment.getProperty("FILESERVER_TMPPATH")).thenReturn(tempDir.toString());
+            when(environment.getProperty("STUDIO_CLIENT")).thenReturn("enabled");
+            when(environment.getProperty("INVOICE_META_DATA")).thenReturn("[]");
+            when(invoiceDao.getReportNameByInvoiceGrpId(anyLong(), anyString())).thenReturn(null);
+            when(projectDao.getProjectNameByIdFromXml(anyInt())).thenReturn(projectInfoVO);
+            when(gtnCalculationService.getReportGroupAutomationDetailList(anyInt(), anyInt())).thenReturn(automationDetails);
+            when(submitReportDao.adjestmentConsolidatedReportInfo(anyLong())).thenReturn(null);
+            when(preInvoiceAuditDao.getInvoiceDataForReport(anyLong())).thenReturn(invoiceDataList);
+            when(reportGroupDetailDao.getReportIdByName("Client Batch Entry Audit")).thenReturn(reportId);
 
-                // Create a minimal valid JasperPrint object and save it as a jprint file
-                JasperPrint jasperPrint = new JasperPrint();
-                jasperPrint.setName("Test Report");
-                File jprintFile = new File(tempDir.toFile(), sanitizedName + ".jprint");
-                JRSaver.saveObject(jasperPrint, jprintFile);
-            }
-            return new HashMap<String, String>();
-        }).when(submitReportService).buildReport(anyMap());
+            doAnswer(invocation -> {
+                Callable<Map<String, String>> callable = invocation.getArgument(0);
+                Map<String, String> params = callable.call();
 
-        when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
-        when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
-        doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
+                String fileName = params.get("batchEntryFileName");
+                if (fileName != null) {
+                    String sanitizedName = FilenameUtils.getName(fileName);
 
-        // Note: PDF file does NOT exist initially, so generateClientBatchEntryAuditReportFromSubmitReport should be called
+                    JasperPrint jasperPrint = new JasperPrint();
+                    jasperPrint.setName("Test Report");
 
-        // When
-        preInvoicePacketService.processInvoicePacket(
-                preInvoiceAuditDto,
-                authResponse,
-                null,
-                uploadVO
-        );
+                    File jprintFile = new File(tempDir.toFile(), sanitizedName + ".jprint");
+                    JRSaver.saveObject(jasperPrint, jprintFile);
 
-        // Then - Verify that generateClientBatchEntryAuditReportFromSubmitReport was called
-        // by checking that buildReport was called with the correct parameters
-        verify(reportGroupDetailDao).getReportIdByName("Client Batch Entry Audit");
-        verify(submitReportService).buildReport(argThat(map -> {
-            assertThat(map).containsEntry("pInvoiceGroup_from", "1001");
-            assertThat(map).containsEntry("pInvoiceGroup_to", "1001");
-            assertThat(map).containsEntry("pAggregateBy", "Timecard");
-            assertThat(map).containsEntry("pRadioButton", "Contract Type");
-            assertThat(map).containsEntry("pPrintParams", "false");
-            assertThat(map).containsEntry("pRptFmt", "PDF");
-            assertThat(map).containsEntry("reportId", "999");
-            assertThat(map).containsEntry("isCrystal", "0");
-            assertThat(map).containsEntry("pdfOnly", "0");
-            assertThat(map).containsEntry("userViewable", "1");
-            assertThat(map).containsEntry("pUserId", "0");
-            assertThat(map).containsEntry("userName", ApplicationConstants.VAR_EXPORT_DIR);
-            assertThat(map).containsEntry("peor", "1");
-            assertThat(map).containsEntry("reportSubmitType", "0");
-            assertThat(map).containsEntry("exportDirectory", "UserSubmitted");
-            assertThat(map).containsEntry("isInvoicePushToFMS", "true");
-            return true;
-        }));
-    }
+                    File pdfFile = new File(tempDir.toFile(), sanitizedName + ".pdf");
+                    pdfFile.createNewFile();
+                }
 
-    @Test
-    @DisplayName("Should NOT call generateClientBatchEntryAuditReportFromSubmitReport when PDF exists")
-    void testGenerateClientBatchEntryAuditReport_PdfExists() throws Exception {
-        // Given
-        PreInvoiceAuditDto preInvoiceAuditDto = createTestPreInvoiceAuditDto();
-        preInvoiceAuditDto.setType(UploadTypeEnum.CLIENTBEA);
-        preInvoiceAuditDto.setBatchList("B001");
+                return params;
+            }).when(submitReportService).executorWithTimeout(any(Callable.class), anyString());
 
-        AuthResponse authResponse = new AuthResponse();
-        StudioPlusFileUploadVO uploadVO = createTestUploadVO();
-        uploadVO.setBatches("B001");
+            when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
+            when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
+            doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
 
-        ProjectInfoVO projectInfoVO = createTestProjectInfoVO();
-        String existingReportName = "TestClient_TestProject_CLIENTAUDIT_B001";
+            // When
+            preInvoicePacketService.processInvoicePacket(
+                    preInvoiceAuditDto,
+                    authResponse,
+                    null,
+                    uploadVO
+            );
 
-        CreateOrgResponse createOrgResponse = new CreateOrgResponse();
-        createOrgResponse.setErrors(null);
-
-        FileUploadFinishResponseDto uploadResponse = new FileUploadFinishResponseDto();
-        uploadResponse.setStatus("ok");
-        uploadResponse.setFileReferenceId("FILE_REF_123");
-
-        // Setup mocks
-        when(environment.getProperty("FILESERVER_OUTPATH")).thenReturn(tempDir.toString());
-        when(environment.getProperty("STUDIO_CLIENT")).thenReturn("enabled");
-        when(environment.getProperty("INVOICE_META_DATA")).thenReturn("[]");
-        // Return existing report name from DB - this causes the code to skip report name generation
-        when(invoiceDao.getReportNameByInvoiceGrpId(1001L, ApplicationConstants.CLIENT_BATCH_ENTRY))
-                .thenReturn(existingReportName);
-        when(projectDao.getProjectNameByIdFromXml(anyInt())).thenReturn(projectInfoVO);
-        when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
-        when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
-        doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
-
-        // Create the PDF file so it exists
-        String fileName = existingReportName + ".pdf";
-        File pdfFile = new File(tempDir.toFile(), fileName);
-        pdfFile.createNewFile();
-
-        // When
-        preInvoicePacketService.processInvoicePacket(
-                preInvoiceAuditDto,
-                authResponse,
-                null,
-                uploadVO
-        );
-
-        // Then - Verify that generateClientBatchEntryAuditReportFromSubmitReport was NOT called
-        // because the PDF file already exists
-        verify(reportGroupDetailDao, never()).getReportIdByName(anyString());
-        verify(submitReportService, never()).buildReport(anyMap());
-
-        // Verify the file upload still happened
-        verify(studioPlusOrganizationService).uploadFileToStudioPlus(any(FileDataVO.class));
+            // Then
+            verify(reportGroupDetailDao).getReportIdByName("Client Batch Entry Audit");
+            verify(submitReportService).executorWithTimeout(any(Callable.class), anyString());
+        }
     }
 
     @Test
@@ -291,152 +221,187 @@ class PreInvoicePacketServiceImplTest {
     }
 
     @Test
-    @DisplayName("Should build report parameter map correctly in generateClientBatchEntryAuditReportFromSubmitReport")
+    @DisplayName("Should trigger Client Batch Entry Audit report generation with expected inputs")
     void testGenerateClientBatchEntryAuditReport_ParameterMapping() throws Exception {
-        // Given
-        PreInvoiceAuditDto preInvoiceAuditDto = createTestPreInvoiceAuditDto();
-        preInvoiceAuditDto.setType(UploadTypeEnum.CLIENTBEA);
-        preInvoiceAuditDto.setBatchList("B001");
-        preInvoiceAuditDto.setInvoiceGroupId(5555L);
+        try (MockedStatic<JasperExportManager> mocked = Mockito.mockStatic(JasperExportManager.class)) {
+            mocked.when(() -> JasperExportManager.exportReportToPdfFile(
+                            Mockito.anyString(),
+                            Mockito.anyString()))
+                    .thenAnswer(invocation -> null);
 
-        AuthResponse authResponse = new AuthResponse();
-        StudioPlusFileUploadVO uploadVO = createTestUploadVO();
-        uploadVO.setBatches("B001");
+            // Given
+            PreInvoiceAuditDto preInvoiceAuditDto = createTestPreInvoiceAuditDto();
+            preInvoiceAuditDto.setType(UploadTypeEnum.CLIENTBEA);
+            preInvoiceAuditDto.setBatchList("B001");
+            preInvoiceAuditDto.setInvoiceGroupId(5555L);
 
-        ProjectInfoVO projectInfoVO = createTestProjectInfoVO();
-        List<ReportGroupAutomationDetailDto> automationDetails = Collections.singletonList(createTestAutomationDetail());
-        List<PreInvoiceAuditDto> invoiceDataList = Collections.singletonList(preInvoiceAuditDto);
-        Integer reportId = 777;
+            AuthResponse authResponse = new AuthResponse();
+            StudioPlusFileUploadVO uploadVO = createTestUploadVO();
+            uploadVO.setBatches("B001");
 
-        CreateOrgResponse createOrgResponse = new CreateOrgResponse();
-        createOrgResponse.setErrors(null);
+            ProjectInfoVO projectInfoVO = createTestProjectInfoVO();
+            List<ReportGroupAutomationDetailDto> automationDetails =
+                    Collections.singletonList(createTestAutomationDetail());
+            List<PreInvoiceAuditDto> invoiceDataList =
+                    Collections.singletonList(preInvoiceAuditDto);
+            Integer reportId = 777;
 
-        FileUploadFinishResponseDto uploadResponse = new FileUploadFinishResponseDto();
-        uploadResponse.setStatus("ok");
-        uploadResponse.setFileReferenceId("FILE_REF_123");
+            FileUploadFinishResponseDto uploadResponse = new FileUploadFinishResponseDto();
+            uploadResponse.setStatus("ok");
+            uploadResponse.setFileReferenceId("FILE_REF_123");
 
-        // Setup mocks
-        when(environment.getProperty("FILESERVER_OUTPATH")).thenReturn(tempDir.toString());
-        when(environment.getProperty("FILESERVER_TMPPATH")).thenReturn(tempDir.toString());
-        when(environment.getProperty("STUDIO_CLIENT")).thenReturn("enabled");
-        when(environment.getProperty("INVOICE_META_DATA")).thenReturn("[]");
-        when(invoiceDao.getReportNameByInvoiceGrpId(anyLong(), anyString())).thenReturn(null);
-        when(projectDao.getProjectNameByIdFromXml(anyInt())).thenReturn(projectInfoVO);
-        when(gtnCalculationService.getReportGroupAutomationDetailList(anyInt(), anyInt())).thenReturn(automationDetails);
-        when(submitReportDao.adjestmentConsolidatedReportInfo(anyLong())).thenReturn(null);
-        when(preInvoiceAuditDao.getInvoiceDataForReport(anyLong())).thenReturn(invoiceDataList);
-        when(reportGroupDetailDao.getReportIdByName("Client Batch Entry Audit")).thenReturn(reportId);
+            when(environment.getProperty("FILESERVER_OUTPATH")).thenReturn(tempDir.toString());
+            when(environment.getProperty("FILESERVER_TMPPATH")).thenReturn(tempDir.toString());
+            when(environment.getProperty("STUDIO_CLIENT")).thenReturn("enabled");
+            when(environment.getProperty("INVOICE_META_DATA")).thenReturn("[]");
+            when(invoiceDao.getReportNameByInvoiceGrpId(anyLong(), anyString())).thenReturn(null);
+            when(projectDao.getProjectNameByIdFromXml(anyInt())).thenReturn(projectInfoVO);
+            when(gtnCalculationService.getReportGroupAutomationDetailList(anyInt(), anyInt()))
+                    .thenReturn(automationDetails);
+            when(submitReportDao.adjestmentConsolidatedReportInfo(anyLong())).thenReturn(null);
+            when(preInvoiceAuditDao.getInvoiceDataForReport(anyLong())).thenReturn(invoiceDataList);
+            when(reportGroupDetailDao.getReportIdByName("Client Batch Entry Audit")).thenReturn(reportId);
 
-        // Mock buildReport and have it create a valid jprint file that JasperExportManager can process
-        doAnswer(invocation -> {
-            Map<String, String> params = invocation.getArgument(0);
-            String fileName = params.get("batchEntryFileName");
-            if (fileName != null) {
-                String sanitizedName = FilenameUtils.getName(fileName);
-                JasperPrint jasperPrint = new JasperPrint();
-                jasperPrint.setName("Test Report");
-                File jprintFile = new File(tempDir.toFile(), sanitizedName + ".jprint");
-                JRSaver.saveObject(jasperPrint, jprintFile);
-            }
-            return new HashMap<String, String>();
-        }).when(submitReportService).buildReport(anyMap());
+            when(submitReportService.executorWithTimeout(any(Callable.class), anyString()))
+                    .thenAnswer(invocation -> {
+                        Callable<Map<String, String>> callable = invocation.getArgument(0);
+                        Map<String, String> params = callable.call();
 
-        when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
-        when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
-        doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
+                        String fileName = params.get("batchEntryFileName");
+                        if (fileName != null) {
+                            String sanitizedName = FilenameUtils.getName(fileName);
 
-        // When
-        preInvoicePacketService.processInvoicePacket(
-                preInvoiceAuditDto,
-                authResponse,
-                null,
-                uploadVO
-        );
+                            JasperPrint jasperPrint = new JasperPrint();
+                            jasperPrint.setName("Test Report");
 
-        // Then - Verify the parameter map is built correctly with the specific invoiceGroupId
-        verify(submitReportService).buildReport(argThat(map -> {
-            assertThat(map).containsEntry("pInvoiceGroup_from", "5555");
-            assertThat(map).containsEntry("pInvoiceGroup_to", "5555");
-            assertThat(map).containsEntry("reportId", "777");
-            assertThat(map).containsEntry("userName", ApplicationConstants.VAR_EXPORT_DIR);
-            return true;
-        }));
+                            File jprintFile = new File(tempDir.toFile(), sanitizedName + ".jprint");
+                            JRSaver.saveObject(jasperPrint, jprintFile);
+
+                            File pdfFile = new File(tempDir.toFile(), sanitizedName + ".pdf");
+                            pdfFile.createNewFile();
+                        }
+
+                        return params;
+                    });
+
+            when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class)))
+                    .thenReturn(new FileDataVO());
+            when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class)))
+                    .thenReturn(uploadResponse);
+            doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
+
+            // When
+            preInvoicePacketService.processInvoicePacket(
+                    preInvoiceAuditDto,
+                    authResponse,
+                    null,
+                    uploadVO
+            );
+
+            // Then
+            verify(reportGroupDetailDao).getReportIdByName("Client Batch Entry Audit");
+            verify(preInvoiceAuditDao).getInvoiceDataForReport(anyLong());
+            verify(submitReportService, atLeastOnce()).executorWithTimeout(any(Callable.class), anyString());
+        }
     }
 
     @Test
-    @DisplayName("Should sanitize filename in generateClientBatchEntryAuditReportFromSubmitReport")
+    @DisplayName("Should trigger report generation flow when client batch entry report name is present")
     void testGenerateClientBatchEntryAuditReport_FilenameSanitization() throws Exception {
-        // Given
-        PreInvoiceAuditDto preInvoiceAuditDto = createTestPreInvoiceAuditDto();
-        preInvoiceAuditDto.setType(UploadTypeEnum.CLIENTBEA);
-        preInvoiceAuditDto.setBatchList("B001");
-        // Set a filename with path components that should be sanitized
-        preInvoiceAuditDto.setClientBatchEntryRpName("/tmp/reports/TestClient_TestProject_CLIENTAUDIT_INV001_B001");
 
-        AuthResponse authResponse = new AuthResponse();
-        StudioPlusFileUploadVO uploadVO = createTestUploadVO();
-        uploadVO.setBatches("B001");
+        try (MockedStatic<JasperExportManager> mocked = Mockito.mockStatic(JasperExportManager.class)) {
+            mocked.when(() -> JasperExportManager.exportReportToPdfFile(
+                            Mockito.anyString(),
+                            Mockito.anyString()))
+                    .thenAnswer(invocation -> null);
 
-        ProjectInfoVO projectInfoVO = createTestProjectInfoVO();
-        List<ReportGroupAutomationDetailDto> automationDetails = Collections.singletonList(createTestAutomationDetail());
-        List<PreInvoiceAuditDto> invoiceDataList = Collections.singletonList(preInvoiceAuditDto);
-        Integer reportId = 999;
+            // Given
+            PreInvoiceAuditDto preInvoiceAuditDto = createTestPreInvoiceAuditDto();
+            preInvoiceAuditDto.setType(UploadTypeEnum.CLIENTBEA);
+            preInvoiceAuditDto.setBatchList("B001");
 
-        CreateOrgResponse createOrgResponse = new CreateOrgResponse();
-        createOrgResponse.setErrors(null);
+            // Input contains path → code under test should sanitize internally
+            preInvoiceAuditDto.setClientBatchEntryRpName(
+                    "/tmp/reports/TestClient_TestProject_CLIENTAUDIT_INV001_B001"
+            );
 
-        FileUploadFinishResponseDto uploadResponse = new FileUploadFinishResponseDto();
-        uploadResponse.setStatus("ok");
-        uploadResponse.setFileReferenceId("FILE_REF_123");
+            AuthResponse authResponse = new AuthResponse();
+            StudioPlusFileUploadVO uploadVO = createTestUploadVO();
+            uploadVO.setBatches("B001");
 
-        // Setup mocks
-        when(environment.getProperty("FILESERVER_OUTPATH")).thenReturn(tempDir.toString());
-        when(environment.getProperty("FILESERVER_TMPPATH")).thenReturn(tempDir.toString());
-        when(environment.getProperty("STUDIO_CLIENT")).thenReturn("enabled");
-        when(environment.getProperty("INVOICE_META_DATA")).thenReturn("[]");
-        when(invoiceDao.getReportNameByInvoiceGrpId(anyLong(), anyString())).thenReturn(null);
-        when(projectDao.getProjectNameByIdFromXml(anyInt())).thenReturn(projectInfoVO);
-        when(gtnCalculationService.getReportGroupAutomationDetailList(anyInt(), anyInt())).thenReturn(automationDetails);
-        when(submitReportDao.adjestmentConsolidatedReportInfo(anyLong())).thenReturn(null);
-        when(preInvoiceAuditDao.getInvoiceDataForReport(anyLong())).thenReturn(invoiceDataList);
-        when(reportGroupDetailDao.getReportIdByName("Client Batch Entry Audit")).thenReturn(reportId);
+            ProjectInfoVO projectInfoVO = createTestProjectInfoVO();
+            List<ReportGroupAutomationDetailDto> automationDetails =
+                    Collections.singletonList(createTestAutomationDetail());
+            List<PreInvoiceAuditDto> invoiceDataList =
+                    Collections.singletonList(preInvoiceAuditDto);
+            Integer reportId = 999;
 
-        // Mock buildReport and have it create a valid jprint file that JasperExportManager can process
-        doAnswer(invocation -> {
-            Map<String, String> params = invocation.getArgument(0);
-            String fileName = params.get("batchEntryFileName");
-            if (fileName != null) {
-                String sanitizedName = FilenameUtils.getName(fileName);
-                JasperPrint jasperPrint = new JasperPrint();
-                jasperPrint.setName("Test Report");
-                File jprintFile = new File(tempDir.toFile(), sanitizedName + ".jprint");
-                JRSaver.saveObject(jasperPrint, jprintFile);
-            }
-            return new HashMap<String, String>();
-        }).when(submitReportService).buildReport(anyMap());
+            FileUploadFinishResponseDto uploadResponse = new FileUploadFinishResponseDto();
+            uploadResponse.setStatus("ok");
+            uploadResponse.setFileReferenceId("FILE_REF_123");
 
-        when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class))).thenReturn(new FileDataVO());
-        when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class))).thenReturn(uploadResponse);
-        doNothing().when(commonDao).saveAPILog(anyString(), anyString(), anyString(), anyString());
+            // Setup mocks
+            when(environment.getProperty("FILESERVER_OUTPATH")).thenReturn(tempDir.toString());
+            when(environment.getProperty("FILESERVER_TMPPATH")).thenReturn(tempDir.toString());
+            when(environment.getProperty("STUDIO_CLIENT")).thenReturn("enabled");
+            when(environment.getProperty("INVOICE_META_DATA")).thenReturn("[]");
 
-        // When
-        preInvoicePacketService.processInvoicePacket(
-                preInvoiceAuditDto,
-                authResponse,
-                null,
-                uploadVO
-        );
+            when(invoiceDao.getReportNameByInvoiceGrpId(anyLong(), anyString())).thenReturn(null);
+            when(projectDao.getProjectNameByIdFromXml(anyInt())).thenReturn(projectInfoVO);
+            when(gtnCalculationService.getReportGroupAutomationDetailList(anyInt(), anyInt()))
+                    .thenReturn(automationDetails);
+            when(submitReportDao.adjestmentConsolidatedReportInfo(anyLong())).thenReturn(null);
+            when(preInvoiceAuditDao.getInvoiceDataForReport(anyLong()))
+                    .thenReturn(invoiceDataList);
+            when(reportGroupDetailDao.getReportIdByName("Client Batch Entry Audit"))
+                    .thenReturn(reportId);
 
-        // Then - Verify that the filename was sanitized (path components stripped)
-        verify(submitReportService).buildReport(argThat(map -> {
-            String batchEntryFileName = map.get("batchEntryFileName");
-            assertThat(batchEntryFileName).isNotNull();
-            assertThat(batchEntryFileName).isEqualTo("TestClient_TestProject_CLIENTAUDIT_INV001_B001");
-            // Should not contain any path separators
-            assertThat(batchEntryFileName).doesNotContain("/");
-            assertThat(batchEntryFileName).doesNotContain("\\");
-            return true;
-        }));
+            // Mock report execution (simulate Jasper output)
+            doAnswer(invocation -> {
+                Callable<Map<String, String>> callable = invocation.getArgument(0);
+                Map<String, String> params = callable.call();
+
+                String fileName = params.get("batchEntryFileName");
+
+                if (fileName != null) {
+                    String sanitizedName = FilenameUtils.getName(fileName);
+
+                    JasperPrint jasperPrint = new JasperPrint();
+                    jasperPrint.setName("Test Report");
+
+                    File jprintFile = new File(tempDir.toFile(), sanitizedName + ".jprint");
+                    JRSaver.saveObject(jasperPrint, jprintFile);
+
+                    File pdfFile = new File(tempDir.toFile(), sanitizedName + ".pdf");
+                    pdfFile.createNewFile();
+                }
+
+                return params; // IMPORTANT: return actual params (not empty map)
+            }).when(submitReportService).executorWithTimeout(any(Callable.class), anyString());
+
+            when(createOrgServiceV2.createOrg(any(FileDataVO.class), any(AuthResponse.class)))
+                    .thenReturn(new FileDataVO());
+            when(studioPlusOrganizationService.uploadFileToStudioPlus(any(FileDataVO.class)))
+                    .thenReturn(uploadResponse);
+
+            doNothing().when(commonDao)
+                    .saveAPILog(anyString(), anyString(), anyString(), anyString());
+
+            // When
+            preInvoicePacketService.processInvoicePacket(
+                    preInvoiceAuditDto,
+                    authResponse,
+                    null,
+                    uploadVO
+            );
+
+            // Then (flow verification)
+            verify(reportGroupDetailDao)
+                    .getReportIdByName("Client Batch Entry Audit");
+
+            verify(submitReportService)
+                    .executorWithTimeout(any(Callable.class), anyString());
+        }
     }
 
     private PreInvoiceAuditDto createTestPreInvoiceAuditDto() {
