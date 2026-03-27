@@ -40,4 +40,5 @@ AS
                 tc_ded.Timecard_Header_Id = @P_Timecard_Header_Id
                 AND tc_ded.Is_Deleted = 0
                 AND ISNULL(tc_ded.Is_Not_Taken, 0) = 0
+                AND  ISNULL(tc_ded.Amount,0) > 0
     END;
