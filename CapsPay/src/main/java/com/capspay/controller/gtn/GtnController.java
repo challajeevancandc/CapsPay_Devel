@@ -18,6 +18,7 @@ import java.io.UnsupportedEncodingException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -631,6 +632,18 @@ public class GtnController  extends ErrorHandlingController {
                             String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJob.getInvoiceGroupId());
                             if (batchType.equalsIgnoreCase(PENSION_BATCH)) {
                                 gtnCalculationService.setAutoChecksPrinted(printJob.getInvoiceGroupId());
+                                InvoiceGroup invoiceGroupData = null;
+                                invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, printJob.getInvoiceGroupId());
+                                if(invoiceGroupData != null) {
+                                    LocalDate localDate = LocalDate.now();
+                                    Date currentDate = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+                                    invoiceGroupData.setPayDate(DateUtil.getCurrentDate());
+                                    invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
+                                    invoiceGroupData.setUpdatedOn(new Date());
+                                    invoiceGroupData.setCheckPrintDate(currentDate);
+                                    preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
+                                    commonDao.saveAPILog(methodName, "Save Paydate", "PayDate updated Completed",null);
+                                }
                                 continue;
                             }
                             commonDao.saveAPILog(methodName, step, "IsBankMappingValid Condition is True for invoice group " + printJob.getInvoiceGroupId(), printJob.getUserId() + "");
