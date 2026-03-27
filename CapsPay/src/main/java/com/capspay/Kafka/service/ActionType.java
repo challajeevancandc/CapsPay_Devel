@@ -3,7 +3,7 @@ package com.capspay.Kafka.service;
 import java.util.Arrays;
 
 public enum ActionType {
-    CREATE("Add"), UPDATE("Update"), DELETE("Delete");
+    CREATE("Add"), UPDATE("Update"), DELETE("Delete"), UNKNOWN("");
 
     private final String value;
 
@@ -12,7 +12,14 @@ public enum ActionType {
     }
 
     public static ActionType resolve(String action) {
-        return Arrays.stream(values()).filter(actionType -> actionType.value.equals(action)).findFirst().orElse(null);
+        if (action == null || action.trim().isEmpty()) {
+            return UNKNOWN;
+        }
+
+        return Arrays.stream(values())
+                .filter(actionType -> actionType.value.equalsIgnoreCase(action.trim()))
+                .findFirst()
+                .orElse(UNKNOWN);
     }
 
     @Override

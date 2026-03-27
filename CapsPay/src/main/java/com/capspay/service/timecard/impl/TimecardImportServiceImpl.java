@@ -1,18 +1,21 @@
 package com.capspay.service.timecard.impl;
 
+import com.capspay.Kafka.mapper.EorEmployeeMappingErrorsEventMapper;
+import com.capspay.Kafka.mapper.utils.EorEmployeeMappingErrorsAuditMapper;
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.EorEmployeeMappingAuditService;
+import com.capspay.Kafka.service.EorEmployeeMappingErrorsEventProducerProxy;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.eor.EorEmployeeMappingErrorsAuditDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.PayTypeDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.client.ClientProdJobNumberDto;
 import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.eor.EorEmployeeDataDto;
-import com.capspay.dto.eor.EorEmployeeDeductionDto;
-import com.capspay.dto.eor.EorEmployeeDto;
-import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.eor.*;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.setup.DeductionTypeDto;
 import com.capspay.dto.system.LocationDto;
@@ -25,6 +28,7 @@ import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.mapper.HourTimecardMapper;
+import com.capspay.model.eor.EorEmployeeMappingErrorsAudit;
 import com.capspay.model.setup.DeductionType;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.BatchDeductionService;
@@ -86,12 +90,12 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     private final DeductionService deductionService;
     private final BatchDeductionService batchDeductionService;
     private final LocationService locationService;
+    private final EorEmployeeMappingErrorsEventProducerProxy eorEmployeeMappingErrorsEventProducerProxy;
+    private final EorEmployeeMappingErrorsAuditDao eorEmployeeMappingErrorsAuditDao;
+    private final EorEmployeeMappingAuditService eorEmployeeMappingAuditService;
 
     @Autowired
     StudioPlusOrganizationService studioPlusOrganizationService;
-
-    @Autowired
-    TimecardDao timecardDao;
 
     public TimecardImportServiceImpl(
             HourTimecardMapper hourTimecardMapper,
@@ -111,7 +115,8 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             EorEmployeeService eorEmployeeService,
             DeductionService deductionService,
             BatchDeductionService batchDeductionService,
-            LocationService locationService
+            LocationService locationService, EorEmployeeMappingErrorsEventProducerProxy eorEmployeeMappingErrorsEventProducerProxy, EorEmployeeMappingErrorsAuditDao eorEmployeeMappingErrorsAuditDao,
+            EorEmployeeMappingAuditService eorEmployeeMappingAuditService
     ) {
         this.hourTimecardMapper = hourTimecardMapper;
         this.hourTimecardService = hourTimecardService;
@@ -131,6 +136,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         this.deductionService = deductionService;
         this.batchDeductionService = batchDeductionService;
         this.locationService = locationService;
+        this.eorEmployeeMappingErrorsEventProducerProxy = eorEmployeeMappingErrorsEventProducerProxy;
+        this.eorEmployeeMappingErrorsAuditDao = eorEmployeeMappingErrorsAuditDao;
+        this.eorEmployeeMappingAuditService = eorEmployeeMappingAuditService;
     }
 
     @Override
@@ -149,7 +157,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
 
             //Defaults
-            this.setDefaultValues(hourTimecardDto);
+            this.setDefaultValues(hourTimecardDto, importTimecardDto);
             // field Validation
             fieldValidation(hourTimecardDto);
             hourTimecardDto.setExternalReferenceId(importTimecardDto.getExternalReferenceId());
@@ -201,7 +209,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     }
 
 
-    public void setDefaultValues(HourTimecardDto hourTimecardDto) {
+    public void setDefaultValues(HourTimecardDto hourTimecardDto, ImportTimecardDto importTimecardDto) {
         try {
             // get project client details
             if (CommonUtil.nullCheck(hourTimecardDto.getBatchId()) != 0) {
@@ -263,12 +271,17 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     if (hourTimecardDto.getEorEmployeeId() != null && hourTimecardDto.getClientEmployeeAlternateID() != null) {
                         errorMessage.append("Employee not found for EOR Employee ID: ").append(hourTimecardDto.getEorEmployeeId()).append("and Client Alternate ID").append(hourTimecardDto.getClientEmployeeAlternateID());
                         fieldname = "eorEmployeeId & clientAlternateID";
+                        eorEmployeeMappingAuditService.processAndPersist(importTimecardDto, hourTimecardDto, errorMessage.toString());
                     } else if (hourTimecardDto.getEorEmployeeId() != null) {
                         errorMessage.append("Employee not found for EOR Employee ID: ").append(hourTimecardDto.getEorEmployeeId());
                         fieldname = "eorEmployeeId";
+                        EorEmployeeMappingErrorsEventDto eorEmployeeMappingErrorsEventDto = EorEmployeeMappingErrorsEventMapper.toEventDto(importTimecardDto, UUID.randomUUID().toString(), errorMessage.toString());
+                        eorEmployeeMappingErrorsEventProducerProxy.sendEvent(eorEmployeeMappingErrorsEventDto, ActionType.UNKNOWN);
                     } else if (hourTimecardDto.getClientEmployeeAlternateID() != null) {
                         errorMessage.append("Employee not found for Client Alternate ID: ").append(hourTimecardDto.getClientEmployeeAlternateID());
                         fieldname = "clientAlternateID";
+                        EorEmployeeMappingErrorsEventDto eorEmployeeMappingErrorsEventDto = EorEmployeeMappingErrorsEventMapper.toEventDto(importTimecardDto, UUID.randomUUID().toString(), errorMessage.toString());
+                        eorEmployeeMappingErrorsEventProducerProxy.sendEvent(eorEmployeeMappingErrorsEventDto, ActionType.UNKNOWN);
                     }
                     errorMessage.append(" created new client employee with given information SSN, First Name, Last Name");
                     hourTimecardDto.getMessageList().add(new MessageDto(0, errorMessage.toString()));
