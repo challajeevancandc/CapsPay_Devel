@@ -433,7 +433,8 @@ DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
 								END) as nonTaxableSDIGrossValue,
                           tcg.is_worked_hours AS isWorkedHours,
 						  SUM(case when proj_loc.Country='CA' and tcg.isCfwtExempt=1 then tcg.pay_amount else 0 end) AS sumCanadaTaxableAmount,
-						  ISNULL(pb.is_pay_sheet_per_timecard,0) isPaySheetPerTimecard
+						  ISNULL(pb.is_pay_sheet_per_timecard,0) isPaySheetPerTimecard,
+						  corp_st.State AS corpState
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Cl_Client cl ON Ig.client_id = Cl.client_id
                                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
@@ -608,7 +609,8 @@ DROP TABLE IF EXISTS #tmp_emp_greater_1_pay
             END,
             Sched_occ.wcomp_type_code,
             tcg.is_worked_hours,
-			pb.Is_Pay_Sheet_Per_Timecard
+			pb.Is_Pay_Sheet_Per_Timecard,
+			corp_st.State
           ORDER           BY
             Ig.client_id,
             emp.eor_employee_id,
