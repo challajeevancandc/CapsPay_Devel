@@ -107,7 +107,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                     groupedByEorEmployeeId.forEach((eorId, deductions) -> {
 
                         Map<String, Map<Integer, Long>> typeTimecardByPeriod = new HashMap<>();
-                        Map<Integer, Long> pcTypeTracker = new HashMap<>();
                         List<HtgDeductionDto> filteredList = new ArrayList<>();
 
                         deductions.sort(Comparator.comparing(HtgDeductionDto::getTimecardHeaderId));
@@ -162,21 +161,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                                             }
                                         }
                                     }
-                                } else if ("P".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))) {
-                                    dto.setIsNotTaken(0);
-                                }
-                            } else if ("PC".equals(dto.getPayCycle()) && dto.getCheckPerTimecard() == 0) {
-                                if ("F".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))) {
-                                    if (!pcTypeTracker.containsKey(typeId)) {
-                                        // First time this deduction type for this employee in this batch
-                                        pcTypeTracker.put(typeId, timecardHeaderId);
-                                        dto.setIsNotTaken(0);
-                                    } else {
-                                        // Already taken in another timecard → skip
-                                        dto.setIsNotTaken(1);
-                                        dto.setIsNotTakenForEorDeduction(1);
-                                    }
-
                                 } else if ("P".equalsIgnoreCase(CommonUtil.nullCheck(dto.getCalculateBy()))) {
                                     dto.setIsNotTaken(0);
                                 }

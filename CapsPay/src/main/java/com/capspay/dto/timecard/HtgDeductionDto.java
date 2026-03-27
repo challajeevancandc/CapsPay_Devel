@@ -103,7 +103,6 @@ public class HtgDeductionDto implements Serializable {
     private Integer isNotTakenForEorDeduction = 0;
     private String startPayPeriodDate;
     private String endPayPeriodDate;
-    private Integer checkPerTimecard;
 
     public String getDeductionType() {
         return deductionType;
@@ -821,11 +820,5 @@ public class HtgDeductionDto implements Serializable {
 
     public void setEndPayPeriodDate(String endPayPeriodDate) {
         this.endPayPeriodDate = endPayPeriodDate;
-    }
-    public Integer getCheckPerTimecard() {
-        return checkPerTimecard;
-    }
-    public void setCheckPerTimecard(Integer checkPerTimecard) {
-        this.checkPerTimecard = checkPerTimecard;
     }
 }
