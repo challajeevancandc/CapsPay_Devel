@@ -2965,7 +2965,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			String schoolDistCode = gtnData.getResSchoolDistrictCode();
 			commonDao.saveAPILog("loadStateWagesAndParms", "OH-CSD", "schoolDistCode: " + schoolDistCode, "");
 			//OHIO CSD Tax
-			if (!EMPTY_STRING.equals(schoolDistCode)) {
+			if (!EMPTY_STRING.equals(CommonUtil.nullCheck(schoolDistCode))) {
 				ste.setJurisdictionData("39-000-0000-SCHL-" + schoolDistCode,
 						residentGeoCode,
 						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, residentGeoCode.substring(0, 2)),
@@ -2991,7 +2991,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					commonDao.saveAPILog("loadStateWagesAndParms", "OH-wyomming-City", "wyomming-CityCode: " + residentGeoCode, "");
 					String[] parts = residentGeoCode.split("-");
 					String cityCode = parts[2];
-					if (!EMPTY_STRING.equals(cityCode)) {
+					if (!EMPTY_STRING.equals(CommonUtil.nullCheck(cityCode))) {
 						ste.setJurisdictionData("39-000-" + cityCode + "-CITY-000",
 								residentGeoCode,
 								gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, parts[0]),
