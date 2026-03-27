@@ -186,6 +186,12 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
                         }
                     });
                     groupedByEorEmployeeId.values().forEach(gtnDeductionList::addAll);
+                    // Sorting
+                    gtnDeductionList.sort(Comparator
+                            .comparing(HtgDeductionDto::getEorEmployeeId)
+                            .thenComparing(HtgDeductionDto::getTimecardHeaderId)
+                            .thenComparing(HtgDeductionDto::getWorkPeriod)
+                            .thenComparing(HtgDeductionDto::getUnionId));
 
                     Iterator<HtgDeductionDto> listIterator = gtnDeductionList.iterator();
 
