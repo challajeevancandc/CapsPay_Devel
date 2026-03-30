@@ -3,11 +3,8 @@ package com.capspay.Kafka.mapper;
 import com.capspay.Kafka.EventConstants;
 import com.capspay.Kafka.mapper.utils.MappingUtils;
 import com.capspay.Kafka.service.ActionType;
-import com.capspay.dto.eor.EorEmployeeEventDto;
 import com.capspay.dto.eor.EorEmployeeMappingErrorsEventDto;
-import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;

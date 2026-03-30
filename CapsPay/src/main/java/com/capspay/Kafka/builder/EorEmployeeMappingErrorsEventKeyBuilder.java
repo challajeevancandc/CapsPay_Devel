@@ -1,7 +1,6 @@
 package com.capspay.Kafka.builder;
 
 import com.capspay.Kafka.EventConstants;
-import com.capspay.dto.eor.EorEmployeeEventDto;
 import com.capspay.dto.eor.EorEmployeeMappingErrorsEventDto;
 import org.springframework.stereotype.Component;
 

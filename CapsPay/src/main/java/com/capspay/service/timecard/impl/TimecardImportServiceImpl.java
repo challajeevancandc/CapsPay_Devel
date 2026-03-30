@@ -266,12 +266,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     } else if (hourTimecardDto.getEorEmployeeId() != null) {
                         errorMessage.append("Employee not found for EOR Employee ID: ").append(hourTimecardDto.getEorEmployeeId());
                         fieldname = "eorEmployeeId";
-                        EorEmployeeMappingErrorsEventDto eorEmployeeMappingErrorsEventDto = EorEmployeeMappingErrorsEventMapper.toEventDto(importTimecardDto, UUID.randomUUID().toString(), errorMessage.toString());
                         eorEmployeeMappingAuditService.processAndPersist(importTimecardDto, hourTimecardDto, errorMessage.toString());
                     } else if (hourTimecardDto.getClientEmployeeAlternateID() != null) {
                         errorMessage.append("Employee not found for Client Alternate ID: ").append(hourTimecardDto.getClientEmployeeAlternateID());
                         fieldname = "clientAlternateID";
-                        EorEmployeeMappingErrorsEventDto eorEmployeeMappingErrorsEventDto = EorEmployeeMappingErrorsEventMapper.toEventDto(importTimecardDto, UUID.randomUUID().toString(), errorMessage.toString());
                         eorEmployeeMappingAuditService.processAndPersist(importTimecardDto, hourTimecardDto, errorMessage.toString());
                     }
                     errorMessage.append(" created new client employee with given information SSN, First Name, Last Name");
