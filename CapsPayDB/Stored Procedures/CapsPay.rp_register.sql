@@ -1914,7 +1914,7 @@ BEGIN
                  Ps.project_employee_id AS project_employee_id,
                  Ps.eor_employee_id AS Eor_employee_id,
                  eor_master.ssn AS Ssn,
-                 CONCAT('xxx-xx-', SUBSTRING(Ps.ssn, 6, 4)) AS Ssn_masked,
+                 CONCAT('xxx-xx-', SUBSTRING(eor_master.ssn, 6, 4)) AS Ssn_masked,
                  CONCAT((ISNULL(CONCAT(eor_master.last_name, ', '), '')), ISNULL(eor_master.first_name, ''), (ISNULL(CONCAT(' ', eor_master.middle_initial), ''))) AS Payee,
                  COALESCE((CASE
                              WHEN Eor_emp_addr_mail.addr_line_1 IS NULL THEN
