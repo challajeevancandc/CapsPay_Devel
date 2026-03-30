@@ -189,7 +189,6 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				gtnDeductionDto.setPayPeriod(deductionDetailDto.getPayPeriod());
 				deductionList.add(gtnDeductionDto);
 			}
-			
 			j++;
 			deductionDetailDto = deductionDto.preTaxDeductions.get(EMPTY_STRING + eorEmployeeId + HYPHEN + j);
 		}

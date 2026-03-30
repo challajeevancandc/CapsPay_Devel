@@ -180,7 +180,11 @@ BEGIN
         JOIN CapsPay.Vacation_Accrual_Process_Data vac
 		   ON vac.Pay_Sheet_Id = ps.Pay_Sheet_Id
 	       	   AND vac.Is_Deleted=0
-                       JOIN CapsPay.Pr_Invoice_Group ig
+        JOIN CapsPay.Vacation_Accrual_Employee vacemp
+		ON vacemp.Vacation_Accrual_Employee_Id = vac.Vacation_Accrual_Employee_Id
+		AND vacemp.Client_Id = t.Client_Id
+		AND vacemp.Is_Deleted=0
+        JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Client_Id = t.Client_Id
                AND ig.Is_Deleted = 0
                AND ig.Is_Finalized = 1
