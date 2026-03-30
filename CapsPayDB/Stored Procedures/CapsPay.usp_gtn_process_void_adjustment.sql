@@ -154,16 +154,13 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 GROUP BY #vacc_client_emp1.Client_Id, #vacc_client_emp1.Eor_Employee_Id
 
 
-	UPDATE  sheet
+		UPDATE  sheet
         SET     sheet.vacation_balance =  (sheet.vacation_balance - vce.Paysheet_Vacation_Accrued)  + vce.Paysheet_Vacation_Taken,
 		sheet.Vacation_Accrued =   sheet.Vacation_Accrued - vce.Paysheet_Vacation_Accrued,
 		sheet.Vacation_Taken   =   sheet.Vacation_Taken	  - vce.Paysheet_Vacation_Taken,
                 sheet.Vacation_Qualified_Hours =  sheet.Vacation_Qualified_Hours - vce.Paysheet_Vacation_Hours
-        FROM    #Vacc_Pay_Sheet1 vaccpay
-		INNER JOIN CapsPay.Ps_Pay_Sheet sheet  ON sheet.Eor_Employee_Id = vaccpay.Eor_Employee_Id AND sheet.Pay_Sheet_Id = vaccpay.Pay_Sheet_Id
-		INNER JOIN #vacc_client_emp1 AS vce ON vce.Eor_Employee_Id = sheet.Eor_Employee_Id AND vce.Eor_Employee_Id = vaccpay.Eor_Employee_Id
-        WHERE   sheet.Is_Deleted = 0
-		AND 	vaccpay.Pay_Sheet_Id = vce.Pay_Sheet_Id
+        FROM    #vacc_client_emp1 vce
+		INNER JOIN CapsPay.Ps_Pay_Sheet sheet  ON sheet.Eor_Employee_Id = vce.Eor_Employee_Id AND sheet.Pay_Sheet_Id = vce.Pay_Sheet_Id
 
 
 
