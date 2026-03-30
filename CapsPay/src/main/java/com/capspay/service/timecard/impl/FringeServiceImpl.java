@@ -1115,6 +1115,10 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BigDecimal frPercentage = fringeDetails.getErMatchMaxPercent();
 			matchMaxPercent= finalDedPercentage.compareTo(frPercentage)<0?finalDedPercentage:frPercentage;
 		}
+		if(finalDedAmount.compareTo(BigDecimal.ZERO) <= 0){
+				finalDedAmount = fringeDetails.getTotalGross();
+				matchMaxPercent = 	fringeDetails.getErMatchMaxPercent();
+		}
 
 		if ((!fringeDetails.getMultiplierCode().equalsIgnoreCase("NONE")) 
 		  && (!fringeDetails.getMultiplierCode().equalsIgnoreCase("GGROSS"))
