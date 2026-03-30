@@ -330,7 +330,7 @@ AS
                      '' AS swtState,
                      0.00 AS employeeTaxes,
                      SUM(CASE
-                           WHEN tcha.Timecard_Header_Adjustment_Id IS NOT NULL OR tc_ded.is_zero_net = 0 THEN
+                           WHEN tcha.Timecard_Header_Adjustment_Id IS NOT NULL OR isnull(tc_ded.is_zero_net,0) = 0 THEN
                              tc_ded.amount
                            ELSE
                              0
@@ -364,7 +364,7 @@ AS
                                                                      AND tch.is_deleted = 0
 	      LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted = 0           
           INNER JOIN Capspay.Tc_Timecard_Deduction tc_ded WITH (Nolock) ON tc_ded.timecard_header_id = tch.timecard_header_id
-                                                                           AND tc_ded.is_not_taken = 0
+                                                                           AND isnull(tc_ded.is_not_taken,0) = 0
                                                                            AND tc_ded.is_deleted = 0
           INNER JOIN Capspay.Pr_Deduction_Type ded_type WITH (Nolock) ON tc_ded.deduction_type_id = ded_type.deduction_type_id
                                                                          AND ded_type.Is_Active = 1
