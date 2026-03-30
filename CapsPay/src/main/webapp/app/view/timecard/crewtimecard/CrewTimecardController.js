@@ -6930,7 +6930,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				if (activeVal == 1) {
 					return me.formatAsClock(value);
 				} else {
-					return Ext.util.Format.number(value, "0.00");
+					return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 				}
 			}
 		} catch (e) {
