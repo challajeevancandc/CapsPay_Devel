@@ -41,6 +41,7 @@ public class HourTimecardDto implements Serializable {
 	// From EmEmployee
 	private String lastName;
 	private String firstName;
+	private String middleName;
 	private String ssn;
 	private Integer eorEmployeeId;
 
@@ -1600,4 +1601,12 @@ public class HourTimecardDto implements Serializable {
     public void setCountry(String country) {
         this.country = country;
     }
+
+	public String getMiddleName() {
+		return middleName;
+	}
+
+	public void setMiddleName(String middleName) {
+		this.middleName = middleName;
+	}
 }

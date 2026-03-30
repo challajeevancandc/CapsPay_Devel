@@ -4,6 +4,7 @@ import com.capspay.Kafka.EventConstants;
 import com.capspay.Kafka.mapper.utils.MappingUtils;
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.dto.eor.EorEmployeeMappingErrorsEventDto;
+import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardDto;
 import org.springframework.stereotype.Component;
 
@@ -29,7 +30,7 @@ public class EorEmployeeMappingErrorsEventMapper implements EventMapper<EorEmplo
     }
 
     public static EorEmployeeMappingErrorsEventDto toEventDto(
-            ImportTimecardDto source,
+            HourTimecardDto source,
             String requestId,
             String errorMessage) {
 
@@ -45,9 +46,9 @@ public class EorEmployeeMappingErrorsEventMapper implements EventMapper<EorEmplo
         target.setLastName(MappingUtils.safeTrim(source.getLastName()));
         target.setMiddleName(MappingUtils.safeTrim(source.getMiddleName()));
         target.setSsn(MappingUtils.safeTrim(source.getSsn()));
-        target.setBatchId(MappingUtils.safeInteger(source.getBatchId()));
+        target.setBatchId(MappingUtils.safeLong(source.getBatchId()));
         target.setExternalReferenceId(MappingUtils.safeTrim(source.getExternalReferenceId()));
-        target.setClientAlternativeId(MappingUtils.safeInteger(source.getClientAlternativeId()));
+        target.setClientAlternativeId(MappingUtils.safeInteger(source.getClientEmployeeAlternateID()));
 
         return target;
     }

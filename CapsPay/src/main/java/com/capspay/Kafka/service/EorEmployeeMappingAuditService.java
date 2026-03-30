@@ -24,14 +24,11 @@ public class EorEmployeeMappingAuditService {
         this.auditPersistenceService = auditPersistenceService;
     }
 
-    public void processAndPersist(
-            ImportTimecardDto importTimecardDto,
-            HourTimecardDto hourTimecardDto,
-            String errorMessage) {
+    public void processAndPersist(HourTimecardDto hourTimecardDto, String errorMessage) {
 
         EorEmployeeMappingErrorsEventDto eventDto =
                 EorEmployeeMappingErrorsEventMapper.toEventDto(
-                        importTimecardDto,
+                        hourTimecardDto,
                         UUID.randomUUID().toString(),
                         errorMessage
                 );
@@ -41,8 +38,8 @@ public class EorEmployeeMappingAuditService {
         EorEmployeeMappingErrorsAuditDto auditDto = new EorEmployeeMappingErrorsAuditDto();
         auditDto.setRequestId(eventDto.getRequestId());
         auditDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-        auditDto.setExternalReferenceId(importTimecardDto.getExternalReferenceId());
-        auditDto.setCreatedBy(importTimecardDto.getUpdateUser());
+        auditDto.setExternalReferenceId(hourTimecardDto.getExternalReferenceId());
+        auditDto.setCreatedBy(hourTimecardDto.getUpdateUser());
 
         EorEmployeeMappingErrorsAudit audit =
                 EorEmployeeMappingErrorsAuditMapper.toNewEntity(auditDto, eventDto);

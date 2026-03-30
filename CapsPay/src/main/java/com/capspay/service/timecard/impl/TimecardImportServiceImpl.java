@@ -1,12 +1,9 @@
 package com.capspay.service.timecard.impl;
 
-import com.capspay.Kafka.mapper.EorEmployeeMappingErrorsEventMapper;
 import com.capspay.Kafka.service.EorEmployeeMappingAuditService;
-import com.capspay.Kafka.service.EorEmployeeMappingErrorsEventProducerProxy;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
-import com.capspay.dao.eor.EorEmployeeMappingErrorsAuditDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.PayTypeDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
@@ -86,7 +83,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     private final DeductionService deductionService;
     private final BatchDeductionService batchDeductionService;
     private final LocationService locationService;
-    private final EorEmployeeMappingAuditService eorEmployeeMappingAuditService;
 
     @Autowired
     StudioPlusOrganizationService studioPlusOrganizationService;
@@ -129,7 +125,6 @@ public class TimecardImportServiceImpl implements TimecardImportService {
         this.deductionService = deductionService;
         this.batchDeductionService = batchDeductionService;
         this.locationService = locationService;
-        this.eorEmployeeMappingAuditService = eorEmployeeMappingAuditService;
     }
 
     @Override
@@ -262,15 +257,12 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     if (hourTimecardDto.getEorEmployeeId() != null && hourTimecardDto.getClientEmployeeAlternateID() != null) {
                         errorMessage.append("Employee not found for EOR Employee ID: ").append(hourTimecardDto.getEorEmployeeId()).append("and Client Alternate ID").append(hourTimecardDto.getClientEmployeeAlternateID());
                         fieldname = "eorEmployeeId & clientAlternateID";
-                        eorEmployeeMappingAuditService.processAndPersist(importTimecardDto, hourTimecardDto, errorMessage.toString());
                     } else if (hourTimecardDto.getEorEmployeeId() != null) {
                         errorMessage.append("Employee not found for EOR Employee ID: ").append(hourTimecardDto.getEorEmployeeId());
                         fieldname = "eorEmployeeId";
-                        eorEmployeeMappingAuditService.processAndPersist(importTimecardDto, hourTimecardDto, errorMessage.toString());
                     } else if (hourTimecardDto.getClientEmployeeAlternateID() != null) {
                         errorMessage.append("Employee not found for Client Alternate ID: ").append(hourTimecardDto.getClientEmployeeAlternateID());
                         fieldname = "clientAlternateID";
-                        eorEmployeeMappingAuditService.processAndPersist(importTimecardDto, hourTimecardDto, errorMessage.toString());
                     }
                     errorMessage.append(" created new client employee with given information SSN, First Name, Last Name");
                     hourTimecardDto.getMessageList().add(new MessageDto(0, errorMessage.toString()));
