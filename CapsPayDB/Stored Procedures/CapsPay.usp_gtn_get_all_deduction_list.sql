@@ -829,7 +829,8 @@ END AS topUpLimit,
                        NULL AS workStartDate,
                        NULL AS effectiveDate,
 					   emp_ded.Wire_Template_Id AS wireTemplateId,
-					   cl.Client_Id as clientId
+					   cl.Client_Id as clientId,
+                       ISNULL(pb.Is_Pay_Sheet_Per_Timecard, 0) AS checkPerTimecard
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -1180,7 +1181,8 @@ END AS topUpLimit,
                        #tmp_union_deds.work_start_date AS workStartDate,
                        un_ded.Effective_Date AS effectiveDate,
 					   NULL AS wireTemplateId,
-					   cl.Client_Id as clientId
+					   cl.Client_Id as clientId,
+                       ISNULL(pb.Is_Pay_Sheet_Per_Timecard, 0) AS checkPerTimecard
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -1436,7 +1438,8 @@ END AS topUpLimit,
                        NULL AS workStartDate,
                        NULL AS effectiveDate,
 					   NULL AS wireTemplateId,
-					   cl.Client_Id as clientId
+					   cl.Client_Id as clientId,
+                       ISNULL(pb.Is_Pay_Sheet_Per_Timecard, 0) AS checkPerTimecard
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -1942,7 +1945,8 @@ END AS topUpLimit,
                        NULL AS workStartDate,
                        NULL AS effectiveDate,
 					   ISNULL(eor_ded.Wire_Template_Id,one_Ded.Wire_Template_Id) AS wireTemplateId,
-					   cl.Client_Id as clientId
+					   cl.Client_Id as clientId,
+                       ISNULL(pb.Is_Pay_Sheet_Per_Timecard, 0) AS checkPerTimecard
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
