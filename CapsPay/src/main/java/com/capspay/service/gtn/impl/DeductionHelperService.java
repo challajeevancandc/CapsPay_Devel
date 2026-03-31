@@ -158,6 +158,8 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			timecardDeduction.setUpdateDatetime(new Date());
 			timecardDeduction.setIsOneTimeDeduction(deductionDetailDto.getIsOneTimeDeduction() == 1 ? 1 : 0);
 			timecardDeduction.setAmount(deductionDetailDto.getCalculatedDeduction());
+			timecardDeduction.setIsZeroNet(CommonUtil.nullCheck(timecardDeduction.getIsZeroNet()));
+			timecardDeduction.setIsNotTaken( CommonUtil.nullCheck(timecardDeduction.getIsNotTaken()));
 			timecardDeduction = htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			
 			if(deductionDto.getIsGTN()) {
