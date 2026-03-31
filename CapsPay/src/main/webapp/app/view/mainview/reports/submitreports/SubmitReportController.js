@@ -6,6 +6,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	myMask : null,
 	tempParamList : null,
 	searchRangeCascade : null,
+	submitReportAccessT : null,
 
 	onSubmitReportDataRender : function() {
 		var me = this;
@@ -28,6 +29,27 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						}
 					}
 				}
+			}
+		});
+		Ext.Ajax.request({
+			url: 'submitReportController/init',
+			method: 'GET',
+			success: function (response) {
+				try {
+					var data = Ext.decode(response.responseText);
+					me.submitReportAccessT = data.submitReportT;
+				} catch (e) {
+					Ext.Msg.alert(
+						'Error',
+						'Unable to initialize Submit Report'
+					);
+				}
+			},
+			failure: function () {
+				Ext.Msg.alert(
+					'Error',
+					'Session expired. Please login again.'
+				);
 			}
 		});
 	},
@@ -1809,7 +1831,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			currentForm.userName = Helper.getLoginData().userId;
 			currentForm.peor = eorId;
 			currentForm.reportSubmitType = 'UserSubmitted';
-			
+			currentForm.submitReportT = me.submitReportAccessT;
 			if (currentForm.isCrystal == 1) {
 				if (currentForm.pWorkState_from || currentForm.pWorkState_from == null) {
 					var workState = currentForm.pWorkState_from;
@@ -1820,7 +1842,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			var params = {
 				params : Ext.encode(currentForm)
 			};
-
 			/*
 			 * me.myMask = new Ext.LoadMask({ msg : 'Working, Please wait...', target : Ext.ComponentQuery.query('main-reports-submitreport')[0] }); me.myMask.show();
 			 */

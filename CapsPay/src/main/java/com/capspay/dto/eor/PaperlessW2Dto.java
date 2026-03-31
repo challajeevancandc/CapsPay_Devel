@@ -2,7 +2,7 @@ package com.capspay.dto.eor;
 
 import java.io.Serializable;
 
-import org.codehaus.jackson.annotate.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class PaperlessW2Dto implements Serializable {
 
