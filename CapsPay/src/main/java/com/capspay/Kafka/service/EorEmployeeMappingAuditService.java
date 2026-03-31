@@ -5,8 +5,8 @@ import com.capspay.Kafka.mapper.utils.EorEmployeeMappingErrorsAuditMapper;
 import com.capspay.dto.eor.EorEmployeeMappingErrorsAuditDto;
 import com.capspay.dto.eor.EorEmployeeMappingErrorsEventDto;
 import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.ImportTimecardDto;
 import com.capspay.model.eor.EorEmployeeMappingErrorsAudit;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -38,7 +38,13 @@ public class EorEmployeeMappingAuditService {
         EorEmployeeMappingErrorsAuditDto auditDto = new EorEmployeeMappingErrorsAuditDto();
         auditDto.setRequestId(eventDto.getRequestId());
         auditDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-        auditDto.setExternalReferenceId(hourTimecardDto.getExternalReferenceId());
+        if (StringUtils.isNotEmpty(hourTimecardDto.getExternalReferenceId())) {
+            auditDto.setExternalReferenceId(hourTimecardDto.getExternalReferenceId());
+        } else if (StringUtils.isNotEmpty(hourTimecardDto.getTimeCardTrackingId())) {
+            auditDto.setExternalReferenceId(hourTimecardDto.getTimeCardTrackingId());
+        } else {
+            auditDto.setExternalReferenceId("N/A");
+        }
         auditDto.setCreatedBy(hourTimecardDto.getUpdateUser());
 
         EorEmployeeMappingErrorsAudit audit =
