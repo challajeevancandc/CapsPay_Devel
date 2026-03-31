@@ -56,7 +56,6 @@ public class EorEmployeeMappingErrorsEventMapper implements EventMapper<EorEmplo
             target.setExternalReferenceId("N/A");
         }
 
-        target.setExternalReferenceId(MappingUtils.safeTrim(source.getExternalReferenceId()));
         target.setClientAlternativeId(MappingUtils.safeInteger(source.getClientEmployeeAlternateID()));
 
         return target;

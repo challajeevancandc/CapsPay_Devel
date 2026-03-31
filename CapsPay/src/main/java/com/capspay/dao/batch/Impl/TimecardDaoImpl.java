@@ -732,4 +732,11 @@ public class TimecardDaoImpl implements TimecardDao {
 	public Integer getisContractMPRuleIs111MpApproved(Integer contractId) {
 		return sessionTemplate.selectOne("timecardSqlMap.getisContractMPRuleIs111MpApproved", contractId);
 	}
+
+	@Override
+	public String getExternalReferenceIdByTimecardHeaderId(Long timecardHeaderId){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("timecardHeaderId",timecardHeaderId);
+		return sessionTemplate.selectOne("timecardSqlMap.getExternalReferenceIdByTimecardHeaderId", param);
+	}
 }

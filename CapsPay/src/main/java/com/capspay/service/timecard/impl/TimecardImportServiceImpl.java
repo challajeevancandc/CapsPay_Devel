@@ -143,10 +143,11 @@ public class TimecardImportServiceImpl implements TimecardImportService {
 
 
             //Defaults
-            this.setDefaultValues(hourTimecardDto, importTimecardDto);
+            this.setDefaultValues(hourTimecardDto);
             // field Validation
             fieldValidation(hourTimecardDto);
             hourTimecardDto.setExternalReferenceId(importTimecardDto.getExternalReferenceId());
+            hourTimecardDto.setTimeCardTrackingId(importTimecardDto.getExternalReferenceId());
             if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0) {
                 hourTimecardDto.setTaxId(importTimecardDto.getTaxId());
             }
@@ -195,7 +196,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
     }
 
 
-    public void setDefaultValues(HourTimecardDto hourTimecardDto, ImportTimecardDto importTimecardDto) {
+    public void setDefaultValues(HourTimecardDto hourTimecardDto) {
         try {
             // get project client details
             if (CommonUtil.nullCheck(hourTimecardDto.getBatchId()) != 0) {
