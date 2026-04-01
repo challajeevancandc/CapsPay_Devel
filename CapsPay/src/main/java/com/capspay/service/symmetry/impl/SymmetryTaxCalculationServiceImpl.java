@@ -1028,7 +1028,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		Boolean isCatchUp= false;
 		// Get unique pre tax deductions
 		for (GtnDeductionDto deductionDto : gtnData.getDeductionList()) {
-
+			commonDao.saveAPILog("loadPreTaxDeductions - 1034", "inside loadPreTaxDeductions for loop ", "deductionDto.getPayPeriod():" + deductionDto.getPayPeriod() + "gtnData.getWorkPeriod():" + gtnData.getWorkPeriod() + "deductionDto.getIsNotTaken():" + deductionDto.getIsNotTaken()
+					+ "deductionDto.getCalculatedDeduction():" + deductionDto.getCalculatedDeduction() + "deductionDto.getDescription(): " + deductionDto.getDescription() + "deductionDto.getIsPreTax():" + deductionDto.getIsPreTax() + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
 			if (deductionDto.getPayPeriod().equals(EMPTY_STRING + gtnData.getWorkPeriod()) &&
                     deductionDto.getIsNotTaken() == 0 && deductionDto.getCalculatedDeduction().compareTo(BigDecimal.ZERO) != 0 && deductionDto.getIsPreTax() == 1) {
 
