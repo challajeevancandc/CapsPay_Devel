@@ -1,0 +1,143 @@
+@startuml adjustForFUTABCRCreditReduction_Flowchart
+
+title adjustForFUTABCRCreditReduction - Detailed Flowchart
+
+start
+
+:Receive Input Parameters:
+- GtnGrossData gtnData
+- List<GtnCalculatedTaxData> calculatedTaxes;
+
+:Filter SUTA taxes from calculatedTaxes
+where taxId ends with ""-000-0000-ER_SUTA-000"";
+
+:Create filtered list:
+calculateOtherStateSuta;
+
+partition "For Each SUTA Tax" {
+
+    :Get current SUTA tax record;
+
+    :Extract state code
+    (first 2 characters of taxId);
+
+    :Call getRateFcrBCR(gtnData, stateCode)
+    to retrieve BCR rate for state;
+
+    if (BCR Rate > 0?) then (yes)
+
+        if ((isNoBillFutaCr == 0 OR isBilling == 0)?) then (yes)
+
+            :Build tax description:
+            Base description + "" - "" + stateCode;
+
+            :Get current values:
+            - taxGrossSubjectWages
+            - additionalBCRSutaWages
+            - futaSubjectWages;
+
+            :Calculate sum:
+            testWages = additionalBCRSutaWages
+                        + taxGrossSubjectWages;
+
+            if (testWages < futaSubjectWages?) then (SCENARIO 1: Below Limit)
+
+                :Accumulate wages:
+                additionalBCRSutaWages += taxGrossSubjectWages;
+
+                :Calculate BCR tax:
+                additionalFuta = taxGrossSubjectWages
+                                × BCR_Rate
+                                (scaled to 6 decimals);
+
+                :Create tax record with:
+                - Tax ID: XX-000-0000-ER_FUTA-SUP-BCR
+                - Geo Code: XX-000-0000
+                - Gross Wages: Full amount
+                - Subject Wages: Full amount
+                - Tax Amount: additionalFuta
+                - Calc Type: PERCENTAGE_CALCULATION;
+
+                :Add tax to calculatedTaxes list;
+
+            elseif (additionalBCRSutaWages < futaSubjectWages?) then (SCENARIO 2: Partial Overage)
+
+                :Calculate remaining capacity:
+                remainingWages = futaSubjectWages
+                                - additionalBCRSutaWages;
+
+                :Calculate prorated BCR tax:
+                additionalFuta = remainingWages
+                                × BCR_Rate
+                                (scaled to 6 decimals);
+
+                :Create tax record with:
+                - Tax ID: XX-000-0000-ER_FUTA-SUP-BCR
+                - Geo Code: XX-000-0000
+                - Gross Wages: Full amount
+                - Subject Wages: remainingWages
+                - Tax Amount: additionalFuta
+                - Calc Type: PERCENTAGE_CALCULATION;
+
+                :Add tax to calculatedTaxes list;
+
+                :Set accumulated wages to limit:
+                additionalBCRSutaWages = futaSubjectWages;
+
+            else (SCENARIO 3: Already Maxed)
+
+                :Calculate theoretical tax (for tracking):
+                additionalFuta = futaSubjectWages
+                                × BCR_Rate
+                                (scaled to 2 decimals);
+
+                :Create $0 tax record:
+                - Tax ID: XX-000-0000-ER_FUTA-SUP-BCR
+                - Geo Code: XX-000-0000
+                - Gross Wages: Full amount
+                - Subject Wages: ZERO
+                - Tax Amount: ZERO
+                - Calc Type: PERCENTAGE_CALCULATION;
+
+                note right
+                    This is for audit/tracking
+                    purposes only. No actual
+                    tax is calculated since
+                    wage limit already reached.
+                end note
+
+                :Add tax to calculatedTaxes list;
+
+            endif
+
+        else (no - Billing exclusion)
+            :Skip this state
+            (BCR excluded from billing);
+        endif
+
+    else (no - No BCR for state)
+        :Skip this state
+        (BCR rate is zero);
+    endif
+
+}
+
+:Return updated calculatedTaxes list;
+
+stop
+
+legend right
+    |= Symbol |= Meaning |
+    | Rectangle | Process/Action |
+    | Diamond | Decision Point |
+    | Partition | Loop/Iteration |
+
+    **Key Variables:**
+    - additionalBCRSutaWages: Accumulated BCR wages
+    - futaSubjectWages: FUTA wage base limit ($7,000)
+    - taxGrossSubjectWages: Current SUTA subject wages
+    - BCR_Rate: State-specific BCR rate
+endlegend
+
+@enduml
+
