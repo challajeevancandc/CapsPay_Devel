@@ -21,6 +21,7 @@ public interface HourTimecardMapper {
     @Mapping(source = "employeeType", target = "employeeTypeName")
     @Mapping(source = "firstName", target = "firstName")
     @Mapping(source = "lastName", target = "lastName")
+    @Mapping(source = "middleName", target = "middleName")
     @Mapping(source = "eorEmployeeId", target = "eorEmployeeId")
     @Mapping(source = "ssn", target = "ssn")
     @Mapping(source = "estimatedGross", target = "estimatedGross")

@@ -1,5 +1,6 @@
 package com.capspay.service.timecard.impl;
 
+import com.capspay.Kafka.service.EorEmployeeMappingAuditService;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
@@ -127,6 +128,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
     @Autowired
     EorEmployeeService eorEmployeeService;
+
+	@Autowired
+	EorEmployeeMappingAuditService eorEmployeeMappingAuditService;
 
 	Integer isProjectLocationCreated = 0;
 
@@ -2662,10 +2666,17 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
                     }
                 }
             } else if(eorMappingEmpList.size()  == 0) {
-                hourTimecard.getMessageList().add(new MessageDto(1, "Employee record not available with <<"+ lastName + ", " + firstName + ", " + last4Ssn+">>"));
+				StringBuilder message = new StringBuilder()
+						.append("Employee record not available with <<")
+						.append(lastName).append(", ")
+						.append(firstName).append(", ")
+						.append(last4Ssn)
+						.append(">>");
+                hourTimecard.getMessageList().add(new MessageDto(1, message.toString()));
                 tmsg.setSeverity("E");
-                tmsg.setComputeMessage("Employee record not available with <<"+ lastName + ", " + firstName + ", " + last4Ssn+">>");
-            }
+                tmsg.setComputeMessage(message.toString());
+				eorEmployeeMappingAuditService.processAndPersist(hourTimecard, message.toString());
+			}
             if(!"".equals(CommonUtil.nullCheck(tmsg.getComputeMessage()))) {
                 List<String> timecardMsg = new ArrayList<>();
                 timecardMsg.add(tmsg.getComputeMessage());
