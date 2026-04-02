@@ -570,7 +570,7 @@ AS
 			tcHed.union_local_id,  
 			tcHed.project_employee_id, 
 			sheet.eor_employee_id,  
-			sheet.ssn,  
+			eor_master.ssn,  
 			CASE WHEN @override_Master_Employee_Name = 0 THEN
 				CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), ''))
 			ELSE 
