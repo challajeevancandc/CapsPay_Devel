@@ -60,6 +60,18 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         WHERE   sheet.Is_Deleted = 0
                 AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id;
 
+        DROP TABLE IF EXISTS #max_pay_sheet_Id
+        SELECT vae.Client_Id, vae.Eor_Employee_Id, MAX(vapd.Pay_Sheet_Id) AS Pay_Sheet_Id
+        INTO    #max_pay_sheet_Id
+        FROM    #zz_pay_sheets AS zps
+        INNER JOIN CapsPay.Vacation_Accrual_Employee AS vae 
+                ON vae.Client_Id = zps.Client_Id
+                        AND vae.Eor_Employee_Id = zps.Eor_Employee_Id 
+                        AND vae.Is_Deleted = 0
+        INNER JOIN CapsPay.Vacation_Accrual_Process_Data AS vapd 
+                ON vapd.Vacation_Accrual_Employee_Id = vae.Vacation_Accrual_Employee_Id
+                        AND vae.Is_Deleted = 0
+        GROUP BY vae.Client_Id, vae.Eor_Employee_Id
           
 		INSERT INTO CapsPay.Vacation_Accrual_Process_Data
 			       (
@@ -98,32 +110,13 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 				   WHERE   sheet.Is_Deleted = 0
                                    AND  sheet.Invoice_Group_Id = @P_Invoice_Group_Id			  
 				   AND 	ISNULL(t1.Adjustment_Type, '') != 'CUSTOMER_VOID' AND ISNULL(t1.Is_Void_Check, 0) != 1;	
-
-        DROP TABLE IF EXISTS #max_pay_sheet_Id
-        SELECT zps.Client_Id, zps.Eor_Employee_Id, MAX(pps.Pay_Sheet_Id) AS Pay_Sheet_Id
-        INTO    #max_pay_sheet_Id
-        FROM    #zz_pay_sheets AS zps
-        INNER JOIN CapsPay.Ps_Pay_Sheet AS pps 
-                ON pps.Eor_Employee_Id = zps.Eor_Employee_Id
-        INNER JOIN CapsPay.Vacation_Accrual_Employee AS vae 
-                ON vae.Client_Id = zps.Client_Id 
-                        AND vae.Eor_Employee_Id = pps.Eor_Employee_Id
-        WHERE pps.Is_Deleted = 0
-                AND vae.Is_Deleted = 0
-                AND pps.Pay_Sheet_Id <> zps.Pay_Sheet_Id
-        GROUP BY zps.Client_Id, zps.Eor_Employee_Id;
-
         DROP TABLE IF EXISTS #max_pay_sheet_vac_details
         SELECT  maxps.Client_Id,
-                pps.Eor_Employee_Id,
-                pps.Pay_Sheet_Id, 
+                pps.Eor_Employee_Id, 
                 pps.Vacation_Qualified_Hours,
                 pps.Vacation_Accrued,
                 pps.Vacation_Taken,
-                pps.Vacation_Balance,
-                pps.Paysheet_Vacation_Hours,
-                pps.Paysheet_Vacation_Accrued,
-                pps.Paysheet_Vacation_Taken
+                pps.Vacation_Balance
         INTO #max_pay_sheet_vac_details
         FROM #max_pay_sheet_Id maxps
         INNER JOIN CapsPay.Ps_Pay_Sheet AS pps
