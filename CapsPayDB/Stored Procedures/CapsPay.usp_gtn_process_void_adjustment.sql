@@ -71,6 +71,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         INNER JOIN CapsPay.Vacation_Accrual_Process_Data AS vapd 
                 ON vapd.Vacation_Accrual_Employee_Id = vae.Vacation_Accrual_Employee_Id
                         AND vae.Is_Deleted = 0
+        WHERE vapd.Vacation_Accrual_Processed_Data_Void_From_Id IS null
         GROUP BY vae.Client_Id, vae.Eor_Employee_Id
           
 		INSERT INTO CapsPay.Vacation_Accrual_Process_Data
@@ -101,7 +102,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 			           @P_User_Id,
 			           GETDATE(),
 				   NULL,
-				   NULL,
+				    NULL,
 			          vacpd.Vacation_Accrual_Employee_Id,
 			           vacpd.Vacation_Accrual_Processed_Data_Id
 				   FROM    CapsPay.Ps_Pay_Sheet sheet
@@ -109,7 +110,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 				   INNER JOIN CapsPay.Vacation_Accrual_Process_Data vacpd ON t1.orig_pay_sheet_id = vacpd.Pay_Sheet_Id AND vacpd.Is_Deleted = 0 
 				   WHERE   sheet.Is_Deleted = 0
                                    AND  sheet.Invoice_Group_Id = @P_Invoice_Group_Id			  
-				   AND 	ISNULL(t1.Adjustment_Type, '') != 'CUSTOMER_VOID' AND ISNULL(t1.Is_Void_Check, 0) != 1;	
+				   AND 	ISNULL(t1.Adjustment_Type, '') = 'CUSTOMER_VOID' AND ISNULL(t1.Is_Void_Check, 0) = 1;	
         DROP TABLE IF EXISTS #max_pay_sheet_vac_details
         SELECT  maxps.Client_Id,
                 pps.Eor_Employee_Id, 
