@@ -8,5 +8,4 @@ public class TopicConstants {
     public static final String CAPSPAY_FPS_BATCH_TOPIC_ENV_VAR = "CAPSPAY_FPS_BATCH_TOPIC";
     public static final String CAPSPAY_MONITOR_ENV_VAR = "CAPSPAY_MONITOR_TOPIC";
     public static final String CAPSPAY_FPS_EOREMPLOYEE_TOPIC_ENV_VAR = "CAPSPAY_FPS_EOREMPLOYEE_TOPIC";
-    public static final String CAPSPAY_EMPLOYEE_MAPPING_ERRORS_TOPIC_ENV_VAR = "CAPSPAY_EMPLOYEE_MAPPING_ERRORS_TOPIC";
 }

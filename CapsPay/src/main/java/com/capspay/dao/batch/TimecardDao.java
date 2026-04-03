@@ -13,6 +13,7 @@ import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.timecard.TimecardHeader;
 
 public interface TimecardDao {
@@ -135,6 +136,4 @@ public interface TimecardDao {
 	Integer getis111MpValue(Long timecardHeaderId);
 
 	Integer getisContractMPRuleIs111MpApproved(Integer contractId);
-
-	public String getExternalReferenceIdByTimecardHeaderId(Long timecardHeaderId);
 }
