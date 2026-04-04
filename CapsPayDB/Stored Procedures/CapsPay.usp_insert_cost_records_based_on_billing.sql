@@ -104,93 +104,6 @@ BEGIN
         CREATE NONCLUSTERED INDEX IX_BaseData_Sequence
             ON #BaseData (Eor_Id, Eor_Employee_Id, Tax_Type_Id, Row_Sequence);
 
-        -- Recursive CTE to calculate running totals and apply wage cap
-        -- Processes records in chronological order per EOR + Employee + Tax Type
-        WITH RecursiveCapped
-        AS (
-            -- Anchor: First record for each employee/tax combination
-            SELECT *,
-                   CAST(
-                       CASE
-                           WHEN Amount_Billed_On > 0 THEN
-                               CASE
-                                   WHEN Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
-                                   ELSE Amount_Billed_On
-                               END
-                           ELSE 0
-                       END AS DECIMAL(18, 2)
-                   ) AS Cost_Amount_Calculated_On,
-                   CAST(
-                       CASE
-                           WHEN Amount_Billed_On > 0 THEN
-                               CASE
-                                   WHEN Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
-                                   ELSE Amount_Billed_On
-                               END
-                           ELSE 0
-                       END AS DECIMAL(18, 2)
-                   ) AS Running_Total_Capped,
-                   CAST(Amount_Billed_On AS DECIMAL(18, 2)) AS Cumulative_Amount_Billed_On,
-                   CAST(
-                       CASE
-                           WHEN Amount_Billed_On > 0 AND Amount_Billed_On < @P_Wage_Limit THEN
-                               Bill_Amount
-                           WHEN Amount_Billed_On >= @P_Wage_Limit THEN
-                               @P_Wage_Limit * (Tax_Rate / 100.00)
-                           ELSE 0
-                       END AS DECIMAL(18, 2)
-                   ) AS Cost_Amount
-            FROM #BaseData
-            WHERE Row_Sequence = 1
-
-            UNION ALL
-
-            -- Recursive: Process subsequent records in chronological order
-            SELECT b.*,
-                   CAST(
-                       CASE
-                           WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN 0
-                           WHEN b.Amount_Billed_On > 0 THEN
-                               CASE
-                                   WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
-                                       @P_Wage_Limit - r.Running_Total_Capped
-                                   ELSE b.Amount_Billed_On
-                               END
-                           ELSE 0
-                       END AS DECIMAL(18, 2)
-                   ) AS Cost_Amount_Calculated_On,
-                   CAST(
-                       CASE
-                           WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN @P_Wage_Limit
-                           WHEN b.Amount_Billed_On > 0 THEN
-                               CASE
-                                   WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
-                                       @P_Wage_Limit
-                                   ELSE r.Running_Total_Capped + b.Amount_Billed_On
-                               END
-                           ELSE r.Running_Total_Capped
-                       END AS DECIMAL(18, 2)
-                   ) AS Running_Total_Capped,
-                   CAST(r.Cumulative_Amount_Billed_On + b.Amount_Billed_On AS DECIMAL(18, 2)) AS Cumulative_Amount_Billed_On,
-                   CAST(
-                       CASE
-                           WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN 0
-                           WHEN r.Running_Total_Capped < @P_Wage_Limit AND b.Amount_Billed_On > 0 THEN
-                               CASE
-                                   WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
-                                       (@P_Wage_Limit - r.Running_Total_Capped) * (b.Tax_Rate / 100.00)
-                                   ELSE b.Bill_Amount
-                               END
-                           ELSE 0
-                       END AS DECIMAL(18, 2)
-                   ) AS Cost_Amount
-            FROM #BaseData b
-                INNER JOIN RecursiveCapped r
-                    ON b.Eor_Id = r.Eor_Id
-                       AND b.Eor_Employee_Id = r.Eor_Employee_Id
-                       AND b.Tax_Type_Id = r.Tax_Type_Id
-                       AND b.Row_Sequence = r.Row_Sequence + 1
-        )
         -- Execute based on mode: Preview (0) or Insert (1)
         IF @P_Execute_Insert = 0
         BEGIN
@@ -199,6 +112,92 @@ BEGIN
             PRINT 'PREVIEW MODE - No data will be inserted';
             PRINT '========================================';
 
+            -- Recursive CTE to calculate running totals and apply wage cap
+            WITH RecursiveCapped
+            AS (
+                -- Anchor: First record for each employee/tax combination
+                SELECT *,
+                       CAST(
+                           CASE
+                               WHEN Amount_Billed_On > 0 THEN
+                                   CASE
+                                       WHEN Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
+                                       ELSE Amount_Billed_On
+                                   END
+                               ELSE 0
+                           END AS DECIMAL(18, 2)
+                       ) AS Cost_Amount_Calculated_On,
+                       CAST(
+                           CASE
+                               WHEN Amount_Billed_On > 0 THEN
+                                   CASE
+                                       WHEN Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
+                                       ELSE Amount_Billed_On
+                                   END
+                               ELSE 0
+                           END AS DECIMAL(18, 2)
+                       ) AS Running_Total_Capped,
+                       CAST(Amount_Billed_On AS DECIMAL(18, 2)) AS Cumulative_Amount_Billed_On,
+                       CAST(
+                           CASE
+                               WHEN Amount_Billed_On > 0 AND Amount_Billed_On < @P_Wage_Limit THEN
+                                   Bill_Amount
+                               WHEN Amount_Billed_On >= @P_Wage_Limit THEN
+                                   @P_Wage_Limit * (Tax_Rate / 100.00)
+                               ELSE 0
+                           END AS DECIMAL(18, 2)
+                       ) AS Cost_Amount
+                FROM #BaseData
+                WHERE Row_Sequence = 1
+
+                UNION ALL
+
+                -- Recursive: Process subsequent records in chronological order
+                SELECT b.*,
+                       CAST(
+                           CASE
+                               WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN 0
+                               WHEN b.Amount_Billed_On > 0 THEN
+                                   CASE
+                                       WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
+                                           @P_Wage_Limit - r.Running_Total_Capped
+                                       ELSE b.Amount_Billed_On
+                                   END
+                               ELSE 0
+                           END AS DECIMAL(18, 2)
+                       ) AS Cost_Amount_Calculated_On,
+                       CAST(
+                           CASE
+                               WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN @P_Wage_Limit
+                               WHEN b.Amount_Billed_On > 0 THEN
+                                   CASE
+                                       WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
+                                           @P_Wage_Limit
+                                       ELSE r.Running_Total_Capped + b.Amount_Billed_On
+                                   END
+                               ELSE r.Running_Total_Capped
+                           END AS DECIMAL(18, 2)
+                       ) AS Running_Total_Capped,
+                       CAST(r.Cumulative_Amount_Billed_On + b.Amount_Billed_On AS DECIMAL(18, 2)) AS Cumulative_Amount_Billed_On,
+                       CAST(
+                           CASE
+                               WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN 0
+                               WHEN r.Running_Total_Capped < @P_Wage_Limit AND b.Amount_Billed_On > 0 THEN
+                                   CASE
+                                       WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
+                                           (@P_Wage_Limit - r.Running_Total_Capped) * (b.Tax_Rate / 100.00)
+                                       ELSE b.Bill_Amount
+                                   END
+                               ELSE 0
+                           END AS DECIMAL(18, 2)
+                       ) AS Cost_Amount
+                FROM #BaseData b
+                    INNER JOIN RecursiveCapped r
+                        ON b.Eor_Id = r.Eor_Id
+                           AND b.Eor_Employee_Id = r.Eor_Employee_Id
+                           AND b.Tax_Type_Id = r.Tax_Type_Id
+                           AND b.Row_Sequence = r.Row_Sequence + 1
+            )
             SELECT
                 Timecard_Header_Id,
                 Tax_Type_Id,
@@ -257,6 +256,92 @@ BEGIN
             PRINT 'EXECUTE MODE - Inserting cost records';
             PRINT '========================================';
 
+            -- Recursive CTE to calculate running totals and apply wage cap
+            WITH RecursiveCapped
+            AS (
+                -- Anchor: First record for each employee/tax combination
+                SELECT *,
+                       CAST(
+                           CASE
+                               WHEN Amount_Billed_On > 0 THEN
+                                   CASE
+                                       WHEN Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
+                                       ELSE Amount_Billed_On
+                                   END
+                               ELSE 0
+                           END AS DECIMAL(18, 2)
+                       ) AS Cost_Amount_Calculated_On,
+                       CAST(
+                           CASE
+                               WHEN Amount_Billed_On > 0 THEN
+                                   CASE
+                                       WHEN Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
+                                       ELSE Amount_Billed_On
+                                   END
+                               ELSE 0
+                           END AS DECIMAL(18, 2)
+                       ) AS Running_Total_Capped,
+                       CAST(Amount_Billed_On AS DECIMAL(18, 2)) AS Cumulative_Amount_Billed_On,
+                       CAST(
+                           CASE
+                               WHEN Amount_Billed_On > 0 AND Amount_Billed_On < @P_Wage_Limit THEN
+                                   Bill_Amount
+                               WHEN Amount_Billed_On >= @P_Wage_Limit THEN
+                                   @P_Wage_Limit * (Tax_Rate / 100.00)
+                               ELSE 0
+                           END AS DECIMAL(18, 2)
+                       ) AS Cost_Amount
+                FROM #BaseData
+                WHERE Row_Sequence = 1
+
+                UNION ALL
+
+                -- Recursive: Process subsequent records in chronological order
+                SELECT b.*,
+                       CAST(
+                           CASE
+                               WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN 0
+                               WHEN b.Amount_Billed_On > 0 THEN
+                                   CASE
+                                       WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
+                                           @P_Wage_Limit - r.Running_Total_Capped
+                                       ELSE b.Amount_Billed_On
+                                   END
+                               ELSE 0
+                           END AS DECIMAL(18, 2)
+                       ) AS Cost_Amount_Calculated_On,
+                       CAST(
+                           CASE
+                               WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN @P_Wage_Limit
+                               WHEN b.Amount_Billed_On > 0 THEN
+                                   CASE
+                                       WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
+                                           @P_Wage_Limit
+                                       ELSE r.Running_Total_Capped + b.Amount_Billed_On
+                                   END
+                               ELSE r.Running_Total_Capped
+                           END AS DECIMAL(18, 2)
+                       ) AS Running_Total_Capped,
+                       CAST(r.Cumulative_Amount_Billed_On + b.Amount_Billed_On AS DECIMAL(18, 2)) AS Cumulative_Amount_Billed_On,
+                       CAST(
+                           CASE
+                               WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN 0
+                               WHEN r.Running_Total_Capped < @P_Wage_Limit AND b.Amount_Billed_On > 0 THEN
+                                   CASE
+                                       WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
+                                           (@P_Wage_Limit - r.Running_Total_Capped) * (b.Tax_Rate / 100.00)
+                                       ELSE b.Bill_Amount
+                                   END
+                               ELSE 0
+                           END AS DECIMAL(18, 2)
+                       ) AS Cost_Amount
+                FROM #BaseData b
+                    INNER JOIN RecursiveCapped r
+                        ON b.Eor_Id = r.Eor_Id
+                           AND b.Eor_Employee_Id = r.Eor_Employee_Id
+                           AND b.Tax_Type_Id = r.Tax_Type_Id
+                           AND b.Row_Sequence = r.Row_Sequence + 1
+            )
             INSERT INTO CapsPay.Ps_Eor_Tax
             (
                 Timecard_Header_Id,

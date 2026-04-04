@@ -1069,7 +1069,7 @@ TC025_Billing_Cost_Tax_Amount_Comparison
     END
 
 Verify Scenario 1 Cost Values
-    [Arguments]    @{results}
+    [Arguments]    ${results}
     [Documentation]    Verify cost values match billing for Scenario 1
     ${cost_calculated_on}=    Set Variable    ${results[0][1]}
     ${cost_tax_amount}=    Set Variable    ${results[0][2]}
@@ -1081,7 +1081,7 @@ Verify Scenario 1 Cost Values
     ...    Cost calculated on should match billing subject wages
 
 Verify Capped Employee Cost Records
-    [Arguments]    @{capped_employees}
+    [Arguments]    ${capped_employees}
     [Documentation]    Verify employees at cap have correct subsequent records
     FOR    ${employee}    IN    @{capped_employees}
         ${employee_id}=    Set Variable    ${employee[0]}
@@ -1092,7 +1092,7 @@ Verify Capped Employee Cost Records
     END
 
 Verify Capping Scenario Records
-    [Arguments]    @{capping_records}
+    [Arguments]    ${capping_records}
     [Documentation]    Verify records where employee caps on specific timecard
     FOR    ${record}    IN    @{capping_records}
         ${cost_id}=    Set Variable    ${record[0]}
@@ -1107,7 +1107,7 @@ Verify Capping Scenario Records
     END
 
 Verify Billing Pool Behavior
-    [Arguments]    @{billing_pools}
+    [Arguments]    ${billing_pools}
     [Documentation]    Verify billing pool tax calculation behavior
     FOR    ${pool}    IN    @{billing_pools}
         ${pool_id}=    Set Variable    ${pool[0]}
@@ -1142,7 +1142,7 @@ Verify Billing Pool Behavior
     END
 
 Verify Jane Doe Scenario
-    [Arguments]    @{records}
+    [Arguments]    ${records}
     [Documentation]    Verify Jane Doe example scenario
     # First timecard should have full cost
     ${tc1_cost}=    Set Variable    ${records[0][4]}
