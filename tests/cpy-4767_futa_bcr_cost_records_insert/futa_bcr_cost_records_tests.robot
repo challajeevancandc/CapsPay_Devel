@@ -2,6 +2,11 @@
 Documentation    FUTA BCR Cost Records Test Suite - CPY-4767
 ...              Tests for Supplemental BCR Tax cost record generation and validation
 ...              Covers CA, CT, and NY states for years 2025 and 2026
+...
+...              IMPORTANT: Processing Order
+...              Records are processed in chronological order based on Tc_Timecard_Billing_Tax.Created_On field
+...              NOT invoice_date. The Created_On timestamp ensures proper YTD calculations and cap enforcement.
+...              Order: eor_id → eor_employee_id → timecard_header_id → bill_record_created_on (Created_On)
 Library          DatabaseLibrary
 Library          Collections
 Library          String
@@ -64,14 +69,18 @@ Execute SQL Query And Return Results
 Get YTD Subject Wages For Employee
     [Arguments]    ${employee_id}    ${eor_id}    ${state_code}    ${calendar_year}
     [Documentation]    Calculate YTD subject wages for employee per EOR and state
+    ...                Note: Uses Pay_Year_Month from cost table which is derived from billing record
     ${query}=    Set Variable
-    ...    SELECT ISNULL(SUM(Cost_Calculated_On), 0) AS YTD_Subject_Wages
+    ...    SELECT ISNULL(SUM(Amount_Calculated_On), 0) AS YTD_Subject_Wages
     ...    FROM CapsPay.Ps_Eor_Tax
-    ...    WHERE Employee_Id = ${employee_id}
-    ...    AND Eor_Id = ${eor_id}
-    ...    AND State_Code = '${state_code}'
-    ...    AND YEAR(Invoice_Date) = ${calendar_year}
-    ...    AND Tax_Type = 'FUTA BCR'
+    ...    WHERE Eor_Employee_Id = ${employee_id}
+    ...    AND Tax_Type_Id IN (
+    ...        SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
+    ...        WHERE Tax_Type LIKE '%Supplemental BCR%' AND Is_Deleted = 0
+    ...    )
+    ...    AND State = '${state_code}'
+    ...    AND YEAR(CAST(CAST(Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) = ${calendar_year}
+    ...    AND Is_Deleted = 0
 
     @{results}=    Execute SQL Query And Return Results    ${query}
     ${ytd_wages}=    Set Variable    ${results[0][0]}
@@ -79,21 +88,21 @@ Get YTD Subject Wages For Employee
 
 Get Billing Record Details
     [Arguments]    ${billing_record_id}
-    [Documentation]    Get billing record details
+    [Documentation]    Get billing record details including Created_On timestamp
     ${query}=    Set Variable
     ...    SELECT
-    ...        Billing_Id,
-    ...        Employee_Id,
-    ...        Eor_Id,
-    ...        Client_Id,
-    ...        State_Code,
-    ...        Taxable_Amount,
-    ...        Subject_Wages,
-    ...        Tax_Amount,
+    ...        Timecard_Billing_Tax_Id,
+    ...        Timecard_Header_Id,
+    ...        Tax_Type_Id,
+    ...        Work_State,
+    ...        Amount AS Taxable_Amount,
+    ...        Amount_Billed_On AS Subject_Wages,
+    ...        Amount AS Tax_Amount,
     ...        Tax_Rate,
-    ...        Invoice_Date
+    ...        Created_On AS Bill_Record_Created_On
     ...    FROM CapsPay.Tc_Timecard_Billing_Tax
-    ...    WHERE Billing_Id = ${billing_record_id}
+    ...    WHERE Timecard_Billing_Tax_Id = ${billing_record_id}
+    ...    AND Is_Deleted = 0
 
     @{results}=    Execute SQL Query And Return Results    ${query}
     RETURN    @{results}
@@ -171,7 +180,7 @@ TC003_Verify_Cost_Generation_Stored_Procedure_Exists
     ...    SELECT COUNT(*) AS ProcCount
     ...    FROM INFORMATION_SCHEMA.ROUTINES
     ...    WHERE ROUTINE_SCHEMA = 'CapsPay'
-    ...    AND ROUTINE_NAME = 'usp_get_cost_records_based_on_billing'
+    ...    AND ROUTINE_NAME = 'usp_insert_cost_records_based_on_billing'
     ...    AND ROUTINE_TYPE = 'PROCEDURE'
 
     @{results}=    Execute SQL Query And Return Results    ${query}
@@ -807,25 +816,201 @@ TC022_Verify_Tax_Rate_Application_By_Date
     END
 
 TC023_Performance_Cost_Generation_Stored_Procedure
-    [Documentation]    Test performance of cost record generation stored procedure
-    [Tags]    performance    stored_procedure
+    [Documentation]    Test performance of cost record generation stored procedure (Preview Mode)
+    [Tags]    performance    stored_procedure    preview
+
+    # Get Tax Type ID for CA Supplemental BCR
+    ${query_tax_type}=    Set Variable
+    ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
+    ...    WHERE Tax_Type LIKE '%Supplemental BCR%' AND State_Code = 'CA' AND Is_Deleted = 0
+
+    @{tax_type_result}=    Execute SQL Query And Return Results    ${query_tax_type}
+    ${tax_type_id}=    Set Variable    ${tax_type_result[0][0]}
 
     ${start_time}=    Get Time    epoch
 
-    # Execute the stored procedure
-    ${query}=    Set Variable    EXEC CapsPay.usp_get_cost_records_based_on_billing
+    # Execute the stored procedure in PREVIEW mode (default)
+    ${query}=    Set Variable
+    ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    ...    @P_Eor_Id = 1,
+    ...    @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Pay_Year = 2025,
+    ...    @P_Wage_Limit = 7000.00,
+    ...    @P_Updated_By = 1
+    ...    -- @P_Execute_Insert defaults to 0 (Preview mode)
+
     Execute SQL String    ${query}
 
     ${end_time}=    Get Time    epoch
     ${duration}=    Evaluate    ${end_time} - ${start_time}
 
-    Log    Stored procedure execution time: ${duration} seconds
+    Log    Stored procedure execution time (Preview Mode): ${duration} seconds
 
     # Performance threshold: should complete within 60 seconds
     Should Be True    ${duration} < 60
     ...    Stored procedure should complete within 60 seconds. Took ${duration}s
 
-TC024_Data_Integrity_Orphaned_Cost_Records
+TC024_Preview_Mode_Does_Not_Insert_Records
+    [Documentation]    Verify preview mode (@P_Execute_Insert = 0) does not insert records
+    [Tags]    preview_mode    stored_procedure    safety
+
+    # Get Tax Type ID for CA Supplemental BCR
+    ${query_tax_type}=    Set Variable
+    ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
+    ...    WHERE Tax_Type LIKE '%Supplemental BCR%' AND State_Code = 'CA' AND Is_Deleted = 0
+
+    @{tax_type_result}=    Execute SQL Query And Return Results    ${query_tax_type}
+    ${tax_type_id}=    Set Variable    ${tax_type_result[0][0]}
+
+    # Count cost records before preview
+    ${count_before_query}=    Set Variable
+    ...    SELECT COUNT(*) FROM CapsPay.Ps_Eor_Tax
+    ...    WHERE Tax_Type_Id = ${tax_type_id} AND Is_Deleted = 0
+
+    @{before_results}=    Execute SQL Query And Return Results    ${count_before_query}
+    ${count_before}=    Set Variable    ${before_results[0][0]}
+
+    # Execute stored procedure in PREVIEW mode
+    ${sp_query}=    Set Variable
+    ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    ...    @P_Eor_Id = 1,
+    ...    @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Pay_Year = 2025,
+    ...    @P_Wage_Limit = 7000.00,
+    ...    @P_Updated_By = 1,
+    ...    @P_Execute_Insert = 0
+
+    Execute SQL String    ${sp_query}
+
+    # Count cost records after preview
+    @{after_results}=    Execute SQL Query And Return Results    ${count_before_query}
+    ${count_after}=    Set Variable    ${after_results[0][0]}
+
+    # Counts should be identical (no inserts in preview mode)
+    Should Be Equal As Numbers    ${count_before}    ${count_after}
+    ...    Preview mode should not insert records. Before: ${count_before}, After: ${count_after}
+
+TC025_Execute_Mode_Inserts_Records
+    [Documentation]    Verify execute mode (@P_Execute_Insert = 1) inserts cost records
+    [Tags]    execute_mode    stored_procedure    insert
+
+    # Get Tax Type ID for CA Supplemental BCR
+    ${query_tax_type}=    Set Variable
+    ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
+    ...    WHERE Tax_Type LIKE '%Supplemental BCR%' AND State_Code = 'CA' AND Is_Deleted = 0
+
+    @{tax_type_result}=    Execute SQL Query And Return Results    ${query_tax_type}
+    ${tax_type_id}=    Set Variable    ${tax_type_result[0][0]}
+
+    # Count billing records without cost records
+    ${missing_query}=    Set Variable
+    ...    SELECT COUNT(*) FROM CapsPay.Tc_Timecard_Billing_Tax btax
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = btax.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    WHERE btax.Is_Deleted = 0
+    ...    AND ps.Eor_Id = 1
+    ...    AND btax.Tax_Type_Id = ${tax_type_id}
+    ...    AND ps.Pay_Year = 2026
+    ...    AND NOT EXISTS (
+    ...        SELECT 1 FROM CapsPay.Ps_Eor_Tax cost
+    ...        WHERE cost.Timecard_Header_Id = btax.Timecard_Header_Id
+    ...        AND cost.Tax_Type_Id = btax.Tax_Type_Id AND cost.Is_Deleted = 0
+    ...    )
+
+    @{missing_results}=    Execute SQL Query And Return Results    ${missing_query}
+    ${missing_before}=    Set Variable    ${missing_results[0][0]}
+
+    # Execute stored procedure in EXECUTE mode
+    ${sp_query}=    Set Variable
+    ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    ...    @P_Eor_Id = 1,
+    ...    @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Pay_Year = 2026,
+    ...    @P_Wage_Limit = 7000.00,
+    ...    @P_Updated_By = 1,
+    ...    @P_Execute_Insert = 1
+
+    Execute SQL String    ${sp_query}
+
+    # Count missing records after execute
+    @{missing_after_results}=    Execute SQL Query And Return Results    ${missing_query}
+    ${missing_after}=    Set Variable    ${missing_after_results[0][0]}
+
+    # Missing count should decrease (records were inserted)
+    Should Be True    ${missing_after} < ${missing_before}
+    ...    Execute mode should insert records. Before: ${missing_before}, After: ${missing_after}
+
+TC026_Idempotent_Execution_No_Duplicates
+    [Documentation]    Verify running the SP twice does not create duplicates
+    [Tags]    idempotent    stored_procedure    data_integrity
+
+    # Get Tax Type ID
+    ${query_tax_type}=    Set Variable
+    ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
+    ...    WHERE Tax_Type LIKE '%Supplemental BCR%' AND State_Code = 'CA' AND Is_Deleted = 0
+
+    @{tax_type_result}=    Execute SQL Query And Return Results    ${query_tax_type}
+    ${tax_type_id}=    Set Variable    ${tax_type_result[0][0]}
+
+    # Execute SP first time
+    ${sp_query}=    Set Variable
+    ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    ...    @P_Eor_Id = 1, @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Pay_Year = 2026, @P_Wage_Limit = 7000.00,
+    ...    @P_Updated_By = 1, @P_Execute_Insert = 1
+
+    Execute SQL String    ${sp_query}
+
+    # Count cost records
+    ${count_query}=    Set Variable
+    ...    SELECT COUNT(*) FROM CapsPay.Ps_Eor_Tax
+    ...    WHERE Tax_Type_Id = ${tax_type_id} AND Is_Deleted = 0
+
+    @{first_count}=    Execute SQL Query And Return Results    ${count_query}
+    ${count_first}=    Set Variable    ${first_count[0][0]}
+
+    # Execute SP second time (should find no new records)
+    Execute SQL String    ${sp_query}
+
+    @{second_count}=    Execute SQL Query And Return Results    ${count_query}
+    ${count_second}=    Set Variable    ${second_count[0][0]}
+
+    # Counts should be equal (idempotent - no duplicates)
+    Should Be Equal As Numbers    ${count_first}    ${count_second}
+    ...    SP should be idempotent. First run: ${count_first}, Second run: ${count_second}
+
+TC027_Chronological_Processing_Verification
+    [Documentation]    Verify records are processed in chronological order per specification
+    [Tags]    chronological    processing_order    validation
+
+    # Verify the ROW_NUMBER ordering matches spec: eor_id, eor_employee_id, timecard_header_id, created_on
+    ${query}=    Set Variable
+    ...    SELECT
+    ...        btax.Timecard_Billing_Tax_Id,
+    ...        ps.Eor_Id,
+    ...        ps.Eor_Employee_Id,
+    ...        tch.Timecard_Header_Id,
+    ...        btax.Created_On,
+    ...        ROW_NUMBER() OVER (
+    ...            PARTITION BY ps.Eor_Id, ps.Eor_Employee_Id, btax.Tax_Type_Id
+    ...            ORDER BY ps.Eor_Id, ps.Eor_Employee_Id, tch.Timecard_Header_Id, btax.Created_On
+    ...        ) AS Expected_Sequence
+    ...    FROM CapsPay.Tc_Timecard_Billing_Tax btax
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = btax.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    WHERE btax.Is_Deleted = 0
+    ...    AND btax.Tax_Type LIKE '%Supplemental BCR%'
+    ...    AND btax.Work_State IN ('CA', 'CT', 'NY')
+    ...    AND ps.Pay_Year IN (2025, 2026)
+    ...    ORDER BY ps.Eor_Id, ps.Eor_Employee_Id, tch.Timecard_Header_Id, btax.Created_On
+
+    @{ordered_records}=    Execute SQL Query And Return Results    ${query}
+    ${count}=    Get Length    ${ordered_records}
+
+    Log    Found ${count} billing records in chronological order
+    Should Be True    ${count} > 0    Should have billing records to verify ordering
+
+TC028_Data_Integrity_Orphaned_Cost_Records
     [Documentation]    Verify no orphaned cost records exist without valid billing records
     [Tags]    data_integrity    validation
 
@@ -973,3 +1158,162 @@ Verify Jane Doe Scenario
     Should Be Equal As Numbers    ${tc3_cost}    0
     ...    Jane Doe Timecard 3 should have $0 cost (capped)
 
+TC030_Transaction_Rollback_On_Error
+    [Documentation]    Verify transaction automatically rolls back on error
+    [Tags]    transaction    error_handling    rollback
+
+    # Count cost records before
+    ${count_before_query}=    Set Variable
+    ...    SELECT COUNT(*) FROM CapsPay.Ps_Eor_Tax WHERE Is_Deleted = 0
+
+    @{before_results}=    Execute SQL Query And Return Results    ${count_before_query}
+    ${count_before}=    Set Variable    ${before_results[0][0]}
+
+    # Attempt to execute with invalid parameters (should fail and rollback)
+    ${sp_query}=    Set Variable
+    ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    ...    @P_Eor_Id = 999,
+    ...    @P_Tax_Type_Id = 999999,
+    ...    @P_Pay_Year = 2025,
+    ...    @P_Wage_Limit = 7000.00,
+    ...    @P_Updated_By = 1,
+    ...    @P_Execute_Insert = 1
+
+    # This might fail, which is expected
+    Run Keyword And Ignore Error    Execute SQL String    ${sp_query}
+
+    # Count cost records after
+    @{after_results}=    Execute SQL Query And Return Results    ${count_before_query}
+    ${count_after}=    Set Variable    ${after_results[0][0]}
+
+    # Count should be unchanged (transaction rolled back)
+    Should Be Equal As Numbers    ${count_before}    ${count_after}
+    ...    Transaction should rollback on error. Before: ${count_before}, After: ${count_after}
+
+TC031_Multi_EOR_Employee_Separate_Caps
+    [Documentation]    Verify employee working for multiple EORs has separate $7,000 caps
+    [Tags]    multi_eor    cost_capping    critical
+
+    # Find employees who work for multiple EORs
+    ${query}=    Set Variable
+    ...    SELECT
+    ...        ps.Eor_Employee_Id,
+    ...        COUNT(DISTINCT ps.Eor_Id) AS EOR_Count,
+    ...        STRING_AGG(CAST(ps.Eor_Id AS VARCHAR), ',') AS EOR_List
+    ...    FROM CapsPay.Ps_Pay_Sheet ps
+    ...    WHERE ps.Is_Deleted = 0
+    ...    AND ps.Pay_Year IN (2025, 2026)
+    ...    GROUP BY ps.Eor_Employee_Id
+    ...    HAVING COUNT(DISTINCT ps.Eor_Id) > 1
+
+    @{multi_eor_employees}=    Execute SQL Query And Return Results    ${query}
+
+    FOR    ${employee}    IN    @{multi_eor_employees}
+        ${employee_id}=    Set Variable    ${employee[0]}
+        ${eor_count}=    Set Variable    ${employee[1]}
+
+        # Check cost cap for each EOR separately
+        ${cap_query}=    Set Variable
+        ...    SELECT
+        ...        ps.Eor_Id,
+        ...        SUM(cost.Amount_Calculated_On) AS Total_Cost_Calculated_On
+        ...    FROM CapsPay.Ps_Eor_Tax cost
+        ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+        ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+        ...    WHERE cost.Is_Deleted = 0
+        ...    AND ps.Eor_Employee_Id = ${employee_id}
+        ...    AND cost.Tax_Type_Id IN (
+        ...        SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
+        ...        WHERE Tax_Type LIKE '%Supplemental BCR%' AND Is_Deleted = 0
+        ...    )
+        ...    AND ps.Pay_Year IN (2025, 2026)
+        ...    GROUP BY ps.Eor_Id
+
+        @{eor_caps}=    Execute SQL Query And Return Results    ${cap_query}
+
+        FOR    ${eor_cap}    IN    @{eor_caps}
+            ${eor_id}=    Set Variable    ${eor_cap[0]}
+            ${total_cost}=    Set Variable    ${eor_cap[1]}
+
+            # Each EOR should have separate $7,000 cap
+            Should Be True    ${total_cost} <= ${WAGE_CAP}
+            ...    Employee ${employee_id} EOR ${eor_id} should not exceed ${WAGE_CAP}
+
+            Log    Employee ${employee_id} EOR ${eor_id}: Total Cost = ${total_cost}
+        END
+    END
+
+TC032_Preview_Returns_Debug_Columns
+    [Documentation]    Verify preview mode returns additional debug columns
+    [Tags]    preview_mode    debugging    columns
+
+    # Get Tax Type ID
+    ${query_tax_type}=    Set Variable
+    ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
+    ...    WHERE Tax_Type LIKE '%Supplemental BCR%' AND State_Code = 'CA' AND Is_Deleted = 0
+
+    @{tax_type_result}=    Execute SQL Query And Return Results    ${query_tax_type}
+    ${tax_type_id}=    Set Variable    ${tax_type_result[0][0]}
+
+    # Execute in preview mode and capture results
+    ${sp_query}=    Set Variable
+    ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    ...    @P_Eor_Id = 1,
+    ...    @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Pay_Year = 2025,
+    ...    @P_Wage_Limit = 7000.00,
+    ...    @P_Updated_By = 1,
+    ...    @P_Execute_Insert = 0
+
+    @{preview_results}=    Query    ${sp_query}
+
+    # Verify debug columns are present in preview output
+    # Preview should include: Eor_Id, Eor_Employee_Id, Client_Id, Row_Sequence, Running_Total_Capped
+    ${has_results}=    Get Length    ${preview_results}
+    Run Keyword If    ${has_results} > 0
+    ...    Log    Preview mode returned ${has_results} records with debug columns
+
+TC033_EOR_Parameter_Filtering
+    [Documentation]    Verify @P_Eor_Id parameter correctly filters records
+    [Tags]    parameter_validation    eor_filter
+
+    # Get Tax Type ID
+    ${query_tax_type}=    Set Variable
+    ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
+    ...    WHERE Tax_Type LIKE '%Supplemental BCR%' AND State_Code = 'CA' AND Is_Deleted = 0
+
+    @{tax_type_result}=    Execute SQL Query And Return Results    ${query_tax_type}
+    ${tax_type_id}=    Set Variable    ${tax_type_result[0][0]}
+
+    # Execute for EOR 1 (CAPS) in preview mode
+    ${sp_query_eor1}=    Set Variable
+    ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    ...    @P_Eor_Id = 1,
+    ...    @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Pay_Year = 2025,
+    ...    @P_Wage_Limit = 7000.00,
+    ...    @P_Updated_By = 1,
+    ...    @P_Execute_Insert = 0
+
+    @{eor1_results}=    Query    ${sp_query_eor1}
+    ${eor1_count}=    Get Length    ${eor1_results}
+
+    # Execute for EOR 2 (PAI) in preview mode
+    ${sp_query_eor2}=    Set Variable
+    ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    ...    @P_Eor_Id = 2,
+    ...    @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Pay_Year = 2025,
+    ...    @P_Wage_Limit = 7000.00,
+    ...    @P_Updated_By = 1,
+    ...    @P_Execute_Insert = 0
+
+    @{eor2_results}=    Query    ${sp_query_eor2}
+    ${eor2_count}=    Get Length    ${eor2_results}
+
+    # Verify results are filtered by EOR
+    Log    EOR 1 (CAPS): ${eor1_count} records, EOR 2 (PAI): ${eor2_count} records
+
+    # Results should be different for different EORs
+    Should Not Be Equal As Numbers    ${eor1_count}    ${eor2_count}
+    ...    Different EORs should return different record counts

@@ -239,5 +239,5 @@ stage('Test') {
 - **Robot Framework Documentation**: https://robotframework.org/
 - **Database Library**: https://github.com/franz-see/Robotframework-Database-Library
 - **pyodbc Documentation**: https://github.com/mkleehammer/pyodbc/wiki
-- **Specification Document**: ../specs/futa-bcr/futa-bcr_cost_records_insert_cpy-4767.md
+- **Specification Document**: ../specs/futa-bcr/CPY-4767_futa-bcr_cost_records_insert_spec.md
 

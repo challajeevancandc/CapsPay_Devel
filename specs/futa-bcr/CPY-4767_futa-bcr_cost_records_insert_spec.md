@@ -14,12 +14,77 @@ For 2025 and 2026, the CAPS payroll system had 2 issues related to the Supplemen
 ### Database Tables
 - **Billing Table:** `CapsPay.Tc_Timecard_Billing_Tax`
 - **Cost Table:** `CapsPay.Ps_Eor_Tax`
+- **EOR Reference Table:** `CapsPay.Aa_Eor`
+
+### EOR (Employer of Record) Configuration
+**Query:**
+```sql
+SELECT eor_id, corp_code, corp_name
+FROM CapsPay.Aa_Eor
+WHERE is_deleted = 0
+```
+
+**Active EORs:**
+| EOR_ID | Corp_Code | Corp_Name |
+|--------|-----------|-----------|
+| 1 | CAPS | NEW CAPS, LLC |
+| 3 | PAI | NEW PAYROLL ASSOCIATES, LLC |
+
+**Important:** EOR_ID 3 is PAI, not 2. All processing should use EOR_ID 1 for CAPS and EOR_ID 3 for PAI.
+
+### Tax Type Configuration
+- **Tax Type ID:** 13341 (Supplemental BCR / FUTA BCR)
+- **Tax Type Name:** FUTA BCR / Supplemental BCR
+- **Applies To:** CA, CT, NY states
+- **Calendar Years:** 2025, 2026
 
 ### Stored Procedures
-- **Cost Record Generation:** `CapsPay.usp_get_cost_records_based_on_billing`
+- **Cost Record Generation:** `CapsPay.usp_insert_cost_records_based_on_billing`
   - This stored procedure is responsible for creating cost records based on billing records
   - Applies the capping logic per employee + EOR
   - Ensures cost records align with billing records for Supplemental BCR taxes
+  - Supports preview mode (default) and execute mode via `@P_Execute_Insert` parameter
+  - Processes records in chronological order: `eor_id → eor_employee_id → timecard_header_id → bill_record_created_on`
+
+**Parameters:**
+```sql
+@P_Eor_Id TINYINT,              -- EOR ID (1=CAPS, 3=PAI)
+@P_Tax_Type_Id INT,             -- Tax Type ID (13341 for Supplemental BCR)
+@P_Pay_Year INT,                -- Calendar year (2025 or 2026)
+@P_Wage_Limit DECIMAL(18, 2),  -- Wage cap ($7,000.00)
+@P_Updated_By INT,              -- User ID performing the operation (10347)
+@P_Execute_Insert BIT = 0       -- 0=Preview (default), 1=Execute
+```
+
+**Example Usage:**
+```sql
+-- Preview mode for CA 2025 (CAPS EOR)
+EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    @P_Eor_Id = 1,
+    @P_Tax_Type_Id = 13341,
+    @P_Pay_Year = 2025,
+    @P_Wage_Limit = 7000.00,
+    @P_Updated_By = 10347,
+    @P_Execute_Insert = 0;  -- Preview mode
+
+-- Execute mode for CA 2026 (CAPS EOR)
+EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    @P_Eor_Id = 1,
+    @P_Tax_Type_Id = 13341,
+    @P_Pay_Year = 2026,
+    @P_Wage_Limit = 7000.00,
+    @P_Updated_By = 10347,
+    @P_Execute_Insert = 1;  -- Execute mode
+
+-- Execute mode for CA 2025 (PAI EOR)
+EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    @P_Eor_Id = 3,  -- PAI
+    @P_Tax_Type_Id = 13341,
+    @P_Pay_Year = 2025,
+    @P_Wage_Limit = 7000.00,
+    @P_Updated_By = 10347,
+    @P_Execute_Insert = 1;  -- Execute mode
+```
 
 ### Tax Rates
 FUTA BCR (Supplemental BCR) tax rates by state and year:
@@ -53,7 +118,23 @@ Then the Cost record must be reviewed and / or updated if needed.
 
 This must be done per calendar year since the wage / tax cap is per calendar year.
 
-Order the invoices per EOR (payroll company), employee, invoice date order.
+### Processing Order Requirement
+
+**Records must be processed in strict chronological order** to ensure accurate Year-To-Date (YTD) calculations and proper cap enforcement.
+
+**Order by (in sequence):**
+1. `eor_id` - Group by EOR (Payroll Company)
+2. `eor_employee_id` - Group by Employee within each EOR
+3. `timecard_header_id` - Group by timecard
+4. `bill_record_created_on` - Chronological order by billing record creation timestamp (from `Tc_Timecard_Billing_Tax.Created_On`)
+
+**Important:** The `bill_record_created_on` refers to the `Created_On` field in the `Tc_Timecard_Billing_Tax` table, NOT the invoice date. This ensures processing happens in the exact order the billing records were created in the system.
+
+This ordering ensures that:
+- Cost records are calculated in the same sequence as billing records were created
+- YTD calculations reflect the actual historical order of transactions
+- Cap enforcement ($7,000 limit) is applied correctly based on when transactions occurred
+- Multiple billing records within the same timecard are processed in creation order
 
 Per Invoice, timecard, tax (in case there's more than 1 state supplemental tax per timecard):
 
