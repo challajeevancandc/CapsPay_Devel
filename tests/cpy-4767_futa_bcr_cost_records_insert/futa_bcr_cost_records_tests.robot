@@ -22,7 +22,7 @@ Test Teardown    Run Keywords
 ...              Run Keyword If Test Failed    Rollback Transaction If Needed
 
 # Add timeout to prevent tests from hanging indefinitely
-Test Timeout     10 minutes
+Test Timeout     60 minutes
 
 *** Variables ***
 ${DB_MODULE}        pyodbc

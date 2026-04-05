@@ -113,18 +113,19 @@ D:\newcaps\
 -- Preview mode (safe, default)
 EXEC CapsPay.usp_insert_cost_records_based_on_billing
     @P_Eor_Id = 1,
-    @P_Tax_Type_Id = 123,
+    @P_Tax_Type_Id = 13341,
     @P_Pay_Year = 2025,
     @P_Wage_Limit = 7000.00,
-    @P_Updated_By = 1;
+    @P_Updated_By = 10347,
+    @P_Execute_Insert = 0;
 
 -- Execute mode (inserts data)
 EXEC CapsPay.usp_insert_cost_records_based_on_billing
     @P_Eor_Id = 1,
-    @P_Tax_Type_Id = 123,
+    @P_Tax_Type_Id = 13341,
     @P_Pay_Year = 2025,
     @P_Wage_Limit = 7000.00,
-    @P_Updated_By = 1,
+    @P_Updated_By = 10347,
     @P_Execute_Insert = 1;
 ```
 

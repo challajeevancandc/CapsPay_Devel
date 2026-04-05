@@ -46,28 +46,23 @@
   - Risk mitigation
 
 ### UAT Environment 🔍
+**Option 1 (Cloud):**
 - **Server:** `capspay-db-uat1.prod.aws.castandcrew.com`
 - **Database:** `Caps_Pay_Payroll_UAT`
-- **Purpose:** Pre-production validation
-- **Access:** Limited (QA lead, Dev lead)
-- **Data:** Production clone or near-production data
-- **Use For:**
-    - Final validation before production
-    - Production-like environment testing
-    - Deployment rehearsal
-    - Risk mitigation
 
-### UAT Environment 🔍
+**Option 2 (On-Prem):**
 - **Server:** `10.161.4.161`
 - **Database:** `Caps_Pay_Payroll_W2`
-- **Purpose:** Pre-production validation
-- **Access:** Limited (QA lead, Dev lead)
-- **Data:** Production clone or near-production data
-- **Use For:**
-    - Final validation before production
-    - Production-like environment testing
-    - Deployment rehearsal
-    - Risk mitigation
+
+**Purpose:** User acceptance testing and pre-production validation  
+**Access:** Limited (QA lead, Dev lead, Business users)  
+**Data:** Production clone or near-production data  
+**Use For:**
+- Final validation before production
+- User acceptance testing
+- Production-like environment testing
+- Deployment rehearsal
+- Risk mitigation
 
 ### PRODUCTION Environment 🚀
 - **Server:** [To Be Configured]
@@ -435,7 +430,7 @@ SELECT
 - ✅ Connection strings provided
 - ✅ Deployment path documented
 
-### Files Updated: 5
+### Files Updated: 7
 1. ✅ `futa_bcr_cost_records_tests.robot` - Added environment variables
 2. ✅ `CPY-4767_Manual_Test_Script.sql` - Added environment selection
 3. ✅ `README.md` - Added environment configuration section

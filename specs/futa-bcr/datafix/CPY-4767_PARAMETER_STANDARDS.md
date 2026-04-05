@@ -248,10 +248,9 @@ ${sp_query}=    Set Variable
  ******************************************************************************/
 
 -- Set execution parameters
-DECLARE @TaxTypeId INT = 10347;
+DECLARE @TaxTypeId INT = 13341;         -- Supplemental BCR Tax Type
 DECLARE @WageLimit DECIMAL(18,2) = 7000.00;
-DECLARE @UpdatedBy INT = 10347;  -- System/User ID
-DECLARE @UpdatedBy INT = 10347;  -- System/User ID
+DECLARE @UpdatedBy INT = 10347;         -- System/User ID
 
 PRINT '=== CPY-4767 Production Deployment ==='
 PRINT 'Tax Type ID: ' + CAST(@TaxTypeId AS VARCHAR(10));
@@ -386,14 +385,14 @@ EXEC CapsPay.usp_insert_cost_records_based_on_billing @P_Eor_Id=3, @P_Tax_Type_I
 
 | EOR | Year | Tax Type | Wage Limit | Updated By | Execute | Purpose |
 |-----|------|----------|------------|------------|---------|---------|
-| 1 (CAPS) | 2025 | 13341 | 7000.00 | 13341 | 0 | Preview 2025 CAPS |
-| 1 (CAPS) | 2025 | 13341 | 7000.00 | 13341 | 1 | Execute 2025 CAPS |
-| 1 (CAPS) | 2026 | 13341 | 7000.00 | 13341 | 0 | Preview 2026 CAPS |
-| 1 (CAPS) | 2026 | 13341 | 7000.00 | 13341 | 1 | Execute 2026 CAPS |
-| 3 (PAI) | 2025 | 13341 | 7000.00 | 13341 | 0 | Preview 2025 PAI |
-| 3 (PAI) | 2025 | 13341 | 7000.00 | 13341 | 1 | Execute 2025 PAI |
-| 3 (PAI) | 2026 | 13341 | 7000.00 | 13341 | 0 | Preview 2026 PAI |
-| 3 (PAI) | 2026 | 13341 | 7000.00 | 13341 | 1 | Execute 2026 PAI |
+| 1 (CAPS) | 2025 | 13341 | 7000.00 | 10347 | 0 | Preview 2025 CAPS |
+| 1 (CAPS) | 2025 | 13341 | 7000.00 | 10347 | 1 | Execute 2025 CAPS |
+| 1 (CAPS) | 2026 | 13341 | 7000.00 | 10347 | 0 | Preview 2026 CAPS |
+| 1 (CAPS) | 2026 | 13341 | 7000.00 | 10347 | 1 | Execute 2026 CAPS |
+| 3 (PAI) | 2025 | 13341 | 7000.00 | 10347 | 0 | Preview 2025 PAI |
+| 3 (PAI) | 2025 | 13341 | 7000.00 | 10347 | 1 | Execute 2025 PAI |
+| 3 (PAI) | 2026 | 13341 | 7000.00 | 10347 | 0 | Preview 2026 PAI |
+| 3 (PAI) | 2026 | 13341 | 7000.00 | 10347 | 1 | Execute 2026 PAI |
 
 **Total Executions Needed:** 8 (4 preview + 4 execute)
 
@@ -503,7 +502,7 @@ WHERE btax.Is_Deleted = 0
 
 ### Standardized Values
 - **Tax Type ID:** 13341 (consistent everywhere)
-- **Updated By:** 13341 (consistent everywhere)
+- **Updated By:** 10347 (consistent everywhere)
 - **Execute Insert:** 0 for preview, 1 for execute (explicit in all examples)
 - **Wage Limit:** 7000.00 (standard FUTA cap)
 
