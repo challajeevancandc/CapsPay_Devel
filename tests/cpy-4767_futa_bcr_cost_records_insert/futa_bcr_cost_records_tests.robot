@@ -76,18 +76,25 @@ Setup Database Connection
     Log    Connected to database: ${DB_NAME} on ${DB_HOST}
 
 Log Test Start
-    [Documentation]    Log the start of each test case
+    [Documentation]    Log the start of each test case and record start time
     ${test_name}=    Get Variable Value    ${TEST_NAME}
+    ${start_time}=    Get Current Date    result_format=epoch
+    Set Suite Variable    ${TEST_START_TIME}    ${start_time}
     Log    ========================================
     Log    Starting Test: ${test_name}
     Log    ========================================
 
 Log Test End
-    [Documentation]    Log the end of each test case
+    [Documentation]    Log the end of each test case and execution time
     ${test_name}=    Get Variable Value    ${TEST_NAME}
+    ${end_time}=    Get Current Date    result_format=epoch
+    ${execution_time}=    Evaluate    ${end_time} - ${TEST_START_TIME}
+    ${execution_time_formatted}=    Convert Time    ${execution_time}    result_format=verbose
     Log    ========================================
     Log    Completed Test: ${test_name}
+    Log    Execution Time: ${execution_time_formatted} (${execution_time} seconds)
     Log    ========================================
+    Log To Console    \n⏱️  Test "${test_name}" completed in ${execution_time_formatted} (${execution_time} seconds)
 
 Rollback Transaction If Needed
     [Documentation]    Rollback any uncommitted transactions if test failed
@@ -250,7 +257,8 @@ Verify Billing Pool Behavior
         ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = btax.Timecard_Header_Id AND tch.Is_Deleted = 0
         ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
         ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-        ...    WHERE ig.Billing_Pool_Id = ${pool_id}
+        ...    INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = ig.Client_Id AND cl.Is_Deleted = 0
+        ...    WHERE cl.Client_Billing_Pool_Id = ${pool_id}
         ...    AND btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
         ...    AND btax.Is_Deleted = 0
         ...    GROUP BY ps.Eor_Employee_Id, YEAR(ig.Pay_Date)
@@ -455,48 +463,55 @@ TC010_Scenario3_YTD_Caps_On_Current_Timecard
     ...    Subject wages should be adjusted to cap at exactly $7000
     [Tags]    scenario3    cost_creation    capping    functional
 
-    # Find cases where employee caps on a specific timecard
+    # Find cases where employee caps on a specific timecard - optimized with temp tables
     ${query}=    Catenate    SEPARATOR=${SPACE}
-    ...    WITH YTD_Before AS (
-    ...    SELECT
-    ...    t1.Ps_Eor_Tax_Id,
-    ...    ps1.Eor_Employee_Id,
-    ...    ig.Eor_Id,
-    ...    t1.State,
-    ...    t1.Amount_Calculated_On,
-    ...    t1.Amount,
-    ...    t1.Pay_Year_Month,
-    ...    ISNULL((
-    ...    SELECT SUM(t2.Amount_Calculated_On)
-    ...    FROM CapsPay.Ps_Eor_Tax t2 WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch2 WITH (NOLOCK) ON tch2.Timecard_Header_Id = t2.Timecard_Header_Id AND tch2.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps2 WITH (NOLOCK) ON ps2.Pay_Sheet_Id = tch2.Pay_Sheet_Id AND ps2.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig2 WITH (NOLOCK) ON ig2.Invoice_Group_Id = ps2.Invoice_Group_Id AND ig2.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch1 WITH (NOLOCK) ON tch1.Timecard_Header_Id = t1.Timecard_Header_Id AND tch1.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps1_inner WITH (NOLOCK) ON ps1_inner.Pay_Sheet_Id = tch1.Pay_Sheet_Id AND ps1_inner.Is_Deleted = 0
-    ...           INNER JOIN CapsPay.Pr_Invoice_Group ig1_inner WITH (NOLOCK) ON ig1_inner.Invoice_Group_Id = ps1_inner.Invoice_Group_Id AND ig1_inner.Is_Deleted = 0
-    ...    AND ps2.Eor_Employee_Id = ps1_inner.Eor_Employee_Id
-    ...    AND ig2.Eor_Id = ig1_inner.Eor_Id
-    ...    AND t2.State = t1.State
-    ...    AND t2.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...    AND t2.Created_On < t1.Created_On
-    ...    AND YEAR(CAST(CAST(t2.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) = YEAR(CAST(CAST(t1.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE))
-    ...    AND t2.Is_Deleted = 0
-    ...    ), 0) AS YTD_Before_Current
+    ...    DROP TABLE IF EXISTS #BaseTaxRecords;
+    ...    SELECT t1.Ps_Eor_Tax_Id, t1.Timecard_Header_Id, t1.State, t1.Amount_Calculated_On, t1.Amount, t1.Pay_Year_Month, t1.Created_On,
+    ...    YEAR(CAST(CAST(t1.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) AS PayYear
+    ...    INTO #BaseTaxRecords
     ...    FROM CapsPay.Ps_Eor_Tax t1 WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch1 WITH (NOLOCK) ON tch1.Timecard_Header_Id = t1.Timecard_Header_Id AND tch1.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps1 WITH (NOLOCK) ON ps1.Pay_Sheet_Id = tch1.Pay_Sheet_Id AND ps1.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps1.Invoice_Group_Id AND ig.Is_Deleted = 0
     ...    WHERE t1.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...    AND t1.State IN ('CA', 'CT', 'NY')
+    ...    AND t1.State IN ('CA', 'CT', 'NY') AND t1.Is_Deleted = 0
     ...    AND YEAR(CAST(CAST(t1.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) IN (2025, 2026)
-    ...    AND t1.Is_Deleted = 0
-    ...    )
-    ...    SELECT *
-    ...    FROM YTD_Before
+    ...    AND t1.Amount_Calculated_On > 0;
+    ...    CREATE CLUSTERED INDEX IX_TimecardHeaderId ON #BaseTaxRecords(Timecard_Header_Id);
+    ...    CREATE NONCLUSTERED INDEX IX_State_Year ON #BaseTaxRecords(State, PayYear, Created_On) INCLUDE (Amount_Calculated_On);
+    ...    DROP TABLE IF EXISTS #EmployeeMapping;
+    ...    SELECT DISTINCT tch.Timecard_Header_Id, ps.Eor_Employee_Id, ig.Eor_Id
+    ...    INTO #EmployeeMapping
+    ...    FROM #BaseTaxRecords btr
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = btr.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0;
+    ...    CREATE CLUSTERED INDEX IX_TimecardHeaderId_Emp ON #EmployeeMapping(Timecard_Header_Id);
+    ...    CREATE NONCLUSTERED INDEX IX_Employee_Eor ON #EmployeeMapping(Eor_Employee_Id, Eor_Id);
+    ...    DROP TABLE IF EXISTS #CombinedData;
+    ...    SELECT btr.Ps_Eor_Tax_Id, btr.Timecard_Header_Id, em.Eor_Employee_Id, em.Eor_Id, btr.State,
+    ...    btr.Amount_Calculated_On, btr.Amount, btr.Pay_Year_Month, btr.PayYear, btr.Created_On
+    ...    INTO #CombinedData
+    ...    FROM #BaseTaxRecords btr
+    ...    INNER JOIN #EmployeeMapping em ON em.Timecard_Header_Id = btr.Timecard_Header_Id;
+    ...    CREATE CLUSTERED INDEX IX_Main ON #CombinedData(Eor_Employee_Id, Eor_Id, State, PayYear, Created_On);
+    ...    CREATE NONCLUSTERED INDEX IX_PsEorTaxId ON #CombinedData(Ps_Eor_Tax_Id);
+    ...    DROP TABLE IF EXISTS #YTDCalculations;
+    ...    SELECT Ps_Eor_Tax_Id, Eor_Employee_Id, Eor_Id, State, Amount_Calculated_On, Amount, Pay_Year_Month,
+    ...    ISNULL(SUM(Amount_Calculated_On) OVER (
+    ...    PARTITION BY Eor_Employee_Id, Eor_Id, State, PayYear
+    ...    ORDER BY Created_On
+    ...    ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+    ...    ), 0) AS YTD_Before_Current
+    ...    INTO #YTDCalculations
+    ...    FROM #CombinedData;
+    ...    CREATE CLUSTERED INDEX IX_PsEorTaxId_YTD ON #YTDCalculations(Ps_Eor_Tax_Id);
+    ...    SELECT Ps_Eor_Tax_Id, Eor_Employee_Id, Eor_Id, State, Amount_Calculated_On, Amount, Pay_Year_Month, YTD_Before_Current
+    ...    FROM #YTDCalculations
     ...    WHERE YTD_Before_Current < ${WAGE_CAP}
     ...    AND (YTD_Before_Current + Amount_Calculated_On) >= ${WAGE_CAP}
-    ...    AND Amount_Calculated_On > 0
+    ...    ORDER BY Eor_Employee_Id, State, Pay_Year_Month;
+    ...    DROP TABLE #BaseTaxRecords;
+    ...    DROP TABLE #EmployeeMapping;
+    ...    DROP TABLE #CombinedData;
+    ...    DROP TABLE #YTDCalculations;
 
     @{capping_records}=    Execute SQL Query And Return Results    ${query}
     ${count}=    Get Length    ${capping_records}
@@ -541,23 +556,43 @@ TC012_Validate_Cost_Billing_Alignment
     [Documentation]    Validation: Verify cost and billing records are properly aligned
     [Tags]    validation    data_integrity
 
-    # Check for billing records without cost records
+    # Check for billing records without cost records - optimized with temp tables
     ${query}=    Catenate    SEPARATOR=${SPACE}
-    ...    SELECT COUNT(*) AS MissingCostRecords
+    ...    DROP TABLE IF EXISTS #BillingTaxRecords;
+    ...    SELECT btax.Timecard_Header_Id, btax.Tax_Type_Id, btax.timecard_billing_tax_id
+    ...    INTO #BillingTaxRecords
     ...    FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = btax.Timecard_Header_Id AND tch.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
     ...    WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...    AND btax.Work_State IN ('CA', 'CT', 'NY')
-    ...    AND ps.Pay_Year IN (2025, 2026)
-    ...    AND btax.Is_Deleted = 0
-    ...    AND NOT EXISTS (
-    ...    SELECT 1
-    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
-    ...    WHERE cost.Timecard_Header_Id = btax.Timecard_Header_Id
-    ...    AND cost.Tax_Type_Id = btax.Tax_Type_Id
-    ...    AND cost.Is_Deleted = 0
-    ...    )
+    ...    AND btax.Work_State IN ('CA', 'CT', 'NY') AND btax.Is_Deleted = 0;
+    ...    CREATE CLUSTERED INDEX IX_TimecardHeaderId ON #BillingTaxRecords(Timecard_Header_Id);
+    ...    CREATE NONCLUSTERED INDEX IX_TaxTypeId ON #BillingTaxRecords(Tax_Type_Id);
+    ...    DROP TABLE IF EXISTS #ValidTimecards;
+    ...    SELECT btr.Timecard_Header_Id, btr.Tax_Type_Id, tch.Pay_Sheet_Id
+    ...    INTO #ValidTimecards
+    ...    FROM #BillingTaxRecords btr
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = btr.Timecard_Header_Id AND tch.Is_Deleted = 0;
+    ...    CREATE CLUSTERED INDEX IX_PaySheetId ON #ValidTimecards(Pay_Sheet_Id);
+    ...    CREATE NONCLUSTERED INDEX IX_TimecardHeader_Tax ON #ValidTimecards(Timecard_Header_Id, Tax_Type_Id);
+    ...    DROP TABLE IF EXISTS #FilteredByPayYear;
+    ...    SELECT vt.Timecard_Header_Id, vt.Tax_Type_Id
+    ...    INTO #FilteredByPayYear
+    ...    FROM #ValidTimecards vt
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = vt.Pay_Sheet_Id AND ps.Is_Deleted = 0 AND ps.Pay_Year IN (2025, 2026);
+    ...    CREATE CLUSTERED INDEX IX_TimecardHeader_Tax_Filtered ON #FilteredByPayYear(Timecard_Header_Id, Tax_Type_Id);
+    ...    DROP TABLE IF EXISTS #ExistingCostRecords;
+    ...    SELECT cost.Timecard_Header_Id, cost.Tax_Type_Id
+    ...    INTO #ExistingCostRecords
+    ...    FROM #FilteredByPayYear fpy
+    ...    INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK) ON cost.Timecard_Header_Id = fpy.Timecard_Header_Id AND cost.Tax_Type_Id = fpy.Tax_Type_Id AND cost.Is_Deleted = 0;
+    ...    CREATE CLUSTERED INDEX IX_TimecardHeader_Tax_Cost ON #ExistingCostRecords(Timecard_Header_Id, Tax_Type_Id);
+    ...    SELECT COUNT(*) AS MissingCostRecords
+    ...    FROM #FilteredByPayYear fpy
+    ...    LEFT JOIN #ExistingCostRecords ecr ON ecr.Timecard_Header_Id = fpy.Timecard_Header_Id AND ecr.Tax_Type_Id = fpy.Tax_Type_Id
+    ...    WHERE ecr.Timecard_Header_Id IS NULL;
+    ...    DROP TABLE #BillingTaxRecords;
+    ...    DROP TABLE #ValidTimecards;
+    ...    DROP TABLE #FilteredByPayYear;
+    ...    DROP TABLE #ExistingCostRecords;
 
     @{results}=    Execute SQL Query And Return Results    ${query}
     ${missing_count}=    Set Variable    ${results[0][0]}
@@ -685,32 +720,51 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     [Tags]    example2    non_CA_resident    CAPS    NY
 
     ${query}=    Catenate    SEPARATOR=${SPACE}
-    ...    SELECT
-    ...    ps.Eor_Employee_Id,
-    ...    CONCAT(em.First_Name, ' ', em.Last_Name) AS Employee_Name,
-    ...    ea.State AS Resident_State,
-    ...    ig.Client_Id,
-    ...    cost.State,
-    ...    btax.Work_State,
-    ...    cost.Amount_Calculated_On,
-    ...    cost.Taxable_Amount,
-    ...    ROW_NUMBER() OVER (PARTITION BY ps.Eor_Employee_Id ORDER BY ig.Pay_Date) AS TimecardSeq
-    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK) ON btax.Timecard_Header_Id = cost.Timecard_Header_Id AND btax.Tax_Type_Id = cost.Tax_Type_Id AND btax.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address ea WITH (NOLOCK) ON ea.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND ea.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Eo_Eor_Employee e WITH (NOLOCK) ON e.Eor_Employee_Id = ps.Eor_Employee_Id AND e.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Master em WITH (NOLOCK) ON em.Eor_Employee_Master_Id = e.Eor_Employee_Master_Id AND em.Is_Deleted = 0
-    ...    WHERE ea.State != 'CA'
-    ...    AND ig.Eor_Id = ${EOR_CAPS}
-    ...    AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...    AND btax.Work_State = 'NY'
-    ...    AND cost.State = 'NY'
-    ...    AND YEAR(ig.Pay_Date) IN (2025, 2026)
-    ...    AND cost.Is_Deleted = 0
-    ...    AND btax.Is_Deleted = 0
+    ...    WITH FilteredInvoiceGroups AS (
+    ...    SELECT Invoice_Group_Id, Client_Id, Pay_Date, Eor_Id
+    ...    FROM CapsPay.Pr_Invoice_Group
+    ...    WHERE Eor_Id = ${EOR_CAPS} AND Is_Deleted = 0
+    ...    AND Pay_Date >= '2025-01-01' AND Pay_Date < '2027-01-01'
+    ...    ),
+    ...    FilteredPaySheets AS (
+    ...    SELECT ps.Pay_Sheet_Id, ps.Eor_Employee_Id, ps.Eor_Employee_Address_Res_Id, ps.Invoice_Group_Id
+    ...    FROM CapsPay.Ps_Pay_Sheet ps
+    ...    INNER JOIN FilteredInvoiceGroups fig ON ps.Invoice_Group_Id = fig.Invoice_Group_Id
+    ...    WHERE ps.Is_Deleted = 0
+    ...    ),
+    ...    FilteredTimecards AS (
+    ...    SELECT tch.Timecard_Header_Id, fps.Pay_Sheet_Id, fps.Eor_Employee_Id,
+    ...    fps.Eor_Employee_Address_Res_Id, fps.Invoice_Group_Id
+    ...    FROM CapsPay.Tc_Timecard_Header tch
+    ...    INNER JOIN FilteredPaySheets fps ON tch.Pay_Sheet_Id = fps.Pay_Sheet_Id
+    ...    WHERE tch.Is_Deleted = 0
+    ...    ),
+    ...    FilteredTaxData AS (
+    ...    SELECT cost.Timecard_Header_Id, cost.State, cost.Amount_Calculated_On,
+    ...    cost.Taxable_Amount, cost.Tax_Type_Id
+    ...    FROM CapsPay.Ps_Eor_Tax cost
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...    AND cost.State = 'NY' AND cost.Is_Deleted = 0
+    ...    ),
+    ...    CombinedData AS (
+    ...    SELECT ft.Eor_Employee_Id, ft.Eor_Employee_Address_Res_Id, fig.Client_Id, fig.Pay_Date,
+    ...    ftd.State, ftd.Amount_Calculated_On, ftd.Taxable_Amount, btax.Work_State
+    ...    FROM FilteredTimecards ft
+    ...    INNER JOIN FilteredInvoiceGroups fig ON ft.Invoice_Group_Id = fig.Invoice_Group_Id
+    ...    INNER JOIN FilteredTaxData ftd ON ft.Timecard_Header_Id = ftd.Timecard_Header_Id
+    ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax ON btax.Timecard_Header_Id = ftd.Timecard_Header_Id
+    ...    AND btax.Tax_Type_Id = ftd.Tax_Type_Id AND btax.Work_State = 'NY' AND btax.Is_Deleted = 0
+    ...    )
+    ...    SELECT cd.Eor_Employee_Id, CONCAT(em.First_Name, ' ', em.Last_Name) AS Employee_Name,
+    ...    ea.State AS Resident_State, cd.Client_Id, cd.State, cd.Work_State,
+    ...    cd.Amount_Calculated_On, cd.Taxable_Amount,
+    ...    ROW_NUMBER() OVER (PARTITION BY cd.Eor_Employee_Id ORDER BY cd.Pay_Date) AS TimecardSeq
+    ...    FROM CombinedData cd
+    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address ea ON ea.Eor_Employee_Address_Id = cd.Eor_Employee_Address_Res_Id
+    ...    AND ea.State != 'CA' AND ea.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Eo_Eor_Employee e ON e.Eor_Employee_Id = cd.Eor_Employee_Id AND e.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.Eor_Employee_Master_Id = e.Eor_Employee_Master_Id AND em.Is_Deleted = 0
+    ...    OPTION (RECOMPILE)
 
     @{ny_worker_records}=    Execute SQL Query And Return Results    ${query}
 
@@ -737,20 +791,27 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     ...    btax.Work_State,
     ...    cost.Amount_Calculated_On,
     ...    ROW_NUMBER() OVER (PARTITION BY ps.Eor_Employee_Id ORDER BY ig.Pay_Date) AS TimecardSeq
-    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK) ON btax.Timecard_Header_Id = cost.Timecard_Header_Id AND btax.Tax_Type_Id = cost.Tax_Type_Id AND btax.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address ea WITH (NOLOCK) ON ea.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND ea.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Eo_Eor_Employee e WITH (NOLOCK) ON e.Eor_Employee_Id = ps.Eor_Employee_Id AND e.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Master em WITH (NOLOCK) ON em.Eor_Employee_Master_Id = e.Eor_Employee_Master_Id AND em.Is_Deleted = 0
-    ...    WHERE ea.State = 'NY'
-    ...    AND ig.Eor_Id = ${EOR_PAI_ALT}
-    ...    AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...    AND YEAR(ig.Pay_Date) IN (2025, 2026)
-    ...    AND cost.Is_Deleted = 0
-    ...    AND btax.Is_Deleted = 0
+    ...    FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...    ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...    ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    ON cost.Timecard_Header_Id = tch.Timecard_Header_Id
+    ...    AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID} AND cost.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+    ...    ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
+    ...    AND btax.Tax_Type_Id = cost.Tax_Type_Id AND btax.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address ea WITH (NOLOCK)
+    ...    ON ea.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
+    ...    AND ea.State = 'NY' AND ea.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Eo_Eor_Employee e WITH (NOLOCK)
+    ...    ON e.Eor_Employee_Id = ps.Eor_Employee_Id AND e.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Master em WITH (NOLOCK)
+    ...    ON em.Eor_Employee_Master_Id = e.Eor_Employee_Master_Id AND em.Is_Deleted = 0
+    ...    WHERE ig.Eor_Id = ${EOR_PAI_ALT}
+    ...    AND ig.Pay_Date >= '2025-01-01' AND ig.Pay_Date < '2027-01-01'
+    ...    AND ig.Is_Deleted = 0
 
     @{pai_records}=    Execute SQL Query And Return Results    ${query}
 
