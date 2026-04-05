@@ -22,6 +22,27 @@ BEGIN
         IF @P_Execute_Insert = 1
             BEGIN TRANSACTION;
 
+
+    DROP TABLE IF EXISTS #tch_keys
+    SELECT ig.Eor_Id,
+           tch.Timecard_Header_Id,
+           ps.Pay_Year_Month,
+           ps.Eor_Employee_Id,
+           ig.Client_Id,
+           tch.Timecard_Header_Adjusted_From_Id AS Timecard_Header_Void_Id
+           INTO #tch_keys
+    FROM CapsPay.Ps_Pay_Sheet ps
+        INNER JOIN CapsPay.Pr_Invoice_Group ig
+            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+               AND ig.Is_Deleted = 0
+        INNER JOIN CapsPay.Tc_Timecard_Header tch
+            ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+               AND tch.Is_Deleted = 0
+    WHERE ps.Is_Deleted = 0
+          AND ig.Eor_Id = @P_Eor_Id
+          AND ig.Is_Sent_To_Accounting = 1
+          AND ps.Pay_Year = @P_Pay_Year;
+
         -- Create temp table for BaseData
         DROP TABLE IF EXISTS #BaseData;
         CREATE TABLE #BaseData
@@ -49,7 +70,7 @@ BEGIN
         -- Populate temp table with chronological ordering per specification
         -- Order by: eor_id, eor_employee_id, timecard_header_id, bill_record_created_on
         INSERT INTO #BaseData
-        SELECT ig.Eor_Id,
+        SELECT tch.Eor_Id,
                tch.Timecard_Header_Id,
                tax.Tax_Type_Id,
                pt.Is_Employer,
@@ -60,23 +81,17 @@ BEGIN
                tax.Taxable_Amount,
                tax.Tax_Rate,
                pt.Tax_Type,
-               ps.Pay_Year_Month,
+               tch.Pay_Year_Month,
                tax.Created_On AS Bill_Record_Created_On,
-               ps.Eor_Employee_Id,
-               ig.Client_Id,
-               tch.Timecard_Header_Adjusted_From_Id AS Timecard_Header_Void_Id,
+               tch.Eor_Employee_Id,
+               tch.Client_Id,
+               tch.Timecard_Header_Void_Id,
                CONCAT(tax_states.State_Num, '-000-0000') AS Geocode,
                ROW_NUMBER() OVER (
-                   PARTITION BY ig.Eor_Id, ps.Eor_Employee_Id, tax.Tax_Type_Id
-                   ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, tch.Timecard_Header_Id, tax.Created_On
+                   PARTITION BY tch.Eor_Id, tch.Eor_Employee_Id, tax.Tax_Type_Id
+                   ORDER BY tch.Eor_Id, tch.Eor_Employee_Id, tch.Timecard_Header_Id, tax.Created_On
                    ) AS Row_Sequence
-        FROM CapsPay.Ps_Pay_Sheet ps
-                 INNER JOIN CapsPay.Pr_Invoice_Group ig
-                            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-                                AND ig.Is_Deleted = 0
-                 INNER JOIN CapsPay.Tc_Timecard_Header tch
-                            ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-                                AND tch.Is_Deleted = 0
+        FROM #tch_keys tch
                  INNER JOIN CapsPay.Tc_Timecard_Billing_Tax tax
                             ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
                                 AND tax.Is_Deleted = 0
@@ -85,18 +100,17 @@ BEGIN
                                 AND pt.Is_Deleted = 0
                  LEFT JOIN CapsPay.Pr_Tax_States tax_states
                            ON tax_states.State_Code = tax.Work_State
-        WHERE ps.Is_Deleted = 0
-          AND ig.Eor_Id = @P_Eor_Id
-          AND tax.Tax_Type_Id = @P_Tax_Type_Id
-          AND ig.Is_Sent_To_Accounting = 1
-          AND ps.Pay_Year = @P_Pay_Year
-          AND ISNULL(tax.Amount, 0.00) != 0
+        WHERE tax.Tax_Type_Id = @P_Tax_Type_Id
+          AND ISNULL(tax.Amount, 0.00) != 0;
+
           -- Exclude records that already have cost records
-          AND NOT EXISTS (
+
+          DELETE b from #baseData b
+          where  EXISTS (
             SELECT 1
             FROM CapsPay.Ps_Eor_Tax existing_cost
-            WHERE existing_cost.Timecard_Header_Id = tch.Timecard_Header_Id
-              AND existing_cost.Tax_Type_Id = tax.Tax_Type_Id
+            WHERE existing_cost.Timecard_Header_Id = b.Timecard_Header_Id
+              AND existing_cost.Tax_Type_Id = b.Tax_Type_Id
               AND existing_cost.Is_Deleted = 0
         );
 
