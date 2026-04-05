@@ -78,8 +78,9 @@ Employer of Record configuration.
   - Joins with: `Ps_Pay_Sheet` on `Eor_Employee_Address_Res_Id`
   - Purpose: Identifies employee's resident state for tax calculation rules
 - **Client Billing Pool:** `CapsPay.Cl_Client_Billing_Pool` - Billing pool configuration
-  - Key columns: `Billing_Pool_Id`, `Billing_Pool_Name`
-  - Joins with: `Pr_Invoice_Group` on `Billing_Pool_Id` (via Client)
+  - Key columns: `Client_Billing_Pool_Id`, `Pool_Name`
+  - Joins with: `Cl_Client` table on `Client_Billing_Pool_Id`, then to `Pr_Invoice_Group` via `Client_Id`
+  - Join path: `Cl_Client_Billing_Pool` → `Cl_Client` (on `Client_Billing_Pool_Id`) → `Pr_Invoice_Group` (on `Client_Id`)
 
 #### Table Relationships
 ```
@@ -480,7 +481,8 @@ RemainingBillingCap =
   7000 - SUM(Billing_Calculated_On 
          WHERE client_id = @ClientId 
          AND employee_id = @EmployeeId 
-         AND calendar_year = @Year)
+         AND calendar_year = @Year
+         AND Is_Deleted = 0)
 
 -- Apply cap to current taxable amount
 Amount_Billed_On = 
@@ -501,7 +503,8 @@ RemainingCostCap =
   7000 - SUM(Cost_Calculated_On 
          WHERE eor_id = @EorId 
          AND employee_id = @EmployeeId 
-         AND calendar_year = @Year)
+         AND calendar_year = @Year
+         AND Is_Deleted = 0)
 
 -- Apply cap to current taxable amount
 Cost_Amount_Calculated_On = 

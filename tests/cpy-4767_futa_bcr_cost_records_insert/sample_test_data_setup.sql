@@ -187,10 +187,10 @@ PRINT '4. Creating sample billing pool...';
 
 /*
 -- Create a sample billing pool
-IF NOT EXISTS (SELECT 1 FROM CapsPay.Billing_Pool WHERE Billing_Pool_Id = 1001)
+IF NOT EXISTS (SELECT 1 FROM CapsPay.Cl_Client_Billing_Pool WHERE Client_Billing_Pool_Id = 1001)
 BEGIN
-    INSERT INTO CapsPay.Billing_Pool (Billing_Pool_Id, Billing_Pool_Name, Is_Active)
-    VALUES (1001, 'NAV FIVE LIVE INC', 1);
+    INSERT INTO CapsPay.Cl_Client_Billing_Pool (Client_Billing_Pool_Id, Pool_Name, Is_Active, Is_Deleted, Created_On, Updated_On, Updated_By)
+    VALUES (1001, 'NAV FIVE LIVE INC', 1, 0, GETDATE(), GETDATE(), 10347);
     PRINT '   Created billing pool: NAV FIVE LIVE INC';
 END
 */
