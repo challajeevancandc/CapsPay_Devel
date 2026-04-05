@@ -41,7 +41,18 @@
 ### Name
 `CapsPay.usp_insert_cost_records_based_on_billing`
 
-### Parameters
+### Environment Configuration
+
+| Environment | Server | Database |
+|-------------|--------|----------|
+| **DEV** | cpas-db-dev1.dev.aws.castandcrew.com | Caps_Pay_Payroll_Dev_Redesign |
+| **TEST** | cpas-db-qa1.dev.aws.castandcrew.com | Caps_Pay_Payroll_Test |
+| **STAGE** | [TBD] | [TBD] |
+| **PRODUCTION** | [TBD] | [TBD] |
+
+---
+
+## Parameters
 ```sql
 @P_Eor_Id           TINYINT         -- 1=CAPS, 3=PAI
 @P_Tax_Type_Id      INT             -- 13341

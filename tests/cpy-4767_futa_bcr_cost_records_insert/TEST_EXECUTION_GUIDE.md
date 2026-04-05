@@ -3,8 +3,33 @@
 
 **Last Updated:** April 5, 2026  
 **Test Suite:** `futa_bcr_cost_records_tests.robot`  
-**Total Tests:** 33  
+**Total Tests:** 38  
 **Stored Procedure:** `CapsPay.usp_insert_cost_records_based_on_billing`
+
+---
+
+## Environment Configuration
+
+### Available Environments
+
+| Environment | Server | Database | Purpose |
+|-------------|--------|----------|---------|
+| **DEV** | cpas-db-dev1.dev.aws.castandcrew.com | Caps_Pay_Payroll_Dev_Redesign | Development & Initial Testing |
+| **TEST** | cpas-db-qa1.dev.aws.castandcrew.com | Caps_Pay_Payroll_Test | QA Testing & Validation |
+| **STAGE** | [To Be Configured] | [To Be Configured] | Pre-Production Validation |
+| **PRODUCTION** | [To Be Configured] | [To Be Configured] | Live System |
+
+### Switching Environments
+
+**Robot Framework:** Edit `${ENVIRONMENT}` in test file
+```robotframework
+${ENVIRONMENT}      DEV    # Change to 'TEST' for TEST environment
+```
+
+**Manual SQL Tests:** Edit `USE` statement
+```sql
+USE Caps_Pay_Payroll_Test;  -- For TEST environment
+```
 
 ---
 

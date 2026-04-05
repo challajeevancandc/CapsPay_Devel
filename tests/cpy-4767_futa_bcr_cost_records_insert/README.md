@@ -159,9 +159,9 @@ All chronological processing uses `Tc_Timecard_Billing_Tax.Created_On` timestamp
 ## Related Documentation
 
 ### Specifications
-📄 **Main Spec:** [CPY-4767_futa-bcr_cost_records_insert_spec.md](../../specs/futa-bcr/CPY-4767_futa-bcr_cost_records_insert_spec.md)  
-📄 **Validation Report:** [sp_validation_report.md](../../specs/futa-bcr/sp_validation_report.md)  
-📄 **Project Structure:** [CPY-4767_PROJECT_STRUCTURE.md](../../specs/futa-bcr/CPY-4767_PROJECT_STRUCTURE.md)
+📄 **Main Spec:** [CPY-4767_futa-bcr_cost_records_insert_spec.md](../../specs/futa-bcr/datafix/CPY-4767_futa-bcr_cost_records_insert_spec.md)  
+📄 **Validation Report:** [sp_validation_report.md](../../specs/futa-bcr/datafix/sp_validation_report.md)  
+📄 **Project Structure:** [CPY-4767_PROJECT_STRUCTURE.md](../../specs/futa-bcr/datafix/CPY-4767_PROJECT_STRUCTURE.md)
 
 ### Implementation
 💾 **Stored Procedure:** [CapsPay.usp_insert_cost_records_based_on_billing.sql](../../CapsPayDB/Stored Procedures/CapsPay.usp_insert_cost_records_based_on_billing.sql)
@@ -171,7 +171,38 @@ All chronological processing uses `Tc_Timecard_Billing_Tax.Created_On` timestamp
 
 ---
 
-## Test Execution
+## Environment Configuration
+
+### DEV Environment
+- **Server:** cpas-db-dev1.dev.aws.castandcrew.com
+- **Database:** Caps_Pay_Payroll_Dev_Redesign
+- **Purpose:** Development and initial testing
+
+### TEST Environment
+- **Server:** cpas-db-qa1.dev.aws.castandcrew.com
+- **Database:** Caps_Pay_Payroll_Test
+- **Purpose:** QA testing and validation
+
+### Switching Environments
+
+#### Robot Framework Tests
+Edit the `${ENVIRONMENT}` variable in `futa_bcr_cost_records_tests.robot`:
+```robotframework
+# Set to 'DEV' or 'TEST'
+${ENVIRONMENT}      DEV
+```
+
+#### Manual SQL Tests
+Edit the `USE` statement in `CPY-4767_Manual_Test_Script.sql`:
+```sql
+-- DEV Environment
+USE Caps_Pay_Payroll_Dev_Redesign;
+
+-- TEST Environment
+-- USE Caps_Pay_Payroll_Test;
+```
+
+---
 
 ### Recommended Order
 
@@ -247,7 +278,7 @@ See: [TEST_EXECUTION_GUIDE.md](./TEST_EXECUTION_GUIDE.md)
 See: [CPY-4767_Test_Updates_Summary.md](./CPY-4767_Test_Updates_Summary.md)
 
 ### For Specifications
-See: [CPY-4767_futa-bcr_cost_records_insert_spec.md](../../specs/futa-bcr/CPY-4767_futa-bcr_cost_records_insert_spec.md)
+See: [CPY-4767_futa-bcr_cost_records_insert_spec.md](../../specs/futa-bcr/datafix/CPY-4767_futa-bcr_cost_records_insert_spec.md)
 
 ---
 

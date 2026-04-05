@@ -12,9 +12,55 @@ For 2025 and 2026, the CAPS payroll system had 2 issues related to the Supplemen
 ## Technical Implementation Details
 
 ### Database Tables
-- **Billing Table:** `CapsPay.Tc_Timecard_Billing_Tax`
-- **Cost Table:** `CapsPay.Ps_Eor_Tax`
-- **EOR Reference Table:** `CapsPay.Aa_Eor`
+
+#### Core Tables
+- **Billing Table:** `CapsPay.Tc_Timecard_Billing_Tax` - Stores billing tax records per timecard
+- **Cost Table:** `CapsPay.Ps_Eor_Tax` - Stores cost (liability) tax records per timecard
+- **EOR Reference Table:** `CapsPay.Aa_Eor` - Employer of Record configuration
+
+#### Supporting Tables (Used by Stored Procedure)
+- **Pay Sheet:** `CapsPay.Ps_Pay_Sheet` - Links timecards to invoice groups and contains pay period information
+  - Key columns: `Pay_Sheet_Id`, `Invoice_Group_Id`, `Eor_Employee_Id`, `Pay_Year_Month`, `Pay_Year`
+- **Invoice Group:** `CapsPay.Pr_Invoice_Group` - Contains EOR and Client associations
+  - Key columns: `Invoice_Group_Id`, `Eor_Id`, `Client_Id`, `Is_Sent_To_Accounting`, `Pay_Date` (invoice date)
+  - **Critical:** This is the ONLY table that contains `Eor_Id` - must JOIN through this table to access EOR
+- **Timecard Header:** `CapsPay.Tc_Timecard_Header` - Header information for timecards
+  - Key columns: `Timecard_Header_Id`, `Pay_Sheet_Id`, `Timecard_Header_Adjusted_From_Id` (for voids)
+- **Tax Type:** `CapsPay.Pr_Tax_Type` - Tax type definitions and configurations
+  - Key columns: `Tax_Type_Id`, `Tax_Type`, `Is_Employer`, `Country`
+- **Tax States:** `CapsPay.Pr_Tax_States` - State tax code mappings
+  - Key columns: `State_Code`, `State_Num` (used for geocode generation)
+- **Employee:** `CapsPay.Eo_Eor_Employee` - Employee records per EOR
+  - Key columns: `Eor_Employee_Id`, `Eor_Employee_Master_Id`
+  - Joins with: `Ps_Pay_Sheet` on `Eor_Employee_Id`
+- **Employee Master:** `CapsPay.Eo_Eor_Employee_Master` - Master employee information
+  - Key columns: `Eor_Employee_Master_Id`, `SSN`, `First_Name`, `Last_Name`
+  - Joins with: `Eo_Eor_Employee` on `Eor_Employee_Master_Id`
+- **Client Billing Pool:** `CapsPay.Cl_Client_Billing_Pool` - Billing pool configuration
+  - Key columns: `Billing_Pool_Id`, `Billing_Pool_Name`
+  - Joins with: `Pr_Invoice_Group` on `Billing_Pool_Id` (via Client)
+
+#### Table Relationships
+```
+Ps_Pay_Sheet
+    └─ Invoice_Group_Id → Pr_Invoice_Group (contains Eor_Id, Client_Id)
+    └─ Pay_Sheet_Id → Tc_Timecard_Header
+                          └─ Timecard_Header_Id → Tc_Timecard_Billing_Tax (billing records)
+                          └─ Timecard_Header_Id → Ps_Eor_Tax (cost records)
+```
+
+#### Important Schema Notes
+1. **Eor_Id Location:** `Eor_Id` is in `Pr_Invoice_Group` (joined from `Aa_Eor.Eor_Id`)
+2. **JOIN Path to Eor_Id:** Must always JOIN: `Ps_Pay_Sheet` → `Pr_Invoice_Group` to access `Eor_Id`
+3. **Employee Identification:** Use `Ps_Pay_Sheet.Eor_Employee_Id` for employee identification
+4. **Employee Details:** Join `Eo_Eor_Employee` → `Eo_Eor_Employee_Master` for employee name, SSN
+5. **Invoice Date:** Located in `Pr_Invoice_Group.Pay_Date`, not in `Ps_Eor_Tax`
+6. **State Column Names:** 
+   - Billing uses: `Work_State` (in `Tc_Timecard_Billing_Tax`)
+   - Cost uses: `State` (in `Ps_Eor_Tax`)
+7. **Billing Pool:** Use `Cl_Client_Billing_Pool` table, NOT `Billing_Pool`
+8. **No Billing_Record_Id:** `Ps_Eor_Tax` does NOT contain a `Billing_Record_Id` column
+   - Cost and Billing records link via `Timecard_Header_Id` + `Tax_Type_Id`
 
 ### EOR (Employer of Record) Configuration
 **Query:**
@@ -85,6 +131,48 @@ EXEC CapsPay.usp_insert_cost_records_based_on_billing
     @P_Updated_By = 10347,
     @P_Execute_Insert = 1;  -- Execute mode
 ```
+
+#### Stored Procedure Data Flow
+
+The `usp_insert_cost_records_based_on_billing` stored procedure follows this process:
+
+**Step 1: Data Collection (Lines 51-101)**
+- JOINs billing records through the proper table hierarchy:
+  ```
+  Ps_Pay_Sheet → Pr_Invoice_Group → Tc_Timecard_Header → Tc_Timecard_Billing_Tax
+  ```
+- Filters by:
+  - `@P_Eor_Id` (from `Pr_Invoice_Group.Eor_Id`)
+  - `@P_Tax_Type_Id` (Tax Type 13341)
+  - `@P_Pay_Year` (from `Ps_Pay_Sheet.Pay_Year`)
+  - `Is_Sent_To_Accounting = 1` (only accounting-ready records)
+  - Excludes records with existing cost records
+
+**Step 2: Chronological Ordering (Lines 69-72)**
+- Orders records using `ROW_NUMBER() OVER` with exact sequence:
+  1. `Eor_Id` (from `Pr_Invoice_Group`)
+  2. `Eor_Employee_Id` (from `Ps_Pay_Sheet`)
+  3. `Timecard_Header_Id`
+  4. `Created_On` (billing record timestamp from `Tc_Timecard_Billing_Tax`)
+
+**Step 3: Running Total Calculation (Lines 116-200 or 260-344)**
+- Uses recursive CTE to calculate:
+  - **Running_Total_Capped:** YTD cost subject wages (capped at $7,000)
+  - **Cost_Amount_Calculated_On:** Amount to add to cost (may be $0 if capped)
+  - **Cost_Amount:** Tax amount (Cost_Amount_Calculated_On × Tax_Rate)
+- Applies cap logic:
+  - If `Running_Total_Capped >= $7,000` → Cost = $0
+  - If `Running_Total + Current Amount > $7,000` → Cost = remaining amount to cap
+  - Otherwise → Cost = full billing amount
+
+**Step 4: Output/Insert (Lines 201-239 or 345-401)**
+- **Preview Mode (@P_Execute_Insert = 0):** Returns data as SELECT with debug columns
+- **Execute Mode (@P_Execute_Insert = 1):** Inserts into `Ps_Eor_Tax` table
+
+**Step 5: Transaction Control**
+- Only uses transactions in Execute mode
+- Automatic rollback on error (lines 418-420)
+- Returns row counts and status messages
 
 ### Tax Rates
 FUTA BCR (Supplemental BCR) tax rates by state and year:

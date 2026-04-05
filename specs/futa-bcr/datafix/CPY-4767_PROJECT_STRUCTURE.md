@@ -194,6 +194,17 @@ EXEC CapsPay.usp_insert_cost_records_based_on_billing
 
 ## Quick Navigation
 
+### Environment Configuration
+
+| Environment | Server | Database |
+|-------------|--------|----------|
+| **DEV** | cpas-db-dev1.dev.aws.castandcrew.com | Caps_Pay_Payroll_Dev_Redesign |
+| **TEST** | cpas-db-qa1.dev.aws.castandcrew.com | Caps_Pay_Payroll_Test |
+| **STAGE** | [To Be Configured] | [To Be Configured] |
+| **PRODUCTION** | [To Be Configured] | [To Be Configured] |
+
+---
+
 ### For Developers
 1. **Understand Requirements:** Read [CPY-4767_futa-bcr_cost_records_insert_spec.md](../specs/futa-bcr/CPY-4767_futa-bcr_cost_records_insert_spec.md)
 2. **Review Implementation:** See [CapsPay.usp_insert_cost_records_based_on_billing.sql](../CapsPayDB/Stored Procedures/CapsPay.usp_insert_cost_records_based_on_billing.sql)

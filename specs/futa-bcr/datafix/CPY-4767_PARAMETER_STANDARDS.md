@@ -6,6 +6,19 @@
 
 ---
 
+## Environment Configuration
+
+### Database Environments
+
+| Environment | Server | Database | Purpose |
+|-------------|--------|----------|---------|
+| **DEV** | cpas-db-dev1.dev.aws.castandcrew.com | Caps_Pay_Payroll_Dev_Redesign | Development & Initial Testing |
+| **TEST** | cpas-db-qa1.dev.aws.castandcrew.com | Caps_Pay_Payroll_Test | QA Testing & Validation |
+| **STAGE** | [TBD] | [TBD] | Pre-Production Validation |
+| **PRODUCTION** | [TBD] | [TBD] | Live System |
+
+---
+
 ## Standardized Parameter Values
 
 ### All Documentation Now Uses These Values:
@@ -89,7 +102,7 @@ WHERE Tax_Type_Id = 13341;
 ### @P_Updated_By (INT)
 **Purpose:** Track who/what system performed the operation
 
-**Value:** `13341`  
+**Value:** `10347`  
 **Usage:** Used for audit trail in `Ps_Eor_Tax.Updated_By` field
 
 **Note:** In production, this should be the actual user ID or system process ID performing the operation
