@@ -7,7 +7,7 @@ This documentation package provides comprehensive coverage of the `adjustForFUTA
 
 ## Documentation Files
 
-### 1. [Flow and Architecture Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md)
+### 1. [Flow and Architecture Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md)
 **Purpose:** Complete technical documentation with detailed flow analysis  
 **Audience:** Developers, System Architects, Technical Leads
 
@@ -34,7 +34,7 @@ This documentation package provides comprehensive coverage of the `adjustForFUTA
 
 ---
 
-### 2. [Architecture Diagrams](./FUTA_BCR_Architecture_Diagram.md)
+### 2. [Architecture Diagrams](FUTA_BCR_Architecture_Diagram.md)
 **Purpose:** Visual representation of system architecture and flow  
 **Audience:** Architects, Team Leads, Business Analysts
 
@@ -59,7 +59,7 @@ This documentation package provides comprehensive coverage of the `adjustForFUTA
 
 ---
 
-### 3. [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md)
+### 3. [Quick Reference Guide](FUTA_BCR_Quick_Reference.md)
 **Purpose:** Fast lookup for common tasks and troubleshooting  
 **Audience:** Developers, Support Engineers, QA
 
@@ -92,55 +92,55 @@ This documentation package provides comprehensive coverage of the `adjustForFUTA
 ### By Role
 
 #### **Software Developer**
-Start with: [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md)  
-Deep dive: [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md)  
-Visual aid: [Architecture Diagrams](./FUTA_BCR_Architecture_Diagram.md)
+Start with: [Quick Reference Guide](FUTA_BCR_Quick_Reference.md)  
+Deep dive: [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md)  
+Visual aid: [Architecture Diagrams](FUTA_BCR_Architecture_Diagram.md)
 
 #### **System Architect**
-Start with: [Architecture Diagrams](./FUTA_BCR_Architecture_Diagram.md)  
-Details: [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md)  
-Reference: [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md)
+Start with: [Architecture Diagrams](FUTA_BCR_Architecture_Diagram.md)  
+Details: [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md)  
+Reference: [Quick Reference Guide](FUTA_BCR_Quick_Reference.md)
 
 #### **QA Engineer**
-Start with: [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) (Testing section)  
-Understanding: [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) (Testing scenarios)
+Start with: [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) (Testing section)  
+Understanding: [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) (Testing scenarios)
 
 #### **Support Engineer**
-Start with: [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) (Troubleshooting)  
-Background: [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md)
+Start with: [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) (Troubleshooting)  
+Background: [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md)
 
 #### **Business Analyst**
-Start with: [Architecture Diagrams](./FUTA_BCR_Architecture_Diagram.md)  
-Details: [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) (Business Rules)
+Start with: [Architecture Diagrams](FUTA_BCR_Architecture_Diagram.md)  
+Details: [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) (Business Rules)
 
 ---
 
 ### By Task
 
 #### **Understanding How It Works**
-1. Read [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) - Algorithm section
-2. Review [Architecture Diagrams](./FUTA_BCR_Architecture_Diagram.md) - Data Flow
-3. Study [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Detailed Flow
+1. Read [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) - Algorithm section
+2. Review [Architecture Diagrams](FUTA_BCR_Architecture_Diagram.md) - Data Flow
+3. Study [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Detailed Flow
 
 #### **Making Code Changes**
-1. Review [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Complete context
-2. Check [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) - Common pitfalls
-3. Reference [Architecture Diagrams](./FUTA_BCR_Architecture_Diagram.md) - Impact analysis
+1. Review [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Complete context
+2. Check [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) - Common pitfalls
+3. Reference [Architecture Diagrams](FUTA_BCR_Architecture_Diagram.md) - Impact analysis
 
 #### **Debugging an Issue**
-1. Use [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) - Debugging checklist
-2. Consult [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Detailed logic
-3. Review [Architecture Diagrams](./FUTA_BCR_Architecture_Diagram.md) - Data flow
+1. Use [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) - Debugging checklist
+2. Consult [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Detailed logic
+3. Review [Architecture Diagrams](FUTA_BCR_Architecture_Diagram.md) - Data flow
 
 #### **Writing Tests**
-1. Review [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) - Testing section
-2. Study [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Test cases
-3. Reference [Architecture Diagrams](./FUTA_BCR_Architecture_Diagram.md) - Scenarios
+1. Review [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) - Testing section
+2. Study [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Test cases
+3. Reference [Architecture Diagrams](FUTA_BCR_Architecture_Diagram.md) - Scenarios
 
 #### **Onboarding New Developer**
-1. Start with [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) - Overview
-2. Review [Architecture Diagrams](./FUTA_BCR_Architecture_Diagram.md) - Visual learning
-3. Deep dive [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Complete understanding
+1. Start with [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) - Overview
+2. Review [Architecture Diagrams](FUTA_BCR_Architecture_Diagram.md) - Visual learning
+3. Deep dive [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Complete understanding
 
 ---
 
@@ -178,7 +178,7 @@ The method handles three scenarios:
 **BCR Rate:** 0.003 (0.3%)  
 **Result:** $15.00 BCR tax added to payroll
 
-**Documentation:** [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) - Scenario 1
+**Documentation:** [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) - Scenario 1
 
 ---
 
@@ -187,7 +187,7 @@ The method handles three scenarios:
 **Challenge:** Track accumulated wages across states  
 **Result:** BCR calculated per state until total reaches $7,000
 
-**Documentation:** [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Test Case 2
+**Documentation:** [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Test Case 2
 
 ---
 
@@ -196,7 +196,7 @@ The method handles three scenarios:
 **Challenge:** Track YTD wages correctly  
 **Result:** BCR applied until wage base reached
 
-**Documentation:** [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) - Example: California Employee
+**Documentation:** [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) - Example: California Employee
 
 ---
 
@@ -205,7 +205,7 @@ The method handles three scenarios:
 **Configuration:** Set `isNoBillFutaCr = 1` for billing calculation  
 **Result:** BCR calculated for EOR but excluded from client billing
 
-**Documentation:** [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Business Rules
+**Documentation:** [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Business Rules
 
 ---
 
@@ -243,7 +243,7 @@ Test individual scenarios with mock data:
 - Scenario 3: Already maxed
 - Edge cases: $0 wages, null data, multiple states
 
-**Reference:** [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Testing Scenarios
+**Reference:** [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Testing Scenarios
 
 ### Integration Tests
 Test with real Symmetry Tax Engine:
@@ -258,7 +258,7 @@ Annual verification:
 - State list updated
 - Calculations match IRS examples
 
-**Reference:** [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) - Testing Quick Reference
+**Reference:** [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) - Testing Quick Reference
 
 ---
 
@@ -281,27 +281,27 @@ Annual verification:
 - [ ] Enhance logging/monitoring
 - [ ] Optimize performance if needed
 
-**Reference:** [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Maintenance Notes
+**Reference:** [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Maintenance Notes
 
 ---
 
 ## Troubleshooting Index
 
 ### Issue: No BCR Taxes Calculated
-**Check:** [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) - Debugging Checklist  
-**Deep Dive:** [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Preconditions
+**Check:** [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) - Debugging Checklist  
+**Deep Dive:** [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Preconditions
 
 ### Issue: Wrong Tax Amount
-**Check:** [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) - Common Pitfalls  
-**Deep Dive:** [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Three Scenarios
+**Check:** [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) - Common Pitfalls  
+**Deep Dive:** [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Three Scenarios
 
 ### Issue: Performance Problems
-**Check:** [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Performance Considerations  
-**Optimize:** [Architecture Diagrams](./FUTA_BCR_Architecture_Diagram.md) - Optimization section
+**Check:** [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Performance Considerations  
+**Optimize:** [Architecture Diagrams](FUTA_BCR_Architecture_Diagram.md) - Optimization section
 
 ### Issue: Data Validation Errors
-**Check:** [Quick Reference Guide](./FUTA_BCR_Quick_Reference.md) - Troubleshooting Guide  
-**Deep Dive:** [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Error Handling
+**Check:** [Quick Reference Guide](FUTA_BCR_Quick_Reference.md) - Troubleshooting Guide  
+**Deep Dive:** [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Error Handling
 
 ---
 
@@ -320,7 +320,7 @@ Annual verification:
 - [ ] Reporting includes all BCR taxes
 - [ ] Audit trail maintained
 
-**Reference:** [Flow Documentation](./FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Regulatory Compliance
+**Reference:** [Flow Documentation](FUTA_BCR_Credit_Reduction_Flow_Documentation.md) - Regulatory Compliance
 
 ---
 
