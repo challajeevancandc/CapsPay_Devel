@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 6.1.1 (Python 3.9.11 on win32)" generated="20260405 19:30:28.570" rpa="false" schemaversion="4">
+<suite id="s1" name="Futa Bcr Cost Records Tests" source="D:\newcaps\tests\cpy-4767_futa_bcr_cost_records_insert\futa_bcr_cost_records_tests.robot">
+<kw name="Setup Database Connection" type="SETUP">
+<doc>Establish connection to the database configured for the active environment (TEST)</doc>
+<kw name="Connect To Database" library="DatabaseLibrary">
+<arg>pyodbc</arg>
+<arg>${DB_NAME}</arg>
+<arg>${EMPTY}</arg>
+<arg>${EMPTY}</arg>
+<arg>${DB_HOST}</arg>
+<arg>1433</arg>
+<arg>AutoCommit=False</arg>
+<arg>TrustServerCertificate=yes</arg>
+<arg>driver=ODBC Driver 17 for SQL Server</arg>
+<arg>Trusted_Connection=yes</arg>
+<doc>Creates a database connection using the DB API 2.0 ``db_module`` and the parameters provided.
+Along with listed commonly used arguments (`db_name`, `db_host` etc.)
+you can set any other DB module specific parameters as key/value pairs.</doc>
+<msg timestamp="20260405 19:30:28.713" level="INFO">Looking for configuration file: 'resources\db.cfg'</msg>
+<msg timestamp="20260405 19:30:28.729" level="INFO">Configuration file doesn't exist</msg>
+<msg timestamp="20260405 19:30:28.730" level="INFO">No ODBC driver specified</msg>
+<msg timestamp="20260405 19:30:28.730" level="INFO">List of installed ODBC drivers: ['SQL Server', 'ODBC Driver 17 for SQL Server', 'ODBC Driver 13 for SQL Server', 'ODBC Driver 18 for SQL Server', 'Microsoft Access Driver (*.mdb, *.accdb)', 'Microsoft Excel Driver (*.xls, *.xlsx, *.xlsm, *.xlsb)', 'Microsoft Access Text Driver (*.txt, *.csv)', 'Microsoft Access dBASE Driver (*.dbf, *.ndx, *.mdx)']</msg>
+<msg timestamp="20260405 19:30:28.730" level="INFO">Connect to DB using : pyodbc.connect("DATABASE=Caps_Pay_Payroll_Test;charset=utf8mb4;SERVER=cpas-db-qa1.dev.aws.castandcrew.com,1433;AutoCommit=False;TrustServerCertificate=yes;driver=ODBC Driver 17 for SQL Server;Trusted_Connection=yes;")</msg>
+<status status="PASS" starttime="20260405 19:30:28.713" endtime="20260405 19:30:33.714"/>
+</kw>
+<kw name="Log" library="BuiltIn">
+<arg>Connected to database: ${DB_NAME} on ${DB_HOST}</arg>
+<doc>Logs the given message with the given level.</doc>
+<msg timestamp="20260405 19:30:33.714" level="INFO">Connected to database: Caps_Pay_Payroll_Test on cpas-db-qa1.dev.aws.castandcrew.com</msg>
+<status status="PASS" starttime="20260405 19:30:33.714" endtime="20260405 19:30:33.714"/>
+</kw>
+<status status="PASS" starttime="20260405 19:30:28.713" endtime="20260405 19:30:33.714"/>
+</kw>
+<test id="s1-t1" name="TC012_Validate_Cost_Billing_Alignment" line="516">
+<kw name="Log Test Start" type="SETUP">
+<doc>Log the start of each test case</doc>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${TEST_NAME}</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20260405 19:30:33.714" level="INFO">${test_name} = TC012_Validate_Cost_Billing_Alignment</msg>
+<status status="PASS" starttime="20260405 19:30:33.714" endtime="20260405 19:30:33.714"/>
+</kw>
+<kw name="Log" library="BuiltIn">
+<arg>========================================</arg>
+<doc>Logs the given message with the given level.</doc>
+<msg timestamp="20260405 19:30:33.714" level="INFO">========================================</msg>
+<status status="PASS" starttime="20260405 19:30:33.714" endtime="20260405 19:30:33.714"/>
+</kw>
+<kw name="Log" library="BuiltIn">
+<arg>Starting Test: ${test_name}</arg>
+<doc>Logs the given message with the given level.</doc>
+<msg timestamp="20260405 19:30:33.730" level="INFO">Starting Test: TC012_Validate_Cost_Billing_Alignment</msg>
+<status status="PASS" starttime="20260405 19:30:33.714" endtime="20260405 19:30:33.730"/>
+</kw>
+<kw name="Log" library="BuiltIn">
+<arg>========================================</arg>
+<doc>Logs the given message with the given level.</doc>
+<msg timestamp="20260405 19:30:33.730" level="INFO">========================================</msg>
+<status status="PASS" starttime="20260405 19:30:33.730" endtime="20260405 19:30:33.730"/>
+</kw>
+<status status="PASS" starttime="20260405 19:30:33.714" endtime="20260405 19:30:33.730"/>
+</kw>
+<kw name="Catenate" library="BuiltIn">
+<var>${query}</var>
+<arg>SEPARATOR=${SPACE}</arg>
+<arg>SELECT COUNT(*) AS MissingCostRecords</arg>
+<arg>FROM CapsPay.Tc_Timecard_Billing_Tax btax</arg>
+<arg>INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = btax.Timecard_Header_Id</arg>
+<arg>INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id</arg>
+<arg>WHERE btax.Tax_Type_Id = 13341</arg>
+<arg>AND btax.Work_State IN ('CA', 'CT', 'NY')</arg>
+<arg>AND ps.Pay_Year IN (2025, 2026)</arg>
+<arg>AND btax.Is_Deleted = 0</arg>
+<arg>AND NOT EXISTS (</arg>
+<arg>SELECT 1</arg>
+<arg>FROM CapsPay.Ps_Eor_Tax cost</arg>
+<arg>WHERE cost.Timecard_Header_Id = btax.Timecard_Header_Id</arg>
+<arg>AND cost.Tax_Type_Id = btax.Tax_Type_Id</arg>
+<arg>AND cost.Is_Deleted = 0</arg>
+<arg>)</arg>
+<doc>Catenates the given items together and returns the resulted string.</doc>
+<msg timestamp="20260405 19:30:33.730" level="INFO">${query} = SELECT COUNT(*) AS MissingCostRecords FROM CapsPay.Tc_Timecard_Billing_Tax btax INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = btax.Timecard_Header_Id INNER JOIN CapsPay.Ps_Pay_...</msg>
+<status status="PASS" starttime="20260405 19:30:33.730" endtime="20260405 19:30:33.730"/>
+</kw>
+<kw name="Execute SQL Query And Return Results">
+<var>@{results}</var>
+<arg>${query}</arg>
+<doc>Execute SQL query and return results as list</doc>
+<kw name="Query" library="DatabaseLibrary">
+<var>@{results}</var>
+<arg>${query}</arg>
+<doc>Runs a query with the ``select_statement`` and returns the result as list of rows.
+The type of row values depends on the database module -
+usually they are tuples or tuple-like objects.</doc>
+<msg timestamp="20260405 19:30:33.730" level="INFO" html="true">Executing sql:&lt;br&gt;&lt;code style="font-weight: bold;"&gt;SELECT COUNT(*) AS MissingCostRecords FROM CapsPay.Tc_Timecard_Billing_Tax btax INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = btax.Timecard_Header_Id INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id WHERE btax.Tax_Type_Id = 13341 AND btax.Work_State IN ('CA', 'CT', 'NY') AND ps.Pay_Year IN (2025, 2026) AND btax.Is_Deleted = 0 AND NOT EXISTS ( SELECT 1 FROM CapsPay.Ps_Eor_Tax cost WHERE cost.Timecard_Header_Id = btax.Timecard_Header_Id AND cost.Tax_Type_Id = btax.Tax_Type_Id AND cost.Is_Deleted = 0 )&lt;/code&gt;</msg>
+<msg timestamp="20260405 19:36:45.929" level="INFO">Commit the transaction</msg>
+<msg timestamp="20260405 19:36:46.250" level="INFO" html="true">&lt;div style="max-width: 100%; overflow-x: auto; max-height: 500px; overflow-y: auto;"&gt;&lt;table style="width: auto; border-collapse: collapse; border: 2px solid rgb(140 140 140)"&gt;&lt;caption style="text-align: left; font-weight: bold; padding: 5px;"&gt;Query returned 1 rows&lt;/caption&gt;&lt;tr&gt;&lt;th scope="col" style="position: sticky; top: 0; color:black; background-color: #d6ecd4; border: 1px solid rgb(160 160 160);padding: 8px 10px;text-align: center;"&gt;Row&lt;/th&gt;&lt;th scope="col" style="position: sticky; top: 0; background-color: #505050; color: #fff;border: 1px solid rgb(160 160 160);padding: 8px 10px;text-align: center;"&gt;MissingCostRecords&lt;/th&gt;&lt;/tr&gt;&lt;tr style="background-color: var(--secondary-color, #eee)"&gt;&lt;th scope="row" style="color:black; background-color: #d6ecd4;border: 1px solid rgb(160 160 160);padding: 8px 10px;text-align: center;"&gt;0&lt;/th&gt;&lt;td style="border: 1px solid rgb(160 160 160);padding: 8px 10px;text-align: center;"&gt;26354&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;</msg>
+<msg timestamp="20260405 19:36:46.250" level="INFO">@{results} = [ (26354,) ]</msg>
+<status status="PASS" starttime="20260405 19:30:33.730" endtime="20260405 19:36:46.250"/>
+</kw>
+<return>
+<value>@{results}</value>
+<status status="PASS" starttime="20260405 19:36:46.250" endtime="20260405 19:36:46.250"/>
+</return>
+<msg timestamp="20260405 19:36:46.250" level="INFO">@{results} = [ (26354,) ]</msg>
+<status status="PASS" starttime="20260405 19:30:33.730" endtime="20260405 19:36:46.250"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${missing_count}</var>
+<arg>${results[0][0]}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20260405 19:36:46.250" level="INFO">${missing_count} = 26354</msg>
+<status status="PASS" starttime="20260405 19:36:46.250" endtime="20260405 19:36:46.250"/>
+</kw>
+<kw name="Should Be Equal As Numbers" library="BuiltIn">
+<arg>${missing_count}</arg>
+<arg>0</arg>
+<arg>All billing records should have corresponding cost records. Found ${missing_count} missing.</arg>
+<doc>Fails if objects are unequal after converting them to real numbers.</doc>
+<msg timestamp="20260405 19:36:46.250" level="INFO">Argument types are:
+&lt;class 'int'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20260405 19:36:46.253" level="FAIL">All billing records should have corresponding cost records. Found 26354 missing.: 26354.0 != 0.0</msg>
+<status status="FAIL" starttime="20260405 19:36:46.250" endtime="20260405 19:36:46.253"/>
+</kw>
+<kw name="Log Test End" type="TEARDOWN">
+<doc>Log the end of each test case</doc>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${TEST_NAME}</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20260405 19:36:46.253" level="INFO">${test_name} = TC012_Validate_Cost_Billing_Alignment</msg>
+<status status="PASS" starttime="20260405 19:36:46.253" endtime="20260405 19:36:46.253"/>
+</kw>
+<kw name="Log" library="BuiltIn">
+<arg>========================================</arg>
+<doc>Logs the given message with the given level.</doc>
+<msg timestamp="20260405 19:36:46.253" level="INFO">========================================</msg>
+<status status="PASS" starttime="20260405 19:36:46.253" endtime="20260405 19:36:46.253"/>
+</kw>
+<kw name="Log" library="BuiltIn">
+<arg>Completed Test: ${test_name}</arg>
+<doc>Logs the given message with the given level.</doc>
+<msg timestamp="20260405 19:36:46.253" level="INFO">Completed Test: TC012_Validate_Cost_Billing_Alignment</msg>
+<status status="PASS" starttime="20260405 19:36:46.253" endtime="20260405 19:36:46.253"/>
+</kw>
+<kw name="Log" library="BuiltIn">
+<arg>========================================</arg>
+<doc>Logs the given message with the given level.</doc>
+<msg timestamp="20260405 19:36:46.253" level="INFO">========================================</msg>
+<status status="PASS" starttime="20260405 19:36:46.253" endtime="20260405 19:36:46.253"/>
+</kw>
+<status status="PASS" starttime="20260405 19:36:46.253" endtime="20260405 19:36:46.253"/>
+</kw>
+<doc>Validation: Verify cost and billing records are properly aligned</doc>
+<tag>data_integrity</tag>
+<tag>validation</tag>
+<status status="FAIL" starttime="20260405 19:30:33.714" endtime="20260405 19:36:46.253">All billing records should have corresponding cost records. Found 26354 missing.: 26354.0 != 0.0</status>
+</test>
+<kw name="Disconnect From Database" library="DatabaseLibrary" type="TEARDOWN">
+<doc>Disconnects from the database.</doc>
+<status status="PASS" starttime="20260405 19:36:46.255" endtime="20260405 19:36:46.581"/>
+</kw>
+<doc>FUTA BCR Cost Records Test Suite - CPY-4767
+Tests for Supplemental BCR Tax cost record generation and validation
+Covers CA, CT, and NY states for years 2025 and 2026
+
+IMPORTANT: Processing Order
+Records are processed in chronological order based on Tc_Timecard_Billing_Tax.Created_On field
+NOT invoice_date. The Created_On timestamp ensures proper YTD calculations and cap enforcement.
+Order: eor_id → eor_employee_id → timecard_header_id → bill_record_created_on (Created_On)</doc>
+<status status="FAIL" starttime="20260405 19:30:28.570" endtime="20260405 19:36:46.581"/>
+</suite>
+<statistics>
+<total>
+<stat pass="0" fail="1" skip="0">All Tests</stat>
+</total>
+<tag>
+<stat pass="0" fail="1" skip="0">data_integrity</stat>
+<stat pass="0" fail="1" skip="0">validation</stat>
+</tag>
+<suite>
+<stat pass="0" fail="1" skip="0" id="s1" name="Futa Bcr Cost Records Tests">Futa Bcr Cost Records Tests</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

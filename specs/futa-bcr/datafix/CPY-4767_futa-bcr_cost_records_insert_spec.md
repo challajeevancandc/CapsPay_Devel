@@ -14,9 +14,46 @@ For 2025 and 2026, the CAPS payroll system had 2 issues related to the Supplemen
 ### Database Tables
 
 #### Core Tables
-- **Billing Table:** `CapsPay.Tc_Timecard_Billing_Tax` - Stores billing tax records per timecard
-- **Cost Table:** `CapsPay.Ps_Eor_Tax` - Stores cost (liability) tax records per timecard
-- **EOR Reference Table:** `CapsPay.Aa_Eor` - Employer of Record configuration
+
+##### Cost Table: `CapsPay.Ps_Eor_Tax`
+Stores cost (liability) tax records per timecard.
+
+**Key Columns:**
+- `Eor_Tax_Id` (PK) - Auto-increment primary key  
+- `Timecard_Header_Id` - Links to Tc_Timecard_Header
+- `Tax_Type_Id` - Links to Pr_Tax_Type (13341 for FUTA BCR)
+- `State` - State code (CA, CT, NY) - ⚠️ NOT "State_Code"
+- `Amount` - Tax amount calculated - ⚠️ NOT "Tax_Amount"
+- `Amount_Calculated_On` - Subject wages (capped) - ⚠️ NOT "Cost_Calculated_On"
+- `Taxable_Amount` - Taxable gross wages - ⚠️ NOT "Taxable_Gross"
+- `Tax_Rate` - Tax rate applied
+- `Pay_Year_Month` - Pay period (YYYYMM format)
+- `Is_Deleted` - Soft delete flag
+- `Updated_By` - User ID (10347)
+
+**Important:** 
+- ❌ NO `Employee_Id` column (must join to Ps_Pay_Sheet.Eor_Employee_Id)
+- ❌ NO `Eor_Id` column (must join to Pr_Invoice_Group.Eor_Id)
+- ❌ NO `Billing_Record_Id` column (link via Timecard_Header_Id + Tax_Type_Id)
+- ❌ NO `Invoice_Date` column (use Pay_Year_Month or join to invoice)
+
+##### Billing Table: `CapsPay.Tc_Timecard_Billing_Tax`
+Stores billing tax records per timecard.
+
+**Key Columns:**
+- `Timecard_Billing_Tax_Id` (PK) - Primary key
+- `Timecard_Header_Id` - Links to Tc_Timecard_Header
+- `Tax_Type_Id` - Links to Pr_Tax_Type
+- `Work_State` - Work state for billing - ⚠️ NOT "State" or "State_Code"
+- `Amount` - Tax amount billed
+- `Amount_Billed_On` - Subject wages - ⚠️ NOT "Subject_Wages"
+- `Taxable_Amount` - Taxable gross wages
+- `Tax_Rate` - Tax rate applied
+- `Created_On` - Creation timestamp (used for chronological ordering)
+- `Is_Deleted` - Soft delete flag
+
+##### EOR Reference Table: `CapsPay.Aa_Eor`
+Employer of Record configuration.
 
 #### Supporting Tables (Used by Stored Procedure)
 - **Pay Sheet:** `CapsPay.Ps_Pay_Sheet` - Links timecards to invoice groups and contains pay period information
@@ -36,6 +73,10 @@ For 2025 and 2026, the CAPS payroll system had 2 issues related to the Supplemen
 - **Employee Master:** `CapsPay.Eo_Eor_Employee_Master` - Master employee information
   - Key columns: `Eor_Employee_Master_Id`, `SSN`, `First_Name`, `Last_Name`
   - Joins with: `Eo_Eor_Employee` on `Eor_Employee_Master_Id`
+- **Employee Address:** `CapsPay.Eo_Eor_Employee_Address` - Employee address information including resident state
+  - Key columns: `Eor_Employee_Address_Id`, `State` (resident state), `Country` (resident country)
+  - Joins with: `Ps_Pay_Sheet` on `Eor_Employee_Address_Res_Id`
+  - Purpose: Identifies employee's resident state for tax calculation rules
 - **Client Billing Pool:** `CapsPay.Cl_Client_Billing_Pool` - Billing pool configuration
   - Key columns: `Billing_Pool_Id`, `Billing_Pool_Name`
   - Joins with: `Pr_Invoice_Group` on `Billing_Pool_Id` (via Client)
@@ -44,6 +85,7 @@ For 2025 and 2026, the CAPS payroll system had 2 issues related to the Supplemen
 ```
 Ps_Pay_Sheet
     └─ Invoice_Group_Id → Pr_Invoice_Group (contains Eor_Id, Client_Id)
+    └─ Eor_Employee_Address_Res_Id → Eo_Eor_Employee_Address (contains resident State, Country)
     └─ Pay_Sheet_Id → Tc_Timecard_Header
                           └─ Timecard_Header_Id → Tc_Timecard_Billing_Tax (billing records)
                           └─ Timecard_Header_Id → Ps_Eor_Tax (cost records)
@@ -54,12 +96,13 @@ Ps_Pay_Sheet
 2. **JOIN Path to Eor_Id:** Must always JOIN: `Ps_Pay_Sheet` → `Pr_Invoice_Group` to access `Eor_Id`
 3. **Employee Identification:** Use `Ps_Pay_Sheet.Eor_Employee_Id` for employee identification
 4. **Employee Details:** Join `Eo_Eor_Employee` → `Eo_Eor_Employee_Master` for employee name, SSN
-5. **Invoice Date:** Located in `Pr_Invoice_Group.Pay_Date`, not in `Ps_Eor_Tax`
-6. **State Column Names:** 
+5. **Employee Resident State:** Join `Ps_Pay_Sheet.Eor_Employee_Address_Res_Id` → `Eo_Eor_Employee_Address.Eor_Employee_Address_Id` to get resident `State` and `Country`
+6. **Invoice Date:** Located in `Pr_Invoice_Group.Pay_Date`, not in `Ps_Eor_Tax`
+7. **State Column Names:** 
    - Billing uses: `Work_State` (in `Tc_Timecard_Billing_Tax`)
    - Cost uses: `State` (in `Ps_Eor_Tax`)
-7. **Billing Pool:** Use `Cl_Client_Billing_Pool` table, NOT `Billing_Pool`
-8. **No Billing_Record_Id:** `Ps_Eor_Tax` does NOT contain a `Billing_Record_Id` column
+8. **Billing Pool:** Use `Cl_Client_Billing_Pool` table, NOT `Billing_Pool`
+9. **No Billing_Record_Id:** `Ps_Eor_Tax` does NOT contain a `Billing_Record_Id` column
    - Cost and Billing records link via `Timecard_Header_Id` + `Tax_Type_Id`
 
 ### EOR (Employer of Record) Configuration

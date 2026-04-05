@@ -110,7 +110,7 @@ INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax
 ### Pattern 1: Get Cost Records with Employee Info
 ```sql
 SELECT 
-    cost.Eor_Tax_Id,
+    cost.Ps_Eor_Tax_Id,
     cost.Timecard_Header_Id,
     cost.Tax_Type_Id,
     cost.State,
@@ -120,12 +120,14 @@ SELECT
     cost.Tax_Rate,
     cost.Pay_Year_Month,
     ps.Eor_Employee_Id,
-    ps.Eor_Id
+    ig.Eor_Id
 FROM CapsPay.Ps_Eor_Tax cost
 INNER JOIN CapsPay.Tc_Timecard_Header tch 
     ON tch.Timecard_Header_Id = cost.Timecard_Header_Id
 INNER JOIN CapsPay.Ps_Pay_Sheet ps 
     ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+INNER JOIN capspay.pr_invoice_group ig 
+    ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
 WHERE cost.Tax_Type_Id = 13341
   AND cost.Is_Deleted = 0
   AND ps.Eor_Employee_Id = @employee_id;
@@ -150,7 +152,7 @@ WHERE ps.Eor_Employee_Id = @employee_id
 ### Pattern 3: Match Billing to Cost
 ```sql
 SELECT 
-    cost.Eor_Tax_Id,
+    cost.Ps_Eor_Tax_Id,
     cost.Amount,
     cost.Amount_Calculated_On,
     btax.Timecard_Billing_Tax_Id,
@@ -169,7 +171,7 @@ WHERE cost.Tax_Type_Id = 13341
 ```sql
 SELECT 
     ps.Eor_Employee_Id,
-    ps.Eor_Id,
+    ig.Eor_Id,
     cost.State,
     YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) AS Year,
     SUM(cost.Amount_Calculated_On) AS Total_Subject_Wages
@@ -178,6 +180,8 @@ INNER JOIN CapsPay.Tc_Timecard_Header tch
     ON tch.Timecard_Header_Id = cost.Timecard_Header_Id
 INNER JOIN CapsPay.Ps_Pay_Sheet ps 
     ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+INNER JOIN capspay.pr_invoice_group ig 
+    ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
 WHERE cost.Tax_Type_Id = 13341
   AND cost.State IN ('CA', 'CT', 'NY')
   AND cost.Is_Deleted = 0

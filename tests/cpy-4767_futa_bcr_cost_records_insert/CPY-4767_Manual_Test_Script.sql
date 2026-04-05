@@ -116,7 +116,7 @@ PRINT '';
 -- Test 2.1: Count Billing Records by EOR and Year
 PRINT 'Test 2.1: Count Billing Records by EOR and Year';
 SELECT
-    ps.Eor_Id,
+    ig.Eor_Id,
     eor.Corp_Code AS EOR,
     ps.Pay_Year,
     COUNT(*) AS Billing_Records,
@@ -125,18 +125,20 @@ SELECT
 FROM CapsPay.Tc_Timecard_Billing_Tax btax
 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = btax.Timecard_Header_Id
 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-INNER JOIN CapsPay.Aa_Eor eor ON eor.eor_id = ps.Eor_Id
+inner join CapsPay.Pr_Invoice_Group ig on ig.invoice_group_id = ps.invoice_group_id
+    INNER JOIN CapsPay.Aa_Eor eor ON eor.eor_id = ig.eor_id
+
 WHERE btax.Tax_Type_Id = 13341
   AND btax.Is_Deleted = 0
   AND ps.Pay_Year IN (2025, 2026)
-GROUP BY ps.Eor_Id, eor.Corp_Code, ps.Pay_Year
-ORDER BY ps.Eor_Id, ps.Pay_Year;
+GROUP BY ig.Eor_Id, eor.Corp_Code, ps.Pay_Year
+ORDER BY ig.Eor_Id, ps.Pay_Year;
 PRINT '';
 
 -- Test 2.2: Count Existing Cost Records
 PRINT 'Test 2.2: Count Existing Cost Records (before data fix)';
 SELECT
-    ps.Eor_Id,
+    ig.Eor_Id,
     YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) AS Year,
     COUNT(*) AS Existing_Cost_Records,
     SUM(cost.Amount_Calculated_On) AS Total_Subject_Wages,
@@ -144,22 +146,24 @@ SELECT
 FROM CapsPay.Ps_Eor_Tax cost
 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = cost.Timecard_Header_Id
 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+inner join CapsPay.Pr_Invoice_Group ig on ig.invoice_group_id = ps.invoice_group_id
 WHERE cost.Tax_Type_Id = 13341
   AND cost.Is_Deleted = 0
   AND ps.Pay_Year IN (2025, 2026)
-GROUP BY ps.Eor_Id, YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE))
-ORDER BY ps.Eor_Id, Year;
+GROUP BY ig.Eor_Id, YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE))
+ORDER BY ig.Eor_Id, Year;
 PRINT '';
 
 -- Test 2.3: Identify Missing Cost Records
 PRINT 'Test 2.3: Identify Missing Cost Records (Billing without Cost)';
 SELECT
-    ps.Eor_Id,
+    ig.Eor_Id,
     ps.Pay_Year,
     COUNT(*) AS Missing_Cost_Records
 FROM CapsPay.Tc_Timecard_Billing_Tax btax
 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = btax.Timecard_Header_Id
 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+inner join CapsPay.Pr_Invoice_Group ig on ig.invoice_group_id = ps.invoice_group_id
 WHERE btax.Tax_Type_Id = 13341
   AND btax.Is_Deleted = 0
   AND ps.Pay_Year IN (2025, 2026)
@@ -170,8 +174,8 @@ WHERE btax.Tax_Type_Id = 13341
         AND cost.Tax_Type_Id = btax.Tax_Type_Id
         AND cost.Is_Deleted = 0
   )
-GROUP BY ps.Eor_Id, ps.Pay_Year
-ORDER BY ps.Eor_Id, ps.Pay_Year;
+GROUP BY ig.Eor_Id, ps.Pay_Year
+ORDER BY ig.Eor_Id, ps.Pay_Year;
 PRINT '';
 
 /********************************************************************************
@@ -339,7 +343,7 @@ PRINT '';
 -- Validation 6.1: Total Records Inserted
 PRINT 'Validation 6.1: Total Records Inserted by User 10347';
 SELECT
-    ps.Eor_Id,
+    ig.Eor_Id,
     eor.Corp_Code,
     YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) AS Year,
     COUNT(*) AS Cost_Records_Created,
@@ -348,18 +352,19 @@ SELECT
 FROM CapsPay.Ps_Eor_Tax cost
 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = cost.Timecard_Header_Id
 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-INNER JOIN CapsPay.Aa_Eor eor ON eor.eor_id = ps.Eor_Id
+INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
+INNER JOIN CapsPay.Aa_Eor eor ON eor.eor_id = ig.Eor_Id
 WHERE cost.Updated_By = 10347
   AND cost.Tax_Type_Id = 13341
   AND cost.Is_Deleted = 0
-GROUP BY ps.Eor_Id, eor.Corp_Code, YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE))
-ORDER BY ps.Eor_Id, Year;
+GROUP BY ig.Eor_Id, eor.Corp_Code, YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE))
+ORDER BY ig.Eor_Id, Year;
 PRINT '';
 
 -- Validation 6.2: Verify No Employee Exceeds $7,000 Cap
 PRINT 'Validation 6.2: Verify No Employee Exceeds $7,000 Cap';
 SELECT
-    ps.Eor_Id,
+    ig.Eor_Id,
     ps.Eor_Employee_Id,
     cost.State,
     YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) AS Year,
@@ -372,10 +377,11 @@ SELECT
 FROM CapsPay.Ps_Eor_Tax cost
 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = cost.Timecard_Header_Id
 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
 WHERE cost.Updated_By = 10347
   AND cost.Tax_Type_Id = 13341
   AND cost.Is_Deleted = 0
-GROUP BY ps.Eor_Id, ps.Eor_Employee_Id, cost.State,
+GROUP BY ig.Eor_Id, ps.Eor_Employee_Id, cost.State,
          YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE))
 HAVING SUM(cost.Amount_Calculated_On) > 7000;  -- Should return 0 rows
 
@@ -400,15 +406,17 @@ WHERE cost.Updated_By = 10347
       FROM CapsPay.Ps_Eor_Tax earlier_cost
       INNER JOIN CapsPay.Tc_Timecard_Header earlier_tch ON earlier_tch.Timecard_Header_Id = earlier_cost.Timecard_Header_Id
       INNER JOIN CapsPay.Ps_Pay_Sheet earlier_ps ON earlier_ps.Pay_Sheet_Id = earlier_tch.Pay_Sheet_Id
+      INNER JOIN Capspay.Pr_Invoice_Group earlier_ig ON earlier_ig.invoice_group_id = earlier_ps.invoice_group_id
       INNER JOIN CapsPay.Tc_Timecard_Header cost_tch ON cost_tch.Timecard_Header_Id = cost.Timecard_Header_Id
       INNER JOIN CapsPay.Ps_Pay_Sheet cost_ps ON cost_ps.Pay_Sheet_Id = cost_tch.Pay_Sheet_Id
+      INNER JOIN Capspay.Pr_Invoice_Group cost_ig ON cost_ig.invoice_group_id = cost_ps.invoice_group_id
       WHERE earlier_cost.Updated_By = 10347
         AND earlier_cost.Tax_Type_Id = 13341
         AND earlier_cost.Is_Deleted = 0
-        AND earlier_ps.Eor_Id = cost_ps.Eor_Id
+        AND earlier_ig.Eor_Id = cost_ig.Eor_Id
         AND earlier_ps.Eor_Employee_Id = cost_ps.Eor_Employee_Id
         AND earlier_cost.Created_On < cost.Created_On
-      GROUP BY earlier_ps.Eor_Id, earlier_ps.Eor_Employee_Id, earlier_cost.State
+      GROUP BY earlier_ig.Eor_Id, earlier_ps.Eor_Employee_Id, earlier_cost.State
       HAVING SUM(earlier_cost.Amount_Calculated_On) >= 7000
   );
 PRINT '';
@@ -417,7 +425,7 @@ PRINT '';
 PRINT 'Validation 6.4: Compare Billing vs Cost Totals';
 WITH BillingTotals AS (
     SELECT
-        ps.Eor_Id,
+        ig.Eor_Id,
         ps.Pay_Year,
         COUNT(*) AS Billing_Count,
         SUM(btax.Amount_Billed_On) AS Total_Billing_Subject,
@@ -425,14 +433,15 @@ WITH BillingTotals AS (
     FROM CapsPay.Tc_Timecard_Billing_Tax btax
     INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = btax.Timecard_Header_Id
     INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+    INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
     WHERE btax.Tax_Type_Id = 13341
       AND btax.Is_Deleted = 0
       AND ps.Pay_Year IN (2025, 2026)
-    GROUP BY ps.Eor_Id, ps.Pay_Year
+    GROUP BY ig.Eor_Id, ps.Pay_Year
 ),
 CostTotals AS (
     SELECT
-        ps.Eor_Id,
+        ig.Eor_Id,
         ps.Pay_Year,
         COUNT(*) AS Cost_Count,
         SUM(cost.Amount_Calculated_On) AS Total_Cost_Subject,
@@ -440,10 +449,11 @@ CostTotals AS (
     FROM CapsPay.Ps_Eor_Tax cost
     INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = cost.Timecard_Header_Id
     INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+    INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
     WHERE cost.Updated_By = 10347
       AND cost.Tax_Type_Id = 13341
       AND cost.Is_Deleted = 0
-    GROUP BY ps.Eor_Id, ps.Pay_Year
+    GROUP BY ig.Eor_Id, ps.Pay_Year
 )
 SELECT
     ISNULL(b.Eor_Id, c.Eor_Id) AS Eor_Id,

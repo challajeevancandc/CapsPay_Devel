@@ -5,12 +5,44 @@ Fixes all schema mismatches and structural issues in the test file.
 """
 
 import re
+import shutil
+import sys
+from pathlib import Path
 
 def fix_all_tests(filepath):
-    with open(filepath, 'r', encoding='utf-8') as f:
-        content = f.read()
+    """
+    Fix all schema issues in the test file.
+    Creates a backup before making changes.
+    
+    Args:
+        filepath: Path to the Robot Framework test file
+        
+    Returns:
+        bool: True if successful, False otherwise
+    """
+    try:
+        # Verify file exists
+        if not Path(filepath).exists():
+            print(f"❌ Error: File not found: {filepath}")
+            return False
+        
+        # Create backup
+        backup_path = filepath + '.backup'
+        shutil.copy(filepath, backup_path)
+        print(f"✅ Backup created: {backup_path}")
+        
+        # Read file
+        with open(filepath, 'r', encoding='utf-8') as f:
+            content = f.read()
 
-    print("Starting comprehensive test fixes...")
+        print("Starting comprehensive test fixes...")
+        
+    except PermissionError:
+        print(f"❌ Error: Permission denied accessing {filepath}")
+        return False
+    except Exception as e:
+        print(f"❌ Error reading file: {e}")
+        return False
 
     # Store original for comparison
     original_length = len(content)
@@ -77,16 +109,37 @@ def fix_all_tests(filepath):
     print(f"Content changed from {original_length} to {len(content)} bytes")
 
     # Write the fixed content
-    with open(filepath, 'w', encoding='utf-8') as f:
-        f.write(content)
-
-    print("✅ All fixes applied successfully!")
-    return True
+    try:
+        with open(filepath, 'w', encoding='utf-8') as f:
+            f.write(content)
+        print("✅ All fixes applied successfully!")
+        return True
+    except Exception as e:
+        print(f"❌ Error writing file: {e}")
+        # Restore from backup
+        try:
+            shutil.copy(backup_path, filepath)
+            print(f"⚠️  Restored from backup: {backup_path}")
+        except:
+            pass
+        return False
 
 if __name__ == '__main__':
-    success = fix_all_tests('futa_bcr_cost_records_tests.robot')
+    # Accept filename as command-line argument
+    if len(sys.argv) > 1:
+        filepath = sys.argv[1]
+    else:
+        filepath = 'futa_bcr_cost_records_tests.robot'
+    
+    success = fix_all_tests(filepath)
     if success:
         print("\n" + "="*60)
         print("FIXES APPLIED - Please run tests to verify")
         print("="*60)
+        sys.exit(0)
+    else:
+        print("\n" + "="*60)
+        print("FIXES FAILED - Check errors above")
+        print("="*60)
+        sys.exit(1)
 

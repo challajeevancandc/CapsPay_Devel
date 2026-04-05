@@ -16,12 +16,29 @@ Library          OperatingSystem
 Suite Setup      Setup Database Connection
 Suite Teardown   Disconnect From Database
 Test Setup       Log Test Start
-Test Teardown    Log Test End
+Test Teardown    Run Keywords
+...              Log Test End
+...              AND
+...              Run Keyword If Test Failed    Rollback Transaction If Needed
+
+# Add timeout to prevent tests from hanging indefinitely
+Test Timeout     10 minutes
 
 *** Variables ***
 ${DB_MODULE}        pyodbc
 ${DB_DRIVER}        ODBC Driver 17 for SQL Server
 ${WAGE_CAP}         7000.00
+
+# Tax Type IDs - IMPORTANT: These are production values
+${FUTA_BCR_TAX_TYPE_ID}    13341
+
+# EOR IDs (Employer of Record / Payroll Company)
+${EOR_CAPS}         1
+${EOR_PAI}          2
+${EOR_PAI_ALT}      3
+
+# Performance Thresholds
+${PERFORMANCE_THRESHOLD_SECONDS}    60
 
 # Environment Configuration - Set active environment below
 ${ENVIRONMENT}      TEST
@@ -54,7 +71,7 @@ ${CA_2026_RATE}            0.038000
 
 *** Keywords ***
 Setup Database Connection
-    [Documentation]    Establish connection to the development database
+    [Documentation]    Establish connection to the database configured for the active environment (${ENVIRONMENT})
     Connect To Database    pyodbc    ${DB_NAME}    ${EMPTY}    ${EMPTY}    ${DB_HOST}    1433    AutoCommit=False    TrustServerCertificate=yes    driver=ODBC Driver 17 for SQL Server    Trusted_Connection=yes
     Log    Connected to database: ${DB_NAME} on ${DB_HOST}
 
@@ -71,6 +88,12 @@ Log Test End
     Log    ========================================
     Log    Completed Test: ${test_name}
     Log    ========================================
+
+Rollback Transaction If Needed
+    [Documentation]    Rollback any uncommitted transactions if test failed
+    ...                This prevents test data from polluting the database
+    Run Keyword And Ignore Error    Execute SQL String    ROLLBACK
+    Log    Transaction rollback attempted (if there was an active transaction)
 
 Execute SQL Query And Return Results
     [Arguments]    ${query}
@@ -90,7 +113,7 @@ Get YTD Subject Wages For Employee
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    WHERE ps.Eor_Employee_Id = ${employee_id}
     ...    AND ig.Eor_Id = ${eor_id}
-    ...    AND cost.Tax_Type_Id = 13341
+    ...    AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND cost.State = '${state_code}'
     ...    AND YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) = ${calendar_year}
     ...    AND cost.Is_Deleted = 0
@@ -109,8 +132,8 @@ Get Billing Record Details
     ...    Tax_Type_Id,
     ...    Work_State,
     ...    Amount AS Taxable_Amount,
-    ...    Amount_Billed_On AS Subject_Wages,
-    ...    Amount AS Tax_Amount,
+    ...    Amount_Billed_On AS Amount_Billed_On,
+    ...    Amount AS Amount,
     ...    Tax_Rate,
     ...    Created_On AS Bill_Record_Created_On
     ...    FROM CapsPay.Tc_Timecard_Billing_Tax
@@ -144,7 +167,7 @@ Verify Cost Record Values
     ...    Amount,
     ...    Taxable_Amount
     ...    FROM CapsPay.Ps_Eor_Tax
-    ...    WHERE Eor_Tax_Id = ${cost_record_id}
+    ...    WHERE Ps_Eor_Tax_Id = ${cost_record_id}
     ...    AND Is_Deleted = 0
 
     @{results}=    Execute SQL Query And Return Results    ${query}
@@ -228,7 +251,7 @@ Verify Billing Pool Behavior
         ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
         ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
         ...    WHERE ig.Billing_Pool_Id = ${pool_id}
-        ...    AND btax.Tax_Type_Id = 13341
+        ...    AND btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
         ...    AND btax.Is_Deleted = 0
         ...    GROUP BY ps.Eor_Employee_Id, YEAR(ig.Pay_Date)
         ...    HAVING COUNT(DISTINCT ig.Client_Id) > 1
@@ -267,7 +290,7 @@ Verify Jane Doe Scenario
 *** Test Cases ***
 
 TC001_Verify_Database_Connection
-    [Documentation]    Verify connection to development database is successful
+    [Documentation]    Verify connection to configured environment database is successful
     [Tags]    smoke    database
     ${query}=    Set Variable    SELECT DB_NAME() AS CurrentDatabase
     @{results}=    Execute SQL Query And Return Results    ${query}
@@ -365,7 +388,7 @@ TC008_Scenario1_YTD_Less_Than_Cap_Cost_Record_Creation
     # Query to find cost records for employees under cap
     ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 10
-    ...    cost.Eor_Tax_Id,
+    ...    cost.Ps_Eor_Tax_Id,
     ...    cost.Amount_Calculated_On,
     ...    cost.Amount,
     ...    cost.Taxable_Amount,
@@ -380,7 +403,7 @@ TC008_Scenario1_YTD_Less_Than_Cap_Cost_Record_Creation
     ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax
     ...    ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
     ...    AND btax.Tax_Type_Id = cost.Tax_Type_Id
-    ...    WHERE cost.Tax_Type_Id = 13341
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND cost.State IN ('CA', 'CT', 'NY')
     ...    AND cost.Amount_Calculated_On > 0
     ...    AND cost.Is_Deleted = 0
@@ -411,7 +434,7 @@ TC009_Scenario2_YTD_Equals_Cap_Cost_Record_Zero_Values
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = cost.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-    ...    WHERE cost.Tax_Type_Id = 13341
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND cost.State IN ('CA', 'CT', 'NY')
     ...    AND YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) IN (2025, 2026)
     ...    AND cost.Is_Deleted = 0
@@ -435,9 +458,9 @@ TC010_Scenario3_YTD_Caps_On_Current_Timecard
     ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    WITH YTD_Before AS (
     ...    SELECT
-    ...    t1.Eor_Tax_Id,
+    ...    t1.Ps_Eor_Tax_Id,
     ...    ps1.Eor_Employee_Id,
-    ...    ps1.Eor_Id,
+    ...    ig.Eor_Id,
     ...    t1.State,
     ...    t1.Amount_Calculated_On,
     ...    t1.Amount,
@@ -447,12 +470,14 @@ TC010_Scenario3_YTD_Caps_On_Current_Timecard
     ...    FROM CapsPay.Ps_Eor_Tax t2
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch2 ON tch2.Timecard_Header_Id = t2.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps2 ON ps2.Pay_Sheet_Id = tch2.Pay_Sheet_Id
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig2 ON ig2.Invoice_Group_Id = ps2.Invoice_Group_Id
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch1 ON tch1.Timecard_Header_Id = t1.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps1_inner ON ps1_inner.Pay_Sheet_Id = tch1.Pay_Sheet_Id
-    ...    WHERE ps2.Eor_Employee_Id = ps1_inner.Eor_Employee_Id
-    ...    AND ps2.Eor_Id = ps1_inner.Eor_Id
+    ...           INNER JOIN CapsPay.Pr_Invoice_Group ig1_inner ON ig1_inner.Invoice_Group_Id = ps1_inner.Invoice_Group_Id
+    ...    AND ps2.Eor_Employee_Id = ps1_inner.Eor_Employee_Id
+    ...    AND ig2.Eor_Id = ig1_inner.Eor_Id
     ...    AND t2.State = t1.State
-    ...    AND t2.Tax_Type_Id = 13341
+    ...    AND t2.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND t2.Created_On < t1.Created_On
     ...    AND YEAR(CAST(CAST(t2.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) = YEAR(CAST(CAST(t1.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE))
     ...    AND t2.Is_Deleted = 0
@@ -460,7 +485,8 @@ TC010_Scenario3_YTD_Caps_On_Current_Timecard
     ...    FROM CapsPay.Ps_Eor_Tax t1
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch1 ON tch1.Timecard_Header_Id = t1.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps1 ON ps1.Pay_Sheet_Id = tch1.Pay_Sheet_Id
-    ...    WHERE t1.Tax_Type_Id = 13341
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps1.Invoice_Group_Id
+    ...    WHERE t1.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND t1.State IN ('CA', 'CT', 'NY')
     ...    AND YEAR(CAST(CAST(t1.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) IN (2025, 2026)
     ...    AND t1.Is_Deleted = 0
@@ -484,7 +510,8 @@ TC011_Validate_No_Employee_Exceeds_Cap
     [Tags]    validation    critical    data_integrity
 
     FOR    ${year}    IN    @{TEST_YEARS}
-        ${query}=    Catenate    SEPARATOR=${SPACE}        ...    SELECT
+        ${query}=    Catenate    SEPARATOR=${SPACE}
+        ...    SELECT
         ...    ps.Eor_Employee_Id,
         ...    ig.Eor_Id,
         ...    cost.State,
@@ -493,7 +520,7 @@ TC011_Validate_No_Employee_Exceeds_Cap
         ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = cost.Timecard_Header_Id
         ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
         ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-        ...    WHERE cost.Tax_Type_Id = 13341
+        ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
         ...    AND cost.State IN ('CA', 'CT', 'NY')
         ...    AND YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) = ${year}
         ...    AND cost.Is_Deleted = 0
@@ -519,7 +546,7 @@ TC012_Validate_Cost_Billing_Alignment
     ...    FROM CapsPay.Tc_Timecard_Billing_Tax btax
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = btax.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-    ...    WHERE btax.Tax_Type_Id = 13341
+    ...    WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND btax.Work_State IN ('CA', 'CT', 'NY')
     ...    AND ps.Pay_Year IN (2025, 2026)
     ...    AND btax.Is_Deleted = 0
@@ -539,7 +566,7 @@ TC012_Validate_Cost_Billing_Alignment
 
 TC013_EOR_CAPS_Work_State_Calculation
     [Documentation]    Test EOR CAPS calculates on work state (except CA residents on all states)
-    ...    NOTE: This test requires employee resident state data
+    ...    NOTE: Resident state data from CapsPay.Eo_Eor_Employee_Address table (joined via Ps_Pay_Sheet.Eor_Employee_Address_Res_Id)
     [Tags]    eor_rules    CAPS    functional
 
     # EOR CAPS rules validated by stored procedure logic
@@ -552,7 +579,7 @@ TC013_EOR_CAPS_Work_State_Calculation
 
 TC014_EOR_PAI_Resident_State_Calculation
     [Documentation]    Test EOR PAI calculates on resident state
-    ...    NOTE: This test requires employee resident state data
+    ...    NOTE: Resident state data from CapsPay.Eo_Eor_Employee_Address table (joined via Ps_Pay_Sheet.Eor_Employee_Address_Res_Id)
     [Tags]    eor_rules    PAI    functional
 
     # EOR PAI rules validated by stored procedure logic
@@ -582,7 +609,7 @@ TC015_Billing_Pool_Multi_Client_Billing
     ${pool_count}=    Get Length    ${billing_pools}
 
     Run Keyword If    ${pool_count} > 0
-    ...    Verify Billing Pool Behavior    @{billing_pools}
+    ...    Verify Billing Pool Behavior    ${billing_pools}
     ...    ELSE
     ...    Log    No active billing pools with multiple clients found
 
@@ -607,7 +634,7 @@ TC016_Multi_Client_Cost_Cap_Per_EOR
     ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax
     ...    ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
     ...    AND btax.Tax_Type_Id = cost.Tax_Type_Id
-    ...    WHERE cost.Tax_Type_Id = 13341
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND cost.State IN ('CA', 'CT', 'NY')
     ...    AND YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) IN (2025, 2026)
     ...    AND cost.Is_Deleted = 0
@@ -658,7 +685,7 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     ...    SELECT
     ...    ps.Eor_Employee_Id,
     ...    CONCAT(em.First_Name, ' ', em.Last_Name) AS Employee_Name,
-    ...    e.Resident_State,
+    ...    ea.State AS Resident_State,
     ...    ig.Client_Id,
     ...    cost.State,
     ...    btax.Work_State,
@@ -670,11 +697,12 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax ON btax.Timecard_Header_Id = cost.Timecard_Header_Id AND btax.Tax_Type_Id = cost.Tax_Type_Id
+    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address ea ON ea.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
     ...    INNER JOIN CapsPay.Eo_Eor_Employee e ON e.Eor_Employee_Id = ps.Eor_Employee_Id
     ...    INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.Eor_Employee_Master_Id = e.Eor_Employee_Master_Id
-    ...    WHERE e.Resident_State != 'CA'
-    ...    AND ig.Eor_Id = 1
-    ...    AND cost.Tax_Type_Id = 13341
+    ...    WHERE ea.State != 'CA'
+    ...    AND ig.Eor_Id = ${EOR_CAPS}
+    ...    AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND btax.Work_State = 'NY'
     ...    AND cost.State = 'NY'
     ...    AND YEAR(ig.Pay_Date) IN (2025, 2026)
@@ -700,7 +728,7 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     ...    SELECT
     ...    ps.Eor_Employee_Id,
     ...    CONCAT(em.First_Name, ' ', em.Last_Name) AS Employee_Name,
-    ...    e.Resident_State,
+    ...    ea.State AS Resident_State,
     ...    ig.Client_Id,
     ...    cost.State,
     ...    btax.Work_State,
@@ -711,11 +739,12 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax ON btax.Timecard_Header_Id = cost.Timecard_Header_Id AND btax.Tax_Type_Id = cost.Tax_Type_Id
+    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address ea ON ea.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
     ...    INNER JOIN CapsPay.Eo_Eor_Employee e ON e.Eor_Employee_Id = ps.Eor_Employee_Id
     ...    INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.Eor_Employee_Master_Id = e.Eor_Employee_Master_Id
-    ...    WHERE e.Resident_State = 'NY'
-    ...    AND ig.Eor_Id = 3
-    ...    AND cost.Tax_Type_Id = 13341
+    ...    WHERE ea.State = 'NY'
+    ...    AND ig.Eor_Id = ${EOR_PAI_ALT}
+    ...    AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND YEAR(ig.Pay_Date) IN (2025, 2026)
     ...    AND cost.Is_Deleted = 0
     ...    AND btax.Is_Deleted = 0
@@ -760,15 +789,15 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = cost.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-    ...    WHERE cost.Tax_Type_Id = 13341
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND cost.State IN ('CA', 'CT', 'NY')
     ...    AND cost.Is_Deleted = 0
     ...    ) AS Running
     ...    WHERE Running_Total >= ${WAGE_CAP}
-    ...    GROUP BY Eor_Employee_Id, Eor_Id, State, YEAR(Pay_Date)
+    ...    GROUP BY Eor_Employee_Id, Eor_Id, State, YEAR(ig.Pay_Date)
     ...    )
     ...    SELECT
-    ...    cost.Eor_Tax_Id,
+    ...    cost.Ps_Eor_Tax_Id,
     ...    ps.Eor_Employee_Id,
     ...    cost.Amount_Calculated_On,
     ...    cost.Amount,
@@ -783,11 +812,8 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
     ...    AND cost.State = cp.State
     ...    AND YEAR(ig.Pay_Date) = cp.Cap_Year
     ...    WHERE ig.Pay_Date > cp.Cap_Reached_Date
-    ...    AND cost.Tax_Type_Id = 13341
+    ...    AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND cost.Is_Deleted = 0
-    ...    AND YEAR(c.Invoice_Date) = cp.Cap_Year
-    ...    WHERE c.Invoice_Date > cp.Cap_Reached_Date
-    ...    AND c.Tax_Type_Id = 13341
 
     @{post_cap_records}=    Execute SQL Query And Return Results    ${query}
 
@@ -819,7 +845,7 @@ TC021_Taxable_Gross_Continues_After_Cap
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = cost.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-    ...    WHERE cost.Tax_Type_Id = 13341
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND cost.State IN ('CA', 'CT', 'NY')
     ...    AND YEAR(ig.Pay_Date) IN (2025, 2026)
     ...    AND cost.Is_Deleted = 0
@@ -852,7 +878,7 @@ TC022_Verify_Tax_Rate_Application_By_Date
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = cost.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-    ...    WHERE cost.Tax_Type_Id = 13341
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND cost.State IN ('CA', 'CT', 'NY')
     ...    AND ig.Pay_Date >= '2025-05-28'
     ...    AND ig.Pay_Date < '2025-12-16'
@@ -882,7 +908,7 @@ TC022_Verify_Tax_Rate_Application_By_Date
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = cost.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-    ...    WHERE cost.Tax_Type_Id = 13341
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND cost.State IN ('CA', 'CT', 'NY')
     ...    AND ig.Pay_Date >= '2025-12-16'
     ...    AND YEAR(ig.Pay_Date) = 2025
@@ -908,8 +934,8 @@ TC023_Performance_Cost_Generation_Stored_Procedure
     # Execute the stored procedure in PREVIEW mode (default)
     ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
-    ...    @P_Eor_Id = 1,
-    ...    @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Eor_Id = ${EOR_CAPS},
+    ...    @P_Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID},
     ...    @P_Pay_Year = 2025,
     ...    @P_Wage_Limit = 7000.00,
     ...    @P_Updated_By = 1
@@ -923,7 +949,7 @@ TC023_Performance_Cost_Generation_Stored_Procedure
     Log    Stored procedure execution time (Preview Mode): ${duration} seconds
 
     # Performance threshold: should complete within 60 seconds
-    Should Be True    ${duration} < 60
+    Should Be True    ${duration} < ${PERFORMANCE_THRESHOLD_SECONDS}
     ...    Stored procedure should complete within 60 seconds. Took ${duration}s
 
 TC024_Preview_Mode_Does_Not_Insert_Records
@@ -944,8 +970,8 @@ TC024_Preview_Mode_Does_Not_Insert_Records
     # Execute stored procedure in PREVIEW mode
     ${sp_query}=    Catenate    SEPARATOR=${SPACE}
     ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
-    ...    @P_Eor_Id = 1,
-    ...    @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Eor_Id = ${EOR_CAPS},
+    ...    @P_Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID},
     ...    @P_Pay_Year = 2025,
     ...    @P_Wage_Limit = 7000.00,
     ...    @P_Updated_By = 1,
@@ -975,7 +1001,7 @@ TC025_Execute_Mode_Inserts_Records
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    WHERE btax.Is_Deleted = 0
-    ...    AND ig.Eor_Id = 1
+    ...    AND ig.Eor_Id = ${EOR_CAPS}
     ...    AND btax.Tax_Type_Id = ${tax_type_id}
     ...    AND ps.Pay_Year = 2026
     ...    AND NOT EXISTS (
@@ -990,8 +1016,8 @@ TC025_Execute_Mode_Inserts_Records
     # Execute stored procedure in EXECUTE mode
     ${sp_query}=    Catenate    SEPARATOR=${SPACE}
     ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
-    ...    @P_Eor_Id = 1,
-    ...    @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Eor_Id = ${EOR_CAPS},
+    ...    @P_Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID},
     ...    @P_Pay_Year = 2026,
     ...    @P_Wage_Limit = 7000.00,
     ...    @P_Updated_By = 1,
@@ -1014,7 +1040,7 @@ TC026_Idempotent_Execution_No_Duplicates
     # Get Tax Type ID
     ${query_tax_type}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
-    ...    WHERE Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WHERE Tax_Type LIKE '%Supplemental BCR%' AND Is_Deleted = 0)
+    ...    WHERE Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WHERE Description LIKE '%SUPPLEMENTAL FUTA BCR%' AND Is_Deleted = 0)
 
     @{tax_type_result}=    Execute SQL Query And Return Results    ${query_tax_type}
     ${tax_type_id}=    Set Variable    ${tax_type_result[0][0]}
@@ -1022,7 +1048,7 @@ TC026_Idempotent_Execution_No_Duplicates
     # Execute SP first time
     ${sp_query}=    Catenate    SEPARATOR=${SPACE}
     ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
-    ...    @P_Eor_Id = 1, @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Eor_Id = ${EOR_CAPS}, @P_Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID},
     ...    @P_Pay_Year = 2026, @P_Wage_Limit = 7000.00,
     ...    @P_Updated_By = 1, @P_Execute_Insert = 1
 
@@ -1067,7 +1093,7 @@ TC027_Chronological_Processing_Verification
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    WHERE btax.Is_Deleted = 0
-    ...    AND btax.Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WHERE Tax_Type LIKE '%Supplemental BCR%')
+    ...    AND btax.Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WHERE Description LIKE '%SUPPLEMENTAL FUTA BCR%')
     ...    AND btax.Work_State IN ('CA', 'CT', 'NY')
     ...    AND ps.Pay_Year IN (2025, 2026)
     ...    ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, tch.Timecard_Header_Id, btax.Created_On
@@ -1085,7 +1111,7 @@ TC028_Data_Integrity_Orphaned_Cost_Records
     ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT COUNT(*) AS OrphanedRecords
     ...    FROM CapsPay.Ps_Eor_Tax c
-    ...    WHERE c.Tax_Type_Id = 13341
+    ...    WHERE c.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND c.State IN ('CA', 'CT', 'NY')
     ...    AND NOT EXISTS (
     ...    SELECT 1
@@ -1121,7 +1147,7 @@ TC029_Billing_Cost_Tax_Amount_Comparison
     ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax
     ...    ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
     ...    AND btax.Tax_Type_Id = cost.Tax_Type_Id
-    ...    WHERE cost.Tax_Type_Id = 13341
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND cost.State IN ('CA', 'CT', 'NY')
     ...    AND YEAR(ig.Pay_Date) IN (2025, 2026)
     ...    AND cost.Is_Deleted = 0
@@ -1213,7 +1239,7 @@ TC031_Multi_EOR_Employee_Separate_Caps
         ...    AND ps.Eor_Employee_Id = ${employee_id}
         ...    AND cost.Tax_Type_Id IN (
         ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
-        ...    WHERE Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WHERE Tax_Type LIKE '%Supplemental BCR%' AND Is_Deleted = 0)
+        ...    WHERE Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WHERE Description LIKE '%SUPPLEMENTAL FUTA BCR%' AND Is_Deleted = 0)
         ...    )
         ...    AND ps.Pay_Year IN (2025, 2026)
         ...    GROUP BY ig.Eor_Id
@@ -1239,7 +1265,7 @@ TC032_Preview_Returns_Debug_Columns
     # Get Tax Type ID
     ${query_tax_type}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
-    ...    WHERE Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WHERE Tax_Type LIKE '%Supplemental BCR%' AND Is_Deleted = 0)
+    ...    WHERE Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WHERE Description LIKE '%SUPPLEMENTAL FUTA BCR%' AND Is_Deleted = 0)
 
     @{tax_type_result}=    Execute SQL Query And Return Results    ${query_tax_type}
     ${tax_type_id}=    Set Variable    ${tax_type_result[0][0]}
@@ -1247,8 +1273,8 @@ TC032_Preview_Returns_Debug_Columns
     # Execute in preview mode and capture results
     ${sp_query}=    Catenate    SEPARATOR=${SPACE}
     ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
-    ...    @P_Eor_Id = 1,
-    ...    @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Eor_Id = ${EOR_CAPS},
+    ...    @P_Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID},
     ...    @P_Pay_Year = 2025,
     ...    @P_Wage_Limit = 7000.00,
     ...    @P_Updated_By = 1,
@@ -1269,7 +1295,7 @@ TC033_EOR_Parameter_Filtering
     # Get Tax Type ID
     ${query_tax_type}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
-    ...    WHERE Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WHERE Tax_Type LIKE '%Supplemental BCR%' AND Is_Deleted = 0)
+    ...    WHERE Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WHERE Description LIKE '%SUPPLEMENTAL FUTA BCR%' AND Is_Deleted = 0)
 
     @{tax_type_result}=    Execute SQL Query And Return Results    ${query_tax_type}
     ${tax_type_id}=    Set Variable    ${tax_type_result[0][0]}
@@ -1277,8 +1303,8 @@ TC033_EOR_Parameter_Filtering
     # Execute for EOR 1 (CAPS) in preview mode
     ${sp_query_eor1}=    Catenate    SEPARATOR=${SPACE}
     ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
-    ...    @P_Eor_Id = 1,
-    ...    @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Eor_Id = ${EOR_CAPS},
+    ...    @P_Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID},
     ...    @P_Pay_Year = 2025,
     ...    @P_Wage_Limit = 7000.00,
     ...    @P_Updated_By = 1,
@@ -1291,7 +1317,7 @@ TC033_EOR_Parameter_Filtering
     ${sp_query_eor2}=    Catenate    SEPARATOR=${SPACE}
     ...    EXEC CapsPay.usp_insert_cost_records_based_on_billing
     ...    @P_Eor_Id = 2,
-    ...    @P_Tax_Type_Id = ${tax_type_id},
+    ...    @P_Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID},
     ...    @P_Pay_Year = 2025,
     ...    @P_Wage_Limit = 7000.00,
     ...    @P_Updated_By = 1,
