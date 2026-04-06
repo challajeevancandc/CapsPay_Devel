@@ -14,6 +14,7 @@ public class EorEmployeeMappingErrorsEventDto {
     private String middleName;
     private String ssn;
     private Long batchId;
+    private Long timecardHeaderId;
     private String externalReferenceId;
     private Integer clientAlternativeId;
 }
