@@ -13,6 +13,7 @@ BEGIN
     -- Declare variables for return values
     DECLARE @RowsInserted INT = 0;
     DECLARE @RowsPreview INT = 0;
+    DECLARE @RowsDeleted INT = 0;
     DECLARE @ErrorMessage NVARCHAR(4000);
     DECLARE @ErrorSeverity INT;
     DECLARE @ErrorState INT;
@@ -21,6 +22,45 @@ BEGIN
         -- Only begin transaction if executing insert
         IF @P_Execute_Insert = 1
             BEGIN TRANSACTION;
+
+        -- STEP 0: Soft delete existing cost records for this tax type (Execute mode only)
+        -- This ensures clean insert data into cost table for this tax type
+        IF @P_Execute_Insert = 1
+            BEGIN
+                PRINT '========================================';
+                PRINT 'STEP 0: Soft deleting existing cost records';
+                PRINT '========================================';
+                drop table if exists #taxids;
+                Select pet.ps_eor_tax_id
+                into #taxids
+                FROM CapsPay.Ps_Eor_Tax pet
+                    INNER JOIN CapsPay.Tc_Timecard_Header tch
+                        ON tch.Timecard_Header_Id = pet.Timecard_Header_Id
+                           AND tch.Is_Deleted = 0
+                    INNER JOIN CapsPay.Ps_Pay_Sheet ps
+                        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+                           AND ps.Is_Deleted = 0
+                    INNER JOIN CapsPay.Pr_Invoice_Group ig
+                        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+                           AND ig.Is_Deleted = 0
+                WHERE pet.Tax_Type_Id = @P_Tax_Type_Id
+                  AND ig.Eor_Id = @P_Eor_Id
+                  AND YEAR(ps.Pay_Year_Month / 100) = @P_Pay_Year
+                  AND pet.Is_Deleted = 0;
+
+                UPDATE pet
+                SET pet.Is_Deleted = 1,
+                    pet.Updated_On = GETDATE(),
+                    pet.Updated_By = @P_Updated_By,
+                    pet.Update_Count = pet.Update_Count + 1
+                FROM #taxids tid
+                INNER JOIN CapsPay.Ps_Eor_Tax pet on pet.ps_eor_tax_id = tid.ps_eor_tax_id
+
+                SET @RowsDeleted = @@ROWCOUNT;
+
+                PRINT 'Soft deleted ' + CAST(@RowsDeleted AS VARCHAR(10)) + ' existing cost records.';
+                PRINT '';
+            END
 
 
     DROP TABLE IF EXISTS #tch_keys
@@ -104,7 +144,8 @@ BEGIN
           AND ISNULL(tax.Amount, 0.00) != 0;
 
           -- Exclude records that already have cost records
-
+          -- Note: In Execute mode, existing records are soft deleted in Step 0
+          -- This check is mainly for Preview mode safety
           DELETE b from #baseData b
           where  EXISTS (
             SELECT 1
@@ -267,7 +308,7 @@ BEGIN
             BEGIN
                 -- EXECUTE MODE: Insert cost records into Ps_Eor_Tax table
                 PRINT '========================================';
-                PRINT 'EXECUTE MODE - Inserting cost records';
+                PRINT 'STEP 1: Inserting cost records';
                 PRINT '========================================';
 
                 -- Recursive CTE to calculate running totals and apply wage cap
@@ -423,7 +464,12 @@ BEGIN
 
                 -- Return success message
                 PRINT '';
-                PRINT 'Successfully inserted ' + CAST(@RowsInserted AS VARCHAR(10)) + ' cost records.';
+                PRINT '========================================';
+                PRINT 'EXECUTION SUMMARY:';
+                PRINT '========================================';
+                PRINT 'Soft deleted: ' + CAST(@RowsDeleted AS VARCHAR(10)) + ' existing cost records';
+                PRINT 'Inserted: ' + CAST(@RowsInserted AS VARCHAR(10)) + ' new cost records';
+                PRINT '========================================';
                 RETURN 0;
             END
 
