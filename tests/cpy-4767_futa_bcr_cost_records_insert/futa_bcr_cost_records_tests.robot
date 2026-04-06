@@ -557,7 +557,8 @@ TC012_Validate_Cost_Billing_Alignment
     [Tags]    validation    data_integrity
 
     # Check for billing records without cost records - optimized with temp tables
-    ${query}=    Catenate    SEPARATOR=${SPACE}
+    # Setup temp tables
+    ${setup_query}=    Catenate    SEPARATOR=${SPACE}
     ...    DROP TABLE IF EXISTS #BillingTaxRecords;
     ...    SELECT btax.Timecard_Header_Id, btax.Tax_Type_Id, btax.timecard_billing_tax_id
     ...    INTO #BillingTaxRecords
@@ -585,16 +586,21 @@ TC012_Validate_Cost_Billing_Alignment
     ...    FROM #FilteredByPayYear fpy
     ...    INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK) ON cost.Timecard_Header_Id = fpy.Timecard_Header_Id AND cost.Tax_Type_Id = fpy.Tax_Type_Id AND cost.Is_Deleted = 0;
     ...    CREATE CLUSTERED INDEX IX_TimecardHeader_Tax_Cost ON #ExistingCostRecords(Timecard_Header_Id, Tax_Type_Id);
+
+    Execute SQL String    ${setup_query}
+
+    # Query results
+    ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT COUNT(*) AS MissingCostRecords
     ...    FROM #FilteredByPayYear fpy
     ...    LEFT JOIN #ExistingCostRecords ecr ON ecr.Timecard_Header_Id = fpy.Timecard_Header_Id AND ecr.Tax_Type_Id = fpy.Tax_Type_Id
-    ...    WHERE ecr.Timecard_Header_Id IS NULL;
-    ...    DROP TABLE #BillingTaxRecords;
-    ...    DROP TABLE #ValidTimecards;
-    ...    DROP TABLE #FilteredByPayYear;
-    ...    DROP TABLE #ExistingCostRecords;
+    ...    WHERE ecr.Timecard_Header_Id IS NULL
 
     @{results}=    Execute SQL Query And Return Results    ${query}
+
+    # Cleanup
+    Execute SQL String    DROP TABLE #BillingTaxRecords; DROP TABLE #ValidTimecards; DROP TABLE #FilteredByPayYear; DROP TABLE #ExistingCostRecords;
+
     ${missing_count}=    Set Variable    ${results[0][0]}
 
     Should Be Equal As Numbers    ${missing_count}    0
@@ -1104,7 +1110,7 @@ TC026_Idempotent_Execution_No_Duplicates
     # Get Tax Type ID
     ${query_tax_type}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WITH (NOLOCK)
-    ...    WHERE Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WHERE WITH (NOLOCK) Description LIKE '%SUPPLEMENTAL FUTA BCR%' AND Is_Deleted = 0)
+    ...    WHERE Description LIKE '%SUPPLEMENTAL FUTA BCR%' AND Is_Deleted = 0
 
     @{tax_type_result}=    Execute SQL Query And Return Results    ${query_tax_type}
     ${tax_type_id}=    Set Variable    ${tax_type_result[0][0]}
@@ -1157,7 +1163,7 @@ TC027_Chronological_Processing_Verification
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
     ...    WHERE btax.Is_Deleted = 0
-    ...    AND btax.Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WHERE WITH (NOLOCK) Description LIKE '%SUPPLEMENTAL FUTA BCR%' AND Is_Deleted = 0)
+    ...    AND btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND btax.Work_State IN ('CA', 'CT', 'NY')
     ...    AND ps.Pay_Year IN (2025, 2026)
     ...    ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, tch.Timecard_Header_Id, btax.Created_On
@@ -1397,12 +1403,4 @@ TC033_EOR_Parameter_Filtering
     # Results should be different for different EORs
     Should Not Be Equal As Numbers    ${eor1_count}    ${eor2_count}
     ...    Different EORs should return different record counts
-
-
-
-
-
-
-
-
 
