@@ -135,6 +135,11 @@ WHERE is_deleted = 0
   - Ensures cost records align with billing records for Supplemental BCR taxes
   - Supports preview mode (default) and execute mode via `@P_Execute_Insert` parameter
   - Processes records in chronological order: `eor_id → eor_employee_id → timecard_header_id → bill_record_created_on`
+  - **Soft Delete Pre-Step:** When `@P_Execute_Insert = 1` (Execute mode), the stored procedure will first soft delete all existing cost records for the specified tax type ID before inserting new records
+    - This ensures a clean insert and prevents duplicate or conflicting cost records
+    - Soft delete updates: `Is_Deleted = 1`, `Updated_On = GETDATE()`, `Updated_By = @P_Updated_By`
+    - Only applies to cost records matching: `Eor_Id`, `Tax_Type_Id`, and `Pay_Year` (via `Pay_Year_Month`)
+    - Soft delete only occurs in Execute mode; Preview mode does not modify any existing records
 
 **Parameters:**
 ```sql
@@ -180,7 +185,23 @@ EXEC CapsPay.usp_insert_cost_records_based_on_billing
 
 The `usp_insert_cost_records_based_on_billing` stored procedure follows this process:
 
-**Step 1: Data Collection (Lines 51-101)**
+**Step 0: Soft Delete Existing Cost Records (Execute Mode Only)**
+- **When:** Only executes when `@P_Execute_Insert = 1` (Execute mode)
+- **Purpose:** Ensures clean insert by removing existing cost records for the tax type
+- **Filters:**
+  - `Tax_Type_Id = @P_Tax_Type_Id` (13341 for Supplemental BCR)
+  - Matches `@P_Eor_Id` (via JOIN to `Pr_Invoice_Group`)
+  - Matches `@P_Pay_Year` (via `YEAR(Pay_Year_Month / 100)` calculation from `Pay_Year_Month`)
+  - Only soft deletes records where `Is_Deleted = 0`
+- **Update Actions:**
+  - `Is_Deleted = 1`
+  - `Updated_On = GETDATE()`
+  - `Updated_By = @P_Updated_By`
+  - `Update_Count = Update_Count + 1`
+- **Transaction:** Occurs within the same transaction as the INSERT operation
+- **Preview Mode:** Does NOT perform soft delete when `@P_Execute_Insert = 0`
+
+**Step 1: Data Collection**
 - JOINs billing records through the proper table hierarchy:
   ```
   Ps_Pay_Sheet → Pr_Invoice_Group → Tc_Timecard_Header → Tc_Timecard_Billing_Tax
@@ -190,16 +211,16 @@ The `usp_insert_cost_records_based_on_billing` stored procedure follows this pro
   - `@P_Tax_Type_Id` (Tax Type 13341)
   - `@P_Pay_Year` (from `Ps_Pay_Sheet.Pay_Year`)
   - `Is_Sent_To_Accounting = 1` (only accounting-ready records)
-  - Excludes records with existing cost records
+  - Excludes records with existing cost records (after soft delete in execute mode, this filter is redundant)
 
-**Step 2: Chronological Ordering (Lines 69-72)**
+**Step 2: Chronological Ordering**
 - Orders records using `ROW_NUMBER() OVER` with exact sequence:
   1. `Eor_Id` (from `Pr_Invoice_Group`)
   2. `Eor_Employee_Id` (from `Ps_Pay_Sheet`)
   3. `Timecard_Header_Id`
   4. `Created_On` (billing record timestamp from `Tc_Timecard_Billing_Tax`)
 
-**Step 3: Running Total Calculation (Lines 116-200 or 260-344)**
+**Step 3: Running Total Calculation**
 - Uses recursive CTE to calculate:
   - **Running_Total_Capped:** YTD cost subject wages (capped at $7,000)
   - **Cost_Amount_Calculated_On:** Amount to add to cost (may be $0 if capped)
@@ -209,13 +230,13 @@ The `usp_insert_cost_records_based_on_billing` stored procedure follows this pro
   - If `Running_Total + Current Amount > $7,000` → Cost = remaining amount to cap
   - Otherwise → Cost = full billing amount
 
-**Step 4: Output/Insert (Lines 201-239 or 345-401)**
+**Step 4: Output/Insert**
 - **Preview Mode (@P_Execute_Insert = 0):** Returns data as SELECT with debug columns
 - **Execute Mode (@P_Execute_Insert = 1):** Inserts into `Ps_Eor_Tax` table
 
 **Step 5: Transaction Control**
 - Only uses transactions in Execute mode
-- Automatic rollback on error (lines 418-420)
+- Automatic rollback on error
 - Returns row counts and status messages
 
 ### Tax Rates
@@ -539,4 +560,441 @@ The screenshot above shows the client configuration screen where the **Billing P
 
 **Billing Pool Explanation:**
 The Billing Pool field (shown in the red box) indicates that this client "BRAND USHER, INC." is part of the "NAV FIVE LIVE INC" billing pool. This means that for certain taxes like FUTA, SUTA, and Supplemental taxes, multiple clients within the same billing pool will be treated as a single entity for tax calculation purposes. The system will only bill up to the $7,000 cap once per employee across all clients in the billing pool, rather than billing each client separately up to the cap.
+
+---
+
+## Extended Specifications - Additional Requirements
+
+### Performance Requirements
+
+#### Execution Time Targets
+- **Small Dataset (< 100 employees):** < 5 seconds
+- **Medium Dataset (100-1,000 employees):** < 30 seconds
+- **Large Dataset (> 1,000 employees):** < 200 seconds
+- **Preview Mode:** No performance degradation vs Execute mode
+
+#### Scalability Targets
+- Must handle up to 10,000 employees per EOR
+- Must handle up to 100 payment records per employee
+- Must support concurrent execution for different EORs
+- Memory usage should remain stable regardless of dataset size
+
+### Data Quality Requirements
+
+#### Input Validation
+1. **Parameter Validation:**
+   - `@P_Eor_Id`: Must be valid EOR (1 for CAPS, 3 for PAI)
+   - `@P_Tax_Type_Id`: Must be 13341 for SUPPLEMENTAL FUTA BCR
+   - `@P_Pay_Year`: Must be valid year (2025-2026)
+   - `@P_Wage_Limit`: Must be positive decimal (typically 7000.00)
+   - `@P_Updated_By`: Must be valid user ID
+   - `@P_Execute_Insert`: Must be 0 or 1
+
+2. **Data Integrity Checks:**
+   - Reject NULL employee IDs
+   - Reject NULL or invalid tax type IDs
+   - Reject future-dated transactions beyond reasonable threshold
+   - Validate state codes are CA, CT, or NY
+   - Ensure billing records have positive or zero amounts
+
+#### Error Handling
+1. **Graceful Degradation:**
+   - If single record fails, log error and continue processing others
+   - Transaction rollback on critical errors
+   - Clear error messages with record identifiers
+
+2. **Audit Trail:**
+   - All soft deletes logged with user ID and timestamp
+   - All inserts logged with user ID and timestamp
+   - Update count incremented on modifications
+   - Created_On preserved from original billing record
+
+### Edge Case Handling
+
+#### Boundary Conditions
+1. **Zero Dollar Payments:**
+   - Billing record with $0 taxable amount
+   - Should NOT create cost record
+   - Should log as informational (not error)
+
+2. **Negative Wage Corrections:**
+   - Payment reversal or correction with negative amount
+   - Should adjust YTD calculations correctly
+   - Should allow YTD to decrease if correction is valid
+   - Cost amount can be negative for reversals
+
+3. **Extremely Large Single Payment:**
+   - Single payment > $7,000 (e.g., $100,000 bonus)
+   - Should cap cost at $7,000
+   - Billing may exceed $7,000 depending on client cap
+   - Should not cause overflow or precision errors
+
+4. **Penny Rounding Scenarios:**
+   - Tax calculations resulting in fractional cents
+   - Must use DECIMAL(20,2) precision throughout
+   - Rounding to 2 decimal places (ROUND function)
+   - No loss or creation of money due to rounding
+
+#### Temporal Edge Cases
+1. **Year Boundary Transactions:**
+   - Payment on December 31, 2025
+   - Payment on January 1, 2026
+   - YTD should reset at year boundary
+   - Each year independent for capping purposes
+
+2. **Late-Posted Prior Year Payments:**
+   - Payment for December 2025 work posted in January 2026
+   - Should count against 2025 cap (based on Pay_Year)
+   - Should use 2025 tax rates
+   - Pay_Year_Month determines the tax year, not posting date
+
+3. **Future-Dated Transactions:**
+   - Payments dated in future (scheduled payments)
+   - Should validate date is reasonable (within current + 1 year)
+   - Should process but flag for review if > 90 days future
+
+4. **Leap Year Handling:**
+   - February 29 in leap years (2024, 2028)
+   - Standard date handling, no special logic needed
+   - Pay_Year_Month format YYYYMM handles all dates
+
+#### Multi-Record Edge Cases
+1. **Same Employee, Multiple Records Same Day:**
+   - Multiple timecards processed same date
+   - Process in chronological order by Created_On timestamp
+   - Running total must accumulate correctly within same day
+   - Order: eor_id → eor_employee_id → timecard_header_id → Created_On
+
+2. **Employee Moving Between Billing Pools:**
+   - Q1-Q2: Employee in Pool A
+   - Q3-Q4: Employee in Pool B
+   - YTD cost cap follows employee across pools (same EOR)
+   - Billing caps are separate per pool
+   - Cost calculations must track correctly across pool changes
+
+3. **Billing Pool Dissolution Mid-Year:**
+   - Employee starts year in billing pool
+   - Pool dissolved, employee assigned to single client
+   - YTD from pool time must carry forward
+   - Cost cap continues to apply at employee+EOR level
+
+#### Data Quality Edge Cases
+1. **NULL or Missing Employee ID:**
+   - Billing record with NULL Eor_Employee_Id
+   - Should reject and log error
+   - Should not create cost record
+   - Should not stop processing of other valid records
+
+2. **Invalid Tax Type ID:**
+   - Procedure called with wrong tax type (e.g., 999)
+   - Should return 0 records
+   - Should log warning
+   - Should not error out
+
+3. **Orphaned Records:**
+   - Billing record without valid timecard header
+   - Timecard header without valid pay sheet
+   - Pay sheet without valid invoice group
+   - Should be excluded from processing via INNER JOINs
+
+### Idempotency Requirements
+
+#### Multiple Execute Runs
+1. **Re-Running Same Parameters:**
+   - Run 1: Soft deletes existing + inserts new
+   - Run 2: Soft deletes Run 1 results + inserts fresh
+   - Result: Only latest run's records are active (Is_Deleted = 0)
+   - All previous runs' records are soft deleted (Is_Deleted = 1)
+
+2. **Audit Trail Preservation:**
+   - Old records remain in database with Is_Deleted = 1
+   - Update_Count incremented on each modification
+   - Updated_On timestamp shows when soft deleted
+   - Updated_By shows who performed the operation
+
+3. **Data Consistency:**
+   - Each run produces identical results given same billing data
+   - No duplicates created
+   - No data loss from previous runs (soft delete preserves)
+   - Clean separation between runs
+
+### Concurrency Requirements
+
+#### Parallel Execution Support
+1. **Different EORs:**
+   - User A runs for EOR 1 (CAPS)
+   - User B runs for EOR 3 (PAI) at same time
+   - Both should complete successfully
+   - No locking conflicts
+   - Each operates on independent data sets
+
+2. **Different Years:**
+   - User A runs for 2025
+   - User B runs for 2026 at same time
+   - Both should complete successfully
+   - Soft delete filters by year (Pay_Year_Month)
+   - No cross-year interference
+
+3. **Preview vs Execute:**
+   - User A runs Preview mode
+   - User B runs Execute mode at same time
+   - Preview should not interfere with Execute
+   - Execute commits changes, Preview read-only
+
+#### Locking Strategy
+- Use READ UNCOMMITTED or NOLOCK for read operations
+- Use row-level locking for updates (default SQL Server behavior)
+- Transaction scope limited to Execute mode INSERT/UPDATE
+- Preview mode uses no transactions
+
+### Testing Requirements
+
+#### Test Coverage Targets
+- **Code Coverage:** > 90% of stored procedure logic
+- **Scenario Coverage:** All business scenarios documented
+- **Edge Case Coverage:** All edge cases listed above
+- **Performance Tests:** All dataset sizes
+- **Concurrency Tests:** Multi-user scenarios
+
+#### Test Data Requirements
+1. **Baseline Test Data:**
+   - Minimum 5 employees per scenario
+   - Multiple states (CA, CT, NY)
+   - Multiple years (2025, 2026)
+   - Both EORs (CAPS and PAI)
+   - Billing pool and non-pool clients
+
+2. **Edge Case Test Data:**
+   - Zero dollar payments
+   - Negative corrections
+   - Large single payments (> $7,000)
+   - Payments exactly at cap ($7,000)
+   - Year boundary transactions
+   - Same-day multiple transactions
+
+3. **Performance Test Data:**
+   - Small: 50 employees, 5 records each
+   - Medium: 500 employees, 10 records each
+   - Large: 5,000 employees, 20 records each
+
+#### Test Execution Requirements
+- All tests must pass with 0 failures
+- Tests must be repeatable (idempotent)
+- Tests must clean up after themselves
+- Tests must use soft delete (not hard delete)
+- Tests must run in isolated environment (TEST database)
+
+### Monitoring and Reporting
+
+#### Execution Metrics
+1. **Per Execution:**
+   - Total billing records processed
+   - Total cost records inserted
+   - Total existing records soft deleted
+   - Execution time in seconds
+   - Any errors or warnings
+
+2. **Validation Metrics:**
+   - Employees at cap count
+   - Total cost amount by state
+   - Total billing amount by state
+   - Variance between cost and billing (should follow business rules)
+
+3. **Audit Metrics:**
+   - Records created by user
+   - Records modified by user
+   - Historical soft delete count
+   - Data quality issues found
+
+### Rollback and Recovery
+
+#### Rollback Scenarios
+1. **Execution Failure:**
+   - If INSERT fails, ROLLBACK entire transaction
+   - Soft deletes are also rolled back
+   - Database returns to pre-execution state
+   - Error message provided with details
+
+2. **Manual Rollback:**
+   - User can "undo" by re-running with previous data
+   - Soft deleted records can be manually restored (Is_Deleted = 0)
+   - Update_Count provides version history
+
+3. **Disaster Recovery:**
+   - All records preserved with audit trail
+   - Point-in-time recovery possible via Updated_On
+   - Can reconstruct state at any prior execution
+
+### Documentation Requirements
+
+#### Inline Documentation
+- All parameters documented with @parameter comments
+- All variables documented with inline comments
+- Complex logic sections have explanatory comments
+- SQL comments preserved in stored procedure
+
+#### External Documentation
+- This specification document (maintained)
+- Test case documentation (Robot Framework docs)
+- Business user guide (how to run procedure)
+- Troubleshooting guide (common issues)
+
+### Compliance and Security
+
+#### Data Privacy
+- SSN and PII data not logged in error messages
+- Audit trail includes user ID, not user credentials
+- Database access requires proper authentication
+- Role-based access control (RBAC) for procedure execution
+
+#### Regulatory Compliance
+- FUTA tax compliance (IRS regulations)
+- State tax compliance (CA, CT, NY regulations)
+- Audit trail meets SOX requirements
+- Data retention per company policy
+
+---
+
+## Test Case Matrix
+
+### Category 1: Basic Wage Limit Scenarios (Tests 1-5)
+
+| Test ID | Scenario | Employee Earnings | Expected Cost Cap | Expected Result |
+|---------|----------|-------------------|-------------------|-----------------|
+| TC021 | Single payment below limit | $3,500 | $3,500 | Full amount taxable |
+| TC022 | Single payment exceeds limit | $10,000 | $7,000 | Capped at $7,000 |
+| TC023 | Multiple payments reach limit | $2K + $3K + $2K = $7K | $7,000 | All taxable |
+| TC024 | Multiple payments exceed limit | $3K + $3K + $3K + $2K | $7,000 | Last 2 payments prorated/zero |
+| TC025 | YTD already at limit | Previous: $7K, New: $1.5K | $0 | No additional cost |
+
+### Category 2: Billing Pool Scenarios (Tests 6-10)
+
+| Test ID | Scenario | Setup | Expected Behavior |
+|---------|----------|-------|-------------------|
+| TC026 | Two-company pool | 60% / 40% split | Costs distributed proportionally |
+| TC027 | Pool with limit split | 50% / 50%, $8K earnings | Each pays 50% of $7K cap |
+| TC028 | Unequal distribution | 70% / 20% / 10% | Complex multi-party split |
+| TC029 | Employee moves between pools | Pool A → Pool B mid-year | YTD follows employee |
+| TC030 | Pool dissolution | Pool → Single client | YTD carries forward |
+
+### Category 3: Edge Cases and Data Validation (Tests 11-20)
+
+| Test ID | Scenario | Input | Expected Result |
+|---------|----------|-------|-----------------|
+| TC031 | Zero dollar payment | $0 taxable | No cost record created |
+| TC032 | Negative correction | -$500 reversal | YTD adjusted down |
+| TC033 | Extremely large payment | $100,000 | Capped at $7,000 |
+| TC034 | Penny rounding | $3,333.33 + $3,333.33 + $3,333.34 | No money lost/created |
+| TC035 | Multiple records same day | 2 payments same date | Processed by Created_On order |
+| TC036 | NULL employee ID | NULL | Rejected, error logged |
+| TC037 | Invalid tax type | Tax Type 999 | 0 records, warning logged |
+| TC038 | Future-dated transaction | 90+ days future | Processed with flag |
+| TC039 | Past year processing | Run for 2024 in 2025 | Only 2024 records affected |
+| TC040 | Concurrent processing | Multi-user | No conflicts |
+
+### Category 4: Preview vs Execute Mode (Tests 21-25)
+
+| Test ID | Scenario | Mode | Expected Result |
+|---------|----------|------|-----------------|
+| TC041 | Preview doesn't modify | Preview | Read-only, no changes |
+| TC042 | Execute creates records | Execute | Records inserted |
+| TC043 | Soft delete on execute | Execute | Old records marked deleted |
+| TC044 | Preview after execute | Preview then Execute | Preview shows what's new |
+| TC045 | Multiple execute runs | Execute 3x | Latest run active, others deleted |
+
+### Category 5: Year Boundary Scenarios (Tests 26-30)
+
+| Test ID | Scenario | Date Range | Expected Result |
+|---------|----------|------------|-----------------|
+| TC046 | Cross-year tracking | Dec 31 → Jan 1 | Limits reset |
+| TC047 | Late-posted prior year | Dec 2024 work posted Jan 2025 | Counts against 2024 |
+| TC048 | Year parameter validation | Pay_Year = 2024 | Only 2024 records |
+| TC049 | Leap year handling | Feb 29, 2024 | Processes normally |
+| TC050 | First day of year | Jan 1 payment | Fresh $7K limit |
+
+### Category 6: Performance and Scalability (Tests 31-33)
+
+| Test ID | Scenario | Dataset Size | Target Time |
+|---------|----------|--------------|-------------|
+| TC051 | Single employee, many records | 100 payments | < 5 seconds |
+| TC052 | Many employees, few records | 1,000 employees × 5 | < 30 seconds |
+| TC053 | Running total performance | Complex payment history | Optimized calculation |
+
+### Category 7: Security and Audit (Tests 34-35)
+
+| Test ID | Scenario | Validation | Expected Result |
+|---------|----------|------------|-----------------|
+| TC054 | Audit trail validation | All changes logged | User ID + timestamp |
+| TC055 | Soft delete integrity | Deleted records | Excluded from calcs, preserved in DB |
+
+---
+
+## Implementation Checklist
+
+### Phase 1: Core Functionality ✅
+- [x] Stored procedure created
+- [x] Soft delete pre-step implemented
+- [x] Preview vs Execute mode support
+- [x] Basic wage limit capping logic
+- [x] Chronological processing order
+
+### Phase 2: Edge Case Handling
+- [ ] Zero dollar payment handling
+- [ ] Negative correction support
+- [ ] Large payment validation
+- [ ] Penny rounding verification
+- [ ] NULL/invalid data rejection
+
+### Phase 3: Performance Optimization
+- [ ] Index optimization review
+- [ ] Query plan analysis
+- [ ] Large dataset testing
+- [ ] Memory usage profiling
+- [ ] Concurrent execution testing
+
+### Phase 4: Testing
+- [ ] Tests 1-20 (Basic + Edge Cases)
+- [ ] Tests 21-25 (Preview/Execute)
+- [ ] Tests 26-30 (Year Boundaries)
+- [ ] Tests 31-33 (Performance)
+- [ ] Tests 34-35 (Security/Audit)
+
+### Phase 5: Documentation
+- [ ] User guide for business users
+- [ ] Troubleshooting guide
+- [ ] Performance tuning guide
+- [ ] Runbook for production execution
+
+### Phase 6: Production Readiness
+- [ ] Security review
+- [ ] Compliance review
+- [ ] Change control approval
+- [ ] Deployment plan
+- [ ] Rollback plan
+- [ ] Post-deployment validation
+
+---
+
+## Known Limitations
+
+1. **State Scope:** Only supports CA, CT, and NY states
+2. **Year Scope:** Designed for 2025-2026 tax years
+3. **Tax Type:** Only handles Tax Type 13341 (SUPPLEMENTAL FUTA BCR)
+4. **EOR Support:** Only CAPS (1) and PAI (3)
+5. **Wage Cap:** Hard-coded to $7,000 (parameter-driven but not configurable per state)
+
+## Future Enhancements
+
+1. **Dynamic State Support:** Add configuration table for state support
+2. **Dynamic Rate Management:** Tax rate configuration table
+3. **Multi-Year Processing:** Batch process multiple years in one execution
+4. **Real-time Monitoring:** Dashboard for execution monitoring
+5. **Automated Validation:** Post-execution validation reports
+6. **Email Notifications:** Success/failure notifications to stakeholders
+
+---
+
+*Document Version: 2.0*  
+*Last Updated: April 7, 2026*  
+*Status: Enhanced with Extended Specifications*
 
