@@ -103,6 +103,13 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (feeTypeDto.getNotBeforePayDate() == null || feeTypeDto.getNotBeforePayDate().equals(ApplicationConstants.EMPTY_STRING)) {
 				feeTypeDto.setNotBeforePayDate(null);
 			}
+			
+			//handle null while saving data for per paycheck
+			feeTypeDto.setIsCalculateOnNonTaxableGross(CommonUtil.nullCheck(feeTypeDto.getIsCalculateOnNonTaxableGross()));
+			feeTypeDto.setIsCalculateOnTaxableGross(CommonUtil.nullCheck(feeTypeDto.getIsCalculateOnTaxableGross()));
+			feeTypeDto.setIsCalculateOnNonTaxableExpenses(CommonUtil.nullCheck(feeTypeDto.getIsCalculateOnNonTaxableExpenses()));
+			feeTypeDto.setIsCalculateOnTaxableExpenses(CommonUtil.nullCheck(feeTypeDto.getIsCalculateOnTaxableExpenses()));
+
 			//Save/Update/Delete Fee type
 			BeanUtils.copyProperties(feeTypeDto, feeType);
 			if (feeType.getFeeTypeId() == null || feeType.getFeeTypeId() < 1) {
