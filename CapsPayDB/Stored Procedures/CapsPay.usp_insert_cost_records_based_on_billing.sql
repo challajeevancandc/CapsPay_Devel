@@ -271,7 +271,7 @@ BEGIN
                 PRINT '========================================';
 
                 -- Recursive CTE to calculate running totals and apply wage cap
-                WITH RecursiveCapped
+                ;WITH RecursiveCapped
                          AS (
                         -- Anchor: First record for each employee/tax combination
                         SELECT *,
