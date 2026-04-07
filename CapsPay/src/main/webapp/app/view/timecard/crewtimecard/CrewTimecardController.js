@@ -8522,7 +8522,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			var decimalRegex = /^$|^\d+(?:\.\d{0,2})?$/;   // allow digits or digits.oneOrTwoDigit
 			if (value == "") {
-				return "Enter decimal hours (e.g. 7.50)";
+				return true; // Allow empty values
 			} else  if (!decimalRegex.test(value)) {
 				return "Invalid Time Format.";
 			}
@@ -8669,6 +8669,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 
 			if (val.indexOf('.') === -1) {
+				// Only auto-format if user entered a complete value
 				if (val.length === 2) {
 					// e.g. 12 -> 12.00
 					val = parseInt(val, 10) + '.00';
@@ -8676,6 +8677,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					// single digit -> 8 -> 08.00
 					val = '0' + val + '.00';
 				}
+				// If empty or partial, don't auto-fill
 			} else {
                 var num = parseFloat(val);
 
@@ -9053,6 +9055,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 
 	convertTimeEntry : function(val) {
+		// Don't convert empty, null, or zero-equivalent values
+		if (!val || val === '' || val === '0' || val === '0.00' || val === '0:00' || 
+		    val === '00' || val === '00.00' || val === '00:00' || val === '0.0' || val === '0:0') {
+			return '';
+		}
+		
 		var toggle = this.lookupReference('crewTimeFormatToggle');
 		var activeVal = toggle ? toggle.getValue() : null;
 		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
@@ -9062,6 +9070,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (/^\d+(\.\d+)?$/.test(val)) {
 				// If user entered decimal → convert to HH:mm
 				var num = parseFloat(val);
+				// Skip if it's zero
+				if (num === 0) return '';
+				
 				var hours = Math.floor(num);
 				var minutes = Math.round((num - hours) * 60);
 				convertedValue =
@@ -9089,12 +9100,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var parts = val.split(':');
 				var h = parseInt(parts[0], 10) || 0;
 				var m = parseInt(parts[1], 10) || 0;
+				
+				// Skip if both are zero
+				if (h === 0 && m === 0) return '';
+				
 				var decimal = h + m / 60;
 				convertedMiltValue = decimal.toFixed(2).replace(/\.00$/, ''); // strip .00
 			} else {
 				// Normalize decimals
 				var num = parseFloat(val);
 				if (!isNaN(num)) {
+					// Skip if zero
+					if (num === 0) return '';
 					convertedMiltValue = num.toFixed(2).replace(/\.00$/, '');
 				}
 			}
