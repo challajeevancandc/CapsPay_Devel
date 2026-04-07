@@ -977,4 +977,12 @@
 		WHERE cc.Is_Deleted = 0
 		AND hmp.Contract_Id = #{contractId};
     </select>
+
+	<select id="getExternalReferenceIdByTimecardHeaderId" parameterType = "java.util.Map" resultType = "java.lang.String">
+		SELECT External_Reference_Id AS externalReferenceId
+		FROM CapsPay.Tc_Timecard_Header WITH (NOLOCK)
+		WHERE Timecard_Header_Id = #{timecardHeaderId}
+		  AND Is_Deleted = 0
+	</select>
+
 </mapper>

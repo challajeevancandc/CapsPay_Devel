@@ -1,0 +1,1000 @@
+# FUTA BCR Cost Records - CPY-4767
+
+## Business Goal
+The payroll system should have a corresponding cost (liability) record for every billing record per tax.
+
+## Issue
+For 2025 and 2026, the CAPS payroll system had 2 issues related to the Supplemental Tax for these 3 states: CA, CT and NY.
+
+1. A Billing record for Supplemental tax was created without a related Cost record.
+2. A Cost record was created for the related billing record but the Cost record was created with a $0 cost rate which then calculated and save a Cost amount of $0.
+
+## Technical Implementation Details
+
+### Database Tables
+
+#### Core Tables
+
+##### Cost Table: `CapsPay.Ps_Eor_Tax`
+Stores cost (liability) tax records per timecard.
+
+**Key Columns:**
+- `Eor_Tax_Id` (PK) - Auto-increment primary key  
+- `Timecard_Header_Id` - Links to Tc_Timecard_Header
+- `Tax_Type_Id` - Links to Pr_Tax_Type (13341 for FUTA BCR)
+- `State` - State code (CA, CT, NY) - ⚠️ NOT "State_Code"
+- `Amount` - Tax amount calculated - ⚠️ NOT "Tax_Amount"
+- `Amount_Calculated_On` - Subject wages (capped) - ⚠️ NOT "Cost_Calculated_On"
+- `Taxable_Amount` - Taxable gross wages - ⚠️ NOT "Taxable_Gross"
+- `Tax_Rate` - Tax rate applied
+- `Pay_Year_Month` - Pay period (YYYYMM format)
+- `Is_Deleted` - Soft delete flag
+- `Updated_By` - User ID (10347)
+
+**Important:** 
+- ❌ NO `Employee_Id` column (must join to Ps_Pay_Sheet.Eor_Employee_Id)
+- ❌ NO `Eor_Id` column (must join to Pr_Invoice_Group.Eor_Id)
+- ❌ NO `Billing_Record_Id` column (link via Timecard_Header_Id + Tax_Type_Id)
+- ❌ NO `Invoice_Date` column (use Pay_Year_Month or join to invoice)
+
+##### Billing Table: `CapsPay.Tc_Timecard_Billing_Tax`
+Stores billing tax records per timecard.
+
+**Key Columns:**
+- `Timecard_Billing_Tax_Id` (PK) - Primary key
+- `Timecard_Header_Id` - Links to Tc_Timecard_Header
+- `Tax_Type_Id` - Links to Pr_Tax_Type
+- `Work_State` - Work state for billing - ⚠️ NOT "State" or "State_Code"
+- `Amount` - Tax amount billed
+- `Amount_Billed_On` - Subject wages - ⚠️ NOT "Subject_Wages"
+- `Taxable_Amount` - Taxable gross wages
+- `Tax_Rate` - Tax rate applied
+- `Created_On` - Creation timestamp (used for chronological ordering)
+- `Is_Deleted` - Soft delete flag
+
+##### EOR Reference Table: `CapsPay.Aa_Eor`
+Employer of Record configuration.
+
+#### Supporting Tables (Used by Stored Procedure)
+- **Pay Sheet:** `CapsPay.Ps_Pay_Sheet` - Links timecards to invoice groups and contains pay period information
+  - Key columns: `Pay_Sheet_Id`, `Invoice_Group_Id`, `Eor_Employee_Id`, `Pay_Year_Month`, `Pay_Year`
+- **Invoice Group:** `CapsPay.Pr_Invoice_Group` - Contains EOR and Client associations
+  - Key columns: `Invoice_Group_Id`, `Eor_Id`, `Client_Id`, `Is_Sent_To_Accounting`, `Pay_Date` (invoice date)
+  - **Critical:** This is the ONLY table that contains `Eor_Id` - must JOIN through this table to access EOR
+- **Timecard Header:** `CapsPay.Tc_Timecard_Header` - Header information for timecards
+  - Key columns: `Timecard_Header_Id`, `Pay_Sheet_Id`, `Timecard_Header_Adjusted_From_Id` (for voids)
+- **Tax Type:** `CapsPay.Pr_Tax_Type` - Tax type definitions and configurations
+  - Key columns: `Tax_Type_Id`, `Tax_Type`, `Is_Employer`, `Country`
+- **Tax States:** `CapsPay.Pr_Tax_States` - State tax code mappings
+  - Key columns: `State_Code`, `State_Num` (used for geocode generation)
+- **Employee:** `CapsPay.Eo_Eor_Employee` - Employee records per EOR
+  - Key columns: `Eor_Employee_Id`, `Eor_Employee_Master_Id`
+  - Joins with: `Ps_Pay_Sheet` on `Eor_Employee_Id`
+- **Employee Master:** `CapsPay.Eo_Eor_Employee_Master` - Master employee information
+  - Key columns: `Eor_Employee_Master_Id`, `SSN`, `First_Name`, `Last_Name`
+  - Joins with: `Eo_Eor_Employee` on `Eor_Employee_Master_Id`
+- **Employee Address:** `CapsPay.Eo_Eor_Employee_Address` - Employee address information including resident state
+  - Key columns: `Eor_Employee_Address_Id`, `State` (resident state), `Country` (resident country)
+  - Joins with: `Ps_Pay_Sheet` on `Eor_Employee_Address_Res_Id`
+  - Purpose: Identifies employee's resident state for tax calculation rules
+- **Client Billing Pool:** `CapsPay.Cl_Client_Billing_Pool` - Billing pool configuration
+  - Key columns: `Client_Billing_Pool_Id`, `Pool_Name`
+  - Joins with: `Cl_Client` table on `Client_Billing_Pool_Id`, then to `Pr_Invoice_Group` via `Client_Id`
+  - Join path: `Cl_Client_Billing_Pool` → `Cl_Client` (on `Client_Billing_Pool_Id`) → `Pr_Invoice_Group` (on `Client_Id`)
+
+#### Table Relationships
+```
+Ps_Pay_Sheet
+    └─ Invoice_Group_Id → Pr_Invoice_Group (contains Eor_Id, Client_Id)
+    └─ Eor_Employee_Address_Res_Id → Eo_Eor_Employee_Address (contains resident State, Country)
+    └─ Pay_Sheet_Id → Tc_Timecard_Header
+                          └─ Timecard_Header_Id → Tc_Timecard_Billing_Tax (billing records)
+                          └─ Timecard_Header_Id → Ps_Eor_Tax (cost records)
+```
+
+#### Important Schema Notes
+1. **Eor_Id Location:** `Eor_Id` is in `Pr_Invoice_Group` (joined from `Aa_Eor.Eor_Id`)
+2. **JOIN Path to Eor_Id:** Must always JOIN: `Ps_Pay_Sheet` → `Pr_Invoice_Group` to access `Eor_Id`
+3. **Employee Identification:** Use `Ps_Pay_Sheet.Eor_Employee_Id` for employee identification
+4. **Employee Details:** Join `Eo_Eor_Employee` → `Eo_Eor_Employee_Master` for employee name, SSN
+5. **Employee Resident State:** Join `Ps_Pay_Sheet.Eor_Employee_Address_Res_Id` → `Eo_Eor_Employee_Address.Eor_Employee_Address_Id` to get resident `State` and `Country`
+6. **Invoice Date:** Located in `Pr_Invoice_Group.Pay_Date`, not in `Ps_Eor_Tax`
+7. **State Column Names:** 
+   - Billing uses: `Work_State` (in `Tc_Timecard_Billing_Tax`)
+   - Cost uses: `State` (in `Ps_Eor_Tax`)
+8. **Billing Pool:** Use `Cl_Client_Billing_Pool` table, NOT `Billing_Pool`
+9. **No Billing_Record_Id:** `Ps_Eor_Tax` does NOT contain a `Billing_Record_Id` column
+   - Cost and Billing records link via `Timecard_Header_Id` + `Tax_Type_Id`
+
+### EOR (Employer of Record) Configuration
+**Query:**
+```sql
+SELECT eor_id, corp_code, corp_name
+FROM CapsPay.Aa_Eor
+WHERE is_deleted = 0
+```
+
+**Active EORs:**
+| EOR_ID | Corp_Code | Corp_Name |
+|--------|-----------|-----------|
+| 1 | CAPS | NEW CAPS, LLC |
+| 3 | PAI | NEW PAYROLL ASSOCIATES, LLC |
+
+**Important:** EOR_ID 3 is PAI, not 2. All processing should use EOR_ID 1 for CAPS and EOR_ID 3 for PAI.
+
+### Tax Type Configuration
+- **Tax Type ID:** 13341 (Supplemental BCR / FUTA BCR)
+- **Tax Type Name:** FUTA BCR / Supplemental BCR
+- **Applies To:** CA, CT, NY states
+- **Calendar Years:** 2025, 2026
+
+### Stored Procedures
+- **Cost Record Generation:** `CapsPay.usp_insert_cost_records_based_on_billing`
+  - This stored procedure is responsible for creating cost records based on billing records
+  - Applies the capping logic per employee + EOR
+  - Ensures cost records align with billing records for Supplemental BCR taxes
+  - Supports preview mode (default) and execute mode via `@P_Execute_Insert` parameter
+  - Processes records in chronological order: `eor_id → eor_employee_id → timecard_header_id → bill_record_created_on`
+  - **Soft Delete Pre-Step:** When `@P_Execute_Insert = 1` (Execute mode), the stored procedure will first soft delete all existing cost records for the specified tax type ID before inserting new records
+    - This ensures a clean insert and prevents duplicate or conflicting cost records
+    - Soft delete updates: `Is_Deleted = 1`, `Updated_On = GETDATE()`, `Updated_By = @P_Updated_By`
+    - Only applies to cost records matching: `Eor_Id`, `Tax_Type_Id`, and `Pay_Year` (via `Pay_Year_Month`)
+    - Soft delete only occurs in Execute mode; Preview mode does not modify any existing records
+
+**Parameters:**
+```sql
+@P_Eor_Id TINYINT,              -- EOR ID (1=CAPS, 3=PAI)
+@P_Tax_Type_Id INT,             -- Tax Type ID (13341 for Supplemental BCR)
+@P_Pay_Year INT,                -- Calendar year (2025 or 2026)
+@P_Wage_Limit DECIMAL(18, 2),  -- Wage cap ($7,000.00)
+@P_Updated_By INT,              -- User ID performing the operation (10347)
+@P_Execute_Insert BIT = 0       -- 0=Preview (default), 1=Execute
+```
+
+**Example Usage:**
+```sql
+-- Preview mode for CA 2025 (CAPS EOR)
+EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    @P_Eor_Id = 1,
+    @P_Tax_Type_Id = 13341,
+    @P_Pay_Year = 2025,
+    @P_Wage_Limit = 7000.00,
+    @P_Updated_By = 10347,
+    @P_Execute_Insert = 0;  -- Preview mode
+
+-- Execute mode for CA 2026 (CAPS EOR)
+EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    @P_Eor_Id = 1,
+    @P_Tax_Type_Id = 13341,
+    @P_Pay_Year = 2026,
+    @P_Wage_Limit = 7000.00,
+    @P_Updated_By = 10347,
+    @P_Execute_Insert = 1;  -- Execute mode
+
+-- Execute mode for CA 2025 (PAI EOR)
+EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    @P_Eor_Id = 3,  -- PAI
+    @P_Tax_Type_Id = 13341,
+    @P_Pay_Year = 2025,
+    @P_Wage_Limit = 7000.00,
+    @P_Updated_By = 10347,
+    @P_Execute_Insert = 1;  -- Execute mode
+```
+
+#### Stored Procedure Data Flow
+
+The `usp_insert_cost_records_based_on_billing` stored procedure follows this process:
+
+**Step 0: Soft Delete Existing Cost Records (Execute Mode Only)**
+- **When:** Only executes when `@P_Execute_Insert = 1` (Execute mode)
+- **Purpose:** Ensures clean insert by removing existing cost records for the tax type
+- **Filters:**
+  - `Tax_Type_Id = @P_Tax_Type_Id` (13341 for Supplemental BCR)
+  - Matches `@P_Eor_Id` (via JOIN to `Pr_Invoice_Group`)
+  - Matches `@P_Pay_Year` (via `YEAR(Pay_Year_Month / 100)` calculation from `Pay_Year_Month`)
+  - Only soft deletes records where `Is_Deleted = 0`
+- **Update Actions:**
+  - `Is_Deleted = 1`
+  - `Updated_On = GETDATE()`
+  - `Updated_By = @P_Updated_By`
+  - `Update_Count = Update_Count + 1`
+- **Transaction:** Occurs within the same transaction as the INSERT operation
+- **Preview Mode:** Does NOT perform soft delete when `@P_Execute_Insert = 0`
+
+**Step 1: Data Collection**
+- JOINs billing records through the proper table hierarchy:
+  ```
+  Ps_Pay_Sheet → Pr_Invoice_Group → Tc_Timecard_Header → Tc_Timecard_Billing_Tax
+  ```
+- Filters by:
+  - `@P_Eor_Id` (from `Pr_Invoice_Group.Eor_Id`)
+  - `@P_Tax_Type_Id` (Tax Type 13341)
+  - `@P_Pay_Year` (from `Ps_Pay_Sheet.Pay_Year`)
+  - `Is_Sent_To_Accounting = 1` (only accounting-ready records)
+  - Excludes records with existing cost records (after soft delete in execute mode, this filter is redundant)
+
+**Step 2: Chronological Ordering**
+- Orders records using `ROW_NUMBER() OVER` with exact sequence:
+  1. `Eor_Id` (from `Pr_Invoice_Group`)
+  2. `Eor_Employee_Id` (from `Ps_Pay_Sheet`)
+  3. `Timecard_Header_Id`
+  4. `Created_On` (billing record timestamp from `Tc_Timecard_Billing_Tax`)
+
+**Step 3: Running Total Calculation**
+- Uses recursive CTE to calculate:
+  - **Running_Total_Capped:** YTD cost subject wages (capped at $7,000)
+  - **Cost_Amount_Calculated_On:** Amount to add to cost (may be $0 if capped)
+  - **Cost_Amount:** Tax amount (Cost_Amount_Calculated_On × Tax_Rate)
+- Applies cap logic:
+  - If `Running_Total_Capped >= $7,000` → Cost = $0
+  - If `Running_Total + Current Amount > $7,000` → Cost = remaining amount to cap
+  - Otherwise → Cost = full billing amount
+
+**Step 4: Output/Insert**
+- **Preview Mode (@P_Execute_Insert = 0):** Returns data as SELECT with debug columns
+- **Execute Mode (@P_Execute_Insert = 1):** Inserts into `Ps_Eor_Tax` table
+
+**Step 5: Transaction Control**
+- Only uses transactions in Execute mode
+- Automatic rollback on error
+- Returns row counts and status messages
+
+### Tax Rates
+FUTA BCR (Supplemental BCR) tax rates by state and year:
+
+#### 2025 Tax Rates
+| State | Year | Rate | Effective Date | Notes |
+|-------|------|------|----------------|-------|
+| CA | 2025 | 0.037000 (3.7%) | 2025-05-28 | Initial rate |
+| NY | 2025 | 0.011000 (1.1%) | 2025-05-28 | Initial rate |
+| CT | 2025 | 0.008000 (0.8%) | 2025-05-28 | Initial rate |
+| CA | 2025 | 0.000000 (0.0%) | 2025-12-16 | Rate eliminated |
+| CT | 2025 | 0.000000 (0.0%) | 2025-12-16 | Rate eliminated |
+| NY | 2025 | 0.000000 (0.0%) | 2025-12-16 | Rate eliminated |
+
+#### 2026 Tax Rates
+| State | Year | Rate | Effective Date |
+|-------|------|------|----------------|
+| CA | 2026 | 0.038000 (3.8%) | 2026-01-01 |
+
+**Important Notes:**
+- Tax rates are applied to the subject wages up to the $7,000 cap per calendar year
+- For 2025, rates were initially set on May 28, 2025, then eliminated (set to 0%) on December 16, 2025
+- Data fix scripts must account for rate changes within the same calendar year when calculating taxes
+- The effective date determines which rate applies to transactions on or after that date
+
+## Data Fixes Required
+
+A Cost record for Supplemental BCR Tax for CA, CT, or NY needs to be created per related billing record if it does not exist.
+
+Then the Cost record must be reviewed and / or updated if needed.
+
+This must be done per calendar year since the wage / tax cap is per calendar year.
+
+### Processing Order Requirement
+
+**Records must be processed in strict chronological order** to ensure accurate Year-To-Date (YTD) calculations and proper cap enforcement.
+
+**Order by (in sequence):**
+1. `eor_id` - Group by EOR (Payroll Company)
+2. `eor_employee_id` - Group by Employee within each EOR
+3. `timecard_header_id` - Group by timecard
+4. `bill_record_created_on` - Chronological order by billing record creation timestamp (from `Tc_Timecard_Billing_Tax.Created_On`)
+
+**Important:** The `bill_record_created_on` refers to the `Created_On` field in the `Tc_Timecard_Billing_Tax` table, NOT the invoice date. This ensures processing happens in the exact order the billing records were created in the system.
+
+This ordering ensures that:
+- Cost records are calculated in the same sequence as billing records were created
+- YTD calculations reflect the actual historical order of transactions
+- Cap enforcement ($7,000 limit) is applied correctly based on when transactions occurred
+- Multiple billing records within the same timecard are processed in creation order
+
+Per Invoice, timecard, tax (in case there's more than 1 state supplemental tax per timecard):
+
+### Scenario 1
+If the YTD subject wages for the employee is less than $7000:
+- Use the 'billed calculated on' subject wages per charge to update the cost record.
+- Use the 'taxable gross' wages per charge to update the cost record.
+- Use the 'tax amount' per charge to update the cost record.
+- Use the 'tax rate' per charge to update the cost record.
+
+### Scenario 2
+If the YTD subject wages for the Cost for the tax for the employee is equal to $7000, then the employee is capped for that tax:
+- Set the 'billed calculated on' subject wages to $0 on the cost record.
+- Set the 'taxable gross' wages per charge to update the cost record.
+- Set the 'tax amount' to $0 on the cost record.
+- Use the 'tax rate' per charge to update the cost record.
+
+### Scenario 3
+If the YTD subject wages for the employee is less than $7000 but caps on this specific timecard:
+
+If the YTD Subject Wages for the employee exceeds $7000 on that specific timecard, then apply capping logic to modify the Subject wages to the exact amount to equal $7000.
+- Use the new subject wages and the tax rate to calculate the new tax amount.
+- Set the 'billed calculated on' subject wages to the amount to cap at $7000 on the cost record.
+- Set the 'taxable gross' wages to $0 per charge to update the cost record.
+- Set the 'tax amount' to $0 on the cost record.
+- Use the 'tax rate' per charge to update the cost record.
+
+### Validation
+- Validate that no employee has a cost record with a sum of 'calculated on wages' (subject wages) greater than 7000.
+- Validate that no employee has a cost record with a sum of Taxable wages equal to sum of Taxable wages for Billing.
+
+## Business Logic Difference for Cost vs Billing
+
+The Supplemental and the Supplemental BCR taxes should follow the same FUTA limit.
+
+Currently this is a cap of $7000 for the calendar year.
+
+Supplemental and the Supplemental BCR taxes should be calculated when the system calculates SUTA for either CA, CT, or NY.
+
+The Supplemental and the Supplemental BCR taxes should use the same SUTA subject wages, up to $7000, for either CA, CT, or NY.
+
+The Supplemental and the Supplemental BCR taxes should use the applicable rates for the specific state and calendar year.
+
+### EOR (Payroll Company) Rules
+- For EOR (Payroll Company) = CAPS it should calculate on work state.
+  - Except for CA resident it should calculate on all wages (from all states).
+- For PAI it should calculate on resident state.
+
+### Billing Rules
+For Billing - the tax is calculated per EOR (payroll company), Client, and employee up to the subject wage cap of $7000.
+
+If clients share a tax 'Billing Pool' then the system only taxes per employee for one time up to the cap instead of billing per client.
+
+The 'tax pool' means that multiple separate clients act like a single client for specific taxes (like FUTA, SUTA, etc) and will be billed only 1 time per employee.
+
+### Cost Rules
+For Cost - the tax is calculated per EOR (payroll company) and employee up to the subject wage cap of $7000.
+
+### Common Rules for Both Billing and Cost
+Once an employee has gross taxable wages > 7000 for that specific tax, then the subject wages should be $0 since the wages are capped but the taxable gross wages will continue to increase to match the total taxable wages applicable for that tax.
+
+## Tax Logic Examples
+
+### Example 1: Jane Doe - CA Resident, CAPS EOR
+Employee Jane Doe is paid in EOR (payroll company) of CAPS for 3 clients (Client 1, Client 2 and Client 3). Jane Doe is a CA Resident.
+
+**Timecard 1:**
+Jane Doe works $7000 in NY for Client 1 and bills $7000 for FUTA, CA SUTA, CA SUTA Supplemental and CA SUTA Supplemental BCR.
+- The related COST records for each billing record will have $7000 in 'Billed Calculated On' wages (also known as Subject Wages) and $7000 in gross taxable wages.
+
+**Timecard 2:**
+Jane Doe then works $7000 in NY for Client 2 and bills $7000 for FUTA, CA SUTA, CA SUTA Supplemental and CA SUTA Supplemental BCR.
+- The related COST records for each billing record will have $0 in 'Billed Calculated On' wages (also known as Subject Wages) since the employee has capped at the $7000 subject wages for COST (liability) while working for the first client. Now the total gross taxable wages would be $14000 at the EOR (payroll company) level.
+
+**Timecard 3:**
+Jane Doe works $7000 in Colorado for Client 3 and bills $7000 for FUTA, CA SUTA, CA SUTA Supplemental and CA SUTA Supplemental BCR.
+- The related COST records for each billing record will have $0 in 'Billed Calculated On' wages (also known as Subject Wages) since the employee has capped at the $7000 subject wages for COST (liability) while working for the first client. Now the total gross taxable wages would be $21,000 at the EOR (payroll company) level.
+
+**NOTE:** Because the employee is a CA Resident, the system is billing CA SUTA and the related supplemental taxes.
+
+### Example 2: Bill Bailey - Colorado Resident, CAPS EOR
+Employee Bill Bailey lives in Colorado and is paid in EOR (payroll company) of CAPS and works in NY for Client 1 and Client 2.
+
+**Timecard 1:**
+Bill Bailey works $7000 in NY for Client 1 and bills $7000 for FUTA, NY SUTA, NY SUTA Supplemental and NY SUTA Supplemental BCR.
+- The related COST records for each billing record will have $7000 in 'Billed Calculated On' wages (also known as Subject Wages) and $7000 in gross taxable wages.
+
+**Timecard 2:**
+Bill Bailey then works $7000 in NY for Client 2 and bills $7000 for FUTA, NY SUTA, NY SUTA Supplemental and NY SUTA Supplemental BCR.
+- The related COST records for each billing record will have $0 in 'Billed Calculated On' wages (also known as Subject Wages) since the employee has capped at the $7000 subject wages for COST (liability) while working for the first client. Now the total gross taxable wages would be $14000 at the EOR (payroll company) level.
+
+### Example 3: John Smith - NY Resident, PAI EOR
+Employee John Smith lives in New York and is paid in EOR (payroll company) of PAI and is a resident in NY and works in different states for Client 1 and Client 2.
+
+**Timecard 1:**
+John Smith works $7000 in Georgia for Client 1 and bills $7000 for FUTA, NY SUTA, NY SUTA Supplemental and NY SUTA Supplemental BCR (because PAI bills on Resident State = NY).
+- The related COST records for each billing record will have $7000 in 'Billed Calculated On' wages (also known as Subject Wages) and $7000 in gross taxable wages.
+
+**Timecard 2:**
+John Smith then works $7000 in Washington for Client 2 and bills $7000 for FUTA, NY SUTA, NY SUTA Supplemental and NY SUTA Supplemental BCR (because PAI bills on Resident State = NY).
+- The related COST records for each billing record will have $0 in 'Billed Calculated On' wages (also known as Subject Wages) since the employee has capped at the $7000 subject wages for COST (liability) while working for the first client. Now the total gross taxable wages would be $14000 at the EOR (payroll company) level.
+
+### Notes on Examples
+In these examples, the clients were not part of a billing pool and taxed per Client for the billing and calculated a cost amount up to $7000 per EOR (payroll company).
+
+## Detailed Calculation Logic
+
+### Key Rules Summary
+
+#### Billing Limit
+- **Scope:** Per Client + Per Employee
+- **Limit:** $7,000
+- **Meaning:**
+  - Client 1 → Employee can be billed up to $7,000
+  - Client 2 → Employee can be billed up to $7,000
+  - Client 3 → Employee can be billed up to $7,000
+  - These limits are independent of each other
+
+#### Cost Limit
+- **Scope:** Per Employee + Per EOR
+- **Limit:** $7,000
+- **Meaning:**
+  - Across all clients together, employee's costable taxable amount cannot exceed $7,000
+  - Once this cap is hit, future cost = $0, even if billing continues
+
+### Example 4: Chenna - Multi-Client Batch Processing
+
+**Setup:**
+- **Employee:** Chenna
+- **EOR:** CAPS (eor_id = 1)
+- **Taxable Amount per batch:** $2,500
+- **Tax Rate:** 3.7%
+- **Tax Formula:** `Tax Amount = Taxable Amount × 3.7%`
+
+#### Batches 1, 2, 3 (Clients 1, 2, 3 - First Round)
+
+| Metric | Batch 1 (Client 1) | Batch 2 (Client 2) | Batch 3 (Client 3) |
+|--------|-------------------|-------------------|-------------------|
+| Taxable Amount | $2,500 | $2,500 | $2,500 |
+| Billing Calculated On | $2,500 | $2,500 | $2,500 |
+| Billing Tax | $92.50 | $92.50 | $92.50 |
+| Cost Calculated On | $2,500 | $2,500 | $2,000 |
+| Cost Tax | $92.50 | $92.50 | $74.00 |
+| Cumulative Cost | $2,500 | $5,000 | $7,000 ✅ |
+
+**Notes:**
+- After Batch 2: Cumulative cost = $5,000 (under $7,000 cap)
+- Batch 3: Only $2,000 costable ($7,000 - $5,000 = $2,000)
+- Cost Tax for Batch 3 = $2,000 × 3.7% = $74
+- **Cost Cap Reached at Batch 3**
+
+#### Batches 4, 5, 6 (Clients 1, 2, 3 - Second Round)
+
+| Metric | Batch 4 (Client 1) | Batch 5 (Client 2) | Batch 6 (Client 3) |
+|--------|-------------------|-------------------|-------------------|
+| Taxable Amount | $2,500 | $2,500 | $2,500 |
+| Billing Calculated On | $2,500 | $2,500 | $2,500 |
+| Billing Tax | $92.50 | $92.50 | $92.50 |
+| Cost Calculated On | $0 | $0 | $0 |
+| Cost Tax | $0 | $0 | $0 |
+
+**Notes:**
+- Billing continues (each client has separate $7,000 cap)
+- Cost = $0 (employee-level cap already exhausted at $7,000)
+
+#### Batches 7, 8, 9 (Clients 1, 2, 3 - Third Round - Billing Cap Enforcement)
+
+Each client billing cap = $7,000
+
+Billing progression per client:
+- Batches 1/4: $2,500 + $2,500 = $5,000
+- Batches 7: Only $2,000 allowed per client ($7,000 - $5,000 = $2,000)
+
+| Metric | Batch 7 (Client 1) | Batch 8 (Client 2) | Batch 9 (Client 3) |
+|--------|-------------------|-------------------|-------------------|
+| Taxable Amount | $2,500 | $2,500 | $2,500 |
+| Billing Calculated On | $2,000 | $2,000 | $2,000 |
+| Billing Tax | $74.00 | $74.00 | $74.00 |
+| Cost Calculated On | $0 | $0 | $0 |
+| Cost Tax | $0 | $0 | $0 |
+
+**Notes:**
+- Billing truncated to $2,000 per client (reaches $7,000 cap)
+- Cost remains $0 (already capped)
+
+### Final Totals Summary
+
+#### Billing Totals (Per Client)
+| Client | Total Billed Calculated On | Total Billing Tax |
+|--------|---------------------------|-------------------|
+| Client 1 | $7,000 | $259.00 |
+| Client 2 | $7,000 | $259.00 |
+| Client 3 | $7,000 | $259.00 |
+| **Grand Total** | **$21,000** | **$777.00** |
+
+✅ All client-level billing caps respected
+
+#### Cost Totals (Employee + EOR Level)
+| Metric | Value |
+|--------|-------|
+| Total Cost Calculated On | $7,000 |
+| Total Cost Tax | $259.00 |
+
+✅ Cost cap strictly enforced at employee + EOR level
+
+### Implementation Pseudocode
+
+#### Billing Calculation
+```sql
+-- Calculate remaining billing cap per client + employee
+RemainingBillingCap = 
+  7000 - SUM(Billing_Calculated_On 
+         WHERE client_id = @ClientId 
+         AND employee_id = @EmployeeId 
+         AND calendar_year = @Year
+         AND Is_Deleted = 0)
+
+-- Apply cap to current taxable amount
+Amount_Billed_On = 
+  CASE 
+    WHEN RemainingBillingCap <= 0 THEN 0
+    WHEN Taxable_Amount <= RemainingBillingCap THEN Taxable_Amount
+    ELSE RemainingBillingCap
+  END
+
+-- Calculate billing tax
+Billing_Tax = Amount_Billed_On * Tax_Rate
+```
+
+#### Cost Calculation
+```sql
+-- Calculate remaining cost cap per employee + EOR
+RemainingCostCap = 
+  7000 - SUM(Cost_Calculated_On 
+         WHERE eor_id = @EorId 
+         AND employee_id = @EmployeeId 
+         AND calendar_year = @Year
+         AND Is_Deleted = 0)
+
+-- Apply cap to current taxable amount
+Cost_Amount_Calculated_On = 
+  CASE 
+    WHEN RemainingCostCap <= 0 THEN 0
+    WHEN Taxable_Amount <= RemainingCostCap THEN Taxable_Amount
+    ELSE RemainingCostCap
+  END
+
+-- Calculate cost tax
+Cost_Tax = Cost_Amount_Calculated_On * Tax_Rate
+```
+
+**Key Rule:** If `RemainingCap <= 0` then value = `0`
+
+## Tax Pool Setup Configuration
+
+### Billing Pool Setup Image
+![Tax Pool Setup - Client Configuration](./tax-pool-setup-screenshot.png)
+
+The screenshot above shows the client configuration screen where the **Billing Pool** is configured:
+
+**Key Configuration Fields:**
+- **Client Name:** BRAND USHER, INC.
+- **Client Number:** USHE01 (FEIN: 05-0588580)
+- **Client Type:** MUSIC TOURS
+- **Tracking Key Set:** MUSIC TOUR
+- **Default Department:** MU
+- **Billing Pool:** NAV FIVE LIVE INC (highlighted in red box)
+- **Product Line:** MT - MUSIC TOUR
+- **WC Group:** MUSIC2 - NEW MUSIC TOUR RATES
+
+**Billing Pool Explanation:**
+The Billing Pool field (shown in the red box) indicates that this client "BRAND USHER, INC." is part of the "NAV FIVE LIVE INC" billing pool. This means that for certain taxes like FUTA, SUTA, and Supplemental taxes, multiple clients within the same billing pool will be treated as a single entity for tax calculation purposes. The system will only bill up to the $7,000 cap once per employee across all clients in the billing pool, rather than billing each client separately up to the cap.
+
+---
+
+## Extended Specifications - Additional Requirements
+
+### Performance Requirements
+
+#### Execution Time Targets
+- **Small Dataset (< 100 employees):** < 5 seconds
+- **Medium Dataset (100-1,000 employees):** < 30 seconds
+- **Large Dataset (> 1,000 employees):** < 200 seconds
+- **Preview Mode:** No performance degradation vs Execute mode
+
+#### Scalability Targets
+- Must handle up to 10,000 employees per EOR
+- Must handle up to 100 payment records per employee
+- Must support concurrent execution for different EORs
+- Memory usage should remain stable regardless of dataset size
+
+### Data Quality Requirements
+
+#### Input Validation
+1. **Parameter Validation:**
+   - `@P_Eor_Id`: Must be valid EOR (1 for CAPS, 3 for PAI)
+   - `@P_Tax_Type_Id`: Must be 13341 for SUPPLEMENTAL FUTA BCR
+   - `@P_Pay_Year`: Must be valid year (2025-2026)
+   - `@P_Wage_Limit`: Must be positive decimal (typically 7000.00)
+   - `@P_Updated_By`: Must be valid user ID
+   - `@P_Execute_Insert`: Must be 0 or 1
+
+2. **Data Integrity Checks:**
+   - Reject NULL employee IDs
+   - Reject NULL or invalid tax type IDs
+   - Reject future-dated transactions beyond reasonable threshold
+   - Validate state codes are CA, CT, or NY
+   - Ensure billing records have positive or zero amounts
+
+#### Error Handling
+1. **Graceful Degradation:**
+   - If single record fails, log error and continue processing others
+   - Transaction rollback on critical errors
+   - Clear error messages with record identifiers
+
+2. **Audit Trail:**
+   - All soft deletes logged with user ID and timestamp
+   - All inserts logged with user ID and timestamp
+   - Update count incremented on modifications
+   - Created_On preserved from original billing record
+
+### Edge Case Handling
+
+#### Boundary Conditions
+1. **Zero Dollar Payments:**
+   - Billing record with $0 taxable amount
+   - Should NOT create cost record
+   - Should log as informational (not error)
+
+2. **Negative Wage Corrections:**
+   - Payment reversal or correction with negative amount
+   - Should adjust YTD calculations correctly
+   - Should allow YTD to decrease if correction is valid
+   - Cost amount can be negative for reversals
+
+3. **Extremely Large Single Payment:**
+   - Single payment > $7,000 (e.g., $100,000 bonus)
+   - Should cap cost at $7,000
+   - Billing may exceed $7,000 depending on client cap
+   - Should not cause overflow or precision errors
+
+4. **Penny Rounding Scenarios:**
+   - Tax calculations resulting in fractional cents
+   - Must use DECIMAL(20,2) precision throughout
+   - Rounding to 2 decimal places (ROUND function)
+   - No loss or creation of money due to rounding
+
+#### Temporal Edge Cases
+1. **Year Boundary Transactions:**
+   - Payment on December 31, 2025
+   - Payment on January 1, 2026
+   - YTD should reset at year boundary
+   - Each year independent for capping purposes
+
+2. **Late-Posted Prior Year Payments:**
+   - Payment for December 2025 work posted in January 2026
+   - Should count against 2025 cap (based on Pay_Year)
+   - Should use 2025 tax rates
+   - Pay_Year_Month determines the tax year, not posting date
+
+3. **Future-Dated Transactions:**
+   - Payments dated in future (scheduled payments)
+   - Should validate date is reasonable (within current + 1 year)
+   - Should process but flag for review if > 90 days future
+
+4. **Leap Year Handling:**
+   - February 29 in leap years (2024, 2028)
+   - Standard date handling, no special logic needed
+   - Pay_Year_Month format YYYYMM handles all dates
+
+#### Multi-Record Edge Cases
+1. **Same Employee, Multiple Records Same Day:**
+   - Multiple timecards processed same date
+   - Process in chronological order by Created_On timestamp
+   - Running total must accumulate correctly within same day
+   - Order: eor_id → eor_employee_id → timecard_header_id → Created_On
+
+2. **Employee Moving Between Billing Pools:**
+   - Q1-Q2: Employee in Pool A
+   - Q3-Q4: Employee in Pool B
+   - YTD cost cap follows employee across pools (same EOR)
+   - Billing caps are separate per pool
+   - Cost calculations must track correctly across pool changes
+
+3. **Billing Pool Dissolution Mid-Year:**
+   - Employee starts year in billing pool
+   - Pool dissolved, employee assigned to single client
+   - YTD from pool time must carry forward
+   - Cost cap continues to apply at employee+EOR level
+
+#### Data Quality Edge Cases
+1. **NULL or Missing Employee ID:**
+   - Billing record with NULL Eor_Employee_Id
+   - Should reject and log error
+   - Should not create cost record
+   - Should not stop processing of other valid records
+
+2. **Invalid Tax Type ID:**
+   - Procedure called with wrong tax type (e.g., 999)
+   - Should return 0 records
+   - Should log warning
+   - Should not error out
+
+3. **Orphaned Records:**
+   - Billing record without valid timecard header
+   - Timecard header without valid pay sheet
+   - Pay sheet without valid invoice group
+   - Should be excluded from processing via INNER JOINs
+
+### Idempotency Requirements
+
+#### Multiple Execute Runs
+1. **Re-Running Same Parameters:**
+   - Run 1: Soft deletes existing + inserts new
+   - Run 2: Soft deletes Run 1 results + inserts fresh
+   - Result: Only latest run's records are active (Is_Deleted = 0)
+   - All previous runs' records are soft deleted (Is_Deleted = 1)
+
+2. **Audit Trail Preservation:**
+   - Old records remain in database with Is_Deleted = 1
+   - Update_Count incremented on each modification
+   - Updated_On timestamp shows when soft deleted
+   - Updated_By shows who performed the operation
+
+3. **Data Consistency:**
+   - Each run produces identical results given same billing data
+   - No duplicates created
+   - No data loss from previous runs (soft delete preserves)
+   - Clean separation between runs
+
+### Concurrency Requirements
+
+#### Parallel Execution Support
+1. **Different EORs:**
+   - User A runs for EOR 1 (CAPS)
+   - User B runs for EOR 3 (PAI) at same time
+   - Both should complete successfully
+   - No locking conflicts
+   - Each operates on independent data sets
+
+2. **Different Years:**
+   - User A runs for 2025
+   - User B runs for 2026 at same time
+   - Both should complete successfully
+   - Soft delete filters by year (Pay_Year_Month)
+   - No cross-year interference
+
+3. **Preview vs Execute:**
+   - User A runs Preview mode
+   - User B runs Execute mode at same time
+   - Preview should not interfere with Execute
+   - Execute commits changes, Preview read-only
+
+#### Locking Strategy
+- Use READ UNCOMMITTED or NOLOCK for read operations
+- Use row-level locking for updates (default SQL Server behavior)
+- Transaction scope limited to Execute mode INSERT/UPDATE
+- Preview mode uses no transactions
+
+### Testing Requirements
+
+#### Test Coverage Targets
+- **Code Coverage:** > 90% of stored procedure logic
+- **Scenario Coverage:** All business scenarios documented
+- **Edge Case Coverage:** All edge cases listed above
+- **Performance Tests:** All dataset sizes
+- **Concurrency Tests:** Multi-user scenarios
+
+#### Test Data Requirements
+1. **Baseline Test Data:**
+   - Minimum 5 employees per scenario
+   - Multiple states (CA, CT, NY)
+   - Multiple years (2025, 2026)
+   - Both EORs (CAPS and PAI)
+   - Billing pool and non-pool clients
+
+2. **Edge Case Test Data:**
+   - Zero dollar payments
+   - Negative corrections
+   - Large single payments (> $7,000)
+   - Payments exactly at cap ($7,000)
+   - Year boundary transactions
+   - Same-day multiple transactions
+
+3. **Performance Test Data:**
+   - Small: 50 employees, 5 records each
+   - Medium: 500 employees, 10 records each
+   - Large: 5,000 employees, 20 records each
+
+#### Test Execution Requirements
+- All tests must pass with 0 failures
+- Tests must be repeatable (idempotent)
+- Tests must clean up after themselves
+- Tests must use soft delete (not hard delete)
+- Tests must run in isolated environment (TEST database)
+
+### Monitoring and Reporting
+
+#### Execution Metrics
+1. **Per Execution:**
+   - Total billing records processed
+   - Total cost records inserted
+   - Total existing records soft deleted
+   - Execution time in seconds
+   - Any errors or warnings
+
+2. **Validation Metrics:**
+   - Employees at cap count
+   - Total cost amount by state
+   - Total billing amount by state
+   - Variance between cost and billing (should follow business rules)
+
+3. **Audit Metrics:**
+   - Records created by user
+   - Records modified by user
+   - Historical soft delete count
+   - Data quality issues found
+
+### Rollback and Recovery
+
+#### Rollback Scenarios
+1. **Execution Failure:**
+   - If INSERT fails, ROLLBACK entire transaction
+   - Soft deletes are also rolled back
+   - Database returns to pre-execution state
+   - Error message provided with details
+
+2. **Manual Rollback:**
+   - User can "undo" by re-running with previous data
+   - Soft deleted records can be manually restored (Is_Deleted = 0)
+   - Update_Count provides version history
+
+3. **Disaster Recovery:**
+   - All records preserved with audit trail
+   - Point-in-time recovery possible via Updated_On
+   - Can reconstruct state at any prior execution
+
+### Documentation Requirements
+
+#### Inline Documentation
+- All parameters documented with @parameter comments
+- All variables documented with inline comments
+- Complex logic sections have explanatory comments
+- SQL comments preserved in stored procedure
+
+#### External Documentation
+- This specification document (maintained)
+- Test case documentation (Robot Framework docs)
+- Business user guide (how to run procedure)
+- Troubleshooting guide (common issues)
+
+### Compliance and Security
+
+#### Data Privacy
+- SSN and PII data not logged in error messages
+- Audit trail includes user ID, not user credentials
+- Database access requires proper authentication
+- Role-based access control (RBAC) for procedure execution
+
+#### Regulatory Compliance
+- FUTA tax compliance (IRS regulations)
+- State tax compliance (CA, CT, NY regulations)
+- Audit trail meets SOX requirements
+- Data retention per company policy
+
+---
+
+## Test Case Matrix
+
+### Category 1: Basic Wage Limit Scenarios (Tests 1-5)
+
+| Test ID | Scenario | Employee Earnings | Expected Cost Cap | Expected Result |
+|---------|----------|-------------------|-------------------|-----------------|
+| TC021 | Single payment below limit | $3,500 | $3,500 | Full amount taxable |
+| TC022 | Single payment exceeds limit | $10,000 | $7,000 | Capped at $7,000 |
+| TC023 | Multiple payments reach limit | $2K + $3K + $2K = $7K | $7,000 | All taxable |
+| TC024 | Multiple payments exceed limit | $3K + $3K + $3K + $2K | $7,000 | Last 2 payments prorated/zero |
+| TC025 | YTD already at limit | Previous: $7K, New: $1.5K | $0 | No additional cost |
+
+### Category 2: Billing Pool Scenarios (Tests 6-10)
+
+| Test ID | Scenario | Setup | Expected Behavior |
+|---------|----------|-------|-------------------|
+| TC026 | Two-company pool | 60% / 40% split | Costs distributed proportionally |
+| TC027 | Pool with limit split | 50% / 50%, $8K earnings | Each pays 50% of $7K cap |
+| TC028 | Unequal distribution | 70% / 20% / 10% | Complex multi-party split |
+| TC029 | Employee moves between pools | Pool A → Pool B mid-year | YTD follows employee |
+| TC030 | Pool dissolution | Pool → Single client | YTD carries forward |
+
+### Category 3: Edge Cases and Data Validation (Tests 11-20)
+
+| Test ID | Scenario | Input | Expected Result |
+|---------|----------|-------|-----------------|
+| TC031 | Zero dollar payment | $0 taxable | No cost record created |
+| TC032 | Negative correction | -$500 reversal | YTD adjusted down |
+| TC033 | Extremely large payment | $100,000 | Capped at $7,000 |
+| TC034 | Penny rounding | $3,333.33 + $3,333.33 + $3,333.34 | No money lost/created |
+| TC035 | Multiple records same day | 2 payments same date | Processed by Created_On order |
+| TC036 | NULL employee ID | NULL | Rejected, error logged |
+| TC037 | Invalid tax type | Tax Type 999 | 0 records, warning logged |
+| TC038 | Future-dated transaction | 90+ days future | Processed with flag |
+| TC039 | Past year processing | Run for 2024 in 2025 | Only 2024 records affected |
+| TC040 | Concurrent processing | Multi-user | No conflicts |
+
+### Category 4: Preview vs Execute Mode (Tests 21-25)
+
+| Test ID | Scenario | Mode | Expected Result |
+|---------|----------|------|-----------------|
+| TC041 | Preview doesn't modify | Preview | Read-only, no changes |
+| TC042 | Execute creates records | Execute | Records inserted |
+| TC043 | Soft delete on execute | Execute | Old records marked deleted |
+| TC044 | Preview after execute | Preview then Execute | Preview shows what's new |
+| TC045 | Multiple execute runs | Execute 3x | Latest run active, others deleted |
+
+### Category 5: Year Boundary Scenarios (Tests 26-30)
+
+| Test ID | Scenario | Date Range | Expected Result |
+|---------|----------|------------|-----------------|
+| TC046 | Cross-year tracking | Dec 31 → Jan 1 | Limits reset |
+| TC047 | Late-posted prior year | Dec 2024 work posted Jan 2025 | Counts against 2024 |
+| TC048 | Year parameter validation | Pay_Year = 2024 | Only 2024 records |
+| TC049 | Leap year handling | Feb 29, 2024 | Processes normally |
+| TC050 | First day of year | Jan 1 payment | Fresh $7K limit |
+
+### Category 6: Performance and Scalability (Tests 31-33)
+
+| Test ID | Scenario | Dataset Size | Target Time |
+|---------|----------|--------------|-------------|
+| TC051 | Single employee, many records | 100 payments | < 5 seconds |
+| TC052 | Many employees, few records | 1,000 employees × 5 | < 30 seconds |
+| TC053 | Running total performance | Complex payment history | Optimized calculation |
+
+### Category 7: Security and Audit (Tests 34-35)
+
+| Test ID | Scenario | Validation | Expected Result |
+|---------|----------|------------|-----------------|
+| TC054 | Audit trail validation | All changes logged | User ID + timestamp |
+| TC055 | Soft delete integrity | Deleted records | Excluded from calcs, preserved in DB |
+
+---
+
+## Implementation Checklist
+
+### Phase 1: Core Functionality ✅
+- [x] Stored procedure created
+- [x] Soft delete pre-step implemented
+- [x] Preview vs Execute mode support
+- [x] Basic wage limit capping logic
+- [x] Chronological processing order
+
+### Phase 2: Edge Case Handling
+- [ ] Zero dollar payment handling
+- [ ] Negative correction support
+- [ ] Large payment validation
+- [ ] Penny rounding verification
+- [ ] NULL/invalid data rejection
+
+### Phase 3: Performance Optimization
+- [ ] Index optimization review
+- [ ] Query plan analysis
+- [ ] Large dataset testing
+- [ ] Memory usage profiling
+- [ ] Concurrent execution testing
+
+### Phase 4: Testing
+- [ ] Tests 1-20 (Basic + Edge Cases)
+- [ ] Tests 21-25 (Preview/Execute)
+- [ ] Tests 26-30 (Year Boundaries)
+- [ ] Tests 31-33 (Performance)
+- [ ] Tests 34-35 (Security/Audit)
+
+### Phase 5: Documentation
+- [ ] User guide for business users
+- [ ] Troubleshooting guide
+- [ ] Performance tuning guide
+- [ ] Runbook for production execution
+
+### Phase 6: Production Readiness
+- [ ] Security review
+- [ ] Compliance review
+- [ ] Change control approval
+- [ ] Deployment plan
+- [ ] Rollback plan
+- [ ] Post-deployment validation
+
+---
+
+## Known Limitations
+
+1. **State Scope:** Only supports CA, CT, and NY states
+2. **Year Scope:** Designed for 2025-2026 tax years
+3. **Tax Type:** Only handles Tax Type 13341 (SUPPLEMENTAL FUTA BCR)
+4. **EOR Support:** Only CAPS (1) and PAI (3)
+5. **Wage Cap:** Hard-coded to $7,000 (parameter-driven but not configurable per state)
+
+## Future Enhancements
+
+1. **Dynamic State Support:** Add configuration table for state support
+2. **Dynamic Rate Management:** Tax rate configuration table
+3. **Multi-Year Processing:** Batch process multiple years in one execution
+4. **Real-time Monitoring:** Dashboard for execution monitoring
+5. **Automated Validation:** Post-execution validation reports
+6. **Email Notifications:** Success/failure notifications to stakeholders
+
+---
+
+*Document Version: 2.0*  
+*Last Updated: April 7, 2026*  
+*Status: Enhanced with Extended Specifications*
+

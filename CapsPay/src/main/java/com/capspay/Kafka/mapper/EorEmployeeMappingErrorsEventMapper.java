@@ -4,7 +4,8 @@ import com.capspay.Kafka.EventConstants;
 import com.capspay.Kafka.mapper.utils.MappingUtils;
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.dto.eor.EorEmployeeMappingErrorsEventDto;
-import com.capspay.dto.timecard.ImportTimecardDto;
+import com.capspay.dto.timecard.HourTimecardDto;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -29,7 +30,7 @@ public class EorEmployeeMappingErrorsEventMapper implements EventMapper<EorEmplo
     }
 
     public static EorEmployeeMappingErrorsEventDto toEventDto(
-            ImportTimecardDto source,
+            HourTimecardDto source,
             String requestId,
             String errorMessage) {
 
@@ -45,9 +46,17 @@ public class EorEmployeeMappingErrorsEventMapper implements EventMapper<EorEmplo
         target.setLastName(MappingUtils.safeTrim(source.getLastName()));
         target.setMiddleName(MappingUtils.safeTrim(source.getMiddleName()));
         target.setSsn(MappingUtils.safeTrim(source.getSsn()));
-        target.setBatchId(MappingUtils.safeInteger(source.getBatchId()));
-        target.setExternalReferenceId(MappingUtils.safeTrim(source.getExternalReferenceId()));
-        target.setClientAlternativeId(MappingUtils.safeInteger(source.getClientAlternativeId()));
+        target.setBatchId(MappingUtils.safeLong(source.getBatchId()));
+
+        if (StringUtils.isNotEmpty(source.getExternalReferenceId())) {
+            target.setExternalReferenceId(MappingUtils.safeTrim(source.getExternalReferenceId()));
+        } else if (StringUtils.isNotEmpty(source.getTimeCardTrackingId())) {
+            target.setExternalReferenceId(MappingUtils.safeTrim(source.getTimeCardTrackingId()));
+        } else {
+            target.setExternalReferenceId("N/A");
+        }
+
+        target.setClientAlternativeId(MappingUtils.safeInteger(source.getClientEmployeeAlternateID()));
 
         return target;
     }

@@ -1028,16 +1028,19 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		Boolean isCatchUp= false;
 		// Get unique pre tax deductions
 		for (GtnDeductionDto deductionDto : gtnData.getDeductionList()) {
-
-			if (deductionDto.getPayPeriod().equals(EMPTY_STRING + gtnData.getWorkPeriod()) && deductionDto.getIsNotTaken() == 0 && deductionDto.getCalculatedDeduction().compareTo(BigDecimal.ZERO) != 0 && deductionDto.getIsPreTax() == 1) {
+			commonDao.saveAPILog("loadPreTaxDeductions - 1034", "inside loadPreTaxDeductions for loop ", "deductionDto.getPayPeriod():" + deductionDto.getPayPeriod() + "gtnData.getWorkPeriod():" + gtnData.getWorkPeriod() + "deductionDto.getIsNotTaken():" + deductionDto.getIsNotTaken()
+					+ "deductionDto.getCalculatedDeduction():" + deductionDto.getCalculatedDeduction() + "deductionDto.getDescription(): " + deductionDto.getDescription() + "deductionDto.getIsPreTax():" + deductionDto.getIsPreTax() + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
+			if (deductionDto.getPayPeriod().equals(EMPTY_STRING + gtnData.getWorkPeriod()) &&
+                    deductionDto.getIsNotTaken() == 0 && deductionDto.getCalculatedDeduction().compareTo(BigDecimal.ZERO) != 0 && deductionDto.getIsPreTax() == 1) {
 
 				// Always calculate dollar amount and enter as Flat, always set Percentage to zero
 				BigDecimal flat = BigDecimal.ZERO;
 
-				if (preTaxDeductions.containsKey(deductionDto.getDeductionType())) {
+				/*if (preTaxDeductions.containsKey(deductionDto.getDeductionType())) {
 					flat = preTaxDeductions.get(deductionDto.getDeductionType());
-				}
-				flat = flat.add(deductionDto.getCalculatedDeduction());
+				}*/
+                flat = flat.add(deductionDto.getCalculatedDeduction());
+
 				preTaxDeductions.put(deductionDto.getDeductionType(), flat);
 				gtnData.setIsPreTaxDeductionApplied(1);
 				commonDao.saveAPILog("loadPreTaxDeductions - 1035", "inside loadPreTaxDeductions ", "deductionDto.getDeductionType():"+ deductionDto.getDeductionType() + "flat: " + flat +"gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");

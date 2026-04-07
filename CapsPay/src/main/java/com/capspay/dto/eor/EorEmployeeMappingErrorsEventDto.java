@@ -13,7 +13,8 @@ public class EorEmployeeMappingErrorsEventDto {
     private String lastName;
     private String middleName;
     private String ssn;
-    private Integer batchId;
+    private Long batchId;
+    private Long timecardHeaderId;
     private String externalReferenceId;
     private Integer clientAlternativeId;
 }

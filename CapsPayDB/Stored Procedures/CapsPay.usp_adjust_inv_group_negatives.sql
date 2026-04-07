@@ -515,7 +515,9 @@ AS
                                 tch.pay_sheet_id,
                                 tch_old.pay_sheet_id AS pay_sheet_id_old,
                                 MAX(tch.timecard_header_id) AS Timecard_Header_Id,
-                                MAX(tch_old.timecard_header_id) AS Timecard_Header_Id_old 
+                                MAX(tch_old.timecard_header_id) AS Timecard_Header_Id_old,
+                                tcha.Adjustment_Type,
+                                tcha.Is_Void_Check
                      INTO #selPaySheets
                      FROM       #tmp_neg_timecards zz
                      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = zz.timecard_header_id
@@ -564,7 +566,7 @@ AS
 			           @P_User_Id,
 			           GETDATE(),
 					       NULL,
-					       NULL,
+					      NULL,
 			           vacpd.Vacation_Accrual_Employee_Id,
 					       vacpd.Vacation_Accrual_Processed_Data_Id
 				FROM  Capspay.Ps_Pay_Sheet ps 
@@ -574,6 +576,7 @@ AS
 				INNER JOIN CapsPay.Vacation_Accrual_Process_Data vacpd ON sel.pay_sheet_id_old = vacpd.Pay_Sheet_Id AND vacpd.Is_Deleted = 0 
 				WHERE   vacpd.Vacation_Accrual_Employee_Id IS NOT NULL
 				  AND   ps.is_deleted = 0
+          AND 	ISNULL(sel.Adjustment_Type, '') != 'CUSTOMER_VOID' AND ISNULL(sel.Is_Void_Check, 0) != 1;	
 
           -- ps_payment for void check
           INSERT INTO Capspay.Ps_Payment

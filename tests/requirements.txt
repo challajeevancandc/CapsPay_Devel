@@ -1,0 +1,4 @@
+robotframework==6.1.1
+robotframework-databaselibrary==1.2.4
+pyodbc==5.0.1
+

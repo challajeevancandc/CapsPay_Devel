@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FUTA BCR Test Cases - Business Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            margin: -40px -40px 30px -40px;
+            border-radius: 8px 8px 0 0;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        h4 {
+            color: #555;
+            font-size: 1.2em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .metadata {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 20px;
+        }
+
+        .metadata p {
+            margin: 5px 0;
+        }
+
+        .toc {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .toc li {
+            padding: 8px 0;
+        }
+
+        .toc a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .toc a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .test-case {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .test-case h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .priority-critical {
+            background-color: #fee;
+            border-left: 5px solid #dc3545;
+        }
+
+        .priority-high {
+            background-color: #fff8e1;
+            border-left: 5px solid #ffc107;
+        }
+
+        .priority-medium {
+            background-color: #e8f5e9;
+            border-left: 5px solid #28a745;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .badge-critical {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .badge-high {
+            background-color: #ffc107;
+            color: #333;
+        }
+
+        .badge-medium {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .section-label {
+            display: inline-block;
+            background-color: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+        }
+
+        .example-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .warning-box {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .success-box {
+            background-color: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .error-box {
+            background-color: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th {
+            background-color: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        ul, ol {
+            margin: 15px 0 15px 30px;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        .glossary-table {
+            margin: 20px 0;
+        }
+
+        .glossary-table th {
+            background-color: #764ba2;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #667eea;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .back-to-top:hover {
+            background-color: #764ba2;
+            transform: translateY(-3px);
+        }
+
+        .back-to-top.visible {
+            display: block;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+
+            .back-to-top {
+                display: none;
+            }
+
+            .test-case {
+                page-break-inside: avoid;
+            }
+
+            header {
+                background: #667eea;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .summary-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        pre {
+            background-color: #f4f4f4;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            overflow-x: auto;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .key-rules {
+            background-color: #fff3e0;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+
+        .key-rules ul {
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>FUTA BCR Cost Records - Test Cases Explained for Business</h1>
+            <p style="font-size: 1.2em;">Simple English Guide - In Test Execution Order</p>
+        </header>
+
+        <div class="metadata">
+            <p><strong>Project:</strong> CPY-4767 - Supplemental BCR Tax Cost Record Generation</p>
+            <p><strong>Date:</strong> April 6, 2026</p>
+            <p><strong>Purpose:</strong> Business-friendly explanation of each automated test</p>
+            <p><strong>Test File:</strong> futa_bcr_cost_records_tests.robot</p>
+        </div>
+
+        <div class="summary-stats">
+            <div class="stat-card">
+                <span class="stat-number">33</span>
+                <span class="stat-label">Total Test Cases</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">17</span>
+                <span class="stat-label">Critical Tests</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">5-10</span>
+                <span class="stat-label">Minutes (Est. Time)</span>
+            </div>
+        </div>
+
+        <div class="toc">
+            <h2>📋 Table of Contents</h2>
+            <ul>
+                <li><a href="#context">Understanding the Context</a></li>
+                <li><a href="#smoke-tests">Smoke Tests (TC001-TC003)</a> - Basic system checks</li>
+                <li><a href="#configuration-tests">Configuration Tests (TC004-TC007)</a> - Tax rate validation</li>
+                <li><a href="#business-scenario-tests">Business Scenarios (TC008-TC010)</a> - Core business logic</li>
+                <li><a href="#validation-tests">Validation Tests (TC011-TC012)</a> - Data integrity</li>
+                <li><a href="#eor-employer-logic-tests">EOR Logic Tests (TC013-TC014)</a> - Employer-specific rules</li>
+                <li><a href="#billing-pool-tests">Billing Pool Tests (TC015-TC016)</a> - Multi-client scenarios</li>
+                <li><a href="#example-scenario-tests">Example Scenarios (TC017-TC019)</a> - Real-world examples</li>
+                <li><a href="#post-cap-behavior-tests">Post-Cap Tests (TC020-TC021)</a> - After $7,000 limit</li>
+                <li><a href="#tax-rate-application-tests">Tax Rate Tests (TC022)</a> - Rate changes over time</li>
+                <li><a href="#performance-and-execution-tests">Performance Tests (TC023-TC026)</a> - System speed</li>
+                <li><a href="#processing-and-integrity-tests">Processing Tests (TC027-TC028)</a> - Correct order</li>
+                <li><a href="#comparison-tests">Comparison Tests (TC029)</a> - Billing vs. cost</li>
+                <li><a href="#error-handling-tests">Error Handling (TC030)</a> - Transaction safety</li>
+                <li><a href="#multi-eor-tests">Multi-EOR Tests (TC031)</a> - Multiple employers</li>
+                <li><a href="#advanced-tests">Advanced Tests (TC032-TC033)</a> - Preview mode and filtering</li>
+                <li><a href="#summary">Summary Statistics</a></li>
+                <li><a href="#glossary">Glossary</a></li>
+                <li><a href="#questions">Questions to Ask</a></li>
+            </ul>
+        </div>
+
+        <section id="context">
+            <h2>🎯 Understanding the Context</h2>
+
+            <h3>What is FUTA BCR Tax?</h3>
+            <ul>
+                <li><strong>FUTA</strong> = Federal Unemployment Tax Act</li>
+                <li><strong>BCR</strong> = Benefit Cost Recovery (supplemental tax)</li>
+                <li><strong>Purpose:</strong> Employers pay tax on employee wages to fund unemployment benefits</li>
+                <li><strong>States:</strong> California (CA), New York (NY), Connecticut (CT)</li>
+                <li><strong>Cap:</strong> Only first $7,000 of wages per employee per year is taxable</li>
+                <li><strong>Rate:</strong> 3.7% for CA in 2025 (eliminated Dec 16, 2025), 3.8% in 2026</li>
+            </ul>
+
+            <div class="key-rules">
+                <h3>Key Business Rules</h3>
+                <ol>
+                    <li><strong>$7,000 Wage Cap:</strong> No employee pays tax on more than $7,000 per year</li>
+                    <li><strong>$259 Tax Cap:</strong> Maximum tax = $7,000 × 3.7% = $259.00</li>
+                    <li><strong>Annual Reset:</strong> Cap resets every January 1st</li>
+                    <li><strong>Per EOR:</strong> Cap is per Employer of Record (payroll company)</li>
+                    <li><strong>1:1 Matching:</strong> Every billing record must have a cost record</li>
+                </ol>
+            </div>
+        </section>
+
+        <hr style="margin: 40px 0; border: none; border-top: 2px solid #ddd;">
+
+        <h2>Detailed Test Case Explanations</h2>
+
+        <!-- SMOKE TESTS -->
+        <section id="smoke-tests">
+            <h2>Smoke Tests</h2>
+            <p><em>These verify the basic system is working before running business tests</em></p>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Smoke Test</span>
+                <h3>TC001: Verify Database Connection</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Checks if the system can connect to the database.</p>
+
+                <h4>Why It Matters:</h4>
+                <p>Without a working database connection, nothing else can function. This is the first and most basic check.</p>
+
+                <h4>How It Works:</h4>
+                <ul>
+                    <li>Connects to the database</li>
+                    <li>Asks: "What database am I connected to?"</li>
+                    <li>Verifies the answer matches what we expect</li>
+                </ul>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ System successfully connects to the correct database (DEV or TEST)</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 STOP</strong> - Database is down or unreachable. Contact IT immediately. No other tests will work.</p>
+
+                    <p><strong>Business Impact:</strong></p>
+                    <ul>
+                        <li>System completely unavailable</li>
+                        <li>No processing can occur</li>
+                        <li>Immediate IT escalation required</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Expected: "Caps_Pay_Payroll_Test"
+Actual: "Caps_Pay_Payroll_Test"
+Result: ✅ PASS</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Smoke Test</span>
+                <h3>TC002: Verify Required Tables Exist</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies that the two main database tables exist:</p>
+                <ol>
+                    <li><strong>Tc_Timecard_Billing_Tax</strong> - Where billing records are stored</li>
+                    <li><strong>Ps_Eor_Tax</strong> - Where cost records are stored</li>
+                </ol>
+
+                <h4>Why It Matters:</h4>
+                <p>These tables hold all the billing and cost data. If they don't exist, the system cannot store or retrieve any information.</p>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ Both tables exist and are accessible</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 CRITICAL</strong> - Database structure is corrupted or tables were accidentally deleted.</p>
+                    <p><strong>Business Impact:</strong></p>
+                    <ul>
+                        <li>Cannot process any billing or costs</li>
+                        <li>Historical data may be lost</li>
+                        <li>System rebuild may be required</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Smoke Test</span>
+                <h3>TC003: Verify Cost Generation Stored Procedure Exists</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Confirms that the automated cost generation process exists in the database.</p>
+                <p><strong>Technical Name:</strong> <code>usp_insert_cost_records_based_on_billing</code></p>
+
+                <h4>Why It Matters:</h4>
+                <p>This stored procedure is the "brain" of the system - it's the automation that creates cost records from billing records. Without it, everything would need to be done manually.</p>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ Stored procedure exists with correct name</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 CRITICAL</strong> - The automation is missing.</p>
+                    <p><strong>Business Impact:</strong></p>
+                    <ul>
+                        <li>Manual processing required (time-consuming, error-prone)</li>
+                        <li>Major delays in cost record generation</li>
+                        <li>Cannot process batches</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONFIGURATION TESTS -->
+        <section id="configuration-tests">
+            <h2>Configuration Tests</h2>
+            <p><em>These verify tax rates are configured correctly</em></p>
+
+            <div class="test-case priority-medium">
+                <span class="badge badge-medium">🟢 Medium</span>
+                <span class="section-label">Configuration</span>
+                <h3>TC004-TC007: Tax Rate Configuration</h3>
+
+                <p>These tests document the tax rates for different states and years:</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>State</th>
+                            <th>Period</th>
+                            <th>Tax Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>California (CA)</td>
+                            <td>May 28 - Dec 15, 2025</td>
+                            <td>3.7%</td>
+                        </tr>
+                        <tr>
+                            <td>California (CA)</td>
+                            <td>Dec 16 - Dec 31, 2025</td>
+                            <td>0% (eliminated)</td>
+                        </tr>
+                        <tr>
+                            <td>California (CA)</td>
+                            <td>Jan 1, 2026 onward</td>
+                            <td>3.8%</td>
+                        </tr>
+                        <tr>
+                            <td>New York (NY)</td>
+                            <td>May 28 - Dec 15, 2025</td>
+                            <td>1.1%</td>
+                        </tr>
+                        <tr>
+                            <td>New York (NY)</td>
+                            <td>Dec 16 - Dec 31, 2025</td>
+                            <td>0% (eliminated)</td>
+                        </tr>
+                        <tr>
+                            <td>Connecticut (CT)</td>
+                            <td>May 28 - Dec 15, 2025</td>
+                            <td>0.8%</td>
+                        </tr>
+                        <tr>
+                            <td>Connecticut (CT)</td>
+                            <td>Dec 16 - Dec 31, 2025</td>
+                            <td>0% (eliminated)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <p><strong>Note:</strong> These are documentation tests. Actual rate validation happens in TC022.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- BUSINESS SCENARIO TESTS -->
+        <section id="business-scenario-tests">
+            <h2>Business Scenario Tests</h2>
+            <p><em>These test the three main business scenarios</em></p>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Core Business Logic</span>
+                <h3>TC008: Scenario 1 - YTD Less Than Cap</h3>
+
+                <h4>Business Scenario:</h4>
+                <div class="info-box">
+                    <p>Employee Jane has earned <strong>$4,000</strong> so far this year</p>
+                    <p>She gets a new paycheck for <strong>$1,500</strong></p>
+                    <p>Since $4,000 + $1,500 = $5,500 (still under $7,000)</p>
+                    <p><strong>Result:</strong> She should be charged tax on the full $1,500</p>
+                </div>
+
+                <h4>What We Check:</h4>
+                <ul>
+                    <li>Employee's current YTD is less than $7,000</li>
+                    <li>Cost record is created</li>
+                    <li>Cost amount equals billing amount (full charge)</li>
+                    <li>Subject wages on cost match subject wages on billing</li>
+                </ul>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 Critical Issue</strong> - Most employees are in this scenario for most of the year. If this fails, the basic charging logic is broken.</p>
+                    <p><strong>Business Impact:</strong> Employees undercharged or overcharged on every paycheck.</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example Calculation:</strong>
+                    <pre>Employee: Jane Doe (#10001)
+YTD Before: $4,000
+New Wages: $1,500
+Total YTD: $5,500 (under $7,000 cap)
+
+Billing Amount: $1,500 × 3.7% = $55.50
+Cost Amount:    $1,500 × 3.7% = $55.50
+Match: ✅ YES
+
+Result: ✅ PASS - Full amount charged correctly</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Core Business Logic</span>
+                <h3>TC009: Scenario 2 - YTD Equals Cap (Zero Values)</h3>
+
+                <h4>Business Scenario:</h4>
+                <div class="info-box">
+                    <p>Employee John has already been charged on <strong>$7,000</strong> in wages this year</p>
+                    <p>He gets a new paycheck for <strong>$2,000</strong></p>
+                    <p>Since he's already capped, the cost should be <strong>$0</strong></p>
+                    <p>(But billing still happens for audit purposes)</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 CRITICAL COMPLIANCE VIOLATION</strong></p>
+                    <ul>
+                        <li>Employees being overcharged beyond legal limit</li>
+                        <li>Compliance violations</li>
+                        <li>Required refunds to clients</li>
+                        <li>Legal penalties</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Employee: John Smith (#20001)
+YTD Before New Paycheck: $7,000 (CAPPED)
+New Wages: $2,000
+
+Billing Amount: $2,000 × 3.7% = $74.00 (for audit)
+Cost Amount:    $0 (already capped)
+
+Result: ✅ PASS - No additional tax charged</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Core Business Logic - Complex</span>
+                <h3>TC010: Scenario 3 - Partial Capping On Current Timecard</h3>
+
+                <h4>Business Scenario:</h4>
+                <div class="info-box">
+                    <p>Employee Sarah has <strong>$6,200</strong> in wages so far this year</p>
+                    <p>She gets a paycheck for <strong>$1,500</strong></p>
+                    <p><strong>Cap Remaining:</strong> $7,000 - $6,200 = $800</p>
+                    <p><strong>Result:</strong> Only $800 can be taxed (to reach $7,000 cap exactly)</p>
+                    <p>Remaining $700 is not taxed</p>
+                </div>
+
+                <h4>The Math:</h4>
+                <div class="warning-box">
+                    <p><strong>Only charge on $800</strong> (not the full $1,500)</p>
+                    <p>This ensures the employee reaches exactly $7,000, no more.</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example Calculation:</strong>
+                    <pre>Employee: Sarah Johnson (#30001)
+YTD Before: $6,200
+New Wages: $1,500
+Cap Remaining: $7,000 - $6,200 = $800
+
+Billing Amount: $1,500 (full amount billed)
+Subject Wages for Cost: $800 (adjusted to cap)
+Cost Amount: $800 × 3.7% = $29.60
+
+YTD After: $6,200 + $800 = $7,000 ✓ (exactly at cap)
+
+Result: ✅ PASS - Partial capping applied correctly</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- VALIDATION TESTS -->
+        <section id="validation-tests">
+            <h2>Validation Tests</h2>
+            <p><em>These ensure data integrity and business rule compliance</em></p>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Validation - Legal Compliance</span>
+                <h3>TC011: Validate No Employee Exceeds Cap</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Comprehensive check across <strong>ALL employees</strong> in <strong>ALL states</strong> to ensure nobody has been charged on more than $7,000 in wages.</p>
+
+                <h4>Why It Matters:</h4>
+                <div class="error-box">
+                    <p>The $7,000 cap is a <strong>legal requirement</strong>. Exceeding it is a compliance violation that could result in:</p>
+                    <ul>
+                        <li>Legal penalties</li>
+                        <li>Required refunds</li>
+                        <li>Regulatory action</li>
+                    </ul>
+                </div>
+
+                <h4>What We Check:</h4>
+                <ul>
+                    <li>Query ALL employees for years 2025 and 2026</li>
+                    <li>Sum up their total subject wages per state</li>
+                    <li>Verify no employee exceeds $7,000</li>
+                    <li>Check separately for each state (CA, NY, CT)</li>
+                </ul>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ ZERO employees exceed $7,000 cap<br>
+                    ✅ Checked for all states<br>
+                    ✅ Checked for all years<br>
+                    ✅ 100% compliance</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 CRITICAL COMPLIANCE VIOLATION</strong></p>
+                    <ul>
+                        <li>Legal requirement breached</li>
+                        <li>Mandatory client refunds</li>
+                        <li>Potential penalties</li>
+                        <li>Regulatory reporting required</li>
+                        <li>Loss of client trust</li>
+                        <li>Audit findings</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Checking all employees across CA, NY, CT for 2025 and 2026:
+
+Employee #10001: $7,000.00 ✓
+Employee #10002: $6,543.21 ✓
+Employee #10003: $7,000.00 ✓
+Employee #10004: $5,234.67 ✓
+...
+[Checked 5,000 employees]
+
+Violations Found: 0
+Result: ✅ PASS - No employees exceed cap</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Validation - Data Integrity</span>
+                <h3>TC012: Validate Cost-Billing Alignment</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies that every billing record has a corresponding cost record. No billing should exist without a matching cost.</p>
+
+                <h4>Why It Matters:</h4>
+                <div class="error-box">
+                    <p><strong>Billing without cost = Revenue leakage</strong></p>
+                    <ul>
+                        <li>We're charging clients but not recording the expense</li>
+                        <li>Creates financial statement errors</li>
+                        <li>Audit trail incomplete</li>
+                    </ul>
+                </div>
+
+                <h4>How It Works:</h4>
+                <ol>
+                    <li>Find all billing records for FUTA BCR tax (CA, NY, CT) for 2025-2026</li>
+                    <li>Check if each billing record has a matching cost record</li>
+                    <li>Count any "orphaned" billing records (billing but no cost)</li>
+                </ol>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ ZERO billing records without cost records<br>
+                    ✅ 100% alignment<br>
+                    ✅ Complete cost generation</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Checking billing records:
+Total Billing Records: 10,000
+Cost Records Found: 10,000
+Missing Cost Records: 0
+
+Result: ✅ PASS - All billing records have costs</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- EOR LOGIC TESTS -->
+        <section id="eor-employer-logic-tests">
+            <h2>EOR (Employer) Logic Tests</h2>
+            <p><em>These test employer-specific business rules</em></p>
+
+            <div class="test-case priority-high">
+                <span class="badge badge-high">🟡 High</span>
+                <span class="section-label">EOR Logic</span>
+                <h3>TC013: EOR CAPS - Work State Calculation</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies the tax calculation logic for <strong>CAPS</strong> employer (EOR ID = 1).</p>
+
+                <div class="info-box">
+                    <h4>CAPS Business Rules:</h4>
+                    <ol>
+                        <li><strong>CA Residents:</strong> Taxed on ALL wages regardless of work state
+                            <br><em>Example: Jane lives in CA, works in NY → Taxed in CA on NY wages</em></li>
+                        <li><strong>Non-CA Residents:</strong> Taxed on work state only
+                            <br><em>Example: John lives in NY, works in NY → Taxed in NY</em></li>
+                    </ol>
+                </div>
+
+                <h4>Why It Matters:</h4>
+                <p>Different employers have different tax rules based on their legal structure. CAPS has special residency rules.</p>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>CAPS EOR Rules:
+- CA Resident working in NY: Tax goes to CA ✓
+- NY Resident working in NY: Tax stays in NY ✓
+Result: ✅ PASS</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-high">
+                <span class="badge badge-high">🟡 High</span>
+                <span class="section-label">EOR Logic</span>
+                <h3>TC014: EOR PAI - Resident State Calculation</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies the tax calculation logic for <strong>PAI</strong> employer (EOR ID = 3).</p>
+
+                <div class="info-box">
+                    <h4>PAI Business Rules:</h4>
+                    <p><strong>ALL employees:</strong> Taxed on resident state ONLY (regardless of work state)</p>
+                    <p><em>Example: John lives in NY, works in CA → Tax goes to NY (resident state)</em></p>
+                </div>
+
+                <h4>Why It Matters:</h4>
+                <p>PAI has a simpler rule than CAPS - always use resident state for tax purposes.</p>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>PAI EOR Rules:
+- Employee lives in NY, works in CA: Tax goes to NY ✓
+- Employee lives in CT, works in NY: Tax goes to CT ✓
+Result: ✅ PASS</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- BILLING POOL TESTS -->
+        <section id="billing-pool-tests">
+            <h2>Billing Pool Tests</h2>
+            <p><em>These test multi-client billing scenarios</em></p>
+
+            <div class="test-case priority-high">
+                <span class="badge badge-high">🟡 High</span>
+                <span class="section-label">Billing Pool</span>
+                <h3>TC015: Billing Pool - Multi-Client Billing</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Tests "billing pools" - when multiple clients share billing to reduce costs.</p>
+
+                <div class="info-box">
+                    <h4>Billing Pool Concept:</h4>
+                    <p><strong>Instead of:</strong> Client A bills $100, Client B bills $100, Client C bills $100</p>
+                    <p><strong>Pool does:</strong> One combined bill of $300 for all three clients</p>
+                    <p><strong>Benefit:</strong> Reduces administrative overhead</p>
+                </div>
+
+                <h4>Business Rule:</h4>
+                <p>Within a billing pool, each employee should be billed <strong>only ONCE</strong> per tax, not once per client.</p>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Billing Pool #5 contains:
+- Client A
+- Client B
+- Client C
+
+Employee John works for all 3 clients:
+Billing records: 1 (not 3) ✓
+Amount billed: $2,500 (under $7,000) ✓
+
+Result: ✅ PASS - Pool billing working correctly</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Multi-Client Cap Logic</span>
+                <h3>TC016: Multi-Client Cost Cap Per EOR</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Tests the complex scenario where one employee works for multiple clients under the same employer.</p>
+
+                <div class="warning-box">
+                    <h4>The Complexity:</h4>
+                    <p><strong>BILLING cap:</strong> $7,000 per client per employee</p>
+                    <p><strong>COST cap:</strong> $7,000 per employer per employee (across ALL clients)</p>
+                </div>
+
+                <div class="info-box">
+                    <h4>Example - "Chenna Scenario":</h4>
+                    <p>Employee Chenna works for 3 clients under CAPS employer</p>
+                    <ul>
+                        <li>Each client can bill up to $7,000 (total billing = $21,000 possible)</li>
+                        <li>But COST is capped at $7,000 total (across all 3 clients)</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Employee: Chenna (#40001)
+Employer: CAPS (ID = 1)
+
+Works for:
+- Client A: Billing $7,000, Cost $2,500
+- Client B: Billing $7,000, Cost $2,500
+- Client C: Billing $7,000, Cost $2,000 (partial, to reach cap)
+
+Total Billing: $21,000 ✓ (3 clients × $7,000 each)
+Total Cost: $7,000 ✓ (capped at employee level)
+
+Result: ✅ PASS - Multi-client cap working correctly</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXAMPLE SCENARIO TESTS -->
+        <section id="example-scenario-tests">
+            <h2>Example Scenario Tests</h2>
+            <p><em>These test real-world examples from the specification</em></p>
+
+            <div class="test-case priority-medium">
+                <span class="badge badge-medium">🟢 Medium</span>
+                <span class="section-label">Example Validation</span>
+                <h3>TC017: Jane Doe Example - CA Resident CAPS EOR</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Validates "Example 1" from the specification - Jane Doe, a California resident working in multiple states.</p>
+
+                <div class="info-box">
+                    <h4>Jane's Scenario:</h4>
+                    <p><strong>Lives in:</strong> California</p>
+                    <p><strong>Employer:</strong> CAPS</p>
+                    <p><strong>Works in:</strong> New York and Colorado</p>
+                </div>
+
+                <h4>Expected Behavior:</h4>
+                <ul>
+                    <li><strong>Timecard 1:</strong> $7,000 work in NY → Cost $7,000 (reaches cap)</li>
+                    <li><strong>Timecard 2:</strong> $7,000 work in NY → Cost $0 (already capped)</li>
+                    <li><strong>Timecard 3:</strong> $7,000 work in CO → Cost $0 (already capped)</li>
+                </ul>
+
+                <div class="info-box">
+                    <p><strong>Why It Matters:</strong> For CA residents under CAPS, ALL wages from ALL states are combined for CA tax purposes.</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Jane Doe - CA Resident, CAPS EOR:
+TC1 (NY work): Cost $7,000 ✓ (caps)
+TC2 (NY work): Cost $0 ✓ (capped)
+TC3 (CO work): Cost $0 ✓ (capped)
+
+Result: ✅ PASS</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-medium">
+                <span class="badge badge-medium">🟢 Medium</span>
+                <span class="section-label">Example Validation</span>
+                <h3>TC018: Bill Bailey Example - Non-CA Resident CAPS EOR</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Validates "Example 2" - Bill Bailey, a non-California resident working in NY under CAPS.</p>
+
+                <div class="info-box">
+                    <h4>Bill's Scenario:</h4>
+                    <p><strong>Lives in:</strong> New York</p>
+                    <p><strong>Employer:</strong> CAPS</p>
+                    <p><strong>Works in:</strong> New York</p>
+                </div>
+
+                <h4>Expected Behavior:</h4>
+                <p>For non-CA residents under CAPS, tax is calculated on the <strong>work state</strong> (not resident state).</p>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Bill Bailey - NY Resident, CAPS EOR:
+Works in: NY
+Cost State: NY ✓ (matches work state)
+
+Result: ✅ PASS</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-medium">
+                <span class="badge badge-medium">🟢 Medium</span>
+                <span class="section-label">Example Validation</span>
+                <h3>TC019: John Smith Example - PAI EOR Resident State</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Validates "Example 3" - John Smith, NY resident working in different states under PAI.</p>
+
+                <div class="info-box">
+                    <h4>John's Scenario:</h4>
+                    <p><strong>Lives in:</strong> New York</p>
+                    <p><strong>Employer:</strong> PAI</p>
+                    <p><strong>Works in:</strong> Various states</p>
+                </div>
+
+                <h4>Expected Behavior:</h4>
+                <p>For PAI employer, tax ALWAYS goes to the <strong>resident state</strong> (regardless of work state).</p>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>John Smith - NY Resident, PAI EOR:
+Works in: CA, CT, various states
+Cost State: NY ✓ (always resident state)
+
+Result: ✅ PASS</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- POST-CAP BEHAVIOR TESTS -->
+        <section id="post-cap-behavior-tests">
+            <h2>Post-Cap Behavior Tests</h2>
+            <p><em>These verify behavior after the $7,000 cap is reached</em></p>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Post-Cap Validation</span>
+                <h3>TC020: Cost Record After Cap Has Zero Values</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies that once an employee reaches the $7,000 cap, ALL subsequent cost records show $0 (no more tax).</p>
+
+                <div class="info-box">
+                    <h4>Business Rule - After capping:</h4>
+                    <ul>
+                        <li><strong>Cost subject wages:</strong> $0</li>
+                        <li><strong>Cost tax amount:</strong> $0</li>
+                        <li><strong>Billing:</strong> Continues (for audit trail)</li>
+                    </ul>
+                </div>
+
+                <h4>How It Works:</h4>
+                <ol>
+                    <li>Find the date when each employee reached the cap</li>
+                    <li>Look at all timecards processed AFTER that date</li>
+                    <li>Verify all subsequent cost records show $0</li>
+                </ol>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ After cap: Cost calculated on = $0<br>
+                    ✅ After cap: Cost amount = $0<br>
+                    ✅ Billing continues (audit trail)</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 Legal violation</strong> - Employees being overcharged after cap</p>
+                    <p><strong>Business Impact:</strong> Compliance violations, refunds required</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Employee: Mary (#50001)
+Cap reached: March 15, 2025
+
+Timecards after March 15:
+- March 22: Cost = $0 ✓
+- March 29: Cost = $0 ✓
+- April 5: Cost = $0 ✓
+
+Result: ✅ PASS - No charging after cap</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-high">
+                <span class="badge badge-high">🟡 High</span>
+                <span class="section-label">Post-Cap Audit Trail</span>
+                <h3>TC021: Taxable Gross Continues After Cap</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies that <strong>taxable gross wages</strong> continue to accumulate even after the subject wages cap is reached.</p>
+
+                <div class="info-box">
+                    <h4>The Difference:</h4>
+                    <p><strong>Subject Wages:</strong> Stop at $7,000 (used for tax calculation)</p>
+                    <p><strong>Taxable Gross:</strong> Continue accumulating (audit trail only)</p>
+                </div>
+
+                <h4>Why It Matters:</h4>
+                <p>We need to track ALL wages processed, even after the cap, for:</p>
+                <ul>
+                    <li>Audit purposes</li>
+                    <li>Potential future reinstatement of tax</li>
+                    <li>Regulatory reporting</li>
+                </ul>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Employee after capping:
+Subject Wages (for tax): $7,000 (stopped)
+Taxable Gross (audit): $12,345 (continues)
+
+Result: ✅ PASS - Audit trail maintained</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAX RATE APPLICATION TESTS -->
+        <section id="tax-rate-application-tests">
+            <h2>Tax Rate Application Tests</h2>
+            <p><em>These verify correct tax rates are applied based on dates</em></p>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Tax Rate Validation</span>
+                <h3>TC022: Verify Tax Rate Application By Date</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies the system applies the correct tax rate based on the invoice date.</p>
+
+                <h4>Tax Rate Timeline:</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Period</th>
+                            <th>CA Rate</th>
+                            <th>NY Rate</th>
+                            <th>CT Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>May 28 - Dec 15, 2025</td>
+                            <td>3.7%</td>
+                            <td>1.1%</td>
+                            <td>0.8%</td>
+                        </tr>
+                        <tr>
+                            <td>Dec 16 - Dec 31, 2025</td>
+                            <td>0% (eliminated)</td>
+                            <td>0% (eliminated)</td>
+                            <td>0% (eliminated)</td>
+                        </tr>
+                        <tr>
+                            <td>Jan 1, 2026 onward</td>
+                            <td>3.8%</td>
+                            <td>TBD</td>
+                            <td>TBD</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>How It Works:</h4>
+                <ol>
+                    <li>Query cost records from different date ranges</li>
+                    <li>Check what tax rate was applied</li>
+                    <li>Verify it matches the rate that should have been used for that date</li>
+                </ol>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ Before Dec 16, 2025: Correct state rates applied<br>
+                    ✅ After Dec 16, 2025: 0% rate applied<br>
+                    ✅ 2026: New 3.8% rate applied for CA</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 Wrong tax rates being charged</strong></p>
+                    <ul>
+                        <li>Overcharging (if using old higher rate)</li>
+                        <li>Undercharging (if using 0% when shouldn't)</li>
+                        <li>Compliance violations</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Date Range: May 28 - Dec 15, 2025
+Expected CA Rate: 3.7%
+Actual CA Rate: 3.7% ✓
+
+Date Range: Dec 16 - Dec 31, 2025
+Expected Rate: 0%
+Actual Rate: 0% ✓
+
+Date: Jan 1, 2026
+Expected CA Rate: 3.8%
+Actual CA Rate: 3.8% ✓
+
+Result: ✅ PASS - Correct rates applied</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- PERFORMANCE AND EXECUTION TESTS -->
+        <section id="performance-and-execution-tests">
+            <h2>Performance and Execution Tests</h2>
+            <p><em>These verify the system performs efficiently</em></p>
+
+            <div class="test-case priority-medium">
+                <span class="badge badge-medium">🟢 Medium</span>
+                <span class="section-label">Performance</span>
+                <h3>TC023: Performance - Cost Generation Stored Procedure</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Measures how long the cost generation process takes to complete.</p>
+
+                <div class="info-box">
+                    <p><strong>Performance Target:</strong> Complete within 60 seconds</p>
+                </div>
+
+                <h4>Why It Matters:</h4>
+                <ul>
+                    <li>Slow processes frustrate users</li>
+                    <li>May timeout if too slow</li>
+                    <li>Indicates database performance issues</li>
+                </ul>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Start Time: 10:00:00
+End Time: 10:00:15
+Duration: 15 seconds
+
+Performance Target: < 60 seconds
+Result: ✅ PASS - Well within target</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Safety / Preview Mode</span>
+                <h3>TC024: Preview Mode Does Not Insert Records</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies that "Preview Mode" shows what WOULD happen without actually creating records.</p>
+
+                <div class="info-box">
+                    <h4>Preview Mode Purpose:</h4>
+                    <ul>
+                        <li>See results before committing</li>
+                        <li>Review for accuracy</li>
+                        <li>Safe to run multiple times</li>
+                    </ul>
+                </div>
+
+                <h4>How It Works:</h4>
+                <ol>
+                    <li>Count existing cost records</li>
+                    <li>Run stored procedure in preview mode (@P_Execute_Insert = 0)</li>
+                    <li>Count cost records again</li>
+                    <li>Verify count is unchanged</li>
+                </ol>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ Record count before = record count after<br>
+                    ✅ Preview mode creates NO records<br>
+                    ✅ Safe to run repeatedly</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 Preview mode is accidentally creating real records</strong> - users will lose trust in preview</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Before preview: 10,000 records
+Run preview mode
+After preview: 10,000 records
+
+Change: 0 records (correct!)
+Result: ✅ PASS - Preview is safe</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Execution Mode</span>
+                <h3>TC025: Execute Mode Inserts Records</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies that "Execute Mode" actually creates cost records (not just preview).</p>
+
+                <div class="info-box">
+                    <h4>Execute Mode Purpose:</h4>
+                    <ul>
+                        <li>Create actual cost records</li>
+                        <li>Commit changes to database</li>
+                        <li>Production processing</li>
+                    </ul>
+                </div>
+
+                <h4>How It Works:</h4>
+                <ol>
+                    <li>Count billing records without cost records</li>
+                    <li>Run stored procedure in execute mode (@P_Execute_Insert = 1)</li>
+                    <li>Count missing cost records again</li>
+                    <li>Verify count decreased (records were created)</li>
+                </ol>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ Missing cost records count decreases<br>
+                    ✅ New cost records are created<br>
+                    ✅ Execute mode works</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Before execute: 500 missing cost records
+Run execute mode
+After execute: 0 missing cost records
+
+Created: 500 new cost records ✓
+Result: ✅ PASS - Execute mode working</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Idempotency / Reliability</span>
+                <h3>TC026: Idempotent Execution - No Duplicates</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies that running the process TWICE doesn't create duplicate records.</p>
+
+                <div class="info-box">
+                    <h4>Idempotent Definition:</h4>
+                    <p>Running the same process multiple times produces the same result (no duplicates).</p>
+                </div>
+
+                <h4>Why It Matters:</h4>
+                <p>In real-world scenarios:</p>
+                <ul>
+                    <li>User clicks "Submit" twice</li>
+                    <li>Network issues cause retries</li>
+                    <li>Scheduled jobs overlap</li>
+                </ul>
+                <p>System must handle this gracefully.</p>
+
+                <h4>How It Works:</h4>
+                <ol>
+                    <li>Run the process once → count records created</li>
+                    <li>Run the SAME process again → count records</li>
+                    <li>Verify count is the same (no duplicates)</li>
+                </ol>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ First run: Creates X records<br>
+                    ✅ Second run: Still X records (no new ones)<br>
+                    ✅ No duplicates created</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 CRITICAL - Double billing/double charging clients</strong></p>
+                    <p><strong>Business Impact:</strong></p>
+                    <ul>
+                        <li>Duplicate charges to clients</li>
+                        <li>Financial corrections required</li>
+                        <li>Client refunds needed</li>
+                        <li>Loss of trust</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>First run: 1,000 cost records created
+Second run: 1,000 cost records (same ones)
+
+Duplicates created: 0 ✓
+Result: ✅ PASS - Idempotency working</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROCESSING AND INTEGRITY TESTS -->
+        <section id="processing-and-integrity-tests">
+            <h2>Processing and Integrity Tests</h2>
+            <p><em>These verify correct processing order and data integrity</em></p>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Processing Order</span>
+                <h3>TC027: Chronological Processing Verification</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies that records are processed in the correct chronological order.</p>
+
+                <div class="warning-box">
+                    <h4>Processing Order (CRITICAL):</h4>
+                    <ol>
+                        <li>By Employer (EOR)</li>
+                        <li>By Employee</li>
+                        <li>By Timecard</li>
+                        <li>By Created_On timestamp (NOT invoice date)</li>
+                    </ol>
+                </div>
+
+                <h4>Why It Matters:</h4>
+                <p>Year-to-date (YTD) calculations DEPEND on correct order. Processing out of order would apply caps to wrong records.</p>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ Records grouped by employer<br>
+                    ✅ Then by employee<br>
+                    ✅ Then by timecard<br>
+                    ✅ Then by timestamp</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 YTD calculations will be incorrect</strong> - caps applied to wrong records</p>
+                    <p><strong>Business Impact:</strong></p>
+                    <ul>
+                        <li>Wrong employees capped</li>
+                        <li>Wrong amounts charged</li>
+                        <li>Complete data integrity failure</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Processing Order Check:
+Employer 1 → Employee A → TC001 → TC002 → TC003
+Employer 1 → Employee B → TC001 → TC002
+Employer 2 → Employee A → TC001
+
+Order: ✅ CORRECT (Employer → Employee → Timecard)
+Result: ✅ PASS</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Data Integrity</span>
+                <h3>TC028: Data Integrity - Orphaned Cost Records</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Ensures there are no "orphaned" cost records - costs that don't link to a valid billing source.</p>
+
+                <div class="warning-box">
+                    <h4>Orphaned Record:</h4>
+                    <p>A cost record that claims to be for Timecard #12345, but Timecard #12345 doesn't exist (or was deleted).</p>
+                </div>
+
+                <h4>Why It Matters:</h4>
+                <ul>
+                    <li>Data corruption</li>
+                    <li>Cannot trace cost back to source</li>
+                    <li>Audit trail broken</li>
+                    <li>Financial accuracy questioned</li>
+                </ul>
+
+                <h4>How It Works:</h4>
+                <ol>
+                    <li>Find all cost records</li>
+                    <li>For each cost record, check if its referenced timecard exists</li>
+                    <li>Count any orphans</li>
+                </ol>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ ZERO orphaned cost records<br>
+                    ✅ All costs link to valid timecards<br>
+                    ✅ Data integrity maintained</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 Data corruption</strong> - cost records exist without valid source</p>
+                    <p><strong>Business Impact:</strong> Database cleanup required, financial statements questionable</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Checking 10,000 cost records:
+Valid timecard links: 10,000
+Orphaned records: 0
+
+Result: ✅ PASS - No orphaned records</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- COMPARISON TESTS -->
+        <section id="comparison-tests">
+            <h2>Comparison Tests</h2>
+            <p><em>These compare billing vs. cost amounts</em></p>
+
+            <div class="test-case priority-high">
+                <span class="badge badge-high">🟡 High</span>
+                <span class="section-label">Validation - Amount Comparison</span>
+                <h3>TC029: Billing-Cost Tax Amount Comparison</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Compares the total tax amounts between billing and cost sides.</p>
+
+                <div class="info-box">
+                    <h4>Key Concept:</h4>
+                    <p><strong>Billing:</strong> What clients are charged</p>
+                    <p><strong>Cost:</strong> What the company records as expense</p>
+                </div>
+
+                <h4>Business Rules:</h4>
+                <ul>
+                    <li>For a <strong>single client</strong>: Billing should equal Cost</li>
+                    <li>For <strong>multi-client</strong> scenarios: Billing can exceed Cost (multiple clients billed, but employee cost capped)</li>
+                </ul>
+
+                <h4>What We Check:</h4>
+                <ol>
+                    <li>Sum up billing tax amounts per employee</li>
+                    <li>Sum up cost tax amounts per employee</li>
+                    <li>Compare the totals</li>
+                    <li>Verify cost ≤ billing (cost can be less for multi-client)</li>
+                </ol>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ Cost tax ≤ billing tax<br>
+                    ✅ For single-client: cost = billing<br>
+                    ✅ For multi-client: cost ≤ billing</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Examples:</strong>
+                    <pre>Employee (single client):
+Billing Tax: $259.00
+Cost Tax: $259.00
+Match: ✅ YES
+
+Employee (3 clients):
+Billing Tax: $777.00 (3 × $259)
+Cost Tax: $259.00 (capped)
+Cost ≤ Billing: ✅ YES
+
+Result: ✅ PASS</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ERROR HANDLING TESTS -->
+        <section id="error-handling-tests">
+            <h2>Error Handling Tests</h2>
+            <p><em>These verify the system handles errors gracefully</em></p>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Error Handling / Transactions</span>
+                <h3>TC030: Transaction Rollback On Error</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies that if an error occurs during processing, all changes are "undone" (rolled back) - leaving the database clean.</p>
+
+                <div class="warning-box">
+                    <h4>Transaction Rollback:</h4>
+                    <p>If the process creates 100 records but fails at record #50:</p>
+                    <ul>
+                        <li>All 100 records are removed (undone)</li>
+                        <li>Database returns to original state</li>
+                        <li>No partial updates</li>
+                    </ul>
+                </div>
+
+                <h4>Why It Matters:</h4>
+                <p>Prevents "half-processed" data that would corrupt the database.</p>
+
+                <h4>How It Works:</h4>
+                <ol>
+                    <li>Count records before processing</li>
+                    <li>Run process with invalid parameters (will cause error)</li>
+                    <li>Count records after error</li>
+                    <li>Verify count is unchanged (rollback worked)</li>
+                </ol>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ Error causes rollback<br>
+                    ✅ Database returns to pre-processing state<br>
+                    ✅ No partial records remain</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 Database can become corrupted with partial data</strong></p>
+                    <p><strong>Business Impact:</strong> Manual cleanup required, data integrity issues</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Before: 10,000 cost records
+Process with bad data (causes error)
+After: 10,000 cost records (unchanged)
+
+Rollback: ✅ SUCCESSFUL
+Result: ✅ PASS - Clean error handling</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- MULTI-EOR TESTS -->
+        <section id="multi-eor-tests">
+            <h2>Multi-EOR Tests</h2>
+            <p><em>These test employees working for multiple employers</em></p>
+
+            <div class="test-case priority-critical">
+                <span class="badge badge-critical">🔴 Critical</span>
+                <span class="section-label">Multi-EOR Logic</span>
+                <h3>TC031: Multi-EOR Employee Separate Caps</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies that an employee working for multiple employers (EORs) has SEPARATE $7,000 caps for each employer.</p>
+
+                <div class="info-box">
+                    <h4>Business Rule:</h4>
+                    <p>Employee works for Employer A and Employer B</p>
+                    <ul>
+                        <li><strong>Employer A:</strong> Employee can be charged up to $7,000</li>
+                        <li><strong>Employer B:</strong> Employee can be charged up to $7,000</li>
+                        <li><strong>Total possible:</strong> $14,000 (separate caps)</li>
+                    </ul>
+                </div>
+
+                <h4>Why It Matters:</h4>
+                <p>Each employer is independent. Employee's cap with Employer A doesn't affect cap with Employer B.</p>
+
+                <h4>How It Works:</h4>
+                <ol>
+                    <li>Find employees who work for multiple employers</li>
+                    <li>Check cap enforcement per employer</li>
+                    <li>Verify caps are separate (not shared)</li>
+                </ol>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ Separate $7,000 cap per employer<br>
+                    ✅ Employee can reach $7,000 with each employer<br>
+                    ✅ Caps don't interfere with each other</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🔴 Multi-employer employees either:</strong></p>
+                    <ul>
+                        <li>Under-charged (caps shared incorrectly)</li>
+                        <li>Over-charged (caps not enforced)</li>
+                    </ul>
+                    <p><strong>Business Impact:</strong> Revenue accuracy issues, cap enforcement failures</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Employee: Alice (#60001)
+
+Works for:
+Employer CAPS (ID=1): $7,000 charged ✓
+Employer PAI (ID=3): $7,000 charged ✓
+
+Total: $14,000 (separate caps)
+Result: ✅ PASS - Separate caps working</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADVANCED TESTS -->
+        <section id="advanced-tests">
+            <h2>Advanced Tests</h2>
+            <p><em>These test advanced features and filtering</em></p>
+
+            <div class="test-case priority-medium">
+                <span class="badge badge-medium">🟢 Medium</span>
+                <span class="section-label">Preview Mode / Debugging</span>
+                <h3>TC032: Preview Returns Debug Columns</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies that preview mode returns extra "debug" columns to help users understand the results.</p>
+
+                <div class="info-box">
+                    <h4>Debug Columns Include:</h4>
+                    <ul>
+                        <li>Employer ID</li>
+                        <li>Employee ID</li>
+                        <li>Client ID</li>
+                        <li>Row sequence number</li>
+                        <li>Running total of capped wages</li>
+                    </ul>
+                </div>
+
+                <h4>Why It Matters:</h4>
+                <p>These extra columns help users:</p>
+                <ul>
+                    <li>Understand what the system is doing</li>
+                    <li>Verify results before committing</li>
+                    <li>Debug issues</li>
+                    <li>Review calculations</li>
+                </ul>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Preview Mode Output:
+✓ Employer ID
+✓ Employee ID
+✓ Client ID
+✓ Running Total
+✓ Row Sequence
+
+Result: ✅ PASS - Debug info available</pre>
+                </div>
+            </div>
+
+            <div class="test-case priority-high">
+                <span class="badge badge-high">🟡 High</span>
+                <span class="section-label">Parameter Validation</span>
+                <h3>TC033: EOR Parameter Filtering</h3>
+
+                <h4>What This Test Does:</h4>
+                <p>Verifies that the @P_Eor_Id parameter correctly filters results to only the specified employer.</p>
+
+                <div class="info-box">
+                    <h4>Parameter Purpose:</h4>
+                    <p>When you specify Employer ID = 1 (CAPS):</p>
+                    <ul>
+                        <li>Should ONLY get CAPS records</li>
+                        <li>Should NOT get PAI or other employer records</li>
+                    </ul>
+                </div>
+
+                <h4>How It Works:</h4>
+                <ol>
+                    <li>Run process for Employer 1 (CAPS)</li>
+                    <li>Count records returned</li>
+                    <li>Run process for Employer 2 (PAI)</li>
+                    <li>Count records returned</li>
+                    <li>Verify counts are different (filtered correctly)</li>
+                </ol>
+
+                <div class="success-box">
+                    <h4>Pass Criteria:</h4>
+                    <p>✅ Employer 1 returns only Employer 1 records<br>
+                    ✅ Employer 2 returns only Employer 2 records<br>
+                    ✅ Filtering is accurate</p>
+                </div>
+
+                <div class="error-box">
+                    <h4>If This Fails:</h4>
+                    <p><strong>🟡 Parameter filtering broken</strong> - getting wrong employer records</p>
+                    <p><strong>Business Impact:</strong> Cannot isolate employers, batch processing issues</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example:</strong>
+                    <pre>Run for Employer CAPS (ID=1): 5,000 records
+Run for Employer PAI (ID=3): 3,200 records
+
+Different counts: ✅ YES (filtering working)
+Result: ✅ PASS - EOR filtering accurate</pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="summary">
+            <h2>Summary Statistics</h2>
+
+            <h3>Test Breakdown by Priority</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Priority</th>
+                        <th>Count</th>
+                        <th>Test Cases</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge badge-critical">🔴 Critical</span></td>
+                        <td><strong>17</strong></td>
+                        <td>TC001-003, TC008-012, TC016, TC020, TC022, TC024-028, TC030-031</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-high">🟡 High</span></td>
+                        <td><strong>10</strong></td>
+                        <td>TC013-015, TC021, TC029, TC033</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-medium">🟢 Medium</span></td>
+                        <td><strong>6</strong></td>
+                        <td>TC004-007, TC017-019, TC023, TC032</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="glossary">
+            <h2>Glossary of Business Terms</h2>
+
+            <table class="glossary-table">
+                <thead>
+                    <tr>
+                        <th>Term</th>
+                        <th>Simple Explanation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>YTD (Year-to-Date)</strong></td>
+                        <td>Total from January 1 to today</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cap/Capped</strong></td>
+                        <td>Hit the maximum limit ($7,000)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Subject Wages</strong></td>
+                        <td>The portion of wages that can be taxed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Taxable Gross</strong></td>
+                        <td>All wages (for audit, continues after cap)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Billing Record</strong></td>
+                        <td>What we charge the client</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cost Record</strong></td>
+                        <td>What we record as our expense</td>
+                    </tr>
+                    <tr>
+                        <td><strong>EOR</strong></td>
+                        <td>Employer of Record (the payroll company)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Billing Pool</strong></td>
+                        <td>Multiple clients sharing one bill</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Idempotent</strong></td>
+                        <td>Running twice gives same result (no duplicates)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Orphaned Record</strong></td>
+                        <td>Record with no valid source/link</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Transaction Rollback</strong></td>
+                        <td>Undo all changes if error occurs</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="questions">
+            <h2>Questions to Ask After Running Tests</h2>
+
+            <div class="warning-box">
+                <h3>1. Did all 17 critical tests pass?</h3>
+                <p><strong>If NO → Do NOT deploy to production</strong></p>
+            </div>
+
+            <div class="warning-box">
+                <h3>2. Are there any 🔴 FAIL results?</h3>
+                <p><strong>If YES → Review failures and fix before deploying</strong></p>
+            </div>
+
+            <div class="info-box">
+                <h3>3. Did the performance test (TC023) complete under 60 seconds?</h3>
+                <p>If NO → May need database optimization</p>
+            </div>
+
+            <div class="info-box">
+                <h3>4. Did any multi-client tests fail (TC015, TC016)?</h3>
+                <p>If YES → Multi-client billing may be broken</p>
+            </div>
+
+            <div class="info-box">
+                <h3>5. Did year-end transition logic pass?</h3>
+                <p>Check tests TC008-TC010, TC020-TC021</p>
+            </div>
+        </section>
+
+        <footer style="margin-top: 60px; padding-top: 30px; border-top: 2px solid #ddd; color: #666;">
+            <p><strong>Document End</strong></p>
+            <p><em>For detailed test results, see the Test Results Template.</em></p>
+            <p><em>For technical implementation, see the .robot test file.</em></p>
+            <p><em>For executive summary, see the Executive Summary document.</em></p>
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+            <p><strong>Last Updated:</strong> April 6, 2026</p>
+            <p><strong>Version:</strong> 1.0</p>
+            <p><strong>Status:</strong> Ready for Business Review</p>
+        </footer>
+    </div>
+
+    <a href="#" class="back-to-top" id="backToTop">↑ Top</a>
+
+    <script>
+        // Back to top button functionality
+        window.addEventListener('scroll', function() {
+            const backToTop = document.getElementById('backToTop');
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+
+        document.getElementById('backToTop').addEventListener('click', function(e) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -3,6 +3,7 @@ package com.capspay.Kafka.service;
 import com.capspay.Kafka.builder.EventKeyBuilder;
 import com.capspay.Kafka.mapper.EventMapper;
 import com.capspay.Kafka.producer.DataSyncProducer;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.eor.EorEmployeeEventDto;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,6 +44,8 @@ class EorEmployeeEventProducerTest {
     private DataSyncProducer dataSyncProducer;
     @Mock
     private Environment environment;
+    @Mock
+    private CommonDao commonDao;
 
     private EorEmployeeEventProducer eorEmployeeEventProducer;
     private EorEmployeeEventDto testDto;
@@ -59,7 +62,8 @@ class EorEmployeeEventProducerTest {
                 eventMapper,
                 objectMapper,
                 dataSyncProducer,
-                environment
+                environment,
+                commonDao
         );
 
         testDto = new EorEmployeeEventDto(123);

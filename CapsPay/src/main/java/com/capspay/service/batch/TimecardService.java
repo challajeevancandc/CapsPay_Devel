@@ -9,10 +9,8 @@ import com.capspay.dto.batch.*;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
-import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.timecard.TimecardHeader;
@@ -131,4 +129,6 @@ public interface TimecardService {
 	List<String> getFpsTimecardErrorMessages(Integer timecardHeaderId);
 
 	InheritMpApprovedStatusDto getInheritMpApprovedStatus(Integer batchId) throws Exception;
+
+	public String getExternalReferenceIdByTimecardHeaderId(Long timecardHeaderId);
 }

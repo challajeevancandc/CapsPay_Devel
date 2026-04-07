@@ -1,0 +1,174 @@
+@startuml adjustForFUTABCRCreditReduction_Sequence
+
+title adjustForFUTABCRCreditReduction - Sequence Diagram
+
+actor "Payroll\nEngine" as Payroll
+participant "SymmetryTax\nCalculationService" as Service
+participant "adjustForFUTA\nBCRCreditReduction" as BCRMethod
+participant "getRateFcrBCR" as RateHelper
+participant "addTax" as TaxHelper
+database "GtnGrossData" as GrossData
+collections "calculated\nTaxes" as TaxList
+
+== Initialization ==
+
+Payroll -> Service : calculateTaxes(ste, gtnData)
+activate Service
+
+Service -> Service : Calculate standard taxes\n(Federal, State, Local)
+
+Service -> Service : loadSutaBasedTaxes()
+Service -> TaxList : Add SUTA taxes
+
+== BCR Credit Reduction ==
+
+Service -> Service : Check FUTA BCR conditions
+note right
+    Conditions:
+    1. hasFutaTaxes == 1
+    2. (isNoBillFutaCr == 0 OR isBilling == 0)
+    3. hasStateWithFutaCreditReduction == 1
+end note
+
+alt All conditions met
+
+    Service -> BCRMethod : adjustForFUTABCRCreditReduction(\n  gtnData, calculatedTaxes)
+    activate BCRMethod
+
+    BCRMethod -> TaxList : stream().filter(\n  tax -> tax.getTaxId()\n  .endsWith("ER_SUTA-000"))
+    TaxList --> BCRMethod : List<SUTA taxes>
+
+    loop For each SUTA tax
+
+        BCRMethod -> BCRMethod : Extract state code\n(first 2 chars of taxId)
+
+        BCRMethod -> RateHelper : getRateFcrBCR(gtnData, stateCode)
+        activate RateHelper
+
+        RateHelper -> GrossData : getFcrBCRList()
+        GrossData --> RateHelper : List<GtnFcrBCRData>
+
+        RateHelper -> RateHelper : Search for matching state
+
+        alt State found in list
+            RateHelper --> BCRMethod : BCR rate (BigDecimal)
+        else State not found
+            RateHelper --> BCRMethod : BigDecimal.ZERO
+        end
+        deactivate RateHelper
+
+        alt BCR Rate > 0 AND (isNoBillFutaCr == 0 OR isBilling == 0)
+
+            BCRMethod -> GrossData : Get tax description\nfrom applicableTaxList
+            GrossData --> BCRMethod : Base description
+
+            BCRMethod -> BCRMethod : Build BCR tax description\n(base + " - " + state)
+
+            BCRMethod -> GrossData : Get wage values:\n- additionalBCRSutaWages\n- futaSubjectWages
+            GrossData --> BCRMethod : Current wage values
+
+            BCRMethod -> BCRMethod : Determine scenario
+
+            alt Scenario 1: Below Limit
+                note right
+                    (accumulated + current)
+                    < FUTA limit
+                end note
+
+                BCRMethod -> BCRMethod : Calculate:\ntaxAmount = currentWages × BCR_Rate
+
+                BCRMethod -> GrossData : Update:\nadditionalBCRSutaWages += currentWages
+
+                BCRMethod -> GrossData : Set:\nadditionalFuta = taxAmount
+
+                BCRMethod -> TaxHelper : addTax(\n  calculatedTaxes,\n  "XX-000-0000-ER_FUTA-SUP-BCR",\n  "XX-000-0000",\n  grossWages,\n  subjectWages,\n  subjectWages,\n  taxAmount,\n  description,\n  ...\n)
+                activate TaxHelper
+
+                TaxHelper -> TaxHelper : Create GtnCalculatedTaxData
+                TaxHelper -> TaxHelper : Populate all fields
+                TaxHelper -> database : saveAPILog()
+                TaxHelper -> TaxList : add(taxData)
+                TaxHelper --> BCRMethod : void
+                deactivate TaxHelper
+
+            else Scenario 2: Partial Overage
+                note right
+                    accumulated < FUTA limit
+                    but (accumulated + current) > limit
+                end note
+
+                BCRMethod -> BCRMethod : Calculate:\nremainingWages = limit - accumulated
+
+                BCRMethod -> BCRMethod : Calculate:\ntaxAmount = remainingWages × BCR_Rate
+
+                BCRMethod -> GrossData : Set:\nadditionalBCRSutaWages = futaSubjectWages
+
+                BCRMethod -> GrossData : Set:\nadditionalFuta = taxAmount
+
+                BCRMethod -> TaxHelper : addTax(\n  ...,\n  subjectWages = remainingWages,\n  taxAmount,\n  ...\n)
+                activate TaxHelper
+
+                TaxHelper -> TaxHelper : Create GtnCalculatedTaxData
+                TaxHelper -> TaxList : add(taxData)
+                TaxHelper --> BCRMethod : void
+                deactivate TaxHelper
+
+            else Scenario 3: Already Maxed
+                note right
+                    accumulated >= FUTA limit
+                end note
+
+                BCRMethod -> BCRMethod : Calculate (for tracking):\ntheoreticalTax = limit × BCR_Rate
+
+                BCRMethod -> GrossData : Set:\nadditionalFuta = theoreticalTax
+
+                BCRMethod -> TaxHelper : addTax(\n  ...,\n  subjectWages = ZERO,\n  taxAmount = ZERO,\n  ...\n)
+                activate TaxHelper
+
+                TaxHelper -> TaxHelper : Create GtnCalculatedTaxData\n(with $0 amounts)
+                note right
+                    This is for audit/
+                    tracking purposes only
+                end note
+                TaxHelper -> TaxList : add(taxData)
+                TaxHelper --> BCRMethod : void
+                deactivate TaxHelper
+
+            end
+
+        else Skip this state
+            note right
+                BCR rate is zero
+                OR
+                Excluded from billing
+            end note
+        end
+
+    end
+
+    BCRMethod --> Service : void\n(calculatedTaxes updated in place)
+    deactivate BCRMethod
+
+else Conditions not met
+    note right
+        Skip BCR adjustment entirely
+    end note
+end
+
+== Completion ==
+
+Service --> Payroll : List<GtnCalculatedTaxData>\n(includes BCR taxes)
+deactivate Service
+
+legend right
+    |= Object |= Description |
+    | Service | Main tax calculation service |
+    | BCRMethod | BCR adjustment method |
+    | RateHelper | Helper to get BCR rate |
+    | TaxHelper | Helper to create tax records |
+    | GrossData | Employee/wage data holder |
+    | TaxList | Collection of calculated taxes |
+endlegend
+
+@enduml
+
