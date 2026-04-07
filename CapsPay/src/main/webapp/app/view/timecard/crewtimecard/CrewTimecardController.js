@@ -8481,6 +8481,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var m = digits.slice(-2);   // last 2 digits = minutes
 		
 		if (activeVal == 1) {
+			// Military Minutes: Validate minutes don't exceed 59
+			if (parseInt(m, 10) > 59) {
+				return "Invalid Time Format.";
+			}
 			// Military Minutes: add leading zero and colon
 			value = '0' + h + ':' + m;
 		} else {
@@ -8501,7 +8505,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (activeVal == 1) {
 			// Military Minutes: Validate minutes don't exceed 59
 			if (parseInt(mm, 10) > 59) {
-				return "Invalid Time Format.";
 			}
 			// Military Minutes: 1045 → 10:45
 			value = hh + ':' + mm;
@@ -8641,12 +8644,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	// Handle 4 digits: "0830" → "08:30" or "08.30"
 	if (/^\d{4}$/.test(val)) {
-			if (activeVal == 1) {
-				val = val.substr(0,2) + ':' + val.substr(2);
-			} else {
-				val = val.substr(0,2) + '.' + val.substr(2);
+		var hh = val.substr(0, 2);
+		var mm = val.substr(2, 2);
+		
+		if (activeVal == 1) {
+			// Military Minutes: Validate minutes don't exceed 59
+			if (parseInt(mm, 10) > 59) {
+				// Invalid minutes, blank the field
+				field.setValue('');
+				return true;
 			}
+			val = hh + ':' + mm;
+		} else {
+			val = hh + '.' + mm;
 		}
+	}
 
 		if (activeVal == 1) {
 			if (val.indexOf('.') !== -1) {
