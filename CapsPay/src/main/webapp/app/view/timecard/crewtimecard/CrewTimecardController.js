@@ -8492,23 +8492,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	}
         
 	if (/^\d{4}$/.test(value)) {
-			if (activeVal == 1) {
-				var digits = value.replace(/\D/g, "");
-				if (digits.length >= 3) {
-					var h = digits.slice(0, digits.length - 2); // hour part
-					var m = digits.slice(-2);
-					value = Ext.String.leftPad(h, 2, '0') + ':' + Ext.String.leftPad(m, 2, '0');
-				}
-			} else {
-				// MILITARY → insert .
-				// e.g. "735"→"7.35", "1234"→"12.34"
-				var h = value.slice(0, value.length - 2);
-				var m = value.slice(-2);
-				value = parseInt(h, 10) + '.' + m;
+		var digits = value.replace(/\D/g, "");
+		// For 4 digits: HHMM format
+		// First 2 digits = hours, last 2 digits = minutes/decimals
+		var hh = digits.slice(0, 2);
+		var mm = digits.slice(2, 4);
+		
+		if (activeVal == 1) {
+			// Military Minutes: Validate minutes don't exceed 59
+			if (parseInt(mm, 10) > 59) {
+				return "Invalid Time Format.";
 			}
-			// reflect normalized value back to field BEFORE other checks
-			if (field) field.setValue(value);
+			// Military Minutes: 1045 → 10:45
+			value = hh + ':' + mm;
+		} else {
+			// Military Decimals: 1075 → 10.75
+			value = hh + '.' + mm;
 		}
+		// reflect normalized value back to field BEFORE other checks
+		if (field) field.setValue(value);
+	}
 
 		if (activeVal == 1) { // Standard Time (Clock)
 			var standardRegex =  /^$|^\d+(?:\:\d{0,2})?$/;
@@ -8622,6 +8625,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var m = digits.slice(-2);   // last 2 digits = minutes
 		
 		if (activeVal == 1) {
+			// Military Minutes: Validate minutes don't exceed 59
+			if (parseInt(m, 10) > 59) {
+				// Invalid minutes, don't format
+				field.markInvalid("Invalid Time Format.");
+				return false;
+			}
 			// Military Minutes: add leading zero and colon
 			val = '0' + h + ':' + m;
 		} else {
