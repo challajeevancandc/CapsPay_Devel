@@ -6949,7 +6949,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (activeVal == 1) {
 				return me.formatAsClock(value);
 			} else {
-				return Ext.util.Format.number(value, "0.00");
+				return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
@@ -8458,24 +8458,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		return true; // Empty field is valid, no error
 	}
 
-	// Handle 3 digits: "830" → "08:30" or "08.30"
-	if (/^\d{3}$/.test(value)) {
+	// Handle 3 digits: "830" → "08:30" (Military Minutes only)
+	// Military Decimals 3-digit formatting is handled on blur in formatTimeEntry
+	if (/^\d{3}$/.test(value) && activeVal == 1) {
 		var digits = value.replace(/\D/g, "");
 		var h = digits.slice(0, 1); // first digit = hour
 		var m = digits.slice(-2);   // last 2 digits = minutes
-		
-		if (activeVal == 1) {
-			// Military Minutes: Validate minutes don't exceed 59
-			if (parseInt(m, 10) > 59) {
-				return "Invalid Time Format.";
-			}
-			// Military Minutes: add leading zero and colon
-			value = '0' + h + ':' + m;
-		} else {
-			// Military Decimals: add leading zero and decimal
-			value = '0' + h + '.' + m;
+
+		// Military Minutes: Validate minutes don't exceed 59
+		if (parseInt(m, 10) > 59) {
+			return "Invalid Time Format.";
 		}
-		// reflect normalized value back to field BEFORE other checks
+		// Military Minutes: add leading zero and colon → "830" = "08:30"
+		value = '0' + h + ':' + m;
 		if (field) field.setValue(value);
 	}
         
@@ -8607,8 +8602,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// Military Minutes: add leading zero and colon
 			val = '0' + h + ':' + m;
 		} else {
-			// Military Decimals: add leading zero and decimal
-			val = '0' + h + '.' + m;
+			// Military Decimals: "830" → "8.30" (first digit = integer hours, no leading zero)
+			val = h + '.' + m;
 		}
 	}
 
