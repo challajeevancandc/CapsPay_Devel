@@ -8474,25 +8474,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (field) field.setValue(value);
 	}
         
-	if (/^\d{4}$/.test(value)) {
+	// Handle 4 digits: Military Minutes only (same principle as 3-digit fix)
+	// Military Decimals 4-digit formatting is handled on blur in formatTimeEntry
+	if (/^\d{4}$/.test(value) && activeVal == 1) {
 		var digits = value.replace(/\D/g, "");
-		// For 4 digits: HHMM format
-		// First 2 digits = hours, last 2 digits = minutes/decimals
 		var hh = digits.slice(0, 2);
 		var mm = digits.slice(2, 4);
-		
-		if (activeVal == 1) {
-			// Military Minutes: Validate minutes don't exceed 59
-			if (parseInt(mm, 10) > 59) {
-				return "Invalid Time Format.";
-			}
-			// Military Minutes: 1045 → 10:45
-			value = hh + ':' + mm;
-		} else {
-			// Military Decimals: 1075 → 10.75
-			value = hh + '.' + mm;
+
+		// Military Minutes: Validate minutes don't exceed 59
+		if (parseInt(mm, 10) > 59) {
+			return "Invalid Time Format.";
 		}
-		// reflect normalized value back to field BEFORE other checks
+		// Military Minutes: "1045" → "10:45"
+		value = hh + ':' + mm;
 		if (field) field.setValue(value);
 	}
 
