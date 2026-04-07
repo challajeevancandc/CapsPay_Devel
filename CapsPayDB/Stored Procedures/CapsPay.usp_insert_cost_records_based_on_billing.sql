@@ -10,6 +10,11 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
+    -- Constants
+    DECLARE @PERCENTAGE_DIVISOR DECIMAL(5, 2) = 100.00;
+    DECLARE @DEFAULT_GEOCODE_SUFFIX VARCHAR(10) = '-000-0000';  -- Standard geocode format for state-level codes
+    DECLARE @StartTime DATETIME = GETDATE();
+
     -- Declare variables for return values
     DECLARE @RowsInserted INT = 0;
     DECLARE @RowsPreview INT = 0;
@@ -18,35 +23,97 @@ BEGIN
     DECLARE @ErrorSeverity INT;
     DECLARE @ErrorState INT;
 
+    -- =============================================
+    -- STEP 0: INPUT PARAMETER VALIDATION
+    -- =============================================
+    -- Validate required parameters are not NULL
+    IF @P_Eor_Id IS NULL
+    BEGIN
+        RAISERROR('Parameter @P_Eor_Id cannot be NULL', 16, 1);
+        RETURN -1;
+    END
+
+    IF @P_Tax_Type_Id IS NULL
+    BEGIN
+        RAISERROR('Parameter @P_Tax_Type_Id cannot be NULL', 16, 1);
+        RETURN -1;
+    END
+
+    IF @P_Pay_Year IS NULL
+    BEGIN
+        RAISERROR('Parameter @P_Pay_Year cannot be NULL', 16, 1);
+        RETURN -1;
+    END
+
+    IF @P_Wage_Limit IS NULL
+    BEGIN
+        RAISERROR('Parameter @P_Wage_Limit cannot be NULL', 16, 1);
+        RETURN -1;
+    END
+
+    IF @P_Updated_By IS NULL
+    BEGIN
+        RAISERROR('Parameter @P_Updated_By cannot be NULL', 16, 1);
+        RETURN -1;
+    END
+
+    -- Validate parameter values are in valid ranges
+    IF @P_Wage_Limit < 0
+    BEGIN
+        RAISERROR('Wage limit cannot be negative', 16, 1);
+        RETURN -1;
+    END
+
+    IF @P_Pay_Year < 2000 OR @P_Pay_Year > 2100
+    BEGIN
+        RAISERROR('Invalid pay year. Must be between 2000 and 2100', 16, 1);
+        RETURN -1;
+    END
+
+    IF @P_Execute_Insert NOT IN (0, 1)
+    BEGIN
+        RAISERROR('Invalid execution mode. Must be 0 (Preview) or 1 (Execute)', 16, 1);
+        RETURN -1;
+    END
+
     BEGIN TRY
         -- Only begin transaction if executing insert
         IF @P_Execute_Insert = 1
             BEGIN TRANSACTION;
 
-        -- STEP 0: Soft delete existing cost records for this tax type (Execute mode only)
-        -- This ensures clean insert data into cost table for this tax type
+        -- =============================================
+        -- STEP 1: Soft delete existing cost records for this tax type (Execute mode only)
+        -- =============================================
+        -- Business Rule: This ensures clean insert data into cost table for this tax type
+        -- We soft delete existing cost records that match the criteria before recalculating
         IF @P_Execute_Insert = 1
             BEGIN
                 PRINT '========================================';
-                PRINT 'STEP 0: Soft deleting existing cost records';
+                PRINT 'STEP 1: Soft deleting existing cost records';
                 PRINT '========================================';
-                drop table if exists #taxids;
-                Select pet.ps_eor_tax_id
-                into #taxids
-                FROM CapsPay.Ps_Eor_Tax pet
-                    INNER JOIN CapsPay.Tc_Timecard_Header tch
-                        ON tch.Timecard_Header_Id = pet.Timecard_Header_Id
-                           AND tch.Is_Deleted = 0
-                    INNER JOIN CapsPay.Ps_Pay_Sheet ps
-                        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-                           AND ps.Is_Deleted = 0
+
+                DROP TABLE IF EXISTS #taxids;
+
+                -- Optimized join order: Start with filtered pay sheets to reduce dataset early
+                SELECT pet.ps_eor_tax_id
+                INTO #taxids
+                FROM CapsPay.Ps_Pay_Sheet ps
                     INNER JOIN CapsPay.Pr_Invoice_Group ig
                         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+                           AND ig.Eor_Id = @P_Eor_Id
                            AND ig.Is_Deleted = 0
-                WHERE pet.Tax_Type_Id = @P_Tax_Type_Id
-                  AND ig.Eor_Id = @P_Eor_Id
-                  AND YEAR(ps.pay_date) = @P_Pay_Year
-                  AND pet.Is_Deleted = 0;
+                    INNER JOIN CapsPay.Tc_Timecard_Header tch
+                        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                           AND tch.Is_Deleted = 0
+                    INNER JOIN CapsPay.Ps_Eor_Tax pet
+                        ON pet.Timecard_Header_Id = tch.Timecard_Header_Id
+                           AND pet.Tax_Type_Id = @P_Tax_Type_Id
+                           AND pet.Is_Deleted = 0
+                WHERE ps.Is_Deleted = 0
+                  AND YEAR(ps.pay_date) = @P_Pay_Year;
+
+                -- Create index for better performance
+                CREATE CLUSTERED INDEX IX_taxids_ps_eor_tax_id ON #taxids (ps_eor_tax_id);
 
                 UPDATE pet
                 SET pet.Is_Deleted = 1,
@@ -54,7 +121,7 @@ BEGIN
                     pet.Updated_By = @P_Updated_By,
                     pet.Update_Count = pet.Update_Count + 1
                 FROM #taxids tid
-                INNER JOIN CapsPay.Ps_Eor_Tax pet on pet.ps_eor_tax_id = tid.ps_eor_tax_id
+                INNER JOIN CapsPay.Ps_Eor_Tax pet ON pet.ps_eor_tax_id = tid.ps_eor_tax_id;
 
                 SET @RowsDeleted = @@ROWCOUNT;
 
@@ -62,15 +129,19 @@ BEGIN
                 PRINT '';
             END
 
+    -- =============================================
+    -- STEP 2: Build timecard header keys
+    -- =============================================
+    -- Get all timecards that have been sent to accounting for the specified EOR and pay year
+    DROP TABLE IF EXISTS #tch_keys;
 
-    DROP TABLE IF EXISTS #tch_keys
     SELECT ig.Eor_Id,
            tch.Timecard_Header_Id,
            ps.Pay_Year_Month,
            ps.Eor_Employee_Id,
            ig.Client_Id,
            tch.Timecard_Header_Adjusted_From_Id AS Timecard_Header_Void_Id
-           INTO #tch_keys
+    INTO #tch_keys
     FROM CapsPay.Ps_Pay_Sheet ps
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
@@ -83,404 +154,381 @@ BEGIN
           AND ig.Is_Sent_To_Accounting = 1
           AND ps.Pay_Year = @P_Pay_Year;
 
-        -- Create temp table for BaseData
-        DROP TABLE IF EXISTS #BaseData;
-        CREATE TABLE #BaseData
-        (
-            Eor_Id TINYINT,
-            Timecard_Header_Id BIGINT,
-            Tax_Type_Id INT,
-            Is_Employer BIT,
-            Country VARCHAR(50),
-            Work_State VARCHAR(50),
-            Bill_Amount DECIMAL(18, 2),
-            Amount_Billed_On DECIMAL(18, 2),
-            Taxable_Amount DECIMAL(18, 2),
-            Tax_Rate DECIMAL(18, 6),
-            Tax_Type VARCHAR(100),
-            Pay_Year_Month INT,
-            Bill_Record_Created_On DATETIME,
-            Eor_Employee_Id INT,
-            Client_Id INT,
-            Timecard_Header_Void_Id BIGINT,
-            Geocode VARCHAR(50),
-            Row_Sequence BIGINT
-        );
+    -- Create indexes for better join performance
+    CREATE CLUSTERED INDEX IX_tch_keys_Timecard_Header_Id ON #tch_keys (Timecard_Header_Id);
+    CREATE NONCLUSTERED INDEX IX_tch_keys_Employee_Tax ON #tch_keys (Eor_Id, Eor_Employee_Id);
 
-        -- Populate temp table with chronological ordering per specification
-        -- Order by: eor_id, eor_employee_id, timecard_header_id, bill_record_created_on
-        INSERT INTO #BaseData
-        SELECT tch.Eor_Id,
-               tch.Timecard_Header_Id,
-               tax.Tax_Type_Id,
-               pt.Is_Employer,
-               pt.Country,
-               tax.Work_State,
-               tax.Amount AS Bill_Amount,
-               tax.Amount_Billed_On,
-               tax.Taxable_Amount,
-               tax.Tax_Rate,
-               pt.Tax_Type,
-               tch.Pay_Year_Month,
-               tax.Created_On AS Bill_Record_Created_On,
-               tch.Eor_Employee_Id,
-               tch.Client_Id,
-               tch.Timecard_Header_Void_Id,
-               CONCAT(tax_states.State_Num, '-000-0000') AS Geocode,
-               ROW_NUMBER() OVER (
-                   PARTITION BY tch.Eor_Id, tch.Eor_Employee_Id, tax.Tax_Type_Id
-                   ORDER BY tch.Eor_Id, tch.Eor_Employee_Id, tch.Timecard_Header_Id, tax.Created_On
-                   ) AS Row_Sequence
-        FROM #tch_keys tch
-                 INNER JOIN CapsPay.Tc_Timecard_Billing_Tax tax
-                            ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
-                                AND tax.Is_Deleted = 0
-                 INNER JOIN CapsPay.Pr_Tax_Type pt
-                            ON tax.Tax_Type_Id = pt.Tax_Type_Id
-                                AND pt.Is_Deleted = 0
-                 LEFT JOIN CapsPay.Pr_Tax_States tax_states
-                           ON tax_states.State_Code = tax.Work_State
-        WHERE tax.Tax_Type_Id = @P_Tax_Type_Id
-          AND ISNULL(tax.Amount, 0.00) != 0;
+    -- =============================================
+    -- STEP 3: Build base data from billing tax records
+    -- =============================================
+    -- Collect billing tax records with chronological ordering for wage cap calculation
+    DROP TABLE IF EXISTS #BaseData;
+    CREATE TABLE #BaseData
+    (
+        Eor_Id TINYINT,
+        Timecard_Header_Id BIGINT,
+        Tax_Type_Id INT,
+        Is_Employer BIT,
+        Country VARCHAR(50),
+        Work_State VARCHAR(50),
+        Bill_Amount DECIMAL(18, 2),
+        Amount_Billed_On DECIMAL(18, 2),
+        Taxable_Amount DECIMAL(18, 2),
+        Tax_Rate DECIMAL(18, 6),
+        Tax_Type VARCHAR(100),
+        Pay_Year_Month INT,
+        Bill_Record_Created_On DATETIME,
+        Eor_Employee_Id INT,
+        Client_Id INT,
+        Timecard_Header_Void_Id BIGINT,
+        Geocode VARCHAR(50),
+        Row_Sequence BIGINT
+    );
 
-          -- Exclude records that already have cost records
-          -- Note: In Execute mode, existing records are soft deleted in Step 0
-          -- This check is mainly for Preview mode safety
-          DELETE b from #baseData b
-          where  EXISTS (
-            SELECT 1
-            FROM CapsPay.Ps_Eor_Tax existing_cost
-            WHERE existing_cost.Timecard_Header_Id = b.Timecard_Header_Id
-              AND existing_cost.Tax_Type_Id = b.Tax_Type_Id
-              AND existing_cost.Is_Deleted = 0
-        );
+    -- Populate base data with chronological ordering per specification
+    -- Business Rule: Records are processed in order by eor_id, eor_employee_id, timecard_header_id, bill_record_created_on
+    -- This ordering is critical for accurate wage cap calculation across multiple timecards
+    INSERT INTO #BaseData
+    SELECT tch.Eor_Id,
+           tch.Timecard_Header_Id,
+           tax.Tax_Type_Id,
+           pt.Is_Employer,
+           pt.Country,
+           tax.Work_State,
+           ISNULL(tax.Amount, 0.00) AS Bill_Amount,
+           ISNULL(tax.Amount_Billed_On, 0.00) AS Amount_Billed_On,
+           ISNULL(tax.Taxable_Amount, 0.00) AS Taxable_Amount,
+           ISNULL(tax.Tax_Rate, 0.00) AS Tax_Rate,
+           pt.Tax_Type,
+           tch.Pay_Year_Month,
+           tax.Created_On AS Bill_Record_Created_On,
+           tch.Eor_Employee_Id,
+           tch.Client_Id,
+           tch.Timecard_Header_Void_Id,
+           CONCAT(ISNULL(tax_states.State_Num, '00'), @DEFAULT_GEOCODE_SUFFIX) AS Geocode,
+           ROW_NUMBER() OVER (
+               PARTITION BY tch.Eor_Id, tch.Eor_Employee_Id, tax.Tax_Type_Id
+               ORDER BY tch.Eor_Id, tch.Eor_Employee_Id, tch.Timecard_Header_Id, tax.Created_On
+               ) AS Row_Sequence
+    FROM #tch_keys tch
+             INNER JOIN CapsPay.Tc_Timecard_Billing_Tax tax
+                        ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
+                            AND tax.Is_Deleted = 0
+             INNER JOIN CapsPay.Pr_Tax_Type pt
+                        ON tax.Tax_Type_Id = pt.Tax_Type_Id
+                            AND pt.Is_Deleted = 0
+             LEFT JOIN CapsPay.Pr_Tax_States tax_states
+                       ON tax_states.State_Code = tax.Work_State
+    WHERE tax.Tax_Type_Id = @P_Tax_Type_Id
+      AND ISNULL(tax.Amount, 0.00) != 0
+      -- Exclude records that already have cost records (mainly for preview mode safety)
+      AND NOT EXISTS (
+        SELECT 1
+        FROM CapsPay.Ps_Eor_Tax existing_cost
+        WHERE existing_cost.Timecard_Header_Id = tch.Timecard_Header_Id
+          AND existing_cost.Tax_Type_Id = tax.Tax_Type_Id
+          AND existing_cost.Is_Deleted = 0
+    );
 
-        -- Create index on temp table for performance
-        CREATE NONCLUSTERED INDEX IX_BaseData_Sequence
-            ON #BaseData (Eor_Id, Eor_Employee_Id, Tax_Type_Id, Row_Sequence);
 
-        -- Execute based on mode: Preview (0) or Insert (1)
-        IF @P_Execute_Insert = 0
-            BEGIN
-                -- PREVIEW MODE: Return data without inserting
-                PRINT '========================================';
-                PRINT 'PREVIEW MODE - No data will be inserted';
-                PRINT '========================================';
+    -- Create index for performance
+    CREATE NONCLUSTERED INDEX IX_BaseData_Sequence
+        ON #BaseData (Eor_Id, Eor_Employee_Id, Tax_Type_Id, Row_Sequence);
 
-                -- Recursive CTE to calculate running totals and apply wage cap
-                ;WITH RecursiveCapped
-                         AS (
-                        -- Anchor: First record for each employee/tax combination
-                        SELECT *,
-                               CAST(
-                                       CASE
-                                           WHEN Amount_Billed_On > 0 THEN
-                                               CASE
-                                                   WHEN Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
-                                                   ELSE Amount_Billed_On
-                                                   END
-                                           ELSE 0
-                                           END AS DECIMAL(18, 2)
-                               ) AS Cost_Amount_Calculated_On,
-                               CAST(
-                                       CASE
-                                           WHEN Amount_Billed_On > 0 THEN
-                                               CASE
-                                                   WHEN Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
-                                                   ELSE Amount_Billed_On
-                                                   END
-                                           ELSE 0
-                                           END AS DECIMAL(18, 2)
-                               ) AS Running_Total_Capped,
-                               CAST(Amount_Billed_On AS DECIMAL(18, 2)) AS Cumulative_Amount_Billed_On,
-                               CAST(
-                                       CASE
-                                           WHEN Amount_Billed_On > 0 AND Amount_Billed_On < @P_Wage_Limit THEN
-                                               Bill_Amount
-                                           WHEN Amount_Billed_On >= @P_Wage_Limit THEN
-                                               @P_Wage_Limit * (Tax_Rate / 100.00)
-                                           ELSE 0
-                                           END AS DECIMAL(18, 2)
-                               ) AS Cost_Amount
-                        FROM #BaseData
-                        WHERE Row_Sequence = 1
+    -- =============================================
+    -- STEP 4: Calculate cost amounts with wage cap (SINGLE CALCULATION)
+    -- =============================================
+    -- Business Rule: Apply wage cap cumulatively across timecards in chronological order
+    -- The recursive CTE maintains a running total and applies the wage cap limit
+    -- Once the cumulative amount reaches the wage cap, no additional cost is calculated
+    PRINT '========================================';
+    PRINT 'STEP 4: Calculating cost amounts with wage cap';
+    PRINT '========================================';
 
-                        UNION ALL
+    DROP TABLE IF EXISTS #FinalResults;
 
-                        -- Recursive: Process subsequent records in chronological order
-                        SELECT b.*,
-                               CAST(
-                                       CASE
-                                           WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN 0
-                                           WHEN b.Amount_Billed_On > 0 THEN
-                                               CASE
-                                                   WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
-                                                       @P_Wage_Limit - r.Running_Total_Capped
-                                                   ELSE b.Amount_Billed_On
-                                                   END
-                                           ELSE 0
-                                           END AS DECIMAL(18, 2)
-                               ) AS Cost_Amount_Calculated_On,
-                               CAST(
-                                       CASE
-                                           WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN @P_Wage_Limit
-                                           WHEN b.Amount_Billed_On > 0 THEN
-                                               CASE
-                                                   WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
-                                                       @P_Wage_Limit
-                                                   ELSE r.Running_Total_Capped + b.Amount_Billed_On
-                                                   END
-                                           ELSE r.Running_Total_Capped
-                                           END AS DECIMAL(18, 2)
-                               ) AS Running_Total_Capped,
-                               CAST(r.Cumulative_Amount_Billed_On + b.Amount_Billed_On AS DECIMAL(18, 2)) AS Cumulative_Amount_Billed_On,
-                               CAST(
-                                       CASE
-                                           WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN 0
-                                           WHEN r.Running_Total_Capped < @P_Wage_Limit AND b.Amount_Billed_On > 0 THEN
-                                               CASE
-                                                   WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
-                                                       (@P_Wage_Limit - r.Running_Total_Capped) * (b.Tax_Rate / 100.00)
-                                                   ELSE b.Bill_Amount
-                                                   END
-                                           ELSE 0
-                                           END AS DECIMAL(18, 2)
-                               ) AS Cost_Amount
-                        FROM #BaseData b
-                                 INNER JOIN RecursiveCapped r
-                                            ON b.Eor_Id = r.Eor_Id
-                                                AND b.Eor_Employee_Id = r.Eor_Employee_Id
-                                                AND b.Tax_Type_Id = r.Tax_Type_Id
-                                                AND b.Row_Sequence = r.Row_Sequence + 1
-                    )
-                SELECT
-                    Timecard_Header_Id,
-                    Tax_Type_Id,
-                    NULL AS State_W4_Effective_Date,
-                    CASE
-                        WHEN Is_Employer = 1 THEN 0
-                        ELSE 1
-                        END AS Is_Employee_Tax,
-                    0 AS Is_Supplemental_Pay,
-                    0 AS Is_Pending,
-                    Country,
-                    Work_State AS State,
-                    Cost_Amount AS Amount,
-                    Cost_Amount_Calculated_On AS Amount_Calculated_On,
-                    Taxable_Amount,
-                    Tax_Rate,
-                    Geocode,
-                    Pay_Year_Month,
-                    NULL AS Orig_Pay_Year_Month,
-                    Tax_Type,
-                    0 AS Is_Deleted,
-                    0 AS Update_Count,
-                    GETDATE() AS Created_On,
-                    GETDATE() AS Updated_On,
-                    @P_Updated_By AS Updated_By,
-                    Timecard_Header_Void_Id,
-                    0 AS Is_Courtesy_Tax,
-                    0 AS Is_Tax_Relief,
-                    -- Additional preview columns
-                    Eor_Id,
-                    Eor_Employee_Id,
-                    Client_Id,
-                    Bill_Record_Created_On,
-                    Row_Sequence,
-                    Running_Total_Capped,
-                    Cumulative_Amount_Billed_On
-                FROM RecursiveCapped
-                ORDER BY Eor_Id, Eor_Employee_Id, Tax_Type_Id, Row_Sequence
-                OPTION (MAXRECURSION 10000);
+    ;WITH RecursiveCapped AS (
+        -- Anchor: First record for each employee/tax combination
+        -- Initialize running totals and calculate initial cost amount
+        SELECT *,
+               CAST(
+                   CASE
+                       WHEN Amount_Billed_On > 0 THEN
+                           CASE
+                               WHEN Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
+                               ELSE Amount_Billed_On
+                               END
+                       ELSE 0
+                       END AS DECIMAL(18, 2)
+               ) AS Cost_Amount_Calculated_On,
+               CAST(
+                   CASE
+                       WHEN Amount_Billed_On > 0 THEN
+                           CASE
+                               WHEN Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
+                               ELSE Amount_Billed_On
+                               END
+                       ELSE 0
+                       END AS DECIMAL(18, 2)
+               ) AS Running_Total_Capped,
+               CAST(Amount_Billed_On AS DECIMAL(18, 2)) AS Cumulative_Amount_Billed_On,
+               CAST(
+                   CASE
+                       -- If first record already exceeds wage limit, apply tax on wage limit only
+                       WHEN Amount_Billed_On > 0 AND Amount_Billed_On < @P_Wage_Limit THEN
+                           Bill_Amount
+                       WHEN Amount_Billed_On >= @P_Wage_Limit THEN
+                           @P_Wage_Limit * (Tax_Rate / @PERCENTAGE_DIVISOR)
+                       ELSE 0
+                       END AS DECIMAL(18, 2)
+               ) AS Cost_Amount
+        FROM #BaseData
+        WHERE Row_Sequence = 1
 
-                SET @RowsPreview = @@ROWCOUNT;
+        UNION ALL
 
-                -- Cleanup temp table
-                DROP TABLE IF EXISTS #BaseData;
+        -- Recursive: Process subsequent records in chronological order
+        -- Apply wage cap based on running total from previous records
+        SELECT b.*,
+               CAST(
+                   CASE
+                       -- If wage cap already reached, no additional amount to calculate on
+                       WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN 0
+                       WHEN b.Amount_Billed_On > 0 THEN
+                           CASE
+                               -- If adding this amount exceeds cap, only use the remaining amount to cap
+                               WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
+                                   @P_Wage_Limit - r.Running_Total_Capped
+                               ELSE b.Amount_Billed_On
+                               END
+                       ELSE 0
+                       END AS DECIMAL(18, 2)
+               ) AS Cost_Amount_Calculated_On,
+               CAST(
+                   CASE
+                       -- Running total maxes out at wage cap
+                       WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN @P_Wage_Limit
+                       WHEN b.Amount_Billed_On > 0 THEN
+                           CASE
+                               WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
+                                   @P_Wage_Limit
+                               ELSE r.Running_Total_Capped + b.Amount_Billed_On
+                               END
+                       ELSE r.Running_Total_Capped
+                       END AS DECIMAL(18, 2)
+               ) AS Running_Total_Capped,
+               CAST(r.Cumulative_Amount_Billed_On + b.Amount_Billed_On AS DECIMAL(18, 2)) AS Cumulative_Amount_Billed_On,
+               CAST(
+                   CASE
+                       -- If wage cap already reached, cost amount is zero
+                       WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN 0
+                       WHEN r.Running_Total_Capped < @P_Wage_Limit AND b.Amount_Billed_On > 0 THEN
+                           CASE
+                               -- Calculate tax on partial amount if it would exceed cap
+                               WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
+                                   (@P_Wage_Limit - r.Running_Total_Capped) * (b.Tax_Rate / @PERCENTAGE_DIVISOR)
+                               ELSE b.Bill_Amount
+                               END
+                       ELSE 0
+                       END AS DECIMAL(18, 2)
+               ) AS Cost_Amount
+        FROM #BaseData b
+                 INNER JOIN RecursiveCapped r
+                            ON b.Eor_Id = r.Eor_Id
+                                AND b.Eor_Employee_Id = r.Eor_Employee_Id
+                                AND b.Tax_Type_Id = r.Tax_Type_Id
+                                AND b.Row_Sequence = r.Row_Sequence + 1
+    )
+    SELECT
+        Timecard_Header_Id,
+        Tax_Type_Id,
+        NULL AS State_W4_Effective_Date,
+        CASE
+            WHEN Is_Employer = 1 THEN 0
+            ELSE 1
+            END AS Is_Employee_Tax,
+        0 AS Is_Supplemental_Pay,
+        0 AS Is_Pending,
+        Country,
+        Work_State AS State,
+        Cost_Amount AS Amount,
+        Cost_Amount_Calculated_On AS Amount_Calculated_On,
+        Taxable_Amount,
+        Tax_Rate,
+        Geocode,
+        Pay_Year_Month,
+        NULL AS Orig_Pay_Year_Month,
+        Tax_Type,
+        0 AS Is_Deleted,
+        0 AS Update_Count,
+        GETDATE() AS Created_On,
+        GETDATE() AS Updated_On,
+        @P_Updated_By AS Updated_By,
+        Timecard_Header_Void_Id,
+        0 AS Is_Courtesy_Tax,
+        0 AS Is_Tax_Relief,
+        -- Additional columns for preview/debugging
+        Eor_Id,
+        Eor_Employee_Id,
+        Client_Id,
+        Bill_Record_Created_On,
+        Row_Sequence,
+        Running_Total_Capped,
+        Cumulative_Amount_Billed_On
+    INTO #FinalResults
+    FROM RecursiveCapped
+    OPTION (MAXRECURSION 10000);
 
-                -- Return preview message
-                PRINT '';
-                PRINT 'Preview complete: ' + CAST(@RowsPreview AS VARCHAR(10)) + ' cost records would be inserted.';
-                PRINT 'To execute the insert, set @P_Execute_Insert = 1';
-                RETURN 0;
-            END
-        ELSE
-            BEGIN
-                -- EXECUTE MODE: Insert cost records into Ps_Eor_Tax table
-                PRINT '========================================';
-                PRINT 'STEP 1: Inserting cost records';
-                PRINT '========================================';
+    SET @RowsPreview = @@ROWCOUNT;
 
-                -- Recursive CTE to calculate running totals and apply wage cap
-                ;WITH RecursiveCapped
-                         AS (
-                        -- Anchor: First record for each employee/tax combination
-                        SELECT *,
-                               CAST(
-                                       CASE
-                                           WHEN Amount_Billed_On > 0 THEN
-                                               CASE
-                                                   WHEN Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
-                                                   ELSE Amount_Billed_On
-                                                   END
-                                           ELSE 0
-                                           END AS DECIMAL(18, 2)
-                               ) AS Cost_Amount_Calculated_On,
-                               CAST(
-                                       CASE
-                                           WHEN Amount_Billed_On > 0 THEN
-                                               CASE
-                                                   WHEN Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
-                                                   ELSE Amount_Billed_On
-                                                   END
-                                           ELSE 0
-                                           END AS DECIMAL(18, 2)
-                               ) AS Running_Total_Capped,
-                               CAST(Amount_Billed_On AS DECIMAL(18, 2)) AS Cumulative_Amount_Billed_On,
-                               CAST(
-                                       CASE
-                                           WHEN Amount_Billed_On > 0 AND Amount_Billed_On < @P_Wage_Limit THEN
-                                               Bill_Amount
-                                           WHEN Amount_Billed_On >= @P_Wage_Limit THEN
-                                               @P_Wage_Limit * (Tax_Rate / 100.00)
-                                           ELSE 0
-                                           END AS DECIMAL(18, 2)
-                               ) AS Cost_Amount
-                        FROM #BaseData
-                        WHERE Row_Sequence = 1
 
-                        UNION ALL
+    PRINT 'Calculated ' + CAST(@RowsPreview AS VARCHAR(10)) + ' cost records.';
+    PRINT '';
 
-                        -- Recursive: Process subsequent records in chronological order
-                        SELECT b.*,
-                               CAST(
-                                       CASE
-                                           WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN 0
-                                           WHEN b.Amount_Billed_On > 0 THEN
-                                               CASE
-                                                   WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
-                                                       @P_Wage_Limit - r.Running_Total_Capped
-                                                   ELSE b.Amount_Billed_On
-                                                   END
-                                           ELSE 0
-                                           END AS DECIMAL(18, 2)
-                               ) AS Cost_Amount_Calculated_On,
-                               CAST(
-                                       CASE
-                                           WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN @P_Wage_Limit
-                                           WHEN b.Amount_Billed_On > 0 THEN
-                                               CASE
-                                                   WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
-                                                       @P_Wage_Limit
-                                                   ELSE r.Running_Total_Capped + b.Amount_Billed_On
-                                                   END
-                                           ELSE r.Running_Total_Capped
-                                           END AS DECIMAL(18, 2)
-                               ) AS Running_Total_Capped,
-                               CAST(r.Cumulative_Amount_Billed_On + b.Amount_Billed_On AS DECIMAL(18, 2)) AS Cumulative_Amount_Billed_On,
-                               CAST(
-                                       CASE
-                                           WHEN r.Running_Total_Capped >= @P_Wage_Limit THEN 0
-                                           WHEN r.Running_Total_Capped < @P_Wage_Limit AND b.Amount_Billed_On > 0 THEN
-                                               CASE
-                                                   WHEN r.Running_Total_Capped + b.Amount_Billed_On > @P_Wage_Limit THEN
-                                                       (@P_Wage_Limit - r.Running_Total_Capped) * (b.Tax_Rate / 100.00)
-                                                   ELSE b.Bill_Amount
-                                                   END
-                                           ELSE 0
-                                           END AS DECIMAL(18, 2)
-                               ) AS Cost_Amount
-                        FROM #BaseData b
-                                 INNER JOIN RecursiveCapped r
-                                            ON b.Eor_Id = r.Eor_Id
-                                                AND b.Eor_Employee_Id = r.Eor_Employee_Id
-                                                AND b.Tax_Type_Id = r.Tax_Type_Id
-                                                AND b.Row_Sequence = r.Row_Sequence + 1
-                    )
-                INSERT INTO CapsPay.Ps_Eor_Tax
-                (
-                    Timecard_Header_Id,
-                    Tax_Type_Id,
-                    State_W4_Effective_Date,
-                    Is_Employee_Tax,
-                    Is_Supplemental_Pay,
-                    Is_Pending,
-                    Country,
-                    State,
-                    Amount,
-                    Amount_Calculated_On,
-                    Taxable_Amount,
-                    Tax_Rate,
-                    Geocode,
-                    Pay_Year_Month,
-                    Orig_Pay_Year_Month,
-                    Tax_Type,
-                    Is_Deleted,
-                    Update_Count,
-                    Created_On,
-                    Updated_On,
-                    Updated_By,
-                    Timecard_Header_Void_Id,
-                    Is_Courtesy_Tax,
-                    Is_Tax_Relief
-                )
-                SELECT
-                    Timecard_Header_Id,
-                    Tax_Type_Id,
-                    NULL AS State_W4_Effective_Date,
-                    CASE
-                        WHEN Is_Employer = 1 THEN 0
-                        ELSE 1
-                        END AS Is_Employee_Tax,
-                    0 AS Is_Supplemental_Pay,
-                    0 AS Is_Pending,
-                    Country,
-                    Work_State AS State,
-                    Cost_Amount AS Amount,
-                    Cost_Amount_Calculated_On AS Amount_Calculated_On,
-                    Taxable_Amount,
-                    Tax_Rate,
-                    Geocode,
-                    Pay_Year_Month,
-                    NULL AS Orig_Pay_Year_Month,
-                    Tax_Type,
-                    0 AS Is_Deleted,
-                    0 AS Update_Count,
-                    GETDATE() AS Created_On,
-                    GETDATE() AS Updated_On,
-                    @P_Updated_By AS Updated_By,
-                    Timecard_Header_Void_Id,
-                    0 AS Is_Courtesy_Tax,
-                    0 AS Is_Tax_Relief
-                FROM RecursiveCapped
-                OPTION (MAXRECURSION 10000);
+    -- =============================================
+    -- STEP 5: Execute based on mode - Preview or Insert
+    -- =============================================
+    IF @P_Execute_Insert = 0
+        BEGIN
+            -- PREVIEW MODE: Return data without inserting
+            PRINT '========================================';
+            PRINT 'PREVIEW MODE - No data will be inserted';
+            PRINT '========================================';
 
-                SET @RowsInserted = @@ROWCOUNT;
+            SELECT
+                Timecard_Header_Id,
+                Tax_Type_Id,
+                State_W4_Effective_Date,
+                Is_Employee_Tax,
+                Is_Supplemental_Pay,
+                Is_Pending,
+                Country,
+                State,
+                Amount,
+                Amount_Calculated_On,
+                Taxable_Amount,
+                Tax_Rate,
+                Geocode,
+                Pay_Year_Month,
+                Orig_Pay_Year_Month,
+                Tax_Type,
+                Is_Deleted,
+                Update_Count,
+                Created_On,
+                Updated_On,
+                Updated_By,
+                Timecard_Header_Void_Id,
+                Is_Courtesy_Tax,
+                Is_Tax_Relief,
+                -- Additional preview columns for analysis
+                Eor_Id,
+                Eor_Employee_Id,
+                Client_Id,
+                Bill_Record_Created_On,
+                Row_Sequence,
+                Running_Total_Capped,
+                Cumulative_Amount_Billed_On
+            FROM #FinalResults
+            ORDER BY Eor_Id, Eor_Employee_Id, Tax_Type_Id, Row_Sequence;
 
-                -- Cleanup temp table
-                DROP TABLE IF EXISTS #BaseData;
+            -- Return preview message
+            PRINT '';
+            PRINT 'Preview complete: ' + CAST(@RowsPreview AS VARCHAR(10)) + ' cost records would be inserted.';
+            PRINT 'To execute the insert, set @P_Execute_Insert = 1';
 
-                COMMIT TRANSACTION;
 
-                -- Return success message
-                PRINT '';
-                PRINT '========================================';
-                PRINT 'EXECUTION SUMMARY:';
-                PRINT '========================================';
-                PRINT 'Soft deleted: ' + CAST(@RowsDeleted AS VARCHAR(10)) + ' existing cost records';
-                PRINT 'Inserted: ' + CAST(@RowsInserted AS VARCHAR(10)) + ' new cost records';
-                PRINT '========================================';
-                RETURN 0;
-            END
+            RETURN 0;
+        END
+    ELSE
+        BEGIN
+            -- EXECUTE MODE: Insert cost records into Ps_Eor_Tax table
+            PRINT '========================================';
+            PRINT 'STEP 5: Inserting cost records into Ps_Eor_Tax';
+            PRINT '========================================';
+
+            INSERT INTO CapsPay.Ps_Eor_Tax
+            (
+                Timecard_Header_Id,
+                Tax_Type_Id,
+                State_W4_Effective_Date,
+                Is_Employee_Tax,
+                Is_Supplemental_Pay,
+                Is_Pending,
+                Country,
+                State,
+                Amount,
+                Amount_Calculated_On,
+                Taxable_Amount,
+                Tax_Rate,
+                Geocode,
+                Pay_Year_Month,
+                Orig_Pay_Year_Month,
+                Tax_Type,
+                Is_Deleted,
+                Update_Count,
+                Created_On,
+                Updated_On,
+                Updated_By,
+                Timecard_Header_Void_Id,
+                Is_Courtesy_Tax,
+                Is_Tax_Relief
+            )
+            SELECT
+                Timecard_Header_Id,
+                Tax_Type_Id,
+                State_W4_Effective_Date,
+                Is_Employee_Tax,
+                Is_Supplemental_Pay,
+                Is_Pending,
+                Country,
+                State,
+                Amount,
+                Amount_Calculated_On,
+                Taxable_Amount,
+                Tax_Rate,
+                Geocode,
+                Pay_Year_Month,
+                Orig_Pay_Year_Month,
+                Tax_Type,
+                Is_Deleted,
+                Update_Count,
+                Created_On,
+                Updated_On,
+                Updated_By,
+                Timecard_Header_Void_Id,
+                Is_Courtesy_Tax,
+                Is_Tax_Relief
+            FROM #FinalResults;
+
+            SET @RowsInserted = @@ROWCOUNT;
+
+            COMMIT TRANSACTION;
+
+            -- Return success message
+            PRINT '';
+            PRINT '========================================';
+            PRINT 'EXECUTION SUMMARY:';
+            PRINT '========================================';
+            PRINT 'Execution Time: ' + CAST(DATEDIFF(SECOND, @StartTime, GETDATE()) AS VARCHAR(10)) + ' seconds';
+            PRINT 'Soft deleted: ' + CAST(@RowsDeleted AS VARCHAR(10)) + ' existing cost records';
+            PRINT 'Inserted: ' + CAST(@RowsInserted AS VARCHAR(10)) + ' new cost records';
+            PRINT '========================================';
+
+
+            RETURN 0;
+        END
 
     END TRY
     BEGIN CATCH
-        -- Rollback transaction on error
+        -- Rollback transaction on error only if one is active
         IF @@TRANCOUNT > 0
             ROLLBACK TRANSACTION;
 
-        -- Cleanup temp table
+        -- Cleanup all temp tables
+        DROP TABLE IF EXISTS #taxids;
+        DROP TABLE IF EXISTS #tch_keys;
         DROP TABLE IF EXISTS #BaseData;
+        DROP TABLE IF EXISTS #FinalResults;
 
         -- Capture error details
         SELECT @ErrorMessage = ERROR_MESSAGE(),
@@ -488,10 +536,15 @@ BEGIN
                @ErrorState = ERROR_STATE();
 
         -- Log error
-        PRINT 'Error in usp_insert_cost_records_based_on_billing:';
+        PRINT '========================================';
+        PRINT 'ERROR in usp_insert_cost_records_based_on_billing:';
+        PRINT '========================================';
         PRINT 'Error Message: ' + @ErrorMessage;
         PRINT 'Error Severity: ' + CAST(@ErrorSeverity AS VARCHAR(10));
         PRINT 'Error State: ' + CAST(@ErrorState AS VARCHAR(10));
+        PRINT 'Error Line: ' + CAST(ERROR_LINE() AS VARCHAR(10));
+        PRINT '========================================';
+
 
         -- Re-throw error
         RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);

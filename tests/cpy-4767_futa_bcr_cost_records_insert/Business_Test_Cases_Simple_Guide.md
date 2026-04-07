@@ -1,1722 +1,804 @@
-# FUTA BCR Cost Records - Test Cases Explained for Business
-## Simple English Guide - In Test Execution Order
+# FUTA BCR Cost Records - Complete Test Cases Guide
+## All 57 Test Cases Explained for Business Stakeholders
 
 **Project:** CPY-4767 - Supplemental BCR Tax Cost Record Generation  
-**Date:** April 6, 2026  
-**Purpose:** Business-friendly explanation of each automated test  
-**Test File:** futa_bcr_cost_records_tests.robot
+**Date:** April 07, 2026  
+**Version:** 2.1 (Updated with Business Feedback)  
+**Test File:** futa_bcr_cost_records_tests.robot  
+**Total Test Cases:** 57  
+**Status:** ✅ All business feedback incorporated
 
 ---
 
-## 📋 Table of Contents
+## 🆕 Recent Updates (April 7, 2026)
 
-**Total Test Cases:** 33  
-**Test Environment:** Can run on DEV or TEST  
-**Estimated Execution Time:** 5-10 minutes for all tests
-
-### Quick Navigation
-- [Smoke Tests (TC001-TC003)](#smoke-tests) - Basic system checks
-- [Configuration Tests (TC004-TC007)](#configuration-tests) - Tax rate validation
-- [Business Scenarios (TC008-TC010)](#business-scenario-tests) - Core business logic
-- [Validation Tests (TC011-TC012)](#validation-tests) - Data integrity
-- [EOR Logic Tests (TC013-TC014)](#eor-employer-logic-tests) - Employer-specific rules
-- [Billing Pool Tests (TC015-TC016)](#billing-pool-tests) - Multi-client scenarios
-- [Example Scenarios (TC017-TC019)](#example-scenario-tests) - Real-world examples
-- [Post-Cap Tests (TC020-TC021)](#post-cap-behavior-tests) - After $7,000 limit
-- [Tax Rate Tests (TC022)](#tax-rate-application-tests) - Rate changes over time
-- [Performance Tests (TC023-TC026)](#performance-and-execution-tests) - System speed
-- [Processing Tests (TC027-TC028)](#processing-and-integrity-tests) - Correct order
-- [Comparison Tests (TC029)](#comparison-tests) - Billing vs. cost
-- [Error Handling (TC030)](#error-handling-tests) - Transaction safety
-- [Multi-EOR Tests (TC031)](#multi-eor-tests) - Multiple employers
-- [Advanced Tests (TC032-TC033)](#advanced-tests) - Preview mode and filtering
+**Critical Business Feedback Changes:**
+1. ✅ **Tax Rates Clarified:** CA=3.7%, NY=1.1%, CT=0.8% (each state different!)
+2. ✅ **$7,000 Cap is PER STATE:** Employee can have $7K in CA + $7K in NY + $7K in CT = $21K total
+3. ✅ **Bill Bailey (TC018):** Now Colorado resident (not NY) - Colorado has NO FUTA BCR tax
+4. ✅ **CAPS Work State Scope:** Only CA, CT, NY work locations trigger tax (other states = no tax)
+5. ✅ **CA Resident Rule (TC017):** ALL wages from ANY state → CA tax (not just CA work)
 
 ---
 
-## 🎯 Understanding the Context
+## 📋 Quick Reference - All 57 Tests
+
+| Test # | Test Name | Category | Priority |
+|--------|-----------|----------|----------|
+| **TC001** | Verify Database Connection | Smoke Tests | 🔴 |
+| **TC002** | Verify Required Tables Exist | Smoke Tests | 🔴 |
+| **TC003** | Verify Cost Generation Stored Procedure Exists | Smoke Tests | 🔴 |
+| **TC004** | Verify Tax Rates 2025 CA | Configuration Tests | 🟢 |
+| **TC005** | Verify Tax Rates 2025 NY | Configuration Tests | 🟢 |
+| **TC006** | Verify Tax Rates 2025 CT | Configuration Tests | 🟢 |
+| **TC007** | Verify Tax Rates 2026 CA | Configuration Tests | 🟢 |
+| **TC008** | Scenario1 YTD Less Than Cap Cost Record Creation | Core Functional Tests | 🟢 |
+| **TC009** | Scenario2 YTD Equals Cap Cost Record Zero Values | Core Functional Tests | 🟢 |
+| **TC010** | Scenario3 YTD Caps On Current Timecard | Core Functional Tests | 🟢 |
+| **TC011** | Validate No Employee Exceeds Cap | Core Functional Tests | 🔴 |
+| **TC012** | Validate Cost Billing Alignment | Core Functional Tests | 🟢 |
+| **TC013** | EOR CAPS Work State Calculation | EOR & Multi-Client Tests | 🟢 |
+| **TC014** | EOR PAI Resident State Calculation | EOR & Multi-Client Tests | 🟢 |
+| **TC016** | Multi Client Cost Cap Per EOR | EOR & Multi-Client Tests | 🟢 |
+| **TC017** | Jane Doe Example CA Resident CAPS EOR | Example Scenarios | 🟢 |
+| **TC018** | Bill Bailey Example Non CA Resident CAPS EOR | Example Scenarios | 🟢 |
+| **TC019** | John Smith Example PAI EOR Resident State | Example Scenarios | 🟢 |
+| **TC020** | Cost Record After Cap Has Zero Values | Post-Cap & Performance Tests | 🟢 |
+| **TC021** | Taxable Gross Continues After Cap | Post-Cap & Performance Tests | 🟢 |
+| **TC022** | Verify Tax Rate Application By Date | Post-Cap & Performance Tests | 🟢 |
+| **TC023** | Performance Cost Generation Stored Procedure | Post-Cap & Performance Tests | 🟡 |
+| **TC024** | Preview Mode Does Not Insert Records | Stored Procedure Tests | 🟢 |
+| **TC025** | Execute Mode Inserts Records | Stored Procedure Tests | 🟢 |
+| **TC026** | Idempotent Execution No Duplicates | Stored Procedure Tests | 🟢 |
+| **TC027** | Chronological Processing Verification | Stored Procedure Tests | 🟢 |
+| **TC028** | Data Integrity Orphaned Cost Records | Stored Procedure Tests | 🟢 |
+| **TC029** | Billing Cost Tax Amount Comparison | Stored Procedure Tests | 🟢 |
+| **TC030** | Transaction Rollback On Error | Stored Procedure Tests | 🟢 |
+| **TC031** | Multi EOR Employee Separate Caps | Edge Case Tests | 🔴 |
+| **TC031** | Zero Dollar Payment | Edge Case Tests | 🟡 |
+| **TC032** | Preview Returns Debug Columns | Edge Case Tests | 🟢 |
+| **TC032** | Negative Wage Correction | Edge Case Tests | 🟡 |
+| **TC033** | EOR Parameter Filtering | Edge Case Tests | 🟢 |
+| **TC033** | Extremely Large Single Payment | Edge Case Tests | 🟡 |
+| **TC034** | Penny Rounding Scenarios | Edge Case Tests | 🟡 |
+| **TC035** | Multiple Records Same Day | Edge Case Tests | 🟡 |
+| **TC036** | NULL Employee ID | Edge Case Tests | 🟡 |
+| **TC037** | Invalid Tax Type ID | Edge Case Tests | 🟡 |
+| **TC038** | Future Dated Transaction | Edge Case Tests | 🟡 |
+| **TC039** | Past Year Processing | Edge Case Tests | 🟡 |
+| **TC040** | Concurrent Processing Simulation | Edge Case Tests | 🟢 |
+| **TC041** | Preview Mode Read Only | Preview/Execute Mode Tests | 🟢 |
+| **TC042** | Execute Mode Creates Records | Preview/Execute Mode Tests | 🟢 |
+| **TC043** | Soft Delete On Execute | Preview/Execute Mode Tests | 🟢 |
+| **TC044** | Preview After Execute | Preview/Execute Mode Tests | 🟢 |
+| **TC045** | Multiple Execute Runs Idempotency | Preview/Execute Mode Tests | 🟢 |
+| **TC046** | Cross Year Tracking | Year Boundary Tests | 🟢 |
+| **TC047** | Late Posted Prior Year Payment | Year Boundary Tests | 🟢 |
+| **TC048** | Year Parameter Validation | Year Boundary Tests | 🟢 |
+| **TC049** | Leap Year Handling | Year Boundary Tests | 🟢 |
+| **TC050** | First Day Of Year Processing | Year Boundary Tests | 🟢 |
+| **TC051** | Single Employee Many Records Performance | Performance Tests | 🟡 |
+| **TC052** | Many Employees Performance | Performance Tests | 🟡 |
+| **TC053** | Running Total Performance | Performance Tests | 🟡 |
+| **TC054** | Audit Trail Validation | Security & Audit Tests | 🟢 |
+| **TC055** | Soft Delete Integrity | Security & Audit Tests | 🟢 |
+
+---
+
+## 🎯 Key Business Concepts
 
 ### What is FUTA BCR Tax?
 - **FUTA** = Federal Unemployment Tax Act
-- **BCR** = Benefit Cost Recovery (supplemental tax)
-- **Purpose:** Employers pay tax on employee wages to fund unemployment benefits
-- **States:** California (CA), New York (NY), Connecticut (CT)
-- **Cap:** Only first $7,000 of wages per employee per year is taxable
-- **Rate:** 3.7% for CA in 2025 (eliminated Dec 16, 2025), 3.8% in 2026
+- **BCR** = Benefit Cost Recovery (supplemental state tax)
+- **Purpose:** Employers pay tax on wages to fund unemployment benefits
+- **Applicable States:** California (CA), Connecticut (CT), New York (NY) **ONLY**
+- **Wage Cap:** $7,000 **PER STATE** per employee per year
+- **Tax Rates (2025):** CA = **3.7%**, NY = **1.1%**, CT = **0.8%** (May 28 - Dec 15, 2025)
+- **Tax Rates (2026):** CA = **3.8%** (effective Jan 1, 2026)
 
-### Key Business Rules
-1. **$7,000 Wage Cap:** No employee pays tax on more than $7,000 per year
-2. **$259 Tax Cap:** Maximum tax = $7,000 × 3.7% = $259.00
-3. **Annual Reset:** Cap resets every January 1st
-4. **Per EOR:** Cap is per Employer of Record (payroll company)
-5. **1:1 Matching:** Every billing record must have a cost record
-
----
-
-# Detailed Test Case Explanations
+### Critical Business Rules
+1. **$7,000 Cap is PER STATE:** Employee working in CA + NY has separate $7,000 caps in each state
+2. **CAPS EOR Rules:**
+   - **CA Residents:** ALL wages from ANY state → taxed in CA (single $7,000 CA cap)
+   - **Non-CA Residents:** Only work in CA, CT, or NY is taxed (separate $7,000 cap per state)
+   - **Other States (CO, GA, TX, etc.):** NO Supplemental BCR tax for non-CA residents
+3. **PAI EOR Rule:** All employees taxed on resident state (if CA, CT, or NY resident)
+4. **Annual Reset:** Caps reset every January 1st
+5. **1:1 Matching:** Every billing record must have corresponding cost record
 
 ---
 
 ## Smoke Tests
-*These verify the basic system is working before running business tests*
-
----
 
 ### TC001: Verify Database Connection
 
-**Test Number:** TC001  
 **Priority:** 🔴 Critical  
-**Category:** Smoke Test
+**Category:** Smoke Tests  
+**Tags:** smoke, database  
 
-**What This Test Does:**
-Checks if the system can connect to the database.
-
-**Why It Matters:**
-Without a working database connection, nothing else can function. This is the first and most basic check.
-
-**How It Works:**
-- Connects to the database
-- Asks: "What database am I connected to?"
-- Verifies the answer matches what we expect
-
-**Pass Criteria:**
-✅ System successfully connects to the correct database (DEV or TEST)
-
-**If This Fails:**
-🔴 **STOP** - Database is down or unreachable. Contact IT immediately. No other tests will work.
-
-**Business Impact:**
-- System completely unavailable
-- No processing can occur
-- Immediate IT escalation required
-
-**Example:**
-```
-Expected: "Caps_Pay_Payroll_Test"
-Actual: "Caps_Pay_Payroll_Test"
-Result: ✅ PASS
-```
+**What This Test Does:**  
+Verify connection to configured environment database is successful
 
 ---
 
 ### TC002: Verify Required Tables Exist
 
-**Test Number:** TC002  
 **Priority:** 🔴 Critical  
-**Category:** Smoke Test
+**Category:** Smoke Tests  
+**Tags:** smoke, schema  
 
-**What This Test Does:**
-Verifies that the two main database tables exist:
-1. **Tc_Timecard_Billing_Tax** - Where billing records are stored
-2. **Ps_Eor_Tax** - Where cost records are stored
-
-**Why It Matters:**
-These tables hold all the billing and cost data. If they don't exist, the system cannot store or retrieve any information.
-
-**How It Works:**
-- Queries the database schema
-- Checks if both tables are present
-- Counts how many tables were found
-
-**Pass Criteria:**
-✅ Both tables exist and are accessible
-
-**If This Fails:**
-🔴 **CRITICAL** - Database structure is corrupted or tables were accidentally deleted. Requires immediate database administrator intervention.
-
-**Business Impact:**
-- Cannot process any billing or costs
-- Historical data may be lost
-- System rebuild may be required
-
-**Example:**
-```
-Checking for tables:
-1. Tc_Timecard_Billing_Tax ✓
-2. Ps_Eor_Tax ✓
-Result: ✅ PASS - Both tables found
-```
+**What This Test Does:**  
+Verify that required tables exist in the database
 
 ---
 
 ### TC003: Verify Cost Generation Stored Procedure Exists
 
-**Test Number:** TC003  
 **Priority:** 🔴 Critical  
-**Category:** Smoke Test
+**Category:** Smoke Tests  
+**Tags:** smoke, schema  
 
-**What This Test Does:**
-Confirms that the automated cost generation process exists in the database.
-
-**Technical Name:** `usp_insert_cost_records_based_on_billing`
-
-**Why It Matters:**
-This stored procedure is the "brain" of the system - it's the automation that creates cost records from billing records. Without it, everything would need to be done manually.
-
-**How It Works:**
-- Searches database for the stored procedure
-- Verifies it exists and is executable
-- Checks the name matches exactly
-
-**Pass Criteria:**
-✅ Stored procedure exists with correct name
-
-**If This Fails:**
-🔴 **CRITICAL** - The automation is missing. Cost records cannot be generated automatically. May need to restore from backup.
-
-**Business Impact:**
-- Manual processing required (time-consuming, error-prone)
-- Major delays in cost record generation
-- Cannot process batches
-
-**Example:**
-```
-Looking for: usp_insert_cost_records_based_on_billing
-Found: Yes ✓
-Result: ✅ PASS
-```
+**What This Test Does:**  
+Verify the cost record generation stored procedure exists
 
 ---
 
 ## Configuration Tests
-*These verify tax rates are configured correctly*
-
----
 
 ### TC004: Verify Tax Rates 2025 CA
 
-**Test Number:** TC004  
 **Priority:** 🟢 Medium  
-**Category:** Configuration
+**Category:** Configuration Tests  
+**Tags:** configuration, tax_rates, 2025, CA  
 
-**What This Test Does:**
-Documents the California tax rates for 2025.
-
-**Tax Rates:**
-- **May 28 - Dec 15, 2025:** 3.7%
-- **Dec 16 - Dec 31, 2025:** 0% (tax was eliminated)
-
-**Why It Matters:**
-Tax rates change based on legislation. We need to ensure the system knows when to apply which rate.
-
-**How It Works:**
-This is a documentation test - it logs the rates but actual validation happens when the stored procedure runs.
-
-**Pass Criteria:**
-✅ Rates are documented in specification
-
-**If This Fails:**
-🟢 This is informational - actual rate validation happens in TC022
-
-**Business Impact:**
-- Informational only
-- Actual rates validated during processing
-
-**Example:**
-```
-California 2025:
-- May 28 to Dec 15: 3.7% ✓
-- Dec 16 to Dec 31: 0% (eliminated) ✓
-```
+**What This Test Does:**  
+Verify CA tax rates for 2025 are configured correctly NOTE: This test queries tax configuration which may vary by environment
 
 ---
 
 ### TC005: Verify Tax Rates 2025 NY
 
-**Test Number:** TC005  
 **Priority:** 🟢 Medium  
-**Category:** Configuration
+**Category:** Configuration Tests  
+**Tags:** configuration, tax_rates, 2025, NY  
 
-**What This Test Does:**
-Documents the New York tax rates for 2025.
-
-**Tax Rates:**
-- **May 28 - Dec 15, 2025:** 1.1%
-- **Dec 16 - Dec 31, 2025:** 0% (tax was eliminated)
-
-**Why It Matters:**
-New York has different rates than California. System must apply correct rate based on state.
-
-**Pass Criteria:**
-✅ Rates are documented
-
-**If This Fails:**
-🟢 Informational - actual validation in TC022
-
-**Example:**
-```
-New York 2025:
-- May 28 to Dec 15: 1.1% ✓
-- Dec 16 to Dec 31: 0% (eliminated) ✓
-```
+**What This Test Does:**  
+Verify NY tax rates for 2025 are configured correctly NOTE: Tax rates defined in specification
 
 ---
 
 ### TC006: Verify Tax Rates 2025 CT
 
-**Test Number:** TC006  
 **Priority:** 🟢 Medium  
-**Category:** Configuration
+**Category:** Configuration Tests  
+**Tags:** configuration, tax_rates, 2025, CT  
 
-**What This Test Does:**
-Documents the Connecticut tax rates for 2025.
-
-**Tax Rates:**
-- **May 28 - Dec 15, 2025:** 0.8%
-- **Dec 16 - Dec 31, 2025:** 0% (tax was eliminated)
-
-**Why It Matters:**
-Connecticut has the lowest rate of the three states.
-
-**Pass Criteria:**
-✅ Rates are documented
-
-**Example:**
-```
-Connecticut 2025:
-- May 28 to Dec 15: 0.8% ✓
-- Dec 16 to Dec 31: 0% (eliminated) ✓
-```
+**What This Test Does:**  
+Verify CT tax rates for 2025 are configured correctly NOTE: Tax rates defined in specification
 
 ---
 
 ### TC007: Verify Tax Rates 2026 CA
 
-**Test Number:** TC007  
 **Priority:** 🟢 Medium  
-**Category:** Configuration
+**Category:** Configuration Tests  
+**Tags:** configuration, tax_rates, 2026, CA  
 
-**What This Test Does:**
-Documents the California tax rate for 2026.
-
-**Tax Rate:**
-- **January 1, 2026 onward:** 3.8%
-
-**Why It Matters:**
-Rate increased from 3.7% to 3.8% in 2026. System must use correct rate for 2026 records.
-
-**Pass Criteria:**
-✅ Rate is documented
-
-**Example:**
-```
-California 2026:
-- January 1 onward: 3.8% ✓
-```
+**What This Test Does:**  
+Verify CA tax rates for 2026 are configured correctly NOTE: Tax rates defined in specification
 
 ---
 
-## Business Scenario Tests
-*These test the three main business scenarios*
+## Core Functional Tests
+
+### TC008: Scenario1 YTD Less Than Cap Cost Record Creation
+
+**Priority:** 🟢 Medium  
+**Category:** Core Functional Tests  
+**Tags:** scenario1, cost_creation, functional  
+
+**What This Test Does:**  
+Test Scenario 1: YTD subject wages < $7000 Cost record should use billing values for calculated on, taxable amount, tax amount
 
 ---
 
-### TC008: Scenario 1 - YTD Less Than Cap (Cost Record Creation)
+### TC009: Scenario2 YTD Equals Cap Cost Record Zero Values
 
-**Test Number:** TC008  
-**Priority:** 🔴 Critical  
-**Category:** Core Business Logic
+**Priority:** 🟢 Medium  
+**Category:** Core Functional Tests  
+**Tags:** scenario2, cost_creation, capping, functional  
 
-**What This Test Does:**
-Tests the most common scenario: when an employee's year-to-date (YTD) wages are still below the $7,000 cap.
-
-**Business Scenario:**
-- Employee Jane has earned $4,000 so far this year
-- She gets a new paycheck for $1,500
-- Since $4,000 + $1,500 = $5,500 (still under $7,000)
-- She should be charged tax on the full $1,500
-
-**What We Check:**
-1. Employee's current YTD is less than $7,000
-2. Cost record is created
-3. Cost amount equals billing amount (full charge)
-4. Subject wages on cost match subject wages on billing
-
-**Pass Criteria:**
-✅ YTD wages < $7,000  
-✅ Cost matches billing (no reduction)  
-✅ Full tax amount applied
-
-**If This Fails:**
-🔴 Most employees are in this scenario for most of the year. If this fails, the basic charging logic is broken.
-
-**Business Impact:**
-- Employees undercharged or overcharged
-- Revenue impact on every paycheck
-- High volume of affected records
-
-**Example:**
-```
-Employee: Jane Doe (#10001)
-YTD Before: $4,000
-New Wages: $1,500
-Total YTD: $5,500 (under $7,000 cap)
-
-Billing Amount: $1,500 × 3.7% = $55.50
-Cost Amount:    $1,500 × 3.7% = $55.50
-Match: ✅ YES
-
-Result: ✅ PASS - Full amount charged correctly
-```
+**What This Test Does:**  
+Test Scenario 2: YTD subject wages = $7000 (employee is capped) Cost record should have $0 for calculated on and tax amount
 
 ---
 
-### TC009: Scenario 2 - YTD Equals Cap (Cost Record Zero Values)
+### TC010: Scenario3 YTD Caps On Current Timecard
 
-**Test Number:** TC009  
-**Priority:** 🔴 Critical  
-**Category:** Core Business Logic
+**Priority:** 🟢 Medium  
+**Category:** Core Functional Tests  
+**Tags:** scenario3, cost_creation, capping, functional, per_state_cap  
 
-**What This Test Does:**
-Tests what happens when an employee has already reached the $7,000 cap - they should pay $0 in additional tax.
-
-**Business Scenario:**
-- Employee John has already been charged on $7,000 in wages this year
-- He gets a new paycheck for $2,000
-- Since he's already capped, the cost should be $0
-- But billing still happens (for audit purposes)
-
-**What We Check:**
-1. Find employees who have reached exactly $7,000
-2. Verify their subsequent cost records show $0
-3. Confirm they're not being overcharged
-
-**Pass Criteria:**
-✅ Employees at $7,000 cap identified  
-✅ Subsequent cost records = $0  
-✅ No tax charged after cap reached
-
-**If This Fails:**
-🔴 Employees are being overcharged beyond the legal limit. Could result in:
-- Compliance violations
-- Required refunds to clients
-- Legal penalties
-
-**Business Impact:**
-- Overcharging clients
-- Compliance violations
-- Refund requirements
-- Legal exposure
-
-**Example:**
-```
-Employee: John Smith (#20001)
-YTD Before New Paycheck: $7,000 (CAPPED)
-New Wages: $2,000
-
-Billing Amount: $2,000 × 3.7% = $74.00 (for audit)
-Cost Amount:    $0 (already capped)
-
-Result: ✅ PASS - No additional tax charged
-```
-
----
-
-### TC010: Scenario 3 - YTD Caps On Current Timecard
-
-**Test Number:** TC010  
-**Priority:** 🔴 Critical  
-**Category:** Core Business Logic - Complex
-
-**What This Test Does:**
-Tests the "partial capping" scenario - when an employee reaches exactly $7,000 on a specific paycheck.
-
-**Business Scenario:**
-- Employee Sarah has $6,200 in wages so far this year
-- She gets a paycheck for $1,500
-- Only $800 can be taxed (to reach the $7,000 cap exactly)
-- Remaining $700 is not taxed
-
-**The Math:**
-- Current YTD: $6,200
-- Remaining room in cap: $7,000 - $6,200 = $800
-- New paycheck: $1,500
-- **Only charge on $800** (not the full $1,500)
-
-**What We Check:**
-1. Find cases where employee caps on a specific timecard
-2. Calculate YTD before the timecard
-3. Verify subject wages are adjusted to cap at exactly $7,000
-4. Confirm tax is calculated on partial amount only
-
-**Pass Criteria:**
-✅ YTD before current timecard < $7,000  
-✅ YTD after current timecard = exactly $7,000  
-✅ Subject wages adjusted correctly  
-✅ Tax calculated on partial amount
-
-**If This Fails:**
-🔴 Complex calculation error. Could result in:
-- Overcharging (if full amount is used)
-- Undercharging (if calculation is wrong)
-- Incorrect cap enforcement
-
-**Business Impact:**
-- Financial accuracy issues
-- Cap enforcement failures
-- Client billing errors
-
-**Example:**
-```
-Employee: Sarah Johnson (#30001)
-YTD Before: $6,200
-New Wages: $1,500
-Cap Remaining: $7,000 - $6,200 = $800
-
-Billing Amount: $1,500 (full amount billed)
-Subject Wages for Cost: $800 (adjusted to cap)
-Cost Amount: $800 × 3.7% = $29.60
-
-YTD After: $6,200 + $800 = $7,000 ✓ (exactly at cap)
-
-Result: ✅ PASS - Partial capping applied correctly
-```
-
----
-
-## Validation Tests
-*These ensure data integrity and business rule compliance*
+**What This Test Does:**  
+Test Scenario 3: YTD < $7000 but caps on this specific timecard Subject wages should be adjusted to cap at exactly $7,000 PER STATE Example: If YTD in CA is $6,500 and timecard has $1,000, only $500 is taxable in CA
 
 ---
 
 ### TC011: Validate No Employee Exceeds Cap
 
-**Test Number:** TC011  
 **Priority:** 🔴 Critical  
-**Category:** Validation - Legal Compliance
+**Category:** Core Functional Tests  
+**Tags:** validation, critical, data_integrity, per_state_cap  
 
-**What This Test Does:**
-Comprehensive check across ALL employees in ALL states to ensure nobody has been charged on more than $7,000 in wages.
-
-**Why It Matters:**
-The $7,000 cap is a **legal requirement**. Exceeding it is a compliance violation that could result in:
-- Legal penalties
-- Required refunds
-- Regulatory action
-
-**What We Check:**
-- Query ALL employees for years 2025 and 2026
-- Sum up their total subject wages per state
-- Verify no employee exceeds $7,000
-- Check separately for each state (CA, NY, CT)
-
-**Pass Criteria:**
-✅ ZERO employees exceed $7,000 cap  
-✅ Checked for all states  
-✅ Checked for all years  
-✅ 100% compliance
-
-**If This Fails:**
-🔴 **CRITICAL COMPLIANCE VIOLATION**
-- Legal requirement breached
-- Mandatory client refunds
-- Potential penalties
-- Regulatory reporting required
-
-**Business Impact:**
-- Legal liability
-- Financial refunds required
-- Regulatory penalties
-- Loss of client trust
-- Audit findings
-
-**Example:**
-```
-Checking all employees across CA, NY, CT for 2025 and 2026:
-
-Employee #10001: $7,000.00 ✓
-Employee #10002: $6,543.21 ✓
-Employee #10003: $7,000.00 ✓
-Employee #10004: $5,234.67 ✓
-...
-[Checked 5,000 employees]
-
-Violations Found: 0
-Result: ✅ PASS - No employees exceed cap
-```
+**What This Test Does:**  
+Validation: Verify no employee has cost calculated on wages > $7,000 PER STATE Validates per: Employee + EOR + State + Year An employee CAN have $7K in CA + $7K in CT + $7K in NY = $21K total (separate caps)
 
 ---
 
-### TC012: Validate Cost-Billing Alignment
+### TC012: Validate Cost Billing Alignment
 
-**Test Number:** TC012  
-**Priority:** 🔴 Critical  
-**Category:** Validation - Data Integrity
-
-**What This Test Does:**
-Verifies that every billing record has a corresponding cost record. No billing should exist without a matching cost.
-
-**Why It Matters:**
-- **Billing without cost = Revenue leakage**
-- We're charging clients but not recording the expense
-- Creates financial statement errors
-- Audit trail incomplete
-
-**How It Works:**
-1. Find all billing records for FUTA BCR tax (CA, NY, CT) for 2025-2026
-2. Check if each billing record has a matching cost record
-3. Count any "orphaned" billing records (billing but no cost)
-
-**Pass Criteria:**
-✅ ZERO billing records without cost records  
-✅ 100% alignment  
-✅ Complete cost generation
-
-**If This Fails:**
-🔴 **Revenue and cost mismatch**
-- Financial statements incorrect
-- Revenue recognition issues
-- Cost tracking incomplete
-- Audit findings
-
-**Business Impact:**
-- Revenue reporting errors
-- Cost tracking gaps
-- Financial statement corrections needed
-- Potential audit issues
-
-**Example:**
-```
-Checking billing records:
-Total Billing Records: 10,000
-Cost Records Found: 10,000
-Missing Cost Records: 0
-
-Result: ✅ PASS - All billing records have costs
-```
-
----
-
-## EOR (Employer) Logic Tests
-*These test employer-specific business rules*
-
----
-
-### TC013: EOR CAPS - Work State Calculation
-
-**Test Number:** TC013  
-**Priority:** 🟡 High  
-**Category:** EOR Logic
-
-**What This Test Does:**
-Verifies the tax calculation logic for **CAPS** employer (EOR ID = 1).
-
-**CAPS Business Rules:**
-1. **CA Residents:** Taxed on ALL wages regardless of work state
-   - Jane lives in CA, works in NY → Taxed in CA on NY wages
-2. **Non-CA Residents:** Taxed on work state only
-   - John lives in NY, works in NY → Taxed in NY
-
-**Why It Matters:**
-Different employers have different tax rules based on their legal structure. CAPS has special residency rules.
-
-**How It Works:**
-- Identifies records for CAPS employer (ID = 1)
-- Reviews cost records
-- Validates correct state assignment
-
-**Pass Criteria:**
-✅ CA residents: All wages taxed regardless of work state  
-✅ Non-CA residents: Work state tax only
-
-**If This Fails:**
-🟡 State tax assignment incorrect for CAPS employees
-
-**Business Impact:**
-- Wrong state gets the tax
-- Compliance issues per state
-- Client billing errors
-
-**Example:**
-```
-CAPS EOR Rules:
-- CA Resident working in NY: Tax goes to CA ✓
-- NY Resident working in NY: Tax stays in NY ✓
-Result: ✅ PASS
-```
-
----
-
-### TC014: EOR PAI - Resident State Calculation
-
-**Test Number:** TC014  
-**Priority:** 🟡 High  
-**Category:** EOR Logic
-
-**What This Test Does:**
-Verifies the tax calculation logic for **PAI** employer (EOR ID = 3).
-
-**PAI Business Rules:**
-- **ALL employees:** Taxed on resident state ONLY (regardless of work state)
-- Example: John lives in NY, works in CA → Tax goes to NY (resident state)
-
-**Why It Matters:**
-PAI has a simpler rule than CAPS - always use resident state for tax purposes.
-
-**How It Works:**
-- Identifies records for PAI employer (ID = 3)
-- Verifies cost state matches resident state
-- Ignores work state
-
-**Pass Criteria:**
-✅ All PAI employees taxed on resident state  
-✅ Work state does not affect tax state
-
-**If This Fails:**
-🟡 Wrong state receiving tax for PAI employees
-
-**Business Impact:**
-- Incorrect state tax assignment
-- Compliance violations
-- Client corrections needed
-
-**Example:**
-```
-PAI EOR Rules:
-- Employee lives in NY, works in CA: Tax goes to NY ✓
-- Employee lives in CT, works in NY: Tax goes to CT ✓
-Result: ✅ PASS
-```
-
----
-
-## Billing Pool Tests
-*These test multi-client billing scenarios*
-
----
-
-### TC015: Billing Pool - Multi-Client Billing
-
-**Test Number:** TC015  
-**Priority:** 🟡 High  
-**Category:** Billing Pool
-
-**What This Test Does:**
-Tests "billing pools" - when multiple clients share billing to reduce costs.
-
-**Billing Pool Concept:**
-- Instead of: Client A bills $100, Client B bills $100, Client C bills $100
-- Pool does: One combined bill of $300 for all three clients
-- Reduces administrative overhead
-
-**Business Rule:**
-Within a billing pool, each employee should be billed **only ONCE** per tax, not once per client.
-
-**What We Check:**
-1. Find clients that are in the same billing pool
-2. Verify employees in the pool are billed once (not duplicated per client)
-3. Confirm total billing doesn't exceed the $7,000 cap
-
-**Pass Criteria:**
-✅ Billing pools identified  
-✅ Employees billed once per pool (not per client)  
-✅ Cap respected at pool level
-
-**If This Fails:**
-🟡 Billing pools not working correctly - clients may be over-billed
-
-**Business Impact:**
-- Client overcharges
-- Pool benefit lost
-- Administrative inefficiency
-
-**Example:**
-```
-Billing Pool #5 contains:
-- Client A
-- Client B  
-- Client C
-
-Employee John works for all 3 clients:
-Billing records: 1 (not 3) ✓
-Amount billed: $2,500 (under $7,000) ✓
-
-Result: ✅ PASS - Pool billing working correctly
-```
-
----
-
-### TC016: Multi-Client Cost Cap Per EOR
-
-**Test Number:** TC016  
-**Priority:** 🔴 Critical  
-**Category:** Multi-Client Cap Logic
-
-**What This Test Does:**
-Tests the complex scenario where one employee works for multiple clients under the same employer.
-
-**The Complexity:**
-- **BILLING cap:** $7,000 per client per employee
-- **COST cap:** $7,000 per employer per employee (across ALL clients)
-
-**Example - "Chenna Scenario":**
-- Employee Chenna works for 3 clients under CAPS employer
-- Each client can bill up to $7,000 (total billing = $21,000 possible)
-- But COST is capped at $7,000 total (across all 3 clients)
-
-**What We Check:**
-1. Find employees working for multiple clients
-2. Verify billing can exceed $7,000 (per client basis)
-3. Verify cost NEVER exceeds $7,000 (per employee basis)
-
-**Pass Criteria:**
-✅ Cost per employee ≤ $7,000 (across all clients)  
-✅ Billing can be higher (per client)  
-✅ Multi-client logic working correctly
-
-**If This Fails:**
-🔴 Multi-client employees either:
-- Under-costed (revenue leak)
-- Over-costed (compliance violation)
-
-**Business Impact:**
-- Revenue accuracy
-- Cost accuracy
-- Multi-client scenarios broken
-
-**Example:**
-```
-Employee: Chenna (#40001)
-Employer: CAPS (ID = 1)
-
-Works for:
-- Client A: Billing $7,000, Cost $2,500
-- Client B: Billing $7,000, Cost $2,500  
-- Client C: Billing $7,000, Cost $2,000 (partial, to reach cap)
-
-Total Billing: $21,000 ✓ (3 clients × $7,000 each)
-Total Cost: $7,000 ✓ (capped at employee level)
-
-Result: ✅ PASS - Multi-client cap working correctly
-```
-
----
-
-## Example Scenario Tests
-*These test real-world examples from the specification*
-
----
-
-### TC017: Jane Doe Example - CA Resident CAPS EOR
-
-**Test Number:** TC017  
 **Priority:** 🟢 Medium  
-**Category:** Example Validation
+**Category:** Core Functional Tests  
+**Tags:** validation, data_integrity  
 
-**What This Test Does:**
-Validates "Example 1" from the specification - Jane Doe, a California resident working in multiple states.
-
-**Jane's Scenario:**
-- Lives in: California
-- Employer: CAPS
-- Works in: New York and Colorado
-
-**Expected Behavior:**
-- **Timecard 1:** $7,000 work in NY → Cost $7,000 (reaches cap)
-- **Timecard 2:** $7,000 work in NY → Cost $0 (already capped)
-- **Timecard 3:** $7,000 work in CO → Cost $0 (already capped)
-
-**Why It Matters:**
-For CA residents under CAPS, ALL wages from ALL states are combined for CA tax purposes.
-
-**Pass Criteria:**
-✅ First timecard costs full $7,000  
-✅ Subsequent timecards cost $0
-
-**If This Fails:**
-🟢 Example scenario doesn't match specification
-
-**Example:**
-```
-Jane Doe - CA Resident, CAPS EOR:
-TC1 (NY work): Cost $7,000 ✓ (caps)
-TC2 (NY work): Cost $0 ✓ (capped)
-TC3 (CO work): Cost $0 ✓ (capped)
-
-Result: ✅ PASS
-```
+**What This Test Does:**  
+Validation: Verify cost and billing records are properly aligned
 
 ---
 
-### TC018: Bill Bailey Example - Non-CA Resident CAPS EOR
+## EOR & Multi-Client Tests
 
-**Test Number:** TC018  
+### TC013: EOR CAPS Work State Calculation
+
 **Priority:** 🟢 Medium  
-**Category:** Example Validation
+**Category:** EOR & Multi-Client Tests  
+**Tags:** eor_rules, CAPS, functional  
 
-**What This Test Does:**
-Validates "Example 2" - Bill Bailey, a non-California resident working in NY under CAPS.
+**What This Test Does:**  
+Test EOR CAPS calculates on work state (CA, CT, NY only) except CA residents on all states CAPS non-CA residents: Only work in CA, CT, or NY is taxed (other states = no tax) CAPS CA residents: All work states taxed (aggregated to single CA cap) NOTE: Resident state data from CapsPay.Eo_Eor_Employee_Address table (joined via Ps_Pay_Sheet.Eor_Employee_Address_Res_Id)
 
-**Bill's Scenario:**
-- Lives in: New York
-- Employer: CAPS
-- Works in: New York
-
-**Expected Behavior:**
-For non-CA residents under CAPS, tax is calculated on the **work state** (not resident state).
-
-**What We Check:**
-- Find non-CA residents working under CAPS
-- Verify cost state matches work state (not resident state)
-
-**Pass Criteria:**
-✅ Cost state = work state  
-✅ Resident state does not affect tax
-
-**Example:**
-```
-Bill Bailey - NY Resident, CAPS EOR:
-Works in: NY
-Cost State: NY ✓ (matches work state)
-
-Result: ✅ PASS
-```
+**✨ UPDATED:** This test was updated based on April 7, 2026 business feedback
 
 ---
 
-### TC019: John Smith Example - PAI EOR Resident State
+### TC014: EOR PAI Resident State Calculation
 
-**Test Number:** TC019  
 **Priority:** 🟢 Medium  
-**Category:** Example Validation
+**Category:** EOR & Multi-Client Tests  
+**Tags:** eor_rules, PAI, functional  
 
-**What This Test Does:**
-Validates "Example 3" - John Smith, NY resident working in different states under PAI.
+**What This Test Does:**  
+Test EOR PAI calculates on resident state NOTE: Resident state data from CapsPay.Eo_Eor_Employee_Address table (joined via Ps_Pay_Sheet.Eor_Employee_Address_Res_Id)
 
-**John's Scenario:**
-- Lives in: New York
-- Employer: PAI
-- Works in: Various states
+---
 
-**Expected Behavior:**
-For PAI employer, tax ALWAYS goes to the **resident state** (regardless of work state).
+### TC016: Multi Client Cost Cap Per EOR
 
-**What We Check:**
-- Find NY residents under PAI employer
-- Verify cost state = resident state (NY)
-- Verify work state is ignored
+**Priority:** 🟢 Medium  
+**Category:** EOR & Multi-Client Tests  
+**Tags:** multi_client, cost_capping, example4, functional  
 
-**Pass Criteria:**
-✅ Cost state = resident state (NY)  
-✅ Work state doesn't affect tax
+**What This Test Does:**  
+Test Example 4 (Chenna) - Multiple clients, cost capped at employee+EOR+STATE level Cap is $7,000 PER STATE PER YEAR - employee can have separate caps in CA, CT, and NY
+
+---
+
+## Example Scenarios
+
+### TC017: Jane Doe Example CA Resident CAPS EOR
+
+**Priority:** 🟢 Medium  
+**Category:** Example Scenarios  
+**Tags:** example1, CA_resident, CAPS, multi_state  
+
+**What This Test Does:**  
+Test Example 1: Jane Doe - CA Resident working in multiple states for CAPS CAPS Rule: CA residents = Taxed on ALL wages from ANY state (aggregated as CA tax) All work states (NY, CO, TX, etc.) → Counted toward single $7,000 CA cap Tax Rate: CA = 3.7% (for 2025: May 28 - Dec 15) NOTE: This test requires employee master data
+
+**✨ UPDATED:** This test was updated based on April 7, 2026 business feedback
+
+**Key Rule:** CA residents under CAPS = ALL wages from ANY state → CA tax (single $7,000 CA cap)
 
 **Example:**
-```
-John Smith - NY Resident, PAI EOR:
-Works in: CA, CT, various states
-Cost State: NY ✓ (always resident state)
-
-Result: ✅ PASS
-```
+- Jane works in NY: $7,000 → Taxed in CA
+- Jane works in CO: $7,000 → Also taxed in CA
+- Total CA cap: $7,000 (all wages aggregated)
 
 ---
 
-## Post-Cap Behavior Tests
-*These verify behavior after the $7,000 cap is reached*
+### TC018: Bill Bailey Example Non CA Resident CAPS EOR
+
+**Priority:** 🟢 Medium  
+**Category:** Example Scenarios  
+**Tags:** example2, non_CA_resident, CAPS, NY, per_state_cap  
+
+**What This Test Does:**  
+Test Example 2: Bill Bailey - Colorado resident (non-CA) working in NY for CAPS CAPS Rule: Non-CA residents = Taxed in work state (CA, CT, or NY only) Each state has separate $7,000 cap (up to $21K if working in all three states) Work in other states (CO, GA, TX, etc.) = NO Supplemental BCR tax Validates that CAPS EOR non-CA residents have cost state matching work state Tax Rate: NY = 1.1% (for 2025: May 28 - Dec 15)
+
+**✨ UPDATED:** This test was updated based on April 7, 2026 business feedback
+
+**Key Rule:** Non-CA residents under CAPS = Only work in CA, CT, NY is taxed (separate cap per state)
+
+**Example:**
+- Bill (CO resident) works in NY: $7,000 → Taxed in NY (1.1%)
+- If Bill worked in CO: NO tax (Colorado not in CA/CT/NY list)
 
 ---
+
+### TC019: John Smith Example PAI EOR Resident State
+
+**Priority:** 🟢 Medium  
+**Category:** Example Scenarios  
+**Tags:** example3, PAI, NY_resident, resident_state, home_state_cap  
+
+**What This Test Does:**  
+Test Example 3: John Smith - NY resident working in different states for PAI PAI Rule: ALL employees = Taxed in RESIDENT state (home state) regardless of work location One $7,000 cap in home state (simpler than CAPS) Validates that PAI EOR calculates on resident state regardless of work state Tax Rate: NY = 1.1% (for 2025: May 28 - Dec 15)
+
+**✨ UPDATED:** This test was updated based on April 7, 2026 business feedback
+
+**Key Rule:** PAI employees = Taxed on resident state only (if CA, CT, or NY resident)
+
+**Example:**
+- John (NY resident) works in GA: → Taxed in NY (1.1%)
+- Work location doesn't matter for PAI
+
+---
+
+## Post-Cap & Performance Tests
 
 ### TC020: Cost Record After Cap Has Zero Values
 
-**Test Number:** TC020  
-**Priority:** 🔴 Critical  
-**Category:** Post-Cap Validation
+**Priority:** 🟢 Medium  
+**Category:** Post-Cap & Performance Tests  
+**Tags:** capping, post_cap, validation, per_state_cap  
 
-**What This Test Does:**
-Verifies that once an employee reaches the $7,000 cap, ALL subsequent cost records show $0 (no more tax).
-
-**Business Rule:**
-After capping:
-- **Cost subject wages:** $0
-- **Cost tax amount:** $0
-- **Billing:** Continues (for audit trail)
-
-**How It Works:**
-1. Find the date when each employee reached the cap
-2. Look at all timecards processed AFTER that date
-3. Verify all subsequent cost records show $0
-
-**Pass Criteria:**
-✅ After cap: Cost calculated on = $0  
-✅ After cap: Cost amount = $0  
-✅ Billing continues (audit trail)
-
-**If This Fails:**
-🔴 Employees being overcharged after cap - legal violation
-
-**Business Impact:**
-- Overcharging clients
-- Compliance violations
-- Refunds required
-
-**Example:**
-```
-Employee: Mary (#50001)
-Cap reached: March 15, 2025
-
-Timecards after March 15:
-- March 22: Cost = $0 ✓
-- March 29: Cost = $0 ✓
-- April 5: Cost = $0 ✓
-
-Result: ✅ PASS - No charging after cap
-```
+**What This Test Does:**  
+Verify cost records created after cap have $0 calculated on and tax amount Cap is PER STATE - after $7,000 reached in a state, subsequent records in that state = $0 Employee can still accrue in other states up to $7,000 per state
 
 ---
 
 ### TC021: Taxable Gross Continues After Cap
 
-**Test Number:** TC021  
-**Priority:** 🟡 High  
-**Category:** Post-Cap Audit Trail
+**Priority:** 🟢 Medium  
+**Category:** Post-Cap & Performance Tests  
+**Tags:** capping, taxable_gross, validation  
 
-**What This Test Does:**
-Verifies that **taxable gross wages** continue to accumulate even after the subject wages cap is reached.
-
-**The Difference:**
-- **Subject Wages:** Stop at $7,000 (used for tax calculation)
-- **Taxable Gross:** Continue accumulating (audit trail only)
-
-**Why It Matters:**
-We need to track ALL wages processed, even after the cap, for:
-- Audit purposes
-- Potential future reinstatement of tax
-- Regulatory reporting
-
-**Pass Criteria:**
-✅ Subject wages stop at $7,000  
-✅ Taxable gross continues beyond $7,000  
-✅ Audit trail is complete
-
-**If This Fails:**
-🟡 Audit trail incomplete - may affect future processing or audits
-
-**Example:**
-```
-Employee after capping:
-Subject Wages (for tax): $7,000 (stopped)
-Taxable Gross (audit): $12,345 (continues)
-
-Result: ✅ PASS - Audit trail maintained
-```
-
----
-
-## Tax Rate Application Tests
-*These verify correct tax rates are applied based on dates*
+**What This Test Does:**  
+Verify taxable gross wages continue to accumulate after cap is reached
 
 ---
 
 ### TC022: Verify Tax Rate Application By Date
 
-**Test Number:** TC022  
-**Priority:** 🔴 Critical  
-**Category:** Tax Rate Validation
-
-**What This Test Does:**
-Verifies the system applies the correct tax rate based on the invoice date.
-
-**Tax Rate Timeline:**
-
-**2025:**
-- **May 28 - Dec 15:** 
-  - CA: 3.7%
-  - NY: 1.1%
-  - CT: 0.8%
-- **Dec 16 - Dec 31:** All states: 0% (tax eliminated)
-
-**2026:**
-- **Jan 1 onward:** CA: 3.8% (rate increased)
-
-**How It Works:**
-1. Query cost records from different date ranges
-2. Check what tax rate was applied
-3. Verify it matches the rate that should have been used for that date
-
-**Pass Criteria:**
-✅ Before Dec 16, 2025: Correct state rates applied  
-✅ After Dec 16, 2025: 0% rate applied  
-✅ 2026: New 3.8% rate applied for CA
-
-**If This Fails:**
-🔴 **Wrong tax rates being charged**
-- Overcharging (if using old higher rate)
-- Undercharging (if using 0% when shouldn't)
-- Compliance violations
-
-**Business Impact:**
-- Financial accuracy
-- Client billing errors
-- Regulatory compliance
-
-**Example:**
-```
-Date Range: May 28 - Dec 15, 2025
-Expected CA Rate: 3.7%
-Actual CA Rate: 3.7% ✓
-
-Date Range: Dec 16 - Dec 31, 2025
-Expected Rate: 0%
-Actual Rate: 0% ✓
-
-Date: Jan 1, 2026
-Expected CA Rate: 3.8%
-Actual CA Rate: 3.8% ✓
-
-Result: ✅ PASS - Correct rates applied
-```
-
----
-
-## Performance and Execution Tests
-*These verify the system performs efficiently*
-
----
-
-### TC023: Performance - Cost Generation Stored Procedure
-
-**Test Number:** TC023  
 **Priority:** 🟢 Medium  
-**Category:** Performance
+**Category:** Post-Cap & Performance Tests  
+**Tags:** tax_rates, date_based, validation  
 
-**What This Test Does:**
-Measures how long the cost generation process takes to complete.
-
-**Performance Target:** Complete within 60 seconds
-
-**Why It Matters:**
-- Slow processes frustrate users
-- May timeout if too slow
-- Indicates database performance issues
-
-**How It Works:**
-1. Record start time
-2. Execute the stored procedure in preview mode
-3. Record end time
-4. Calculate duration
-
-**Pass Criteria:**
-✅ Execution time < 60 seconds
-
-**If This Fails:**
-🟢 Performance degradation - investigate database or query optimization
-
-**Business Impact:**
-- User experience
-- Processing efficiency
-- May need performance tuning
-
-**Example:**
-```
-Start Time: 10:00:00
-End Time: 10:00:15
-Duration: 15 seconds
-
-Performance Target: < 60 seconds
-Result: ✅ PASS - Well within target
-```
+**What This Test Does:**  
+Verify correct tax rate is applied based on invoice date
 
 ---
+
+### TC023: Performance Cost Generation Stored Procedure
+
+**Priority:** 🟡 High  
+**Category:** Post-Cap & Performance Tests  
+**Tags:** performance, stored_procedure, preview  
+
+**What This Test Does:**  
+Test performance of cost record generation stored procedure (Preview Mode)
+
+---
+
+## Stored Procedure Tests
 
 ### TC024: Preview Mode Does Not Insert Records
 
-**Test Number:** TC024  
-**Priority:** 🔴 Critical  
-**Category:** Safety / Preview Mode
+**Priority:** 🟢 Medium  
+**Category:** Stored Procedure Tests  
+**Tags:** preview_mode, stored_procedure, safety  
 
-**What This Test Does:**
-Verifies that "Preview Mode" shows what WOULD happen without actually creating records.
-
-**Preview Mode Purpose:**
-- See results before committing
-- Review for accuracy
-- Safe to run multiple times
-
-**How It Works:**
-1. Count existing cost records
-2. Run stored procedure in preview mode (@P_Execute_Insert = 0)
-3. Count cost records again
-4. Verify count is unchanged
-
-**Pass Criteria:**
-✅ Record count before = record count after  
-✅ Preview mode creates NO records  
-✅ Safe to run repeatedly
-
-**If This Fails:**
-🔴 Preview mode is accidentally creating real records - users will lose trust in preview
-
-**Business Impact:**
-- Users afraid to preview
-- Cannot validate before committing
-- Potential duplicate records
-
-**Example:**
-```
-Before preview: 10,000 records
-Run preview mode
-After preview: 10,000 records
-
-Change: 0 records (correct!)
-Result: ✅ PASS - Preview is safe
-```
+**What This Test Does:**  
+Verify preview mode (@P_Execute_Insert = 0) does not insert records
 
 ---
 
 ### TC025: Execute Mode Inserts Records
 
-**Test Number:** TC025  
-**Priority:** 🔴 Critical  
-**Category:** Execution Mode
+**Priority:** 🟢 Medium  
+**Category:** Stored Procedure Tests  
+**Tags:** execute_mode, stored_procedure, insert  
 
-**What This Test Does:**
-Verifies that "Execute Mode" actually creates cost records (not just preview).
-
-**Execute Mode Purpose:**
-- Create actual cost records
-- Commit changes to database
-- Production processing
-
-**How It Works:**
-1. Count billing records without cost records
-2. Run stored procedure in execute mode (@P_Execute_Insert = 1)
-3. Count missing cost records again
-4. Verify count decreased (records were created)
-
-**Pass Criteria:**
-✅ Missing cost records count decreases  
-✅ New cost records are created  
-✅ Execute mode works
-
-**If This Fails:**
-🔴 Execute mode not creating records - processing is broken
-
-**Business Impact:**
-- Cannot generate cost records
-- Processing broken
-- Manual intervention required
-
-**Example:**
-```
-Before execute: 500 missing cost records
-Run execute mode
-After execute: 0 missing cost records
-
-Created: 500 new cost records ✓
-Result: ✅ PASS - Execute mode working
-```
+**What This Test Does:**  
+Verify execute mode (@P_Execute_Insert = 1) inserts cost records
 
 ---
 
-### TC026: Idempotent Execution - No Duplicates
+### TC026: Idempotent Execution No Duplicates
 
-**Test Number:** TC026  
-**Priority:** 🔴 Critical  
-**Category:** Idempotency / Reliability
+**Priority:** 🟢 Medium  
+**Category:** Stored Procedure Tests  
+**Tags:** idempotent, stored_procedure, data_integrity  
 
-**What This Test Does:**
-Verifies that running the process TWICE doesn't create duplicate records.
-
-**Idempotent Definition:**
-Running the same process multiple times produces the same result (no duplicates).
-
-**Why It Matters:**
-In real-world scenarios:
-- User clicks "Submit" twice
-- Network issues cause retries
-- Scheduled jobs overlap
-
-System must handle this gracefully.
-
-**How It Works:**
-1. Run the process once → count records created
-2. Run the SAME process again → count records
-3. Verify count is the same (no duplicates)
-
-**Pass Criteria:**
-✅ First run: Creates X records  
-✅ Second run: Still X records (no new ones)  
-✅ No duplicates created
-
-**If This Fails:**
-🔴 **CRITICAL** - Double billing/double charging clients
-
-**Business Impact:**
-- Duplicate charges to clients
-- Financial corrections required
-- Client refunds needed
-- Loss of trust
-
-**Example:**
-```
-First run: 1,000 cost records created
-Second run: 1,000 cost records (same ones)
-
-Duplicates created: 0 ✓
-Result: ✅ PASS - Idempotency working
-```
-
----
-
-## Processing and Integrity Tests
-*These verify correct processing order and data integrity*
+**What This Test Does:**  
+Verify running the SP twice does not create duplicates
 
 ---
 
 ### TC027: Chronological Processing Verification
 
-**Test Number:** TC027  
-**Priority:** 🔴 Critical  
-**Category:** Processing Order
+**Priority:** 🟢 Medium  
+**Category:** Stored Procedure Tests  
+**Tags:** chronological, processing_order, validation  
 
-**What This Test Does:**
-Verifies that records are processed in the correct chronological order.
-
-**Processing Order (CRITICAL):**
-1. By Employer (EOR)
-2. By Employee
-3. By Timecard
-4. By Created_On timestamp (NOT invoice date)
-
-**Why It Matters:**
-Year-to-date (YTD) calculations DEPEND on correct order. Processing out of order would apply caps to wrong records.
-
-**How It Works:**
-- Query all billing records
-- Check the order they would be processed
-- Verify they're sorted correctly by the specification
-
-**Pass Criteria:**
-✅ Records grouped by employer  
-✅ Then by employee  
-✅ Then by timecard  
-✅ Then by timestamp
-
-**If This Fails:**
-🔴 YTD calculations will be incorrect - caps applied to wrong records
-
-**Business Impact:**
-- Wrong employees capped
-- Wrong amounts charged
-- Complete data integrity failure
-
-**Example:**
-```
-Processing Order Check:
-Employer 1 → Employee A → TC001 → TC002 → TC003
-Employer 1 → Employee B → TC001 → TC002
-Employer 2 → Employee A → TC001
-
-Order: ✅ CORRECT (Employer → Employee → Timecard)
-Result: ✅ PASS
-```
+**What This Test Does:**  
+Verify records are processed in chronological order per specification
 
 ---
 
-### TC028: Data Integrity - Orphaned Cost Records
+### TC028: Data Integrity Orphaned Cost Records
 
-**Test Number:** TC028  
-**Priority:** 🔴 Critical  
-**Category:** Data Integrity
+**Priority:** 🟢 Medium  
+**Category:** Stored Procedure Tests  
+**Tags:** data_integrity, validation  
 
-**What This Test Does:**
-Ensures there are no "orphaned" cost records - costs that don't link to a valid billing source.
-
-**Orphaned Record:**
-A cost record that claims to be for Timecard #12345, but Timecard #12345 doesn't exist (or was deleted).
-
-**Why It Matters:**
-- Data corruption
-- Cannot trace cost back to source
-- Audit trail broken
-- Financial accuracy questioned
-
-**How It Works:**
-1. Find all cost records
-2. For each cost record, check if its referenced timecard exists
-3. Count any orphans
-
-**Pass Criteria:**
-✅ ZERO orphaned cost records  
-✅ All costs link to valid timecards  
-✅ Data integrity maintained
-
-**If This Fails:**
-🔴 Data corruption - cost records exist without valid source
-
-**Business Impact:**
-- Data corruption
-- Audit trail incomplete
-- Financial statements questionable
-- Database cleanup required
-
-**Example:**
-```
-Checking 10,000 cost records:
-Valid timecard links: 10,000
-Orphaned records: 0
-
-Result: ✅ PASS - No orphaned records
-```
+**What This Test Does:**  
+Verify no orphaned cost records exist without valid billing records
 
 ---
 
-## Comparison Tests
-*These compare billing vs. cost amounts*
+### TC029: Billing Cost Tax Amount Comparison
 
----
+**Priority:** 🟢 Medium  
+**Category:** Stored Procedure Tests  
+**Tags:** validation, billing_cost_comparison  
 
-### TC029: Billing-Cost Tax Amount Comparison
-
-**Test Number:** TC029  
-**Priority:** 🟡 High  
-**Category:** Validation - Amount Comparison
-
-**What This Test Does:**
-Compares the total tax amounts between billing and cost sides.
-
-**Key Concept:**
-- **Billing:** What clients are charged
-- **Cost:** What the company records as expense
-
-For a single client with no multi-client scenarios:
-- Billing should equal Cost
-
-For multi-client scenarios:
-- Billing can exceed Cost (multiple clients billed, but employee cost capped)
-
-**What We Check:**
-1. Sum up billing tax amounts per employee
-2. Sum up cost tax amounts per employee
-3. Compare the totals
-4. Verify cost ≤ billing (cost can be less for multi-client)
-
-**Pass Criteria:**
-✅ Cost tax ≤ billing tax  
-✅ For single-client: cost = billing  
-✅ For multi-client: cost ≤ billing
-
-**If This Fails:**
-🟡 Billing/cost mismatch - financial reporting issues
-
-**Business Impact:**
-- Revenue/cost mismatch
-- Financial statement accuracy
-- Multi-client logic verification
-
-**Example:**
-```
-Employee (single client):
-Billing Tax: $259.00
-Cost Tax: $259.00
-Match: ✅ YES
-
-Employee (3 clients):
-Billing Tax: $777.00 (3 × $259)
-Cost Tax: $259.00 (capped)
-Cost ≤ Billing: ✅ YES
-
-Result: ✅ PASS
-```
-
----
-
-## Error Handling Tests
-*These verify the system handles errors gracefully*
+**What This Test Does:**  
+Compare billing vs cost tax amounts for data consistency
 
 ---
 
 ### TC030: Transaction Rollback On Error
 
-**Test Number:** TC030  
+**Priority:** 🟢 Medium  
+**Category:** Stored Procedure Tests  
+**Tags:** transaction, error_handling, rollback  
+
+**What This Test Does:**  
+Verify transaction automatically rolls back on error
+
+---
+
+## Edge Case Tests
+
+### TC031: Multi EOR Employee Separate Caps
+
 **Priority:** 🔴 Critical  
-**Category:** Error Handling / Transactions
+**Category:** Edge Case Tests  
+**Tags:** multi_eor, cost_capping, critical  
 
-**What This Test Does:**
-Verifies that if an error occurs during processing, all changes are "undone" (rolled back) - leaving the database clean.
-
-**Transaction Rollback:**
-If the process creates 100 records but fails at record #50:
-- All 100 records are removed (undone)
-- Database returns to original state
-- No partial updates
-
-**Why It Matters:**
-Prevents "half-processed" data that would corrupt the database.
-
-**How It Works:**
-1. Count records before processing
-2. Run process with invalid parameters (will cause error)
-3. Count records after error
-4. Verify count is unchanged (rollback worked)
-
-**Pass Criteria:**
-✅ Error causes rollback  
-✅ Database returns to pre-processing state  
-✅ No partial records remain
-
-**If This Fails:**
-🔴 Database can become corrupted with partial data
-
-**Business Impact:**
-- Database corruption
-- Partial records
-- Data integrity issues
-- Manual cleanup required
-
-**Example:**
-```
-Before: 10,000 cost records
-Process with bad data (causes error)
-After: 10,000 cost records (unchanged)
-
-Rollback: ✅ SUCCESSFUL
-Result: ✅ PASS - Clean error handling
-```
+**What This Test Does:**  
+Verify employee working for multiple EORs has separate $7,000 caps per EOR NOTE: Caps are also separate PER STATE within each EOR (not tested here) Full cap structure: Employee + EOR + State = $7,000
 
 ---
 
-## Multi-EOR Tests
-*These test employees working for multiple employers*
+### TC031: Zero Dollar Payment
 
----
+**Priority:** 🟡 High  
+**Category:** Edge Case Tests  
+**Tags:** edge_case, zero_payment, data_quality  
 
-### TC031: Multi-EOR Employee Separate Caps
-
-**Test Number:** TC031  
-**Priority:** 🔴 Critical  
-**Category:** Multi-EOR Logic
-
-**What This Test Does:**
-Verifies that an employee working for multiple employers (EORs) has SEPARATE $7,000 caps for each employer.
-
-**Business Rule:**
-- Employee works for Employer A and Employer B
-- Employer A: Employee can be charged up to $7,000
-- Employer B: Employee can be charged up to $7,000
-- **Total possible: $14,000** (separate caps)
-
-**Why It Matters:**
-Each employer is independent. Employee's cap with Employer A doesn't affect cap with Employer B.
-
-**How It Works:**
-1. Find employees who work for multiple employers
-2. Check cap enforcement per employer
-3. Verify caps are separate (not shared)
-
-**Pass Criteria:**
-✅ Separate $7,000 cap per employer  
-✅ Employee can reach $7,000 with each employer  
-✅ Caps don't interfere with each other
-
-**If This Fails:**
-🔴 Multi-employer employees either:
-- Under-charged (caps shared incorrectly)
-- Over-charged (caps not enforced)
-
-**Business Impact:**
-- Revenue accuracy for multi-EOR
-- Cap enforcement failures
-- Client billing errors
-
-**Example:**
-```
-Employee: Alice (#60001)
-
-Works for:
-Employer CAPS (ID=1): $7,000 charged ✓
-Employer PAI (ID=3): $7,000 charged ✓
-
-Total: $14,000 (separate caps)
-Result: ✅ PASS - Separate caps working
-```
-
----
-
-## Advanced Tests
-*These test advanced features and filtering*
+**What This Test Does:**  
+Verify that zero dollar payments do not create cost records
 
 ---
 
 ### TC032: Preview Returns Debug Columns
 
-**Test Number:** TC032  
 **Priority:** 🟢 Medium  
-**Category:** Preview Mode / Debugging
+**Category:** Edge Case Tests  
+**Tags:** preview_mode, debugging, columns  
 
-**What This Test Does:**
-Verifies that preview mode returns extra "debug" columns to help users understand the results.
+**What This Test Does:**  
+Verify preview mode returns additional debug columns
 
-**Debug Columns Include:**
-- Employer ID
-- Employee ID
-- Client ID
-- Row sequence number
-- Running total of capped wages
+---
 
-**Why It Matters:**
-These extra columns help users:
-- Understand what the system is doing
-- Verify results before committing
-- Debug issues
-- Review calculations
+### TC032: Negative Wage Correction
 
-**Pass Criteria:**
-✅ Preview mode returns debug columns  
-✅ Columns help explain the calculations
+**Priority:** 🟡 High  
+**Category:** Edge Case Tests  
+**Tags:** edge_case, negative_correction, reversal  
 
-**If This Fails:**
-🟢 Preview less useful - harder to verify results
-
-**Example:**
-```
-Preview Mode Output:
-✓ Employer ID
-✓ Employee ID
-✓ Client ID
-✓ Running Total
-✓ Row Sequence
-
-Result: ✅ PASS - Debug info available
-```
+**What This Test Does:**  
+Verify that negative wage corrections adjust YTD correctly
 
 ---
 
 ### TC033: EOR Parameter Filtering
 
-**Test Number:** TC033  
+**Priority:** 🟢 Medium  
+**Category:** Edge Case Tests  
+**Tags:** parameter_validation, eor_filter  
+
+**What This Test Does:**  
+Verify @P_Eor_Id parameter correctly filters records
+
+---
+
+### TC033: Extremely Large Single Payment
+
 **Priority:** 🟡 High  
-**Category:** Parameter Validation
+**Category:** Edge Case Tests  
+**Tags:** edge_case, large_payment, capping  
 
-**What This Test Does:**
-Verifies that the @P_Eor_Id parameter correctly filters results to only the specified employer.
-
-**Parameter Purpose:**
-When you specify Employer ID = 1 (CAPS):
-- Should ONLY get CAPS records
-- Should NOT get PAI or other employer records
-
-**How It Works:**
-1. Run process for Employer 1 (CAPS)
-2. Count records returned
-3. Run process for Employer 2 (PAI)
-4. Count records returned
-5. Verify counts are different (filtered correctly)
-
-**Pass Criteria:**
-✅ Employer 1 returns only Employer 1 records  
-✅ Employer 2 returns only Employer 2 records  
-✅ Filtering is accurate
-
-**If This Fails:**
-🟡 Parameter filtering broken - getting wrong employer records
-
-**Business Impact:**
-- Processing wrong employer data
-- Cannot isolate employers
-- Batch processing issues
-
-**Example:**
-```
-Run for Employer CAPS (ID=1): 5,000 records
-Run for Employer PAI (ID=3): 3,200 records
-
-Different counts: ✅ YES (filtering working)
-Result: ✅ PASS - EOR filtering accurate
-```
+**What This Test Does:**  
+Verify that extremely large payments (> $7,000) are capped correctly
 
 ---
 
-## Summary Statistics
+### TC034: Penny Rounding Scenarios
 
-### Test Breakdown by Priority
+**Priority:** 🟡 High  
+**Category:** Edge Case Tests  
+**Tags:** edge_case, rounding, precision  
 
-**🔴 Critical (Must Pass):** 17 tests
-- TC001, TC002, TC003 (Smoke tests)
-- TC008, TC009, TC010 (Business scenarios)
-- TC011, TC012 (Validations)
-- TC016 (Multi-client)
-- TC020, TC022 (Post-cap, rates)
-- TC024, TC025, TC026 (Execution modes)
-- TC027, TC028 (Processing)
-- TC030, TC031 (Error handling, multi-EOR)
-
-**🟡 High Priority:** 10 tests
-- TC013, TC014 (EOR logic)
-- TC015 (Billing pools)
-- TC021 (Taxable gross)
-- TC029 (Comparisons)
-- TC033 (Filtering)
-
-**🟢 Medium Priority:** 6 tests
-- TC004-TC007 (Configuration)
-- TC017-TC019 (Examples)
-- TC023 (Performance)
-- TC032 (Debug columns)
+**What This Test Does:**  
+Verify that penny rounding does not create or lose money
 
 ---
 
-## Glossary of Business Terms
+### TC035: Multiple Records Same Day
 
-| Term | Simple Explanation |
-|------|-------------------|
-| **YTD (Year-to-Date)** | Total from January 1 to today |
-| **Cap/Capped** | Hit the maximum limit ($7,000) |
-| **Subject Wages** | The portion of wages that can be taxed |
-| **Taxable Gross** | All wages (for audit, continues after cap) |
-| **Billing Record** | What we charge the client |
-| **Cost Record** | What we record as our expense |
-| **EOR** | Employer of Record (the payroll company) |
-| **Billing Pool** | Multiple clients sharing one bill |
-| **Idempotent** | Running twice gives same result (no duplicates) |
-| **Orphaned Record** | Record with no valid source/link |
-| **Transaction Rollback** | Undo all changes if error occurs |
+**Priority:** 🟡 High  
+**Category:** Edge Case Tests  
+**Tags:** edge_case, chronological_order, same_day  
+
+**What This Test Does:**  
+Verify multiple payments on same day are processed in Created_On order
 
 ---
 
-## How to Read Test Results
+### TC036: NULL Employee ID
 
-### Status Symbols
-- ✅ **PASS** - Test succeeded, everything working correctly
-- 🔴 **FAIL** - Test failed, issue needs immediate attention
-- 🟡 **WARNING** - Test passed but with concerns
-- ⏭️ **SKIPPED** - Test was not run (may not apply)
+**Priority:** 🟡 High  
+**Category:** Edge Case Tests  
+**Tags:** edge_case, null_handling, data_quality  
 
-### Priority Levels
-- 🔴 **Critical** - MUST pass before going to production
-- 🟡 **High** - Should pass before release
-- 🟢 **Medium** - Nice to have, can be addressed later
+**What This Test Does:**  
+Verify that billing records with NULL employee ID are handled gracefully
 
 ---
 
-## Questions to Ask After Running Tests
+### TC037: Invalid Tax Type ID
 
-1. **Did all 17 critical tests pass?**
-   - If NO → Do NOT deploy to production
+**Priority:** 🟡 High  
+**Category:** Edge Case Tests  
+**Tags:** edge_case, invalid_parameter, error_handling  
 
-2. **Are there any 🔴 FAIL results?**
-   - If YES → Review failures and fix before deploying
-
-3. **Did the performance test (TC023) complete under 60 seconds?**
-   - If NO → May need database optimization
-
-4. **Did any multi-client tests fail (TC015, TC016)?**
-   - If YES → Multi-client billing may be broken
-
-5. **Did year-end transition logic pass?**
-   - Check tests TC008-TC010, TC020-TC021
+**What This Test Does:**  
+Verify that procedure handles invalid tax type ID gracefully
 
 ---
 
-**Document End**
+### TC038: Future Dated Transaction
 
-*For detailed test results, see the Test Results Template.*  
-*For technical implementation, see the .robot test file.*  
-*For executive summary, see the Executive Summary document.*
+**Priority:** 🟡 High  
+**Category:** Edge Case Tests  
+**Tags:** edge_case, future_date, temporal  
+
+**What This Test Does:**  
+Verify future-dated transactions are handled correctly
 
 ---
 
-**Last Updated:** April 6, 2026  
-**Version:** 1.0  
-**Status:** Ready for Business Review
+### TC039: Past Year Processing
+
+**Priority:** 🟡 High  
+**Category:** Edge Case Tests  
+**Tags:** edge_case, past_year, year_isolation  
+
+**What This Test Does:**  
+Verify processing for past years only affects those years
+
+---
+
+### TC040: Concurrent Processing Simulation
+
+**Priority:** 🟢 Medium  
+**Category:** Edge Case Tests  
+**Tags:** concurrency, multi_user, safety  
+
+**What This Test Does:**  
+Verify that different parameter combinations can be executed safely
+
+---
+
+## Preview/Execute Mode Tests
+
+### TC041: Preview Mode Read Only
+
+**Priority:** 🟢 Medium  
+**Category:** Preview/Execute Mode Tests  
+**Tags:** preview_mode, read_only, safety  
+
+**What This Test Does:**  
+Verify preview mode does not modify any data
+
+---
+
+### TC042: Execute Mode Creates Records
+
+**Priority:** 🟢 Medium  
+**Category:** Preview/Execute Mode Tests  
+**Tags:** execute_mode, insert, modification  
+
+**What This Test Does:**  
+Verify execute mode creates cost records
+
+---
+
+### TC043: Soft Delete On Execute
+
+**Priority:** 🟢 Medium  
+**Category:** Preview/Execute Mode Tests  
+**Tags:** execute_mode, soft_delete, cleanup  
+
+**What This Test Does:**  
+Verify execute mode performs soft delete before insert
+
+---
+
+### TC044: Preview After Execute
+
+**Priority:** 🟢 Medium  
+**Category:** Preview/Execute Mode Tests  
+**Tags:** preview_mode, post_execute, validation  
+
+**What This Test Does:**  
+Verify preview mode works correctly after execute mode has run
+
+---
+
+### TC045: Multiple Execute Runs Idempotency
+
+**Priority:** 🟢 Medium  
+**Category:** Preview/Execute Mode Tests  
+**Tags:** idempotency, consistency, repeatability  
+
+**What This Test Does:**  
+Verify multiple execute runs produce consistent results (idempotency)
+
+---
+
+## Year Boundary Tests
+
+### TC046: Cross Year Tracking
+
+**Priority:** 🟢 Medium  
+**Category:** Year Boundary Tests  
+**Tags:** year_boundary, reset, temporal  
+
+**What This Test Does:**  
+Verify wage limits reset properly at year boundaries
+
+---
+
+### TC047: Late Posted Prior Year Payment
+
+**Priority:** 🟢 Medium  
+**Category:** Year Boundary Tests  
+**Tags:** year_boundary, late_posting, attribution  
+
+**What This Test Does:**  
+Verify late-posted payments count against correct year
+
+---
+
+### TC048: Year Parameter Validation
+
+**Priority:** 🟢 Medium  
+**Category:** Year Boundary Tests  
+**Tags:** year_boundary, parameter_validation, filtering  
+
+**What This Test Does:**  
+Verify @P_Pay_Year parameter correctly filters records
+
+---
+
+### TC049: Leap Year Handling
+
+**Priority:** 🟢 Medium  
+**Category:** Year Boundary Tests  
+**Tags:** year_boundary, leap_year, date_handling  
+
+**What This Test Does:**  
+Verify leap year dates are handled correctly
+
+---
+
+### TC050: First Day Of Year Processing
+
+**Priority:** 🟢 Medium  
+**Category:** Year Boundary Tests  
+**Tags:** year_boundary, year_start, reset  
+
+**What This Test Does:**  
+Verify January 1 processing starts with fresh limit
+
+---
+
+## Performance Tests
+
+### TC051: Single Employee Many Records Performance
+
+**Priority:** 🟡 High  
+**Category:** Performance Tests  
+**Tags:** performance, scalability, single_employee  
+
+**What This Test Does:**  
+Verify performance with single employee having many payment records
+
+---
+
+### TC052: Many Employees Performance
+
+**Priority:** 🟡 High  
+**Category:** Performance Tests  
+**Tags:** performance, scalability, bulk_processing  
+
+**What This Test Does:**  
+Verify performance with many employees
+
+---
+
+### TC053: Running Total Performance
+
+**Priority:** 🟡 High  
+**Category:** Performance Tests  
+**Tags:** performance, calculation, optimization  
+
+**What This Test Does:**  
+Verify running total calculation is optimized
+
+---
+
+## Security & Audit Tests
+
+### TC054: Audit Trail Validation
+
+**Priority:** 🟢 Medium  
+**Category:** Security & Audit Tests  
+**Tags:** security, audit, compliance  
+
+**What This Test Does:**  
+Verify all changes are properly logged with user ID and timestamp
+
+---
+
+### TC055: Soft Delete Integrity
+
+**Priority:** 🟢 Medium  
+**Category:** Security & Audit Tests  
+**Tags:** security, data_integrity, soft_delete  
+
+**What This Test Does:**  
+Verify soft deleted records are properly excluded from calculations
+
+---
 
 
+## Document Information
+
+**Last Updated:** April 07, 2026  
+**Version:** 2.1 (Business Feedback Updates)  
+**Total Test Cases:** 57  
+**Status:** ✅ All business feedback incorporated  
+
+**Related Documents:**
+- CPY-4767_futa-bcr_cost_records_insert_spec.md (v2.1)
+- futa_bcr_cost_records_tests.robot
+- TEST_UPDATES_BUSINESS_FEEDBACK.md
+
+---
+
+*This document provides comprehensive, business-friendly explanations of all 57 automated test cases.*

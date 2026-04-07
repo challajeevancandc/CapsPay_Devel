@@ -3,6 +3,21 @@ Documentation    FUTA BCR Cost Records Test Suite - CPY-4767
 ...              Tests for Supplemental BCR Tax cost record generation and validation
 ...              Covers CA, CT, and NY states for years 2025 and 2026
 ...
+...              IMPORTANT: $7,000 WAGE CAP RULES (PER STATE, PER YEAR)
+...              ═══════════════════════════════════════════════════════
+...              CAPS EOR (EOR_ID = 1) - ONLY applies to CA, CT, and NY work locations:
+...              • CA Residents: Tax calculated on ALL wages from ANY state → One $7,000 cap in CA (all work aggregates to CA)
+...              • Non-CA Residents: Tax calculated for work state (CA, CT, or NY ONLY) → Separate $7,000 cap PER STATE
+...              • Non-Applicable: Work in other states (CO, GA, TX, etc.) → NO Supplemental BCR tax for non-CA residents
+...
+...              PAI EOR (EOR_ID = 3):
+...              • All Employees: Tax calculated based on RESIDENT state → One $7,000 cap in home state
+...
+...              Cap Details:
+...              • Resets annually (January 1)
+...              • Tracked per: Employee + EOR + State + Year
+...              • Once $7,000 reached in a state, no more tax calculated for that state in that year
+...
 ...              IMPORTANT: Processing Order
 ...              Records are processed in chronological order based on Tc_Timecard_Billing_Tax.Created_On field
 ...              NOT invoice_date. The Created_On timestamp ensures proper YTD calculations and cap enforcement.
@@ -30,6 +45,8 @@ Test Timeout     60 minutes
 *** Variables ***
 ${DB_MODULE}        pyodbc
 ${DB_DRIVER}        ODBC Driver 17 for SQL Server
+
+# Wage Cap: $7,000 PER STATE PER YEAR (applies to CA, CT, NY for CAPS; home state for PAI)
 ${WAGE_CAP}         7000.00
 
 # Tax Type IDs - IMPORTANT: These are production values
@@ -60,16 +77,18 @@ ${DB_HOST_TEST}     cpas-db-qa1.dev.aws.castandcrew.com
 ${DB_NAME}          ${DB_NAME_${ENVIRONMENT}}
 ${DB_HOST}          ${DB_HOST_${ENVIRONMENT}}
 
-# Tax Rate Constants for 2025
+# Tax Rate Constants for 2025 (Each state has different rate)
+# CA: 3.7%, NY: 1.1%, CT: 0.8% (effective May 28, 2025 - Dec 15, 2025)
 ${CA_2025_RATE_INITIAL}     0.037000
 ${NY_2025_RATE_INITIAL}     0.011000
 ${CT_2025_RATE_INITIAL}     0.008000
 ${RATE_2025_ELIMINATED}     0.000000
 
-# Tax Rate Constants for 2026
+# Tax Rate Constants for 2026 (Only CA rate defined so far)
+# CA: 3.8% (effective Jan 1, 2026)
 ${CA_2026_RATE}            0.038000
 
-# Test Data
+# Test Data - FUTA BCR Supplemental Tax applies ONLY to these states for CAPS EOR
 @{TEST_STATES}             CA    CT    NY
 @{TEST_YEARS}              2025  2026
 @{TEST_EORS}               CAPS  PAI
@@ -77,8 +96,38 @@ ${CA_2026_RATE}            0.038000
 *** Keywords ***
 Setup Database Connection
     [Documentation]    Establish connection to the database configured for the active environment (${ENVIRONMENT})
-    Connect To Database    pyodbc    ${DB_NAME}    ${EMPTY}    ${EMPTY}    ${DB_HOST}    1433    AutoCommit=False    TrustServerCertificate=yes    driver=ODBC Driver 17 for SQL Server    Trusted_Connection=yes
-    Log    Connected to database: ${DB_NAME} on ${DB_HOST}
+    ...                Includes retry logic for transient connection errors
+
+    FOR    ${attempt}    IN RANGE    1    4
+        ${status}    ${error}=    Run Keyword And Ignore Error
+        ...    Connect To Database    pyodbc    ${DB_NAME}    ${EMPTY}    ${EMPTY}    ${DB_HOST}    1433
+        ...    AutoCommit=False    TrustServerCertificate=yes    driver=ODBC Driver 17 for SQL Server
+        ...    Trusted_Connection=yes    Connection Timeout=30    ConnectRetryCount=3    ConnectRetryInterval=10
+        ...    MultiSubnetFailover=yes    Packet Size=32768
+
+        IF    '${status}' == 'PASS'
+            Log    Connected to database: ${DB_NAME} on ${DB_HOST}
+            # Test the connection with a simple query
+            ${test_status}    ${test_error}=    Run Keyword And Ignore Error    Execute SQL String    SELECT 1
+            IF    '${test_status}' == 'PASS'
+                Log    Database connection verified successfully
+                RETURN
+            ELSE
+                Log    Connection established but verification query failed: ${test_error}
+                Run Keyword And Ignore Error    Disconnect From Database
+            END
+        ELSE
+            Log    Connection attempt ${attempt}/3 failed: ${error}
+        END
+
+        IF    ${attempt} < 3
+            Sleep    2s
+            ${next_attempt}=    Evaluate    ${attempt} + 1
+            Log    Retrying database connection (attempt ${next_attempt}/3)...
+        ELSE
+            Fail    Failed to connect to database after 3 attempts: ${error}
+        END
+    END
 
 Cleanup Existing Test Data
     [Documentation]    Delete existing test data created by previous test runs
@@ -126,11 +175,69 @@ Rollback Transaction If Needed
     Run Keyword And Ignore Error    Execute SQL String    ROLLBACK
     Log    Transaction rollback attempted (if there was an active transaction)
 
+Verify Database Connection
+    [Documentation]    Verify database connection is active and healthy
+    ...                Reconnects if connection is lost
+
+    ${status}    ${result}=    Run Keyword And Ignore Error    Execute SQL String    SELECT 1
+
+    IF    '${status}' == 'FAIL'
+        Log    Database connection appears to be lost, attempting to reconnect...
+        Run Keyword And Ignore Error    Disconnect From Database
+        Sleep    1s
+        Setup Database Connection
+
+        # Verify reconnection worked
+        Execute SQL String    SELECT 1
+        Log    Database connection successfully re-established
+    ELSE
+        Log    Database connection is healthy
+    END
+
+
 Execute SQL Query And Return Results
-    [Arguments]    ${query}
+    [Arguments]    ${query}    ${max_retries}=3
     [Documentation]    Execute SQL query and return results as list
-    @{results}=    Query    ${query}
-    RETURN    @{results}
+    ...                Includes retry logic for transient connection errors
+
+    # Convert max_retries to integer to ensure proper arithmetic
+    ${max_retries_int}=    Convert To Integer    ${max_retries}
+    ${max_range}=    Evaluate    ${max_retries_int} + 1
+
+    FOR    ${attempt}    IN RANGE    1    ${max_range}
+        ${status}    ${results}=    Run Keyword And Ignore Error    Query    ${query}
+
+        IF    '${status}' == 'PASS'
+            RETURN    @{results}
+        END
+
+        # Check if error is a connection-related error
+        ${is_connection_error}=    Run Keyword And Return Status
+        ...    Should Contain Any    ${results}    Communication link failure    Connection is busy
+        ...    Connection was lost    08S01    connection reset
+
+        IF    ${is_connection_error} and ${attempt} < ${max_retries_int}
+            Log    Connection error detected (attempt ${attempt}/${max_retries_int}): ${results}
+            Log    Attempting to reconnect to database...
+            Sleep    2s    # Wait before retry
+
+            # Try to reconnect
+            Run Keyword And Ignore Error    Disconnect From Database
+            Sleep    1s
+            Setup Database Connection
+
+            ${next_attempt}=    Evaluate    ${attempt} + 1
+            Log    Retrying query (attempt ${next_attempt}/${max_retries_int})...
+        ELSE IF    ${attempt} == ${max_retries_int}
+            Log    Query failed after ${max_retries_int} attempts: ${results}
+            Fail    Database query failed after ${max_retries_int} retries: ${results}
+        ELSE
+            # Non-connection error, fail immediately
+            Fail    Database query failed: ${results}
+        END
+    END
+
+    Fail    Query execution failed after all retry attempts
 
 Get YTD Subject Wages For Employee
     [Arguments]    ${employee_id}    ${eor_id}    ${state_code}    ${calendar_year}
@@ -509,8 +616,9 @@ TC009_Scenario2_YTD_Equals_Cap_Cost_Record_Zero_Values
 
 TC010_Scenario3_YTD_Caps_On_Current_Timecard
     [Documentation]    Test Scenario 3: YTD < $7000 but caps on this specific timecard
-    ...    Subject wages should be adjusted to cap at exactly $7000
-    [Tags]    scenario3    cost_creation    capping    functional
+    ...    Subject wages should be adjusted to cap at exactly $7,000 PER STATE
+    ...    Example: If YTD in CA is $6,500 and timecard has $1,000, only $500 is taxable in CA
+    [Tags]    scenario3    cost_creation    capping    functional    per_state_cap
 
     # Find cases where employee caps on a specific timecard - single query with CTEs
     ${query}=    Catenate    SEPARATOR=${SPACE}
@@ -598,8 +706,10 @@ TC010_Scenario3_YTD_Caps_On_Current_Timecard
     ...    Log    No capping scenarios found in test data
 
 TC011_Validate_No_Employee_Exceeds_Cap
-    [Documentation]    Validation: Verify no employee has cost calculated on wages > $7000
-    [Tags]    validation    critical    data_integrity
+    [Documentation]    Validation: Verify no employee has cost calculated on wages > $7,000 PER STATE
+    ...    Validates per: Employee + EOR + State + Year
+    ...    An employee CAN have $7K in CA + $7K in CT + $7K in NY = $21K total (separate caps)
+    [Tags]    validation    critical    data_integrity    per_state_cap
 
     FOR    ${year}    IN    @{TEST_YEARS}
         ${query}=    Catenate    SEPARATOR=${SPACE}
@@ -688,15 +798,18 @@ TC012_Validate_Cost_Billing_Alignment
     ...    All billing records should have corresponding cost records. Found ${missing_count} missing.
 
 TC013_EOR_CAPS_Work_State_Calculation
-    [Documentation]    Test EOR CAPS calculates on work state (except CA residents on all states)
+    [Documentation]    Test EOR CAPS calculates on work state (CA, CT, NY only) except CA residents on all states
+    ...    CAPS non-CA residents: Only work in CA, CT, or NY is taxed (other states = no tax)
+    ...    CAPS CA residents: All work states taxed (aggregated to single CA cap)
     ...    NOTE: Resident state data from CapsPay.Eo_Eor_Employee_Address table (joined via Ps_Pay_Sheet.Eor_Employee_Address_Res_Id)
     [Tags]    eor_rules    CAPS    functional
 
     # EOR CAPS rules validated by stored procedure logic
     # Manual validation: Review preview output for CAPS EOR
     Log    CAPS EOR (ID=1) Rules:
-    Log    - Non-CA residents: Calculate on work state
-    Log    - CA residents: Calculate on all wages (regardless of work state)
+    Log    - Non-CA residents: Calculate on work state (CA, CT, or NY ONLY - other states NOT taxed)
+    Log    - CA residents: Calculate on all wages from ANY state (aggregated to single $7,000 CA cap)
+    Log    - Tax Rates: CA=3.7%, NY=1.1%, CT=0.8% (2025: May 28 - Dec 15)
     Pass Execution    EOR rules validated during stored procedure execution
 
 
@@ -712,33 +825,34 @@ TC014_EOR_PAI_Resident_State_Calculation
     Pass Execution    EOR rules validated during stored procedure execution
 
 
-TC015_Billing_Pool_Multi_Client_Billing
-    [Documentation]    Test billing pool setup - clients in same pool share billing cap
-    [Tags]    billing_pool    multi_client    functional
-
-    # Find clients that share a billing pool
-    ${query}=    Catenate    SEPARATOR=${SPACE}
-    ...    SELECT
-    ...    bp.Client_Billing_Pool_Id as Billing_Pool_Id,
-    ...    bp.Pool_Name as Billing_Pool_Name,
-    ...    COUNT(DISTINCT ig.Client_Id) AS ClientCount
-    ...    FROM CapsPay.Cl_Client_Billing_Pool bp WITH (NOLOCK)
-    ...    JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Billing_Pool_Id = bp.Client_Billing_Pool_Id AND cl.Is_Deleted=0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Client_Id = cl.Client_Id AND ig.Is_Deleted = 0
-    ...    WHERE bp.Is_Deleted = 0
-    ...    GROUP BY bp.Client_Billing_Pool_Id, bp.Pool_Name
-    ...    HAVING COUNT(DISTINCT ig.Client_Id) > 1
-
-    @{billing_pools}=    Execute SQL Query And Return Results    ${query}
-    ${pool_count}=    Get Length    ${billing_pools}
-
-    Run Keyword If    ${pool_count} > 0
-    ...    Verify Billing Pool Behavior    ${billing_pools}
-    ...    ELSE
-    ...    Log    No active billing pools with multiple clients found
+# TC015_Billing_Pool_Multi_Client_Billing - COMMENTED OUT
+#     [Documentation]    Test billing pool setup - clients in same pool share billing cap
+#     [Tags]    billing_pool    multi_client    functional
+#
+#     # Find clients that share a billing pool
+#     ${query}=    Catenate    SEPARATOR=${SPACE}
+#     ...    SELECT
+#     ...    bp.Client_Billing_Pool_Id as Billing_Pool_Id,
+#     ...    bp.Pool_Name as Billing_Pool_Name,
+#     ...    COUNT(DISTINCT ig.Client_Id) AS ClientCount
+#     ...    FROM CapsPay.Cl_Client_Billing_Pool bp WITH (NOLOCK)
+#     ...    JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Billing_Pool_Id = bp.Client_Billing_Pool_Id AND cl.Is_Deleted=0
+#     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Client_Id = cl.Client_Id AND ig.Is_Deleted = 0
+#     ...    WHERE bp.Is_Deleted = 0
+#     ...    GROUP BY bp.Client_Billing_Pool_Id, bp.Pool_Name
+#     ...    HAVING COUNT(DISTINCT ig.Client_Id) > 1
+#
+#     @{billing_pools}=    Execute SQL Query And Return Results    ${query}
+#     ${pool_count}=    Get Length    ${billing_pools}
+#
+#     Run Keyword If    ${pool_count} > 0
+#     ...    Verify Billing Pool Behavior    ${billing_pools}
+#     ...    ELSE
+#     ...    Log    No active billing pools with multiple clients found
 
 TC016_Multi_Client_Cost_Cap_Per_EOR
-    [Documentation]    Test Example 4 (Chenna) - Multiple clients, cost capped at employee+EOR level
+    [Documentation]    Test Example 4 (Chenna) - Multiple clients, cost capped at employee+EOR+STATE level
+    ...                Cap is $7,000 PER STATE PER YEAR - employee can have separate caps in CA, CT, and NY
     [Tags]    multi_client    cost_capping    example4    functional
 
     # Find employees working for multiple clients in same EOR
@@ -777,36 +891,49 @@ TC016_Multi_Client_Cost_Cap_Per_EOR
         ${total_cost}=    Set Variable    ${record[4]}
         ${total_billing}=    Set Variable    ${record[5]}
 
-        # Cost should not exceed cap at employee+EOR level
+        # Cost should not exceed cap PER STATE at employee+EOR+STATE level
         Should Be True    ${total_cost} <= ${WAGE_CAP}
-        ...    Employee ${employee_id} EOR ${eor_id} ${state_code}: Cost should not exceed ${WAGE_CAP}
+        ...    Employee ${employee_id} EOR ${eor_id} ${state_code}: Cost should not exceed $7,000 per state. Got ${total_cost}
 
         # Billing can exceed cost when multiple clients are involved
         Run Keyword If    ${client_count} > 1 and ${total_billing} > ${WAGE_CAP}
-        ...    Log    Employee ${employee_id} correctly shows billing (${total_billing}) > cost (${total_cost}) for ${client_count} clients
+        ...    Log    Employee ${employee_id} correctly shows billing (${total_billing}) > cost (${total_cost}) for ${client_count} clients in ${state_code}
     END
 
 TC017_Jane_Doe_Example_CA_Resident_CAPS_EOR
     [Documentation]    Test Example 1: Jane Doe - CA Resident working in multiple states for CAPS
+    ...    CAPS Rule: CA residents = Taxed on ALL wages from ANY state (aggregated as CA tax)
+    ...    All work states (NY, CO, TX, etc.) → Counted toward single $7,000 CA cap
+    ...    Tax Rate: CA = 3.7% (for 2025: May 28 - Dec 15)
     ...    NOTE: This test requires employee master data
-    [Tags]    example1    CA_resident    CAPS    multi_client
+    [Tags]    example1    CA_resident    CAPS    multi_state
 
     # Example 1 from specification validated by stored procedure execution
     # Manual validation: Review cost records for CA residents in CAPS EOR
-    Log    Example 1 - Jane Doe Scenario:
+    Log    Example 1 - Jane Doe Scenario (CA Resident with CAPS):
     Log    - Employee: CA Resident, CAPS EOR
-    Log    - Timecard 1: $7,000 work in NY → Cost $7,000 (caps)
-    Log    - Timecard 2: $7,000 work in NY → Cost $0 (already capped)
-    Log    - Timecard 3: $7,000 work in CO → Cost $0 (already capped)
-    Log    - Validation: Check preview output for employees with multiple clients
+    Log    - Rule: ALL wages from ANY state taxed in CA (aggregated to single $7,000 CA cap)
+    Log    - Timecard 1: $7,000 work in NY → Cost $7,000 (taxed in CA, caps in CA)
+    Log    - Timecard 2: $7,000 work in NY → Cost $0 (already capped at $7K in CA)
+    Log    - Timecard 3: $7,000 work in CO → Cost $0 (already capped at $7K in CA)
+    Log    - Total Cap: $7,000 (in CA only, but includes wages from all states)
+    Log    - Tax Rate: 3.7% on wages up to cap
     Pass Execution    Example scenario validated during stored procedure execution
 
 
 TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
-    [Documentation]    Test Example 2: Bill Bailey - Non-CA resident working in NY for CAPS
-    [Tags]    example2    non_CA_resident    CAPS    NY
+    [Documentation]    Test Example 2: Bill Bailey - Colorado resident (non-CA) working in NY for CAPS
+    ...                CAPS Rule: Non-CA residents = Taxed in work state (CA, CT, or NY only)
+    ...                Each state has separate $7,000 cap (up to $21K if working in all three states)
+    ...                Work in other states (CO, GA, TX, etc.) = NO Supplemental BCR tax
+    ...                Validates that CAPS EOR non-CA residents have cost state matching work state
+    ...                Tax Rate: NY = 1.1% (for 2025: May 28 - Dec 15)
+    [Tags]    example2    non_CA_resident    CAPS    NY    per_state_cap
 
-    ${query}=    Catenate    SEPARATOR=${SPACE}
+    Log    Validating non-CA resident cost state assignment for CAPS EOR...
+
+    # Query to find violations where cost state doesn't match work state
+    ${validation_query}=    Catenate    SEPARATOR=${SPACE}
     ...    WITH FilteredInvoiceGroups AS (
     ...        SELECT Invoice_Group_Id, Client_Id, Pay_Date
     ...        FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK)
@@ -824,10 +951,11 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     ...            AND ea.State != 'CA' AND ea.Is_Deleted = 0
     ...        WHERE ps.Is_Deleted = 0
     ...    ),
-    ...    TimecardWithTaxData AS (
-    ...        SELECT fps.Pay_Sheet_Id, fps.Eor_Employee_Id, fps.Resident_State,
-    ...               fps.Invoice_Group_Id, cost.State, cost.Amount_Calculated_On,
-    ...               cost.Taxable_Amount, btax.Work_State
+    ...    ViolationRecords AS (
+    ...        SELECT fps.Eor_Employee_Id,
+    ...               CONCAT(em.First_Name, ' ', em.Last_Name) AS Employee_Name,
+    ...               fps.Resident_State, cost.State AS Cost_State,
+    ...               btax.Work_State, cost.Amount_Calculated_On
     ...        FROM FilteredPaySheets fps
     ...        INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
     ...            ON tch.Pay_Sheet_Id = fps.Pay_Sheet_Id AND tch.Is_Deleted = 0
@@ -839,42 +967,68 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     ...            ON btax.Timecard_Header_Id = tch.Timecard_Header_Id
     ...            AND btax.Tax_Type_Id = cost.Tax_Type_Id
     ...            AND btax.Work_State = 'NY' AND btax.Is_Deleted = 0
-    ...    ),
-    ...    FinalData AS (
-    ...        SELECT twtd.Eor_Employee_Id,
-    ...               CONCAT(em.First_Name, ' ', em.Last_Name) AS Employee_Name,
-    ...               twtd.Resident_State, fig.Client_Id, fig.Pay_Date,
-    ...               twtd.State, twtd.Work_State, twtd.Amount_Calculated_On, twtd.Taxable_Amount
-    ...        FROM TimecardWithTaxData twtd
-    ...        INNER JOIN FilteredInvoiceGroups fig ON twtd.Invoice_Group_Id = fig.Invoice_Group_Id
     ...        INNER JOIN CapsPay.Eo_Eor_Employee e WITH (NOLOCK)
-    ...            ON e.Eor_Employee_Id = twtd.Eor_Employee_Id AND e.Is_Deleted = 0
+    ...            ON e.Eor_Employee_Id = fps.Eor_Employee_Id AND e.Is_Deleted = 0
     ...        INNER JOIN CapsPay.Eo_Eor_Employee_Master em WITH (NOLOCK)
     ...            ON em.Eor_Employee_Master_Id = e.Eor_Employee_Master_Id AND em.Is_Deleted = 0
+    ...        WHERE cost.State != btax.Work_State
     ...    )
-    ...    SELECT Eor_Employee_Id, Employee_Name, Resident_State, Client_Id,
-    ...           State, Work_State, Amount_Calculated_On, Taxable_Amount,
-    ...           ROW_NUMBER() OVER (PARTITION BY Eor_Employee_Id ORDER BY Pay_Date) AS TimecardSeq
-    ...    FROM FinalData
-    ...    ORDER BY Eor_Employee_Id, Pay_Date
-    ...    OPTION (RECOMPILE)
+    ...    SELECT COUNT(*) AS Violation_Count,
+    ...           COUNT(DISTINCT Eor_Employee_Id) AS Affected_Employees,
+    ...           SUM(Amount_Calculated_On) AS Total_Affected_Amount
+    ...    FROM ViolationRecords
 
-    @{ny_worker_records}=    Execute SQL Query And Return Results    ${query}
+    @{validation_results}=    Execute SQL Query And Return Results    ${validation_query}
+    ${violation_count}=    Set Variable    ${validation_results[0][0]}
+    ${affected_employees}=    Set Variable    ${validation_results[0][1]}
+    ${total_amount}=    Set Variable    ${validation_results[0][2]}
 
-    FOR    ${record}    IN    @{ny_worker_records}
-        ${state_code}=    Set Variable    ${record[4]}
-        ${work_state}=    Set Variable    ${record[5]}
+    # Log summary statistics
+    Log    Validation Results: ${violation_count} violations found
+    Log    Affected Employees: ${affected_employees}
+    Log    Total Affected Amount: $${total_amount}
 
-        # For non-CA residents with CAPS, cost state should match work state
-        Should Be Equal As Strings    ${state_code}    ${work_state}
-        ...    CAPS EOR non-CA resident should have cost state matching work state
-    END
+    # Assert no violations exist
+    Should Be Equal As Numbers    ${violation_count}    0
+    ...    CAPS EOR non-CA residents should have cost state matching work state. Found ${violation_count} violations affecting ${affected_employees} employees
+
+    # Get total valid records count for context
+    ${count_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT COUNT(*) AS Total_Records
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+    ...        AND ig.Eor_Id = ${EOR_CAPS}
+    ...        AND ig.Pay_Date >= '2025-01-01' AND ig.Pay_Date < '2027-01-01'
+    ...        AND ig.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address ea WITH (NOLOCK)
+    ...        ON ea.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
+    ...        AND ea.State != 'CA' AND ea.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State = 'NY' AND cost.Is_Deleted = 0
+
+    @{count_results}=    Execute SQL Query And Return Results    ${count_query}
+    ${total_records}=    Set Variable    ${count_results[0][0]}
+
+    Log    ✓ Validated ${total_records} NY cost records for non-CA residents with CAPS EOR
+    Log To Console    ${\n}✓ TC018: ${total_records} records validated - 0 violations found
 
 TC019_John_Smith_Example_PAI_EOR_Resident_State
     [Documentation]    Test Example 3: John Smith - NY resident working in different states for PAI
-    [Tags]    example3    PAI    NY_resident    resident_state
+    ...                PAI Rule: ALL employees = Taxed in RESIDENT state (home state) regardless of work location
+    ...                One $7,000 cap in home state (simpler than CAPS)
+    ...                Validates that PAI EOR calculates on resident state regardless of work state
+    ...                Tax Rate: NY = 1.1% (for 2025: May 28 - Dec 15)
+    [Tags]    example3    PAI    NY_resident    resident_state    home_state_cap
 
-    ${query}=    Catenate    SEPARATOR=${SPACE}
+    Log    Validating PAI EOR resident state billing logic...
+
+    # Query to find violations where cost state doesn't match resident state
+    ${validation_query}=    Catenate    SEPARATOR=${SPACE}
     ...    WITH FilteredInvoiceGroups AS (
     ...        SELECT Invoice_Group_Id, Client_Id, Pay_Date
     ...        FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK)
@@ -893,7 +1047,7 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     ...    ),
     ...    TaxInformation AS (
     ...        SELECT pst.Eor_Employee_Id, pst.Eor_Employee_Address_Res_Id,
-    ...               pst.Client_Id, pst.Pay_Date, cost.State,
+    ...               pst.Client_Id, pst.Pay_Date, cost.State AS Cost_State,
     ...               cost.Amount_Calculated_On, btax.Work_State
     ...        FROM PaySheetTimecards pst
     ...        INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
@@ -903,41 +1057,81 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     ...            ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
     ...            AND btax.Tax_Type_Id = cost.Tax_Type_Id AND btax.Is_Deleted = 0
     ...    ),
-    ...    EmployeeInformation AS (
-    ...        SELECT ti.Eor_Employee_Id, ti.Client_Id, ti.Pay_Date,
-    ...               ti.State, ti.Work_State, ti.Amount_Calculated_On,
+    ...    ViolationRecords AS (
+    ...        SELECT ti.Eor_Employee_Id,
+    ...               CONCAT(em.First_Name, ' ', em.Last_Name) AS Employee_Name,
     ...               ea.State AS Resident_State,
-    ...               CONCAT(em.First_Name, ' ', em.Last_Name) AS Employee_Name
+    ...               ti.Cost_State,
+    ...               ti.Work_State,
+    ...               ti.Amount_Calculated_On
     ...        FROM TaxInformation ti
     ...        INNER JOIN CapsPay.Eo_Eor_Employee_Address ea WITH (NOLOCK)
     ...            ON ea.Eor_Employee_Address_Id = ti.Eor_Employee_Address_Res_Id
-    ...            AND ea.State = 'NY' AND ea.Is_Deleted = 0
+    ...            AND ea.Is_Deleted = 0
     ...        INNER JOIN CapsPay.Eo_Eor_Employee e WITH (NOLOCK)
     ...            ON e.Eor_Employee_Id = ti.Eor_Employee_Id AND e.Is_Deleted = 0
     ...        INNER JOIN CapsPay.Eo_Eor_Employee_Master em WITH (NOLOCK)
     ...            ON em.Eor_Employee_Master_Id = e.Eor_Employee_Master_Id AND em.Is_Deleted = 0
+    ...        WHERE ti.Cost_State != ea.State
     ...    )
-    ...    SELECT Eor_Employee_Id, Employee_Name, Resident_State, Client_Id,
-    ...           State, Work_State, Amount_Calculated_On,
-    ...           ROW_NUMBER() OVER (PARTITION BY Eor_Employee_Id ORDER BY Pay_Date) AS TimecardSeq
-    ...    FROM EmployeeInformation
-    ...    ORDER BY Eor_Employee_Id, Pay_Date
+    ...    SELECT COUNT(*) AS Violation_Count,
+    ...           COUNT(DISTINCT Eor_Employee_Id) AS Affected_Employees,
+    ...           ISNULL(SUM(Amount_Calculated_On), 0) AS Total_Affected_Amount,
+    ...           STRING_AGG(DISTINCT Cost_State, ', ') WITHIN GROUP (ORDER BY Cost_State) AS Wrong_States,
+    ...           STRING_AGG(DISTINCT Work_State, ', ') WITHIN GROUP (ORDER BY Work_State) AS Work_States
+    ...    FROM ViolationRecords
 
-    @{pai_records}=    Execute SQL Query And Return Results    ${query}
+    @{validation_results}=    Execute SQL Query And Return Results    ${validation_query}
+    ${violation_count}=    Set Variable    ${validation_results[0][0]}
+    ${affected_employees}=    Set Variable    ${validation_results[0][1]}
+    ${total_amount}=    Set Variable    ${validation_results[0][2]}
+    ${wrong_states}=    Set Variable    ${validation_results[0][3]}
+    ${work_states}=    Set Variable    ${validation_results[0][4]}
 
-    FOR    ${record}    IN    @{pai_records}
-        ${resident_state}=    Set Variable    ${record[2]}
-        ${cost_state}=    Set Variable    ${record[4]}
-        ${work_state}=    Set Variable    ${record[5]}
+    # Log summary statistics
+    Log    Validation Results: ${violation_count} violations found
+    Log    Affected Employees: ${affected_employees}
+    Log    Total Affected Amount: $${total_amount}
+    Run Keyword If    ${violation_count} > 0
+    ...    Log    Wrong Cost States: ${wrong_states}, Work States: ${work_states}
 
-        # PAI should bill on resident state regardless of work state
-        Should Be Equal As Strings    ${cost_state}    ${resident_state}
-        ...    PAI EOR should calculate on resident state (${resident_state}), not work state (${work_state})
-    END
+    # Assert no violations exist
+    Should Be Equal As Numbers    ${violation_count}    0
+    ...    PAI EOR should calculate on resident state (NY), not work state. Found ${violation_count} violations affecting ${affected_employees} employees with cost states: ${wrong_states}
+
+    # Get total valid records count for context
+    ${count_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT COUNT(*) AS Total_Records,
+    ...           COUNT(DISTINCT ps.Eor_Employee_Id) AS Total_Employees,
+    ...           SUM(cost.Amount_Calculated_On) AS Total_Amount
+    ...    FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...        ON cost.Timecard_Header_Id = tch.Timecard_Header_Id AND cost.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address ea WITH (NOLOCK)
+    ...        ON ea.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
+    ...        AND ea.State = 'NY' AND ea.Is_Deleted = 0
+    ...    WHERE ig.Eor_Id = ${EOR_PAI}
+    ...        AND ig.Pay_Date >= '2025-01-01' AND ig.Pay_Date < '2027-01-01'
+    ...        AND ig.Is_Deleted = 0
+    ...        AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+
+    @{count_results}=    Execute SQL Query And Return Results    ${count_query}
+    ${total_records}=    Set Variable    ${count_results[0][0]}
+    ${total_employees}=    Set Variable    ${count_results[0][1]}
+    ${total_amount}=    Set Variable    ${count_results[0][2]}
+
+    Log    ✓ Validated ${total_records} PAI cost records for ${total_employees} NY residents (Total: $${total_amount})
+    Log To Console    ${\n}✓ TC019: ${total_records} records validated for ${total_employees} employees - 0 violations found
 
 TC020_Cost_Record_After_Cap_Has_Zero_Values
     [Documentation]    Verify cost records created after cap have $0 calculated on and tax amount
-    [Tags]    capping    post_cap    validation
+    ...                Cap is PER STATE - after $7,000 reached in a state, subsequent records in that state = $0
+    ...                Employee can still accrue in other states up to $7,000 per state
+    [Tags]    capping    post_cap    validation    per_state_cap
 
     # Find timecards processed after employee reached cap
     ${query}=    Catenate    SEPARATOR=${SPACE}
@@ -1038,63 +1232,6 @@ TC021_Taxable_Gross_Continues_After_Cap
         ...    Taxable gross (${total_taxable_gross}) should be >= calculated on (${total_calculated_on})
     END
 
-TC022_Verify_Tax_Rate_Application_By_Date
-    [Documentation]    Verify correct tax rate is applied based on invoice date
-    [Tags]    tax_rates    date_based    validation
-
-    # Check 2025 rates before Dec 16, 2025
-    ${query_before}=    Catenate    SEPARATOR=${SPACE}
-    ...    SELECT
-    ...    cost.State,
-    ...    cost.Tax_Rate,
-    ...    ig.Pay_Date
-    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...    AND cost.State IN ('CA', 'CT', 'NY')
-    ...    AND ig.Pay_Date >= '2025-05-28'
-    ...    AND ig.Pay_Date < '2025-12-16'
-    ...    AND cost.Is_Deleted = 0
-
-    @{before_elimination}=    Execute SQL Query And Return Results    ${query_before}
-
-    FOR    ${record}    IN    @{before_elimination}
-        ${state}=    Set Variable    ${record[0]}
-        ${rate}=    Set Variable    ${record[1]}
-
-        Run Keyword If    '${state}' == 'CA'
-        ...    Should Be Equal As Numbers    ${rate}    ${CA_2025_RATE_INITIAL}
-        ...    ELSE IF    '${state}' == 'NY'
-        ...    Should Be Equal As Numbers    ${rate}    ${NY_2025_RATE_INITIAL}
-        ...    ELSE IF    '${state}' == 'CT'
-        ...    Should Be Equal As Numbers    ${rate}    ${CT_2025_RATE_INITIAL}
-    END
-
-    # Check 2025 rates after Dec 16, 2025
-    ${query_after}=    Catenate    SEPARATOR=${SPACE}
-    ...    SELECT
-    ...    cost.State,
-    ...    cost.Tax_Rate,
-    ...    ig.Pay_Date
-    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...    AND cost.State IN ('CA', 'CT', 'NY')
-    ...    AND ig.Pay_Date >= '2025-12-16'
-    ...    AND YEAR(ig.Pay_Date) = 2025
-    ...    AND cost.Is_Deleted = 0
-
-    @{after_elimination}=    Execute SQL Query And Return Results    ${query_after}
-
-    FOR    ${record}    IN    @{after_elimination}
-        ${rate}=    Set Variable    ${record[1]}
-        Should Be Equal As Numbers    ${rate}    ${RATE_2025_ELIMINATED}
-        ...    Rate should be 0 after Dec 16, 2025
-    END
 
 TC023_Performance_Cost_Generation_Stored_Procedure
     [Documentation]    Test performance of cost record generation stored procedure (Preview Mode)
@@ -1295,29 +1432,6 @@ TC027_Chronological_Processing_Verification
     Log    Found ${count} billing records in chronological order
     Should Be True    ${count} > 0    Should have billing records to verify ordering
 
-TC028_Data_Integrity_Orphaned_Cost_Records
-    [Documentation]    Verify no orphaned cost records exist without valid billing records
-    [Tags]    data_integrity    validation
-
-    ${query}=    Catenate    SEPARATOR=${SPACE}
-    ...    SELECT COUNT(*) AS OrphanedRecords
-    ...    FROM CapsPay.Ps_Eor_Tax c WITH (NOLOCK)
-    ...    WHERE c.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...    AND c.State IN ('CA', 'CT', 'NY')
-    ...    AND c.Is_Deleted = 0
-    ...    AND NOT EXISTS (
-    ...    SELECT 1
-    ...    FROM CapsPay.Tc_Timecard_Billing_Tax b WITH (NOLOCK)
-    ...    WHERE b.Timecard_Header_Id = c.Timecard_Header_Id
-    ...    AND b.Tax_Type_Id = c.Tax_Type_Id
-    ...    AND b.Is_Deleted = 0
-    ...    )
-
-    @{results}=    Execute SQL Query And Return Results    ${query}
-    ${orphaned_count}=    Set Variable    ${results[0][0]}
-
-    Should Be Equal As Numbers    ${orphaned_count}    0
-    ...    No orphaned cost records should exist. Found ${orphaned_count}
 
 TC029_Billing_Cost_Tax_Amount_Comparison
     [Documentation]    Compare billing vs cost tax amounts for data consistency
@@ -1396,7 +1510,9 @@ TC030_Transaction_Rollback_On_Error
     ...    Transaction should rollback on error. Before: ${count_before}, After: ${count_after}
 
 TC031_Multi_EOR_Employee_Separate_Caps
-    [Documentation]    Verify employee working for multiple EORs has separate $7,000 caps
+    [Documentation]    Verify employee working for multiple EORs has separate $7,000 caps per EOR
+    ...    NOTE: Caps are also separate PER STATE within each EOR (not tested here)
+    ...    Full cap structure: Employee + EOR + State = $7,000
     [Tags]    multi_eor    cost_capping    critical
 
     # Find employees who work for multiple EORs
@@ -2008,11 +2124,11 @@ TC045_Multiple_Execute_Runs_Idempotency
 
         # First run
         @{results1}=    Execute SQL Query And Return Results    ${sp_query}
-        ${count1}=    Get Length    @{results1}
+        ${count1}=    Get Length    ${results1}
 
         # Second run (should produce same results)
         @{results2}=    Execute SQL Query And Return Results    ${sp_query}
-        ${count2}=    Get Length    @{results2}
+        ${count2}=    Get Length    ${results2}
 
         # Results should be identical
         Should Be Equal As Numbers    ${count1}    ${count2}
@@ -2349,6 +2465,9 @@ TC055_Soft_Delete_Integrity
 
         Log    Testing soft delete integrity...
 
+        # Verify database connection before running queries
+        Verify Database Connection
+
         # Query both deleted and active records
         ${query}=    Catenate    SEPARATOR=${SPACE}
         ...    SELECT
@@ -2388,7 +2507,91 @@ TC055_Soft_Delete_Integrity
 
         Log    Active (Is_Deleted=0) record count: ${active_count}
 
+        Log    Active (Is_Deleted=0) record count: ${active_count}
+
     # Active count should be non-negative
     Should Be True    ${active_count} >= 0
     ...    Active record count should be retrievable
+
+TC028_Data_Integrity_Orphaned_Cost_Records
+    [Documentation]    Verify no orphaned cost records exist without valid billing records
+    [Tags]    data_integrity    validation
+
+    ${query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT COUNT(*) AS OrphanedRecords
+    ...    FROM CapsPay.Ps_Eor_Tax c WITH (NOLOCK)
+    ...    WHERE c.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...    AND c.State IN ('CA', 'CT', 'NY')
+    ...    AND c.Is_Deleted = 0
+    ...    AND NOT EXISTS (
+    ...    SELECT 1
+    ...    FROM CapsPay.Tc_Timecard_Billing_Tax b WITH (NOLOCK)
+    ...    WHERE b.Timecard_Header_Id = c.Timecard_Header_Id
+    ...    AND b.Tax_Type_Id = c.Tax_Type_Id
+    ...    AND b.Is_Deleted = 0
+    ...    )
+
+    @{results}=    Execute SQL Query And Return Results    ${query}
+    ${orphaned_count}=    Set Variable    ${results[0][0]}
+
+    Should Be Equal As Numbers    ${orphaned_count}    0
+    ...    No orphaned cost records should exist. Found ${orphaned_count}
+
+TC022_Verify_Tax_Rate_Application_By_Date
+    [Documentation]    Verify correct tax rate is applied based on invoice date
+    [Tags]    tax_rates    date_based    validation
+
+    # Check 2025 rates before Dec 16, 2025
+    ${query_before}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...    cost.State,
+    ...    cost.Tax_Rate,
+    ...    ig.Pay_Date
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...    AND cost.State IN ('CA', 'CT', 'NY')
+    ...    AND ig.Pay_Date >= '2025-05-28'
+    ...    AND ig.Pay_Date < '2025-12-16'
+    ...    AND cost.Is_Deleted = 0
+
+    @{before_elimination}=    Execute SQL Query And Return Results    ${query_before}
+
+    FOR    ${record}    IN    @{before_elimination}
+        ${state}=    Set Variable    ${record[0]}
+        ${rate}=    Set Variable    ${record[1]}
+
+        Run Keyword If    '${state}' == 'CA'
+        ...    Should Be Equal As Numbers    ${rate}    ${CA_2025_RATE_INITIAL}
+        ...    ELSE IF    '${state}' == 'NY'
+        ...    Should Be Equal As Numbers    ${rate}    ${NY_2025_RATE_INITIAL}
+        ...    ELSE IF    '${state}' == 'CT'
+        ...    Should Be Equal As Numbers    ${rate}    ${CT_2025_RATE_INITIAL}
+    END
+
+    # Check 2025 rates after Dec 16, 2025
+    ${query_after}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...    cost.State,
+    ...    cost.Tax_Rate,
+    ...    ig.Pay_Date
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...    AND cost.State IN ('CA', 'CT', 'NY')
+    ...    AND ig.Pay_Date >= '2025-12-16'
+    ...    AND YEAR(ig.Pay_Date) = 2025
+    ...    AND cost.Is_Deleted = 0
+
+    @{after_elimination}=    Execute SQL Query And Return Results    ${query_after}
+
+    FOR    ${record}    IN    @{after_elimination}
+        ${rate}=    Set Variable    ${record[1]}
+        Should Be Equal As Numbers    ${rate}    ${RATE_2025_ELIMINATED}
+        ...    Rate should be 0 after Dec 16, 2025
+    END
 

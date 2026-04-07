@@ -543,7 +543,7 @@ Result:
 
 **Employee Profile:**
 - Name: Bill Bailey
-- Home State: New York (NOT California)
+- Home State: Colorado (NOT California)
 - Employer: CAPS
 
 **His Work This Year:**
@@ -562,19 +562,15 @@ Result:
 - Tax amount: $0
 - Status: No more NY tax this year
 
-Paycheck 3: $7,000 earned in Colorado, working for Client 3
-Result:
-- Tax tracked in: Colorado (NEW state!)
-- Tax calculated on: $7,000
-- Tax amount: $7,000 × rate = $XX
-- Status: New state = new $7,000 cap!
+NOTE: If Bill worked in Colorado or other states (not CA, CT, or NY), 
+there would be NO Supplemental BCR tax for those states under CAPS.
 ```
 
-**Key learning:** For CAPS, non-CA residents → Each work state has its own $7,000 cap.
+**Key learning:** For CAPS, non-CA residents → Tax applies only to work in CA, CT, or NY states. Each of these work states has its own $7,000 cap.
 
 **Big difference from Jane Doe:**
-- Jane (CA resident): One $7,000 cap across all states
-- Bill (non-CA resident): Separate $7,000 cap per work state
+- Jane (CA resident): All wages from any state go to CA, single $7,000 cap
+- Bill (non-CA resident): Only wages from CA, CT, or NY work are taxed, separate $7,000 cap per state
 
 ---
 
@@ -620,18 +616,18 @@ Result:
 
 ### Same Work, Different Results Based on Rules
 
-**All three employees work in 3 states earning $7,000 each:**
+**All three employees work in different states earning $7,000 each:**
 
 | Employee | Employer | Rule | Tax States | Total Tax Calculated On |
 |----------|----------|------|------------|------------------------|
 | **Jane** (CA res) | CAPS | CA resident | CA only | $7,000 in CA |
-| **Bill** (NY res) | CAPS | Non-CA resident | NY + CO | $7,000 in NY + $7,000 in CO = $14,000 |
+| **Bill** (CO res) | CAPS | Non-CA resident | NY only | $7,000 in NY |
 | **John** (NY res) | PAI | Resident state | NY only | $7,000 in NY |
 
 **Why different:**
-- Jane: CA resident rule for CAPS (everything to CA)
-- Bill: Non-CA resident rule for CAPS (each work state separate)
-- John: PAI rule (always home state)
+- Jane: CA resident rule for CAPS (everything to CA, regardless of work state)
+- Bill: Non-CA resident rule for CAPS (only CA, CT, NY work states are taxed)
+- John: PAI rule (always home state, if resident of CA, CT, or NY)
 
 **What tests verify:**
 - ✅ Jane taxed only in CA (not NY or CO)

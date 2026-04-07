@@ -837,20 +837,23 @@ Tests Example 2 from specification - Bill Bailey, non-CA resident working in NY 
 **Scenario:**
 ```
 Employee: Bill Bailey
-Resident State: New York (NOT CA)
+Resident State: Colorado (NOT CA)
 EOR: CAPS (ID=1)
 
 Timecard 1: $7,000 in NY, Client 1
-    → Cost in NY: $7,000 (work state, caps in NY)
+    → Cost in NY: $7,000 (work state is NY, one of CA/CT/NY)
+    → Tax: $7,000 × 1.1% = $77 (NY rate)
+    → Status: Caps in NY
 
 Timecard 2: $7,000 in NY, Client 2
-    → Cost in NY: $0 (capped in NY)
+    → Cost in NY: $0 (already capped in NY)
+    → Tax: $0
 
-Timecard 3: $7,000 in CO, Client 3
-    → Cost in CO: $7,000 (different state, new cap)
+Note: If Bill worked in Colorado or other states (not CA, CT, NY),
+      NO Supplemental BCR tax would be calculated for CAPS.
 ```
 
-**Key Rule:** Non-CA residents in CAPS are taxed on work state. Each state has separate $7,000 cap.
+**Key Rule:** Non-CA residents in CAPS are taxed on work state ONLY for CA, CT, or NY work locations. Each state has separate $7,000 cap.
 
 **How It Works:**
 
@@ -859,13 +862,15 @@ Timecard 3: $7,000 in CO, Client 3
 SELECT cost records for non-CA residents in CAPS
 WHERE resident_state != 'CA'
   AND eor_id = 1 (CAPS)
+  AND work_state IN ('CA', 'CT', 'NY')
 VERIFY: cost.state = billing.work_state
 ```
 
 **Pass Criteria:**
-- ✅ Cost state = Work state (not resident state)
-- ✅ Each work state has separate $7,000 cap
-- ✅ Cost calculated correctly per work state
+- ✅ Cost state = Work state (only when work state is CA, CT, or NY)
+- ✅ No cost for work in other states
+- ✅ Each applicable work state (CA/CT/NY) has separate $7,000 cap
+- ✅ Cost calculated correctly per work state with correct tax rate
 
 ---
 
@@ -1934,16 +1939,17 @@ WHERE tax_type_id = 13341 AND updated_by = 10347 AND is_deleted = 0
 **TC018**
 
 **Employee:** Bill Bailey  
-**Resident:** New York  
+**Resident:** Colorado  
 **EOR:** CAPS (ID=1)
 
-| Timecard | Work State | Client | Billing Amount | Cost State | Cost Amount |
-|----------|------------|--------|----------------|------------|-------------|
-| 1 | NY | Client 1 | $7,000 | **NY** | $7,000 (caps in NY) |
-| 2 | NY | Client 2 | $7,000 | **NY** | $0 (capped in NY) |
-| 3 | CO | Client 3 | $7,000 | **CO** | $7,000 (new state, new cap) |
+| Timecard | Work State | Client | Billing Amount | Cost State | Cost Amount | Tax Rate |
+|----------|------------|--------|----------------|------------|-------------|----------|
+| 1 | NY | Client 1 | $7,000 | **NY** | $7,000 (caps in NY) | 1.1% = $77 |
+| 2 | NY | Client 2 | $7,000 | **NY** | $0 (capped in NY) | 0% = $0 |
 
-**Key:** Non-CA residents in CAPS → Each work state has separate cap
+**Note:** If Bill worked in Colorado (or any state besides CA, CT, NY), NO cost record would be created.
+
+**Key:** Non-CA residents in CAPS → Only CA, CT, NY work states are taxed. Each has separate $7,000 cap.
 
 ---
 
