@@ -8458,22 +8458,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		return true; // Empty field is valid, no error
 	}
 
-	// Handle 2 digits: "93" → "09:30" (Military Minutes) or "0.93" (Military Decimals)
-	if (/^\d{2}$/.test(value)) {
-		var digits = value.replace(/\D/g, "");
-		var firstDigit = digits.slice(0, 1);
-		var secondDigit = digits.slice(1, 2);
-		
-		if (activeVal == 1) {
-			// Military Minutes: "93" → "09:30"
-			value = '0' + firstDigit + ':' + secondDigit + '0';
-		} else {
-			// Military Decimals: "93" → "0.93"
-			value = '0.' + digits;
-		}
-		if (field) field.setValue(value);
-	}
-
 	// Handle 3 digits: "830" → "08:30" or "08.30"
 	if (/^\d{3}$/.test(value)) {
 		var digits = value.replace(/\D/g, "");
@@ -8505,6 +8489,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (activeVal == 1) {
 			// Military Minutes: Validate minutes don't exceed 59
 			if (parseInt(mm, 10) > 59) {
+				return "Invalid Time Format.";
 			}
 			// Military Minutes: 1045 → 10:45
 			value = hh + ':' + mm;
@@ -8591,7 +8576,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	formatTimeEntry: function(field) {
 		var val = field.getValue();
 
-		if (val === null || val === undefined || val === '0.00' || val === '0:00'|| val === '0.0'
+		if (val === null || val === undefined || val === 0 || val === '' || val === '0' || val === '0.00' || val === '0:00'|| val === '0.0'
 			|| val === '0:0' || val === '00' || val === '00.00' || val === '00:00') {
 			field.setValue('');
 			return true;
@@ -8605,21 +8590,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	if (/^\d+$/.test(val)) {
 		val = String(parseInt(val, 10));
-	}
-
-	// Handle 2 digits: "93" → "09:30" (Military Minutes) or "0.93" (Military Decimals)
-	if (/^\d{2}$/.test(val)) {
-		var digits = val.replace(/\D/g, "");
-		var firstDigit = digits.slice(0, 1);
-		var secondDigit = digits.slice(1, 2);
-		
-		if (activeVal == 1) {
-			// Military Minutes: "93" → "09:30"
-			val = '0' + firstDigit + ':' + secondDigit + '0';
-		} else {
-			// Military Decimals: "93" → "0.93"
-			val = '0.' + digits;
-		}
 	}
 
 	if (/^\d{3}$/.test(val)) {
@@ -8666,8 +8636,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 
 			if (val.indexOf(':') === -1) {
-				// Only handle 1 digit here (2, 3, 4 digits already handled above)
-				if (val.length === 1 && val !== "") {
+				if (val.length >= 3) {
+					var digits = val.replace(/\D/g, '');
+					var h = digits.slice(0, digits.length - 2);
+					var m = digits.slice(-2);
+					val = Ext.String.leftPad(h, 2, '0') + ':' + Ext.String.leftPad(m, 2, '0');
+				} else if (val.length === 2) {
+					val = parseInt(val, 10) + ':00';
+				} else if (val.length === 1 && val !== "") {
 					// single digit -> 8 -> 08:00
 					val = '0' + val + ':00';
 				}
