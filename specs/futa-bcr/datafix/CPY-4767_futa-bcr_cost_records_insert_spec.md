@@ -258,10 +258,12 @@ FUTA BCR (Supplemental BCR) tax rates by state and year:
 | CA | 2026 | 0.038000 (3.8%) | 2026-01-01 |
 
 **Important Notes:**
-- Tax rates are applied to the subject wages up to the $7,000 cap per calendar year
+- **Each state has a different tax rate:** CA = 3.7%, NY = 1.1%, CT = 0.8% (for 2025)
+- Tax rates are applied to the subject wages up to the **$7,000 cap per STATE per calendar year**
 - For 2025, rates were initially set on May 28, 2025, then eliminated (set to 0%) on December 16, 2025
 - Data fix scripts must account for rate changes within the same calendar year when calculating taxes
 - The effective date determines which rate applies to transactions on or after that date
+- **The $7,000 cap is per STATE** - an employee working in multiple states (CA, CT, NY) would have separate $7,000 caps for each state
 
 ## Data Fixes Required
 
@@ -332,9 +334,19 @@ The Supplemental and the Supplemental BCR taxes should use the same SUTA subject
 The Supplemental and the Supplemental BCR taxes should use the applicable rates for the specific state and calendar year.
 
 ### EOR (Payroll Company) Rules
-- For EOR (Payroll Company) = CAPS it should calculate on work state.
-  - Except for CA resident it should calculate on all wages (from all states).
-- For PAI it should calculate on resident state.
+- **For CAPS (EOR ID 1):**
+  - **Non-CA Residents:** Tax calculated on work state (only for CA, CT, or NY work locations)
+    - Work in CA → CA tax applies
+    - Work in CT → CT tax applies  
+    - Work in NY → NY tax applies
+    - Work in other states (e.g., Colorado, Georgia) → NO supplemental BCR tax
+  - **CA Residents:** Tax calculated on all wages from all states (as CA tax only)
+    - Even if working in NY, Colorado, etc. → Still taxed in CA
+    - Wages from all states aggregate to a single $7,000 CA cap
+- **For PAI (EOR ID 3):**
+  - Tax calculated on resident state regardless of work location
+  - Only CA, CT, or NY residents are subject to this tax
+  - Example: NY resident working in Georgia → NY tax applies
 
 ### Billing Rules
 For Billing - the tax is calculated per EOR (payroll company), Client, and employee up to the subject wage cap of $7000.
@@ -344,7 +356,15 @@ If clients share a tax 'Billing Pool' then the system only taxes per employee fo
 The 'tax pool' means that multiple separate clients act like a single client for specific taxes (like FUTA, SUTA, etc) and will be billed only 1 time per employee.
 
 ### Cost Rules
-For Cost - the tax is calculated per EOR (payroll company) and employee up to the subject wage cap of $7000.
+For Cost - the tax is calculated per EOR (payroll company), employee, and **STATE** up to the subject wage cap of **$7000 per STATE** per calendar year.
+
+**Key Points:**
+- An employee can have separate $7,000 caps for each state (CA, CT, NY)
+- The cap is tracked independently per state
+- Example: Employee works in both CA and NY
+  - CA wages can accumulate up to $7,000 (subject to CA tax)
+  - NY wages can accumulate up to $7,000 (subject to NY tax)
+  - Total potential cost subject wages = $14,000 ($7K CA + $7K NY)
 
 ### Common Rules for Both Billing and Cost
 Once an employee has gross taxable wages > 7000 for that specific tax, then the subject wages should be $0 since the wages are capped but the taxable gross wages will continue to increase to match the total taxable wages applicable for that tax.
@@ -354,41 +374,58 @@ Once an employee has gross taxable wages > 7000 for that specific tax, then the 
 ### Example 1: Jane Doe - CA Resident, CAPS EOR
 Employee Jane Doe is paid in EOR (payroll company) of CAPS for 3 clients (Client 1, Client 2 and Client 3). Jane Doe is a CA Resident.
 
+**Tax Rate Used:** CA = 3.7% (for 2025, effective 05/28/2025 to 12/15/2025)
+
 **Timecard 1:**
 Jane Doe works $7000 in NY for Client 1 and bills $7000 for FUTA, CA SUTA, CA SUTA Supplemental and CA SUTA Supplemental BCR.
 - The related COST records for each billing record will have $7000 in 'Billed Calculated On' wages (also known as Subject Wages) and $7000 in gross taxable wages.
+- CA Supplemental BCR Tax Amount = $7,000 × 3.7% = $259.00
 
 **Timecard 2:**
 Jane Doe then works $7000 in NY for Client 2 and bills $7000 for FUTA, CA SUTA, CA SUTA Supplemental and CA SUTA Supplemental BCR.
-- The related COST records for each billing record will have $0 in 'Billed Calculated On' wages (also known as Subject Wages) since the employee has capped at the $7000 subject wages for COST (liability) while working for the first client. Now the total gross taxable wages would be $14000 at the EOR (payroll company) level.
+- The related COST records for each billing record will have $0 in 'Billed Calculated On' wages (also known as Subject Wages) since the employee has capped at the $7000 subject wages for COST (liability) for CA state while working for the first client. Now the total gross taxable wages would be $14000 at the EOR (payroll company) level.
+- CA Supplemental BCR Tax Amount = $0 × 3.7% = $0.00
 
 **Timecard 3:**
 Jane Doe works $7000 in Colorado for Client 3 and bills $7000 for FUTA, CA SUTA, CA SUTA Supplemental and CA SUTA Supplemental BCR.
-- The related COST records for each billing record will have $0 in 'Billed Calculated On' wages (also known as Subject Wages) since the employee has capped at the $7000 subject wages for COST (liability) while working for the first client. Now the total gross taxable wages would be $21,000 at the EOR (payroll company) level.
+- The related COST records for each billing record will have $0 in 'Billed Calculated On' wages (also known as Subject Wages) since the employee has capped at the $7000 subject wages for COST (liability) for CA state while working for the first client. Now the total gross taxable wages would be $21,000 at the EOR (payroll company) level.
+- CA Supplemental BCR Tax Amount = $0 × 3.7% = $0.00
 
-**NOTE:** Because the employee is a CA Resident, the system is billing CA SUTA and the related supplemental taxes.
+**NOTE:** Because the employee is a CA Resident under CAPS EOR, the system is billing CA SUTA and the related supplemental taxes regardless of work state. All wages from all states count toward the single $7,000 CA cap.
 
 ### Example 2: Bill Bailey - Colorado Resident, CAPS EOR
 Employee Bill Bailey lives in Colorado and is paid in EOR (payroll company) of CAPS and works in NY for Client 1 and Client 2.
 
+**Tax Rate Used:** NY = 1.1% (for 2025, effective 05/28/2025 to 12/15/2025)
+
 **Timecard 1:**
 Bill Bailey works $7000 in NY for Client 1 and bills $7000 for FUTA, NY SUTA, NY SUTA Supplemental and NY SUTA Supplemental BCR.
 - The related COST records for each billing record will have $7000 in 'Billed Calculated On' wages (also known as Subject Wages) and $7000 in gross taxable wages.
+- NY Supplemental BCR Tax Amount = $7,000 × 1.1% = $77.00
 
 **Timecard 2:**
 Bill Bailey then works $7000 in NY for Client 2 and bills $7000 for FUTA, NY SUTA, NY SUTA Supplemental and NY SUTA Supplemental BCR.
-- The related COST records for each billing record will have $0 in 'Billed Calculated On' wages (also known as Subject Wages) since the employee has capped at the $7000 subject wages for COST (liability) while working for the first client. Now the total gross taxable wages would be $14000 at the EOR (payroll company) level.
+- The related COST records for each billing record will have $0 in 'Billed Calculated On' wages (also known as Subject Wages) since the employee has capped at the $7000 subject wages for COST (liability) for NY state while working for the first client. Now the total gross taxable wages would be $14000 at the EOR (payroll company) level.
+- NY Supplemental BCR Tax Amount = $0 × 1.1% = $0.00
+
+**NOTE:** Because Bill Bailey is a Colorado resident under CAPS EOR, the system bills based on **work state**. Since he works in NY (one of the applicable states: CA, CT, NY), NY SUTA and related supplemental taxes apply. If he had worked in Colorado or any other state besides CA, CT, or NY, there would be no Supplemental BCR tax for CAPS.
 
 ### Example 3: John Smith - NY Resident, PAI EOR
 Employee John Smith lives in New York and is paid in EOR (payroll company) of PAI and is a resident in NY and works in different states for Client 1 and Client 2.
 
+**Tax Rate Used:** NY = 1.1% (for 2025, effective 05/28/2025 to 12/15/2025)
+
 **Timecard 1:**
 John Smith works $7000 in Georgia for Client 1 and bills $7000 for FUTA, NY SUTA, NY SUTA Supplemental and NY SUTA Supplemental BCR (because PAI bills on Resident State = NY).
 - The related COST records for each billing record will have $7000 in 'Billed Calculated On' wages (also known as Subject Wages) and $7000 in gross taxable wages.
+- NY Supplemental BCR Tax Amount = $7,000 × 1.1% = $77.00
 
 **Timecard 2:**
 John Smith then works $7000 in Washington for Client 2 and bills $7000 for FUTA, NY SUTA, NY SUTA Supplemental and NY SUTA Supplemental BCR (because PAI bills on Resident State = NY).
-- The related COST records for each billing record will have $0 in 'Billed Calculated On' wages (also known as Subject Wages) since the employee has capped at the $7000 subject wages for COST (liability) while working for the first client. Now the total gross taxable wages would be $14000 at the EOR (payroll company) level.
+- The related COST records for each billing record will have $0 in 'Billed Calculated On' wages (also known as Subject Wages) since the employee has capped at the $7000 subject wages for COST (liability) for NY state while working for the first client. Now the total gross taxable wages would be $14000 at the EOR (payroll company) level.
+- NY Supplemental BCR Tax Amount = $0 × 1.1% = $0.00
+
+**NOTE:** Because John Smith is a NY resident under PAI EOR, the system bills based on **resident state** regardless of where the work is performed. PAI always uses resident state for tax calculations.
 
 ### Notes on Examples
 In these examples, the clients were not part of a billing pool and taxed per Client for the billing and calculated a cost amount up to $7000 per EOR (payroll company).
@@ -418,8 +455,9 @@ In these examples, the clients were not part of a billing pool and taxed per Cli
 **Setup:**
 - **Employee:** Chenna
 - **EOR:** CAPS (eor_id = 1)
+- **Work State:** CA (California)
 - **Taxable Amount per batch:** $2,500
-- **Tax Rate:** 3.7%
+- **Tax Rate:** 3.7% (CA rate for 2025)
 - **Tax Formula:** `Tax Amount = Taxable Amount × 3.7%`
 
 #### Batches 1, 2, 3 (Clients 1, 2, 3 - First Round)
@@ -994,7 +1032,17 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
 
 ---
 
-*Document Version: 2.0*  
+## Document Revision History
+
+| Version | Date | Author | Changes |
+|---------|------|--------|---------|
+| 2.1 | April 7, 2026 | Business Team Feedback | Updated tax rate emphasis, clarified $7,000 cap is per STATE, corrected Bill Bailey example (CO resident, removed CO work), added work state scope (CA/CT/NY only for CAPS) |
+| 2.0 | April 6, 2026 | Technical Team | Enhanced with Extended Specifications |
+| 1.0 | Initial | Technical Team | Initial specification |
+
+---
+
+*Document Version: 2.1*  
 *Last Updated: April 7, 2026*  
-*Status: Enhanced with Extended Specifications*
+*Status: Updated per Business Feedback - Ready for Review*
 
