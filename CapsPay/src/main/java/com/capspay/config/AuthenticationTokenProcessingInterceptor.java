@@ -66,6 +66,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 
 			if (paramsJson == null) {
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+				logger.info("Long waiting session out 0");
+				commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 0", "");
 				return false;
 			}
 
@@ -77,12 +79,16 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 
 			if (token == null) {
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+				logger.info("Long waiting session out 1");
+				commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 1", "");
 				return false;
 			}
 			UserDto userDto = redisTokenService.validateToken(token);
 
 			if (userDto == null) {
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+				logger.info("Long waiting session out 2");
+				commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 2", "");
 				return false;
 			} else {
 				redisTokenService.storeToken(token, userDto);
@@ -126,6 +132,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				String sessionToken = (String) request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
 				if (sessionToken == null) {
 					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+					logger.info("Long waiting session out 3");
+					commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 3", "");
 					return false;
 				}
 
@@ -140,6 +148,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
 						request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
 						response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+						logger.info("Long waiting session out 9");
+						commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 9", "");
 						return false;
 					} else {
 						// Update session token time if still valid
@@ -148,6 +158,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					}
 				} else {
 					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+					logger.info("Long waiting session out 10");
+					commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 10", "");
 					return false;
 				}
 			}
@@ -167,6 +179,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			String securedToken = request.getHeader("securedtoken");
 			if(sessionToken == null ) {
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+				logger.info("Long waiting session out 11");
+				commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 11", "");
 				return false;
 			} 
 			/**Authorization changes start here**/
@@ -182,6 +196,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				boolean status = this.getAuthorizationStatus(userDto, shortURL);
 				if(!status) {
 					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+					logger.info("Long waiting session out 4");
+					commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 4", "");
 					return false;
 				}else {
 					if((request.getParameterMap().containsKey("isExternalUser") || request.getParameterMap().containsKey("clientUser")) && 
@@ -222,6 +238,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			if (securedToken != null && !securedToken.isEmpty()) {
 				isSecured = true;
 				if (sessionToken == null || sessionToken.isEmpty() || !sessionToken.equals(securedToken)) {
+					logger.info("Long waiting session out 13");
+					commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 13", "");
 					validRequest = false;
 				} else {
 					// Valid session expire time
@@ -233,6 +251,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					} else {
 						request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
 						request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
+						logger.info("Long waiting session out 12");
+						commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 12", "");
 						validRequest = false;
 					}
 				}
@@ -240,11 +260,15 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			// If token is not exists, it is un-authorized request.
 			if (!isSecured) {
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+				logger.info("Long waiting session out 5");
+				commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 5", "");
 				return false;
 			}
 			// check token expire
 			if (!validRequest) {
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+				logger.info("Long waiting session out 6");
+				commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 6", "");
 				return false;
 				
 			}
@@ -257,6 +281,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				boolean status = this.getCokie(request);
 				if(status == false) {
 					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+					logger.info("Long waiting session out 7");
+					commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 7", "");
 					return false;
 				} else {
 					return checkAuthorizationGtnRpt(request);
@@ -380,6 +406,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						statusForAuth = userService.checkAuthorizationFromDB(userId, shortURL);
 					}
 					if(statusForAuth != null && statusForAuth == false) {
+						logger.info("Long waiting session out 14");
+						commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 14", "");
 						return false;
 					}
 				}
@@ -480,6 +508,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 	};
 	private boolean sendErrorResponse(HttpServletResponse response) throws IOException {
 		response.sendError(400, ApplicationConstants.INVALID_REQUEST);
+		logger.info("Long waiting session out 20");
+		commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 20", "");
 		return false;
 	}
 

@@ -331,28 +331,65 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	public <T> T executorWithTimeout(Callable<T> task, String method) {
 
 		Future<T> future = executorService.submit(task);
-
+		Map<String, String> results = new HashMap<String, String>();
 		try {
 			return future.get(25, TimeUnit.MINUTES);
 
 		} catch (TimeoutException e) {
 			future.cancel(true);
-			commonDao.saveAPILog("executorWithTimeout", method ,"TimeoutException : " +ExceptionUtils.getStackTrace(e), null );
-			logger.error("Report timeout after 25 mins", method);
-			throw new RuntimeException("Timeout: " + method, e);
+			commonDao.saveAPILog("executorWithTimeout", "TimeoutException" ,"TimeoutException : " +ExceptionUtils.getStackTrace(e), null );
+			logger.error("Report timeout after 25 mins: {}", method, e);
+			results.put("ERROR", "Report timeout after 25 mins");
+			return (T) results;
 
 		} catch (ExecutionException e) {
-			commonDao.saveAPILog("executorWithTimeout", method ,"ExecutionException : " +ExceptionUtils.getStackTrace(e), null );
-			logger.error("Report execution failed", method, e.getCause());
-			throw new RuntimeException(e.getCause());
+			Throwable cause = e.getCause();
+			commonDao.saveAPILog("executorWithTimeout", "ExecutionException" ,"ExecutionException : " +ExceptionUtils.getStackTrace(cause), null );
+			logger.error("Report execution failed", method, cause);
+			results.put("ERROR", "Report execution failed");
+			return (T) results;
 
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
-			commonDao.saveAPILog("executorWithTimeout", method ,"InterruptedException : " +ExceptionUtils.getStackTrace(e), null );
-			throw new RuntimeException("Thread Interrupted: " + method, e);
+
+			String errorMessage = String.format(
+					"InterruptedException | method=%s | thread=%s | message=%s",
+					method,
+					Thread.currentThread().getName(),
+					e.getMessage()
+			);
+
+			commonDao.saveAPILog(
+					"executorWithTimeout",
+					"InterruptedException",
+					errorMessage + " | stackTrace=" + ExceptionUtils.getStackTrace(e),
+					null);
+
+			logger.error("Thread interrupted: method={} thread={}",
+					method,
+					Thread.currentThread().getName(), e);
+			results.put("ERROR", "Thread interrupted");
+			return (T) results;
 		}
 	}
 
+	private void checkInterrupted(String method, Map<String, String> params) throws InterruptedException {
+		if (Thread.currentThread().isInterrupted()) {
+
+			String reportName = params != null ? params.get("reportName") : null;
+			String reportId = params != null ? params.get("reportId") : null;
+
+			String message = String.format(
+					"Thread interrupted | method=%s | thread=%s | reportId=%s | reportName=%s",
+					method,
+					Thread.currentThread().getName(),
+					reportId,
+					reportName
+			);
+
+			throw new InterruptedException(message);
+		}
+	}
 	 	@Override
 		@Transactional (propagation = Propagation.NOT_SUPPORTED)
 		public Map<String, String> buildReport(Map<String, String> parameters) throws Exception {
@@ -360,7 +397,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if(parameters.get("isAutomated")!=null && "true".equalsIgnoreCase(parameters.get("isAutomated"))) {
 			isAutomated = true;
 		}
-		
+		checkInterrupted("buildReport-start", parameters);
 		logger.debug("*********\n\t Received request for report '" + parameters.get("reportName") + "'");
 
 		Map<String, String> results = new HashMap<String, String>();
@@ -559,6 +596,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		results.put("reportSubmitType", parameters.get("reportSubmitType"));
 		results.put("reportName", parameters.get("reportName"));
+		checkInterrupted("buildReport-end", parameters);
 		return results;
 	}
 
@@ -726,7 +764,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String params="InvoiceGroupId: "+CommonUtil.nullCheck(parameters.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.nullCheck(parameters.get("pCheckNumber_from"));
 
 		Map<String, String> results = new HashMap<String, String>();
-
+		checkInterrupted("buildJasperReport-start", parameters);
 		String fileName = report.getFileName(); // file system name xxxx.yyy
 		String reportName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
@@ -928,7 +966,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			String printFile = uniqueFilename + ".jprint";
 			JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), environment.getProperty("FILESERVER_TMPPATH") + printFile, filledParametersMap, connection);
 			fillReportEvent.setEndTime();
-
+			checkInterrupted("buildJasperReport-fillReport", parameters);
 			// Export to XLS
 			if (reportFormatParameter.equalsIgnoreCase("XLS")) {
 				JasperPrint jPrintFile = (JasperPrint) JRLoader.loadObjectFromFile(environment.getProperty("FILESERVER_TMPPATH") + printFile);
@@ -1030,7 +1068,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					auditRow.setUserViewable(false);
 				}
 			}
-
+			checkInterrupted("buildJasperReport-exportReport", parameters);
 			buildStartEvent.setEndTime();
 			SubmitReportAuditDto SubmitReportAuditDto= new SubmitReportAuditDto();
 			if (auditRow != null) {
@@ -1062,6 +1100,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				
 			}
+			checkInterrupted("buildJasperReport-end", parameters);
 			results.put("reportFormat", parameters.get("fileExt"));
 		} catch (JRException e) {
 		logger.error(e.getMessage());
@@ -1238,6 +1277,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					auditRow.setError(true);
 				}
 			}
+			checkInterrupted("buildCrystalReport-getAttributes", parameters);
 			//commonDao.saveAPILog(methodName, "getAttributes", "Build Crystal Report with Schema: " +schema+" databaseName: "+databaseName ,  null);
 			reportClientDocument = new ReportClientDocument();
 			reportClientDocument.setReportAppServer(ReportClientDocument.inprocConnectionString);
@@ -1288,8 +1328,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				originalTable.setConnectionInfo(tInfo);
 				databaseController.setTableLocation(originalTable, tables.getTable(i));
 			}
-			
-			
+
+			checkInterrupted("buildCrystalReport-setConnectionInfo", parameters);
 
 			String printFile = uniqueFilename + ".pdf";
 
@@ -1467,6 +1507,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				// TODO: will need to handle user viewerable options.
 				results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 			}
+			checkInterrupted("buildCrystalReport-end", parameters);
 			results.put("reportFormat", parameters.get("fileExt"));
 		} catch (JRException e) {
 			logger.error(e.getMessage());
@@ -1724,7 +1765,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			System.err.println(callParms);
 			//logger.info("The query params for telemax3: "+callParms);
 			commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "The query params  : "+callParms , report.getUserId());
-			
+			checkInterrupted("buildStoredProcedureReport-callSproc", paramsCopy);
 			rs = cs.executeQuery();
 			callSproc.setEndTime();
 
@@ -3214,6 +3255,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String fileName = report.getFileName(); // file system name xxxx.yyy
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String uniqFilename = null;
+		checkInterrupted("buildJasperPDF-Start",parameters);
 		if(fileName != null && fileName.toLowerCase().contains("batch") && !isConsolidatedAndAdjustmentInvoice) {
 			uniqFilename = getGroupFilenameForBatchEntry(fileName, parameters.get("idInvoiceGroup"), cpjNum);
 			if(uniqFilename.length() > 200) {
@@ -3323,6 +3365,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			
 			String printFile = uniqFilename + ".jprint";
 			try {
+				checkInterrupted("buildJasperPDF-BeforeFill",parameters);
 				JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), environment.getProperty("FILESERVER_TMPPATH") + printFile, fillParams, con);
 			} catch (Exception e) {
 				String msg = e + " during JasperFillManager.fillReportToFile() for report " + report.getReportName() + " in idReportGroup " + report.getReportGroupId();
@@ -3385,7 +3428,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			Time elapsedTotalTime = new Time(elapsedMilliSeconds- TimeZone.getDefault().getRawOffset());
 			auditRowDto.setBuildElapTime(elapsedTotalTime);
 
-
+			checkInterrupted("buildJasperPDF-End",parameters);
 			logger.info("Report Generation completed for " + reportName);
 			// auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
 		} catch (Exception e) {
@@ -3440,7 +3483,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String uniqFilename = getGroupFilename(fileName, parameters.get("idInvoiceGroup"), cpjNum);
 		parameters.put("uniqFilename", uniqFilename);
 		String reportName = report.getReportName(); // name of the report
-
+		checkInterrupted("buildCrystalPDF-Start",parameters);
 		Deque<ReportEvent> crystalEvents = new ArrayDeque<ReportEvent>();
 		ReportEvent buildStart = new ReportEvent("'" + reportName + "' Build Start");
 		crystalEvents.add(buildStart);
@@ -3552,6 +3595,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			paramFill.setEndTime();
 			try {
 				ReportEvent buildPdf = new ReportEvent("'" + reportName+ "' build PDF image to memory");
+				checkInterrupted("buildCrystalPDF-BeforeBuildPdf",parameters);
 				crystalEvents.add(buildPdf);
 				is = new BufferedInputStream(reportClientDocument.getPrintOutputController().export(ReportExportFormat.PDF), 2048);
 				reportClientDocument.close();
@@ -3568,7 +3612,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				fos.flush();
 				outputPdf.setEndTime();
-
+				checkInterrupted("buildCrystalPDF-End",parameters);
 			} catch (Exception e) {
 				if (auditRowDto != null && auditRowDto.getReportAuditId() != null) {
 					auditRowDto.setException(ExceptionUtils.getStackTrace(e));
