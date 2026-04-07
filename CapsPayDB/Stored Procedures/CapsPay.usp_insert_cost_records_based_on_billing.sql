@@ -45,7 +45,7 @@ BEGIN
                            AND ig.Is_Deleted = 0
                 WHERE pet.Tax_Type_Id = @P_Tax_Type_Id
                   AND ig.Eor_Id = @P_Eor_Id
-                  AND YEAR(ps.Pay_Year_Month / 100) = @P_Pay_Year
+                  AND YEAR(ps.pay_date) = @P_Pay_Year
                   AND pet.Is_Deleted = 0;
 
                 UPDATE pet
