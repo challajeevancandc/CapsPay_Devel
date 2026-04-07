@@ -8452,6 +8452,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	var activeVal = toggle.getValue(); // 1 = Standard, 0 = Military
 
+	// FIX ISSUE 5: Allow empty values without validation errors
+	if (!value || value.trim() === '' || value === '0.00' || value === '00:00' || 
+		value === '0.0' || value === '0:0' || value === '0' || value === '00' || value === '00.00') {
+		return true; // Empty field is valid, no error
+	}
+
 	// Handle 2 digits: "93" → "09:30" (Military Minutes) or "0.93" (Military Decimals)
 	if (/^\d{2}$/.test(value)) {
 		var digits = value.replace(/\D/g, "");
@@ -8787,85 +8793,28 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var grid = me.lookupReference('crewTimecardGrid');
 		var store = grid.getStore();
 		store.each(function(rec) {
-			if (rec.get('timeIn') != "") {
-				var timeIn = me.convertTimeEntry(rec.get('timeIn'));
-				rec.set('timeIn', timeIn);
-			}
-			if (rec.get('ndbTimeOut') != "") {
-				var ndbTimeOut = me.convertTimeEntry(rec.get('ndbTimeOut'));
-				rec.set('ndbTimeOut', ndbTimeOut);
-			}
-			if (rec.get('ndbTimeIn') != "") {
-				var ndbTimeIn = me.convertTimeEntry(rec.get('ndbTimeIn'));
-				rec.set('ndbTimeIn', ndbTimeIn);
-			}
-			if (rec.get('meal1TimeOut') != "") {
-				var meal1TimeOut = me.convertTimeEntry(rec.get('meal1TimeOut'));
-				rec.set('meal1TimeOut', meal1TimeOut);
-			}
-			if (rec.get('meal1TimeIn') != "") {
-				var meal1TimeIn = me.convertTimeEntry(rec.get('meal1TimeIn'));
-				rec.set('meal1TimeIn', meal1TimeIn);
-			}
-			if (rec.get('meal2TimeOut') != "") {
-				var meal2TimeOut = me.convertTimeEntry(rec.get('meal2TimeOut'));
-				rec.set('meal2TimeOut', meal2TimeOut);
-			}
-			if (rec.get('meal2TimeIn') != "") {
-				var meal2TimeIn = me.convertTimeEntry(rec.get('meal2TimeIn'));
-				rec.set('meal2TimeIn', meal2TimeIn);
-			}
-			if (rec.get('timeOut') != "") {
-				var timeOut = me.convertTimeEntry(rec.get('timeOut'));
-				rec.set('timeOut', timeOut);
-			}
-			if (rec.get('unPaidTravelHoursFrom') != "") {
-				var unPaidTravelHoursFrom = me.convertTimeEntry(rec.get('unPaidTravelHoursFrom'));
-				rec.set('unPaidTravelHoursFrom', unPaidTravelHoursFrom);
-			}
-			if (rec.get('travelHours') != "") {
-				var travelHours = me.convertTimeEntry(rec.get('travelHours'));
-				rec.set('travelHours', travelHours);
-			}
-			if (rec.get('unPaidTravelHoursTo') != "") {
-				var unPaidTravelHoursTo = me.convertTimeEntry(rec.get('unPaidTravelHoursTo'));
-				rec.set('unPaidTravelHoursTo', unPaidTravelHoursTo);
-			}
-			if (rec.get('sagMakeUpWardToIn') != "") {
-				var sagMakeUpWardToIn = me.convertTimeEntry(rec.get('sagMakeUpWardToIn'));
-				rec.set('sagMakeUpWardToIn', sagMakeUpWardToIn);
-			}
-			if (rec.get('sagMakeUpWardToOut') != "") {
-				var sagMakeUpWardToOut = me.convertTimeEntry(rec.get('sagMakeUpWardToOut'));
-				rec.set('sagMakeUpWardToOut', sagMakeUpWardToOut);
-			}
-			if (rec.get('sagMakeUpWardFromIn') != "") {
-				var sagMakeUpWardFromIn = me.convertTimeEntry(rec.get('sagMakeUpWardFromIn'));
-				rec.set('sagMakeUpWardFromIn', sagMakeUpWardFromIn);
-			}
-
-			if (rec.get('sagMakeUpWardFromOut') != "") {
-				var sagMakeUpWardFromOut = me.convertTimeEntry(rec.get('sagMakeUpWardFromOut'));
-				rec.set('sagMakeUpWardFromOut', sagMakeUpWardFromOut);
-			}
-			if (rec.get('travelFromLeave') != "") {
-				var travelFromLeave = me.convertTimeEntry(rec.get('travelFromLeave'));
-				rec.set('travelFromLeave', travelFromLeave);
-			}
-
-			if (rec.get('travelToLeave') != "") {
-				var travelToLeave = me.convertTimeEntry(rec.get('travelToLeave'));
-				rec.set('travelToLeave', travelToLeave);
-			}
-			if (rec.get('travelFromArrive') != "") {
-				var travelFromArrive = me.convertTimeEntry(rec.get('travelFromArrive'));
-				rec.set('travelFromArrive', travelFromArrive);
-			}
-
-			if (rec.get('travelToArrive') != "") {
-				var travelToArrive = me.convertTimeEntry(rec.get('travelToArrive'));
-				rec.set('travelToArrive', travelToArrive);
-			}
+			// FIX ISSUE 6: Clear "0.00", "00:00" values when switching formats
+			// Process each time field
+			var timeFields = ['timeIn', 'ndbTimeOut', 'ndbTimeIn', 'meal1TimeOut', 'meal1TimeIn', 
+				'meal2TimeOut', 'meal2TimeIn', 'timeOut', 'unPaidTravelHoursFrom', 'travelHours', 
+				'unPaidTravelHoursTo', 'sagMakeUpWardToIn', 'sagMakeUpWardToOut', 'sagMakeUpWardFromIn', 
+				'sagMakeUpWardFromOut', 'travelFromLeave', 'travelToLeave', 'travelFromArrive', 'travelToArrive'];
+			
+			timeFields.forEach(function(fieldName) {
+				var fieldValue = rec.get(fieldName);
+				if (fieldValue && fieldValue !== "") {
+					// Clear if it's a zero value
+					if (fieldValue === '0.00' || fieldValue === '00:00' || fieldValue === '0.0' || 
+						fieldValue === '0:0' || fieldValue === '0' || fieldValue === '00' || 
+						fieldValue === '00.00' || fieldValue === '0:00') {
+						rec.set(fieldName, '');
+					} else {
+						// Convert the time format
+						var convertedValue = me.convertTimeEntry(fieldValue);
+						rec.set(fieldName, convertedValue);
+					}
+				}
+			});
 		});
 	},
 
