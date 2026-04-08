@@ -984,19 +984,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							}
 						}
 					},
-					// ✅ When user commits edit (Enter/Tab)
-					validateedit: function (editor, context) {
-						// if field cleared out, commit as blank instead of restoring
-						if (
-							context.value === null ||
-							context.value === undefined ||
-							context.value === ''
-						) {
-							context.record.set(context.field, '');  // commit empty value
-							return true; // allow commit
-						}
-						return true;
-					},
 					edit: function (editor, context) {
                         // Only apply to time fields
                         if (context.column.isTimeField) {
