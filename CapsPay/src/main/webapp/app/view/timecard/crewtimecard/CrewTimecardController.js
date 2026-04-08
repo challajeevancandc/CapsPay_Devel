@@ -8484,11 +8484,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (parseInt(mm, 10) > 59) {
 			return "Invalid Time Format.";
 		}
-		// Military Minutes: Validate hours don't exceed maxValue (same rule as formatTimeEntry)
-		var maxHours = field && field.maxValue;
-		if (maxHours && parseInt(hh, 10) > maxHours) {
-			return "Invalid Time Format.";
-		}
 		// Validation only - formatting will be done in formatTimeEntry on blur
 		// Removed: field.setValue() to prevent "1145" from becoming "01:145" during typing
 	}
@@ -8514,25 +8509,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return "Invalid Time Format.";
 				}
 
-				// Check hours against maxValue (consistent with 4-digit block above)
-				var maxHours = field && field.maxValue;
-				if (maxHours && parseInt(hours, 10) > maxHours) {
-					return "Invalid Time Format.";
-				}
-				// If hour == max, minutes must be 00 (e.g. 24:00 is limit, 24:01 is not)
-				if (maxHours && parseInt(hours, 10) === maxHours && parseInt(minutes, 10) > 0) {
-					return "Invalid Time Format.";
-				}
-
 				// if minutes are valid and exactly 2 digits, accept
 				return true;
 			}
 
 			// If no ":" yet — validate hours only when value is 2+ digits (complete hour entry)
-			var maxHoursRaw = field && field.maxValue;
-			if (maxHoursRaw && /^\d{2,}$/.test(value) && parseInt(value, 10) > maxHoursRaw) {
-				return "Invalid Time Format.";
-			}
 			return true;
 		} else { // Military Time (Decimal)
 
@@ -8573,15 +8554,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return "Invalid Time Format.";
 				}
 
-				// Check hours against maxValue (consistent with Military Minutes block)
-				var maxHours = field && field.maxValue;
-				if (maxHours && parseInt(parts[0], 10) > maxHours) {
-					return "Invalid Time Format.";
-				}
-				// If hour == max, decimal must be .00 (e.g. 24.00 is limit, 24.02 is not)
-				if (maxHours && parseInt(parts[0], 10) === maxHours && decimalPart !== "00") {
-					return "Invalid Time Format.";
-				}
 			}
 
 			return true;
