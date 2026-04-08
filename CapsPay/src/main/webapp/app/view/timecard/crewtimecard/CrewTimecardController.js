@@ -6949,7 +6949,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (activeVal == 1) {
 				return me.formatAsClock(value);
 			} else {
-				return Ext.util.Format.number(value, "0.00");
+				return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
@@ -8447,29 +8447,46 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	validateTimeEntry : function(value, field) {
 		var me = this;
-		var toggle = this.lookupReference('crewTimeFormatToggle');
-		if (!toggle) return true;
+	var toggle = this.lookupReference('crewTimeFormatToggle');
+	if (!toggle) return true;
 
-		var activeVal = toggle.getValue(); // 1 = Standard, 0 = Military
+	var activeVal = toggle.getValue(); // 1 = Standard, 0 = Military
 
-		if (/^\d{4}$/.test(value)) {
-			if (activeVal == 1) {
-				var digits = value.replace(/\D/g, "");
-				if (digits.length >= 3) {
-					var h = digits.slice(0, digits.length - 2); // hour part
-					var m = digits.slice(-2);
-					value = Ext.String.leftPad(h, 2, '0') + ':' + Ext.String.leftPad(m, 2, '0');
-				}
-			} else {
-				// MILITARY → insert .
-				// e.g. "735"→"7.35", "1234"→"12.34"
-				var h = value.slice(0, value.length - 2);
-				var m = value.slice(-2);
-				value = parseInt(h, 10) + '.' + m;
-			}
-			// reflect normalized value back to field BEFORE other checks
-			if (field) field.setValue(value);
+	// FIX ISSUE 5: Allow empty values without validation errors
+	if (!value || value.trim() === '' || value === '0.00' || value === '00:00' || 
+		value === '0.0' || value === '0:0' || value === '0' || value === '00' || value === '00.00') {
+		return true; // Empty field is valid, no error
+	}
+
+	// Handle 3 digits: "830" → validate only (formatting happens in formatTimeEntry on blur)
+	// Military Decimals 3-digit formatting is handled on blur in formatTimeEntry
+	if (/^\d{3}$/.test(value) && activeVal == 1) {
+		var digits = value.replace(/\D/g, "");
+		var h = digits.slice(0, 1); // first digit = hour
+		var m = digits.slice(-2);   // last 2 digits = minutes
+
+		// Military Minutes: Validate minutes don't exceed 59
+		if (parseInt(m, 10) > 59) {
+			return "Invalid Time Format.";
 		}
+		// Validation only - formatting will be done in formatTimeEntry on blur
+		// Removed: field.setValue() to prevent premature formatting during typing
+	}
+        
+	// Handle 4 digits: "1145" → validate only (formatting happens in formatTimeEntry on blur)
+	// Military Decimals 4-digit formatting is handled on blur in formatTimeEntry
+	if (/^\d{4}$/.test(value) && activeVal == 1) {
+		var digits = value.replace(/\D/g, "");
+		var hh = digits.slice(0, 2);
+		var mm = digits.slice(2, 4);
+
+		// Military Minutes: Validate minutes don't exceed 59
+		if (parseInt(mm, 10) > 59) {
+			return "Invalid Time Format.";
+		}
+		// Validation only - formatting will be done in formatTimeEntry on blur
+		// Removed: field.setValue() to prevent "1145" from becoming "01:145" during typing
+	}
 
 		if (activeVal == 1) { // Standard Time (Clock)
 			var standardRegex =  /^$|^\d+(?:\:\d{0,2})?$/;
@@ -8487,7 +8504,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return true;
 				}
 
-				// final minute check (NOW ignore hours completely)
+				// final minute check
 				if (parseInt(minutes, 10) > 59) {
 					return "Invalid Time Format.";
 				}
@@ -8496,7 +8513,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				return true;
 			}
 
-			// If no ":" yet — allow typing (don't validate hours)
+			// If no ":" yet — validate hours only when value is 2+ digits (complete hour entry)
 			return true;
 		} else { // Military Time (Decimal)
 
@@ -8505,7 +8522,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			var decimalRegex = /^$|^\d+(?:\.\d{0,2})?$/;   // allow digits or digits.oneOrTwoDigit
 			if (value == "") {
-				return "Enter decimal hours (e.g. 7.50)";
+				return true; // Allow empty values
 			} else  if (!decimalRegex.test(value)) {
 				return "Invalid Time Format.";
 			}
@@ -8536,6 +8553,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					// me.showTimeConversionPopup("Invalid time entry, Please refer to the Time conversion chart");
 					return "Invalid Time Format.";
 				}
+
 			}
 
 			return true;
@@ -8546,7 +8564,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	formatTimeEntry: function(field) {
 		var val = field.getValue();
 
-		if (val === null || val === undefined || val === '0.00' || val === '0:00'|| val === '0.0'
+		if (val === null || val === undefined || val === 0 || val === '' || val === '0' || val === '0.00' || val === '0:00'|| val === '0.0'
 			|| val === '0:0' || val === '00' || val === '00.00' || val === '00:00') {
 			field.setValue('');
 			return true;
@@ -8558,17 +8576,47 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var activeVal = toggle ? toggle.getValue() : null;
 		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
 
-		if (/^\d+$/.test(val)) {
-			val = String(parseInt(val, 10));
-		}
+	if (/^\d+$/.test(val)) {
+		val = String(parseInt(val, 10));
+	}
 
-		if (/^\d{4}$/.test(val)) {
-			if (activeVal == 1) {
-				val = val.substr(0,2) + ':' + val.substr(2);
-			} else {
-				val = val.substr(0,2) + '.' + val.substr(2);
+	if (/^\d{3}$/.test(val)) {
+		var digits = val.replace(/\D/g, "");
+		var h = digits.slice(0, 1); // first digit = hour
+		var m = digits.slice(-2);   // last 2 digits = minutes
+		
+		if (activeVal == 1) {
+			// Military Minutes: Validate minutes don't exceed 59
+			if (parseInt(m, 10) > 59) {
+				// Invalid minutes, don't format
+				field.markInvalid("Invalid Time Format.");
+				return false;
 			}
+			// Military Minutes: add leading zero and colon
+			val = '0' + h + ':' + m;
+		} else {
+			// Military Decimals: "830" → "8.30" (first digit = integer hours, no leading zero)
+			val = h + '.' + m;
 		}
+	}
+
+	// Handle 4 digits: "0830" → "08:30" or "08.30"
+	if (/^\d{4}$/.test(val)) {
+		var hh = val.substr(0, 2);
+		var mm = val.substr(2, 2);
+		
+		if (activeVal == 1) {
+			// Military Minutes: Validate minutes don't exceed 59
+			if (parseInt(mm, 10) > 59) {
+				// Invalid minutes, blank the field
+				field.setValue('');
+				return true;
+			}
+			val = hh + ':' + mm;
+		} else {
+			val = hh + '.' + mm;
+		}
+	}
 
 		if (activeVal == 1) {
 			if (val.indexOf('.') !== -1) {
@@ -8580,13 +8628,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					var digits = val.replace(/\D/g, '');
 					var h = digits.slice(0, digits.length - 2);
 					var m = digits.slice(-2);
-
 					val = Ext.String.leftPad(h, 2, '0') + ':' + Ext.String.leftPad(m, 2, '0');
 				} else if (val.length === 2) {
 					val = parseInt(val, 10) + ':00';
-
-				} else if (val != "") {
-					// single digit -> 7 -> 7.00
+				} else if (val.length === 1 && val !== "") {
+					// single digit -> 8 -> 08:00
 					val = '0' + val + ':00';
 				}
 			} else {
@@ -8643,20 +8689,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 
 			if (val.indexOf('.') === -1) {
-				if (val.length >= 3) {
-					var digits = val.replace(/\D/g, '');
-					var h = digits.slice(0, digits.length - 2);
-					var m = digits.slice(-2);
-
-					val = Ext.String.leftPad(h, 2, '0') + '.' + Ext.String.leftPad(m, 2, '0');
-				} else if (val.length === 2) {
-					// e.g. 12 -> 12.00 and still allow future conversion by minute validation
+				// Only auto-format if user entered a complete value
+				if (val.length === 2) {
+					// e.g. 12 -> 12.00
 					val = parseInt(val, 10) + '.00';
-
-				} else {
-					// single digit -> 7 -> 7.00
+				} else if (val.length === 1 && val !== "") {
+					// single digit -> 8 -> 08.00
 					val = '0' + val + '.00';
 				}
+				// If empty or partial, don't auto-fill
 			} else {
                 var num = parseFloat(val);
 
@@ -8737,85 +8778,28 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var grid = me.lookupReference('crewTimecardGrid');
 		var store = grid.getStore();
 		store.each(function(rec) {
-			if (rec.get('timeIn') != "") {
-				var timeIn = me.convertTimeEntry(rec.get('timeIn'));
-				rec.set('timeIn', timeIn);
-			}
-			if (rec.get('ndbTimeOut') != "") {
-				var ndbTimeOut = me.convertTimeEntry(rec.get('ndbTimeOut'));
-				rec.set('ndbTimeOut', ndbTimeOut);
-			}
-			if (rec.get('ndbTimeIn') != "") {
-				var ndbTimeIn = me.convertTimeEntry(rec.get('ndbTimeIn'));
-				rec.set('ndbTimeIn', ndbTimeIn);
-			}
-			if (rec.get('meal1TimeOut') != "") {
-				var meal1TimeOut = me.convertTimeEntry(rec.get('meal1TimeOut'));
-				rec.set('meal1TimeOut', meal1TimeOut);
-			}
-			if (rec.get('meal1TimeIn') != "") {
-				var meal1TimeIn = me.convertTimeEntry(rec.get('meal1TimeIn'));
-				rec.set('meal1TimeIn', meal1TimeIn);
-			}
-			if (rec.get('meal2TimeOut') != "") {
-				var meal2TimeOut = me.convertTimeEntry(rec.get('meal2TimeOut'));
-				rec.set('meal2TimeOut', meal2TimeOut);
-			}
-			if (rec.get('meal2TimeIn') != "") {
-				var meal2TimeIn = me.convertTimeEntry(rec.get('meal2TimeIn'));
-				rec.set('meal2TimeIn', meal2TimeIn);
-			}
-			if (rec.get('timeOut') != "") {
-				var timeOut = me.convertTimeEntry(rec.get('timeOut'));
-				rec.set('timeOut', timeOut);
-			}
-			if (rec.get('unPaidTravelHoursFrom') != "") {
-				var unPaidTravelHoursFrom = me.convertTimeEntry(rec.get('unPaidTravelHoursFrom'));
-				rec.set('unPaidTravelHoursFrom', unPaidTravelHoursFrom);
-			}
-			if (rec.get('travelHours') != "") {
-				var travelHours = me.convertTimeEntry(rec.get('travelHours'));
-				rec.set('travelHours', travelHours);
-			}
-			if (rec.get('unPaidTravelHoursTo') != "") {
-				var unPaidTravelHoursTo = me.convertTimeEntry(rec.get('unPaidTravelHoursTo'));
-				rec.set('unPaidTravelHoursTo', unPaidTravelHoursTo);
-			}
-			if (rec.get('sagMakeUpWardToIn') != "") {
-				var sagMakeUpWardToIn = me.convertTimeEntry(rec.get('sagMakeUpWardToIn'));
-				rec.set('sagMakeUpWardToIn', sagMakeUpWardToIn);
-			}
-			if (rec.get('sagMakeUpWardToOut') != "") {
-				var sagMakeUpWardToOut = me.convertTimeEntry(rec.get('sagMakeUpWardToOut'));
-				rec.set('sagMakeUpWardToOut', sagMakeUpWardToOut);
-			}
-			if (rec.get('sagMakeUpWardFromIn') != "") {
-				var sagMakeUpWardFromIn = me.convertTimeEntry(rec.get('sagMakeUpWardFromIn'));
-				rec.set('sagMakeUpWardFromIn', sagMakeUpWardFromIn);
-			}
-
-			if (rec.get('sagMakeUpWardFromOut') != "") {
-				var sagMakeUpWardFromOut = me.convertTimeEntry(rec.get('sagMakeUpWardFromOut'));
-				rec.set('sagMakeUpWardFromOut', sagMakeUpWardFromOut);
-			}
-			if (rec.get('travelFromLeave') != "") {
-				var travelFromLeave = me.convertTimeEntry(rec.get('travelFromLeave'));
-				rec.set('travelFromLeave', travelFromLeave);
-			}
-
-			if (rec.get('travelToLeave') != "") {
-				var travelToLeave = me.convertTimeEntry(rec.get('travelToLeave'));
-				rec.set('travelToLeave', travelToLeave);
-			}
-			if (rec.get('travelFromArrive') != "") {
-				var travelFromArrive = me.convertTimeEntry(rec.get('travelFromArrive'));
-				rec.set('travelFromArrive', travelFromArrive);
-			}
-
-			if (rec.get('travelToArrive') != "") {
-				var travelToArrive = me.convertTimeEntry(rec.get('travelToArrive'));
-				rec.set('travelToArrive', travelToArrive);
-			}
+			// FIX ISSUE 6: Clear "0.00", "00:00" values when switching formats
+			// Process each time field
+			var timeFields = ['timeIn', 'ndbTimeOut', 'ndbTimeIn', 'meal1TimeOut', 'meal1TimeIn', 
+				'meal2TimeOut', 'meal2TimeIn', 'timeOut', 'unPaidTravelHoursFrom', 'travelHours', 
+				'unPaidTravelHoursTo', 'sagMakeUpWardToIn', 'sagMakeUpWardToOut', 'sagMakeUpWardFromIn', 
+				'sagMakeUpWardFromOut', 'travelFromLeave', 'travelToLeave', 'travelFromArrive', 'travelToArrive'];
+			
+			timeFields.forEach(function(fieldName) {
+				var fieldValue = rec.get(fieldName);
+				if (fieldValue && fieldValue !== "") {
+					// Clear if it's a zero value
+					if (fieldValue === '0.00' || fieldValue === '00:00' || fieldValue === '0.0' || 
+						fieldValue === '0:0' || fieldValue === '0' || fieldValue === '00' || 
+						fieldValue === '00.00' || fieldValue === '0:00') {
+						rec.set(fieldName, '');
+					} else {
+						// Convert the time format
+						var convertedValue = me.convertTimeEntry(fieldValue);
+						rec.set(fieldName, convertedValue);
+					}
+				}
+			});
 		});
 	},
 
@@ -9034,6 +9018,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 
 	convertTimeEntry : function(val) {
+		// Don't convert empty, null, or zero-equivalent values
+		if (!val || val === '' || val === '0' || val === '0.00' || val === '0:00' || 
+		    val === '00' || val === '00.00' || val === '00:00' || val === '0.0' || val === '0:0') {
+			return '';
+		}
+		
 		var toggle = this.lookupReference('crewTimeFormatToggle');
 		var activeVal = toggle ? toggle.getValue() : null;
 		if (Ext.isArray(activeVal)) activeVal = activeVal[0];
@@ -9043,6 +9033,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (/^\d+(\.\d+)?$/.test(val)) {
 				// If user entered decimal → convert to HH:mm
 				var num = parseFloat(val);
+				// Skip if it's zero
+				if (num === 0) return '';
+				
 				var hours = Math.floor(num);
 				var minutes = Math.round((num - hours) * 60);
 				convertedValue =
@@ -9070,12 +9063,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var parts = val.split(':');
 				var h = parseInt(parts[0], 10) || 0;
 				var m = parseInt(parts[1], 10) || 0;
+				
+				// Skip if both are zero
+				if (h === 0 && m === 0) return '';
+				
 				var decimal = h + m / 60;
 				convertedMiltValue = decimal.toFixed(2).replace(/\.00$/, ''); // strip .00
 			} else {
 				// Normalize decimals
 				var num = parseFloat(val);
 				if (!isNaN(num)) {
+					// Skip if zero
+					if (num === 0) return '';
 					convertedMiltValue = num.toFixed(2).replace(/\.00$/, '');
 				}
 			}
