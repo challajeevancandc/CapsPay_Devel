@@ -8528,7 +8528,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				return true;
 			}
 
-			// If no ":" yet — allow typing (don't validate hours)
+			// If no ":" yet — validate hours only when value is 2+ digits (complete hour entry)
+			var maxHoursRaw = field && field.maxValue;
+			if (maxHoursRaw && /^\d{2,}$/.test(value) && parseInt(value, 10) > maxHoursRaw) {
+				return "Invalid Time Format.";
+			}
 			return true;
 		} else { // Military Time (Decimal)
 
