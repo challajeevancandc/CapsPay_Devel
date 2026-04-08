@@ -8484,6 +8484,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (parseInt(mm, 10) > 59) {
 			return "Invalid Time Format.";
 		}
+		// Military Minutes: Validate hours don't exceed maxValue (same rule as formatTimeEntry)
+		var maxHours = field && field.maxValue;
+		if (maxHours && parseInt(hh, 10) > maxHours) {
+			return "Invalid Time Format.";
+		}
 		// Validation only - formatting will be done in formatTimeEntry on blur
 		// Removed: field.setValue() to prevent "1145" from becoming "01:145" during typing
 	}
