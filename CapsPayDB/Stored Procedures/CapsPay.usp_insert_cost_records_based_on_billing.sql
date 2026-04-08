@@ -220,7 +220,6 @@ BEGIN
              LEFT JOIN CapsPay.Pr_Tax_States tax_states
                        ON tax_states.State_Code = tax.Work_State
     WHERE tax.Tax_Type_Id = @P_Tax_Type_Id
-      AND ISNULL(tax.Amount, 0.00) != 0
       -- Exclude records that already have cost records (mainly for preview mode safety)
       AND NOT EXISTS (
         SELECT 1

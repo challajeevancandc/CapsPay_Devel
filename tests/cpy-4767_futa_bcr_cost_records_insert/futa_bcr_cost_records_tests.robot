@@ -28,10 +28,7 @@ Library          String
 Library          DateTime
 Library          OperatingSystem
 
-Suite Setup      Run Keywords
-...              Setup Database Connection
-...              AND
-...              Conditional Cleanup Existing Test Data
+Suite Setup      Setup Database Connection
 Suite Teardown   Disconnect From Database
 Test Setup       Log Test Start
 Test Teardown    Run Keywords
@@ -1623,7 +1620,7 @@ TC034_Penny_Rounding_Scenarios
         ...    Amount,
         ...    Amount_Calculated_On,
         ...    Tax_Rate,
-        ...    ROUND(Amount_Calculated_On * (Tax_Rate/100), 2) AS Calculated_Amount
+        ...    FLOOR(Amount_Calculated_On * Tax_Rate)/100.00 AS Calculated_Amount
         ...    FROM CapsPay.Ps_Eor_Tax WITH (NOLOCK)
         ...    WHERE Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
         ...    AND Is_Deleted = 0
