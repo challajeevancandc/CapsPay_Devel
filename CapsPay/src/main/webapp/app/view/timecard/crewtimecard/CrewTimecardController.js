@@ -8509,8 +8509,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return true;
 				}
 
-				// final minute check (NOW ignore hours completely)
+				// final minute check
 				if (parseInt(minutes, 10) > 59) {
+					return "Invalid Time Format.";
+				}
+
+				// Check hours against maxValue (consistent with 4-digit block above)
+				var maxHours = field && field.maxValue;
+				if (maxHours && parseInt(hours, 10) > maxHours) {
+					return "Invalid Time Format.";
+				}
+				// If hour == max, minutes must be 00 (e.g. 24:00 is limit, 24:01 is not)
+				if (maxHours && parseInt(hours, 10) === maxHours && parseInt(minutes, 10) > 0) {
 					return "Invalid Time Format.";
 				}
 
@@ -8556,6 +8566,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				// Validate ONLY minute-equivalent
 				if (allowedMinuteDecimals.indexOf(decimalPart) === -1) {
 					// me.showTimeConversionPopup("Invalid time entry, Please refer to the Time conversion chart");
+					return "Invalid Time Format.";
+				}
+
+				// Check hours against maxValue (consistent with Military Minutes block)
+				var maxHours = field && field.maxValue;
+				if (maxHours && parseInt(parts[0], 10) > maxHours) {
+					return "Invalid Time Format.";
+				}
+				// If hour == max, decimal must be .00 (e.g. 24.00 is limit, 24.02 is not)
+				if (maxHours && parseInt(parts[0], 10) === maxHours && decimalPart !== "00") {
 					return "Invalid Time Format.";
 				}
 			}
