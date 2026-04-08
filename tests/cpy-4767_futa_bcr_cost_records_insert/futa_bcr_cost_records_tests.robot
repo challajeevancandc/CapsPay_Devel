@@ -126,39 +126,6 @@ Setup Database Connection
         END
     END
 
-Conditional Cleanup Existing Test Data
-    [Documentation]    Cleanup only when running full suite, not for individual test cases
-    ...                Set SKIP_CLEANUP=true environment variable to skip cleanup
-    ...                Example: $env:SKIP_CLEANUP='true'; robot --test TC001...
-
-    # Check if SKIP_CLEANUP environment variable is set
-    ${skip_via_env}=    Get Environment Variable    SKIP_CLEANUP    ${EMPTY}
-    ${should_skip_env}=    Evaluate    '${skip_via_env}'.lower() in ['true', '1', 'yes']
-
-    IF    ${should_skip_env}
-        Log    Skipping cleanup - SKIP_CLEANUP environment variable set    console=yes
-    ELSE
-        Cleanup Existing Test Data
-    END
-
-Cleanup Existing Test Data
-    [Documentation]    Delete existing test data created by previous test runs
-    ...                This ensures a clean state before running new tests
-    ...                Soft-deletes records by setting is_deleted=1
-    Log    Cleaning up existing test data created by user ${TEST_USER_ID}...
-
-    ${cleanup_query}=    Catenate    SEPARATOR=${SPACE}
-    ...    UPDATE CapsPay.Ps_Eor_Tax
-    ...    SET is_deleted = 1,
-    ...        updated_on = GETDATE(),
-    ...        updated_by = ${TEST_USER_ID}
-    ...    WHERE tax_type_id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...      AND is_deleted = 0
-    ...      AND updated_by = ${TEST_USER_ID}
-
-    Execute SQL String    ${cleanup_query}
-    Log    Cleanup complete: Soft-deleted existing test data records (tax_type_id=${FUTA_BCR_TAX_TYPE_ID}, updated_by=${TEST_USER_ID})
-    Log To Console    ${\n}Cleanup: Soft-deleted existing test data from previous runs
 
 Log Test Start
     [Documentation]    Log the start of each test case and record start time
@@ -2537,6 +2504,10 @@ TC011_Validate_No_Employee_Exceeds_Cap
     [Tags]    validation    critical    data_integrity    per_state_cap
 
     FOR    ${year}    IN    @{TEST_YEARS}
+        Log To Console    ${\n}========================================
+        Log To Console    TC011: Validating wage caps for year ${year}
+        Log To Console    ========================================
+
         ${query}=    Catenate    SEPARATOR=${SPACE}
         ...    SELECT
         ...    ps.Eor_Employee_Id,
@@ -2557,6 +2528,34 @@ TC011_Validate_No_Employee_Exceeds_Cap
         @{violations}=    Execute SQL Query And Return Results    ${query}
         ${count}=    Get Length    ${violations}
 
+        # Print troubleshooting data
+        Log To Console    Query returned ${count} records with wages exceeding cap
+
+        IF    ${count} > 0
+            Log To Console    ${\n}VIOLATIONS FOUND - Details:
+            ${violation_index}=    Set Variable    ${1}
+            FOR    ${violation}    IN    @{violations}
+                ${employee_id}=    Set Variable    ${violation[0]}
+                ${eor_id}=    Set Variable    ${violation[1]}
+                ${state}=    Set Variable    ${violation[2]}
+                ${total_wages}=    Set Variable    ${violation[3]}
+
+                Log To Console    ${\n}Violation #${violation_index}:
+                Log To Console    ${SPACE}${SPACE}EOR ID: ${eor_id}
+                Log To Console    ${SPACE}${SPACE}Employee ID: ${employee_id}
+                Log To Console    ${SPACE}${SPACE}State: ${state}
+                Log To Console    ${SPACE}${SPACE}Total Amount Calculated On: $${total_wages}
+                Log To Console    ${SPACE}${SPACE}Wage Cap: $${WAGE_CAP}
+                Log To Console    ${SPACE}${SPACE}Excess: $${total_wages - ${WAGE_CAP}}
+
+                Log    VIOLATION: EOR_ID=${eor_id}, Employee_ID=${employee_id}, State=${state}, Total_Wages=$${total_wages}, Cap=$${WAGE_CAP}
+
+                ${violation_index}=    Evaluate    ${violation_index} + 1
+            END
+        ELSE
+            Log To Console    ✓ No violations found for year ${year}
+        END
+
         Should Be Equal As Numbers    ${count}    0
         ...    No employee should exceed ${WAGE_CAP} cap in year ${year}. Found ${count} violations.
 
@@ -2566,6 +2565,10 @@ TC011_Validate_No_Employee_Exceeds_Cap
 TC012_Validate_Cost_Billing_Alignment
     [Documentation]    Validation: Verify cost and billing records are properly aligned
     [Tags]    validation    data_integrity
+
+    Log To Console    ${\n}========================================
+    Log To Console    TC012: Validating Cost and Billing Alignment
+    Log To Console    ========================================
 
     # Check for billing records without cost records - single query with CTEs
     ${query}=    Catenate    SEPARATOR=${SPACE}
@@ -2618,6 +2621,112 @@ TC012_Validate_Cost_Billing_Alignment
     @{results}=    Execute SQL Query And Return Results    ${query}
 
     ${missing_count}=    Set Variable    ${results[0][0]}
+
+    # Print troubleshooting data
+    Log To Console    ${\n}Cost/Billing Alignment Check Results:
+    Log To Console    ${SPACE}${SPACE}Billing records without cost records: ${missing_count}
+    Log    Missing cost records count: ${missing_count}
+
+    IF    ${missing_count} > 0
+        Log To Console    ${\n}⚠ WARNING: Found ${missing_count} billing records without corresponding cost records
+        Log To Console    ${\n}Fetching details of missing records...
+
+        # Query to get details of missing records
+        ${detail_query}=    Catenate    SEPARATOR=${SPACE}
+        ...    WITH BillingTaxRecords AS (
+        ...        SELECT distinct
+        ...            btax.Timecard_Header_Id,
+        ...            btax.Tax_Type_Id,
+        ...            btax.timecard_billing_tax_id,
+        ...            btax.Work_State,
+        ...            btax.Taxable_Amount
+        ...        FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+        ...        WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+        ...            AND btax.Work_State IN ('CA', 'CT', 'NY')
+        ...            AND btax.Is_Deleted = 0
+        ...    ),
+        ...    ValidTimecards AS (
+        ...        SELECT distinct
+        ...            btr.Timecard_Header_Id,
+        ...            btr.Tax_Type_Id,
+        ...            btr.Work_State,
+        ...            btr.Taxable_Amount,
+        ...            tch.Pay_Sheet_Id
+        ...        FROM BillingTaxRecords btr
+        ...        INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+        ...            ON tch.Timecard_Header_Id = btr.Timecard_Header_Id AND tch.Is_Deleted = 0
+        ...    ),
+        ...    FilteredByPayYear AS (
+        ...        SELECT
+        ...            vt.Timecard_Header_Id,
+        ...            vt.Tax_Type_Id,
+        ...            vt.Work_State,
+        ...            vt.Taxable_Amount,
+        ...            ps.Pay_Sheet_Id,
+        ...            ps.Eor_Employee_Id,
+        ...            ps.Pay_Year
+        ...        FROM ValidTimecards vt
+        ...        INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+        ...            ON ps.Pay_Sheet_Id = vt.Pay_Sheet_Id
+        ...            AND ps.Is_Deleted = 0
+        ...            AND ps.Pay_Year IN (2025, 2026)
+        ...    ),
+        ...    ExistingCostRecords AS (
+        ...        SELECT distinct
+        ...            cost.Timecard_Header_Id,
+        ...            cost.Tax_Type_Id
+        ...        FROM FilteredByPayYear fpy
+        ...        INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+        ...            ON cost.Timecard_Header_Id = fpy.Timecard_Header_Id
+        ...            AND cost.Tax_Type_Id = fpy.Tax_Type_Id
+        ...            AND cost.Is_Deleted = 0
+        ...    )
+        ...    SELECT TOP 20
+        ...        fpy.Timecard_Header_Id,
+        ...        fpy.Pay_Sheet_Id,
+        ...        fpy.Eor_Employee_Id,
+        ...        fpy.Work_State,
+        ...        fpy.Taxable_Amount,
+        ...        fpy.Pay_Year
+        ...    FROM FilteredByPayYear fpy
+        ...    LEFT JOIN ExistingCostRecords ecr
+        ...        ON ecr.Timecard_Header_Id = fpy.Timecard_Header_Id
+        ...        AND ecr.Tax_Type_Id = fpy.Tax_Type_Id
+        ...    WHERE ecr.Timecard_Header_Id IS NULL
+
+        @{missing_details}=    Execute SQL Query And Return Results    ${detail_query}
+        ${detail_count}=    Get Length    ${missing_details}
+
+        Log To Console    ${\n}Showing first ${detail_count} missing records (max 20):
+
+        ${record_index}=    Set Variable    ${1}
+        FOR    ${record}    IN    @{missing_details}
+            ${timecard_id}=    Set Variable    ${record[0]}
+            ${pay_sheet_id}=    Set Variable    ${record[1]}
+            ${employee_id}=    Set Variable    ${record[2]}
+            ${work_state}=    Set Variable    ${record[3]}
+            ${gross_wage}=    Set Variable    ${record[4]}
+            ${pay_year}=    Set Variable    ${record[5]}
+
+            Log To Console    ${\n}Missing Record #${record_index}:
+            Log To Console    ${SPACE}${SPACE}Timecard Header ID: ${timecard_id}
+            Log To Console    ${SPACE}${SPACE}Pay Sheet ID: ${pay_sheet_id}
+            Log To Console    ${SPACE}${SPACE}Employee ID: ${employee_id}
+            Log To Console    ${SPACE}${SPACE}Work State: ${work_state}
+            Log To Console    ${SPACE}${SPACE}Gross Wage: $${gross_wage}
+            Log To Console    ${SPACE}${SPACE}Pay Year: ${pay_year}
+
+            Log    MISSING COST: Timecard=${timecard_id}, PaySheet=${pay_sheet_id}, Employee=${employee_id}, State=${work_state}, Wage=$${gross_wage}, Year=${pay_year}
+
+            ${record_index}=    Evaluate    ${record_index} + 1
+        END
+
+        IF    ${missing_count} > 20
+            Log To Console    ${\n}... and ${missing_count - 20} more records
+        END
+    ELSE
+        Log To Console    ✓ All billing records have corresponding cost records
+    END
 
     Should Be Equal As Numbers    ${missing_count}    0
     ...    All billing records should have corresponding cost records. Found ${missing_count} missing.
@@ -2672,7 +2781,7 @@ TC056_Validate_All_Billing_Employees_Have_Cost_Records
     ...        LEFT JOIN CostEmployees ce ON ce.Eor_Employee_Id = be.Eor_Employee_Id
     ...        WHERE ce.Eor_Employee_Id IS NULL
     ...    )
-    ...    SELECT Eor_Employee_Id,
+    ...    SELECT top 2 Eor_Employee_Id,
     ...           First_Name,
     ...           Last_Name,
     ...           Eor_Employee_Master_Id,
