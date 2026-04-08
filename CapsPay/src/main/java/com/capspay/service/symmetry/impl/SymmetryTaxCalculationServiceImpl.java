@@ -1043,7 +1043,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 				preTaxDeductions.put(deductionDto.getDeductionType(), flat);
 				gtnData.setIsPreTaxDeductionApplied(1);
-				commonDao.saveAPILog("loadPreTaxDeductions - 1035", "inside loadPreTaxDeductions ", "deductionDto.getDeductionType():"+ deductionDto.getDeductionType() + "flat: " + flat +"gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
+				commonDao.saveAPILog("loadPreTaxDeductions - 1046", "inside loadPreTaxDeductions ", "deductionDto.getDeductionType():"+ deductionDto.getDeductionType() + "flat: " + flat +"gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
 				if("401K CATCH-UP".equalsIgnoreCase(deductionDto.getDescription())){
 					isCatchUp = true;
 				}
@@ -1064,7 +1064,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					ste.setCustomBenefitType (deductionType, "%CITY%");
 				}
 
-				// If there more than one non-withholding states,
+			/*	// If there more than one non-withholding states,
 				ste.setBenefits(TAX_CODE_FEDERAL, deductionType.toString(), // benefitReferenceCode
 						deductionType, //  benefitType
 						WageType.REGULAR,
@@ -1076,8 +1076,23 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(), // employerContribution
 						Money.zero(), // employerContributionYTD
 						Money.zero(), // employerContributionPercent
-						Money.zero()); // catchUpOverride
-				commonDao.saveAPILog("loadPreTaxDeductions - 1069", "inside while preTaxDeductions ", "deductionType:" + deductionType +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
+						Money.zero()); // catchUpOverride*/
+				ste.setV2Benefits(
+						TAX_CODE_FEDERAL,
+						deductionType,
+						true,  // allowSupplementalElection
+						true,  // prorateUsingStateWages
+						new Money(preTaxDeductions.get(deductionType)),
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						isCatchUp,
+						Money.zero(),
+						Money.zero(),
+						Money.zero(),
+						Money.zero());
+
+				commonDao.saveAPILog("loadPreTaxDeductions - 1095", "inside while preTaxDeductions ", "deductionType:" + deductionType +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
 				// For each states, prorate deductions based on gross amount
 				Map<String, BigDecimal> preTaxStates = new HashMap<String, BigDecimal>();
 
@@ -1085,10 +1100,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 				BigDecimal dcStateWages = BigDecimal.ZERO;
 				for (GtnStateGrossDataDetails stateGrossDetail : gtnData.getStateGrossDetails()) {
-					commonDao.saveAPILog("loadPreTaxDeductions - 1077", "inside for stateGrossDetail ", "dcStateWages:" + stateGrossDetail.getStateWages() +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
+					commonDao.saveAPILog("loadPreTaxDeductions - 1104", "inside for stateGrossDetail ", "dcStateWages:" + stateGrossDetail.getStateWages() +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
 					if (!gtnData.getResStateCode().equals(stateGrossDetail.getStateCode()) && "11".equals(stateGrossDetail.getStateCode())) {
 						dcStateWages = stateGrossDetail.getStateWages();
-						commonDao.saveAPILog("loadPreTaxDeductions - 1079", "inside for stateGrossDetail ", "dcStateWages:" + dcStateWages +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
+						commonDao.saveAPILog("loadPreTaxDeductions - 1106", "inside for stateGrossDetail ", "dcStateWages:" + dcStateWages +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
 						break;
 					}
 				}
@@ -1116,7 +1131,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							}
 							BigDecimal taxableWagesForDeduction = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());
 							BigDecimal stateWages = stateGrossDetail.getStateWages();
-							commonDao.saveAPILog("loadPreTaxDeductions - 1105", "inside for stateGrossDetail ", "stateGrossDetail.getStateCode():" + stateGrossDetail.getStateCode()+"gtnData.getFedSupplementalWages()" + gtnData.getFedSupplementalWages() +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
+							commonDao.saveAPILog("loadPreTaxDeductions - 1134", "inside for stateGrossDetail ", "stateGrossDetail.getStateCode():" + stateGrossDetail.getStateCode()+"gtnData.getFedSupplementalWages()" + gtnData.getFedSupplementalWages() +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
 							/*if (gtnData.getResStateCode().equals(stateGrossDetail.getStateCode())) {
 								stateWages = stateWages.add(gtnData.getTotalNonTaxableStateWages());
 							}*/
@@ -1128,7 +1143,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 							taxableWagesForDeduction =
 									taxableWagesForDeduction.subtract(nonTaxable).max(BigDecimal.ZERO);
-							commonDao.saveAPILog("loadPreTaxDeductions - 1130", "inside for stateGrossDetail ", "taxableWagesForDeduction:" + taxableWagesForDeduction + "nonTaxable:" +nonTaxable   +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
+							commonDao.saveAPILog("loadPreTaxDeductions - 1146", "inside for stateGrossDetail ", "taxableWagesForDeduction:" + taxableWagesForDeduction + "nonTaxable:" +nonTaxable   +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
 							BigDecimal partialDeductionAmount =
 									taxableWagesForDeduction.compareTo(BigDecimal.ZERO) > 0
 											? stateWages.multiply(preTaxDeductions.get(deductionType))
@@ -1137,7 +1152,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 											: BigDecimal.ZERO;
 
 							totalPreTax = totalPreTax.add(partialDeductionAmount);
-							commonDao.saveAPILog("loadPreTaxDeductions - 1130", "inside for stateGrossDetail ", "totalPreTax:" + totalPreTax + "partialDeductionAmount:" +partialDeductionAmount   +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
+							commonDao.saveAPILog("loadPreTaxDeductions - 1155", "inside for stateGrossDetail ", "totalPreTax:" + totalPreTax + "partialDeductionAmount:" +partialDeductionAmount   +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
 							preTaxStates.put(stateGrossDetail.getStateCode(), partialDeductionAmount);
 						}
 					}
@@ -1148,21 +1163,21 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 					while (preTaxIterator.hasNext()) {
 						String key = preTaxIterator.next();
-
-						ste.setBenefits(key + DEFAULT_TAX_CODE, deductionType.toString(), // benefitReferenceCode
-								deductionType, //  benefitType
-								WageType.REGULAR,
-								new Money(preTaxStates.get(key)), // Current amount
-								Money.zero(),  // YTD
-								Money.zero(),  // limit
-								Money.zero(), // percent
-								isCatchUp,  // catchUp
-								Money.zero(), // employerContribution
-								Money.zero(), // employerContributionYTD
-								Money.zero(), // employerContributionPercent
+						ste.setV2Benefits(
+								key + DEFAULT_TAX_CODE,
+								deductionType,
+								true,  // allowSupplementalElection
+								true,  // prorateUsingStateWages
+								new Money(preTaxStates.get(key)),
+								Money.zero(),
+								Money.zero(),
+								Money.zero(),
+								false,
+								Money.zero(),
+								Money.zero(),
+								Money.zero(),
 								Money.zero()); // catchUpOverride
-
-						commonDao.saveAPILog("loadPreTaxDeductions - 1164", "inside while preTaxStates ", "key:" + key +"preTaxStates.get(key):"+ preTaxStates.get(key) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
+						commonDao.saveAPILog("loadPreTaxDeductions - 1180", "inside while preTaxStates ", "key:" + key +"preTaxStates.get(key):"+ preTaxStates.get(key) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
 					}
 				} else {
 					ste.setV2Benefits(deductionType.toString(), // benefitReferenceCode
@@ -1179,7 +1194,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), // employerContributionPercent
 							Money.zero()); // catchUpOverride
 
-						commonDao.saveAPILog("loadPreTaxDeductions - 1180", "inside while preTaxDeductions ", "deductionType:" + deductionType +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
+						commonDao.saveAPILog("loadPreTaxDeductions - 1197", "inside while preTaxDeductions ", "deductionType:" + deductionType +"preTaxDeductions.get(deductionType):"+ preTaxDeductions.get(deductionType) + "gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(),  "");
 				}
 			}
 		}
