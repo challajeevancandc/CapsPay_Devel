@@ -8458,7 +8458,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		return true; // Empty field is valid, no error
 	}
 
-	// Handle 3 digits: "830" → "08:30" (Military Minutes only)
+	// Handle 3 digits: "830" → validate only (formatting happens in formatTimeEntry on blur)
 	// Military Decimals 3-digit formatting is handled on blur in formatTimeEntry
 	if (/^\d{3}$/.test(value) && activeVal == 1) {
 		var digits = value.replace(/\D/g, "");
@@ -8469,12 +8469,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (parseInt(m, 10) > 59) {
 			return "Invalid Time Format.";
 		}
-		// Military Minutes: add leading zero and colon → "830" = "08:30"
-		value = '0' + h + ':' + m;
-		if (field) field.setValue(value);
+		// Validation only - formatting will be done in formatTimeEntry on blur
+		// Removed: field.setValue() to prevent premature formatting during typing
 	}
         
-	// Handle 4 digits: Military Minutes only (same principle as 3-digit fix)
+	// Handle 4 digits: "1145" → validate only (formatting happens in formatTimeEntry on blur)
 	// Military Decimals 4-digit formatting is handled on blur in formatTimeEntry
 	if (/^\d{4}$/.test(value) && activeVal == 1) {
 		var digits = value.replace(/\D/g, "");
@@ -8485,9 +8484,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (parseInt(mm, 10) > 59) {
 			return "Invalid Time Format.";
 		}
-		// Military Minutes: "1045" → "10:45"
-		value = hh + ':' + mm;
-		if (field) field.setValue(value);
+		// Validation only - formatting will be done in formatTimeEntry on blur
+		// Removed: field.setValue() to prevent "1145" from becoming "01:145" during typing
 	}
 
 		if (activeVal == 1) { // Standard Time (Clock)
