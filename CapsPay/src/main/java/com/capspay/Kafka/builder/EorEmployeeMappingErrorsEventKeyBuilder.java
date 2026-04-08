@@ -11,6 +11,7 @@ public class EorEmployeeMappingErrorsEventKeyBuilder implements EventKeyBuilder<
     public String buildEventKey(EorEmployeeMappingErrorsEventDto dto) {
         return String.join(":",
                 EventConstants.EOR_EMPLOYEE_MAPPING_ERRORS_VALUE,
+               String.valueOf(dto.getBatchId()),
                 String.valueOf(dto.getRequestId())
         );
     }

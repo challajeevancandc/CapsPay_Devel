@@ -2,11 +2,11 @@ package com.capspay.Kafka.service;
 
 import com.capspay.Kafka.mapper.EorEmployeeMappingErrorsEventMapper;
 import com.capspay.Kafka.mapper.utils.EorEmployeeMappingErrorsAuditMapper;
+import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dto.eor.EorEmployeeMappingErrorsAuditDto;
 import com.capspay.dto.eor.EorEmployeeMappingErrorsEventDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.model.eor.EorEmployeeMappingErrorsAudit;
-import com.capspay.service.batch.TimecardService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
@@ -17,20 +17,20 @@ public class EorEmployeeMappingAuditService {
 
     private final EorEmployeeMappingErrorsEventProducerProxy eventProducer;
     private final EorEmployeeMappingAuditPersistenceService auditPersistenceService;
-    private final TimecardService timecardService;
+    private final TimecardDao timecardDao;
 
     public EorEmployeeMappingAuditService(
             EorEmployeeMappingErrorsEventProducerProxy eventProducer,
             EorEmployeeMappingAuditPersistenceService auditPersistenceService,
-            TimecardService timecardService) {
+            TimecardDao timecardDao) {
         this.eventProducer = eventProducer;
         this.auditPersistenceService = auditPersistenceService;
-        this.timecardService = timecardService;
+        this.timecardDao = timecardDao;
     }
 
     public void processAndPersist(HourTimecardDto hourTimecardDto, String errorMessage) {
 
-        String externalReferenceId = timecardService.getExternalReferenceIdByTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+        String externalReferenceId = timecardDao.getExternalReferenceIdByTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
         if(StringUtils.isNotEmpty(externalReferenceId)) {
             hourTimecardDto.setExternalReferenceId(externalReferenceId);
             hourTimecardDto.setTimeCardTrackingId(externalReferenceId);
