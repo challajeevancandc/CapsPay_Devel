@@ -376,7 +376,7 @@ BEGIN
         Cumulative_Amount_Billed_On
     INTO #FinalResults
     FROM RecursiveCapped
-    OPTION (MAXRECURSION 10000);
+    OPTION (MAXRECURSION 0);
 
     SET @RowsPreview = @@ROWCOUNT;
 
