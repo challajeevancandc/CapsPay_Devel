@@ -8689,15 +8689,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 
 			if (val.indexOf('.') === -1) {
-				// Only auto-format if user entered a complete value
-				if (val.length === 2) {
-					// e.g. 12 -> 12.00
+				if (val.length >= 5) {
+					// 5+ digits (e.g. Drive Time "99900" -> "999.00")
+					var digits = val.replace(/\D/g, '');
+					var h = digits.slice(0, digits.length - 2);
+					var m = digits.slice(-2);
+					val = h + '.' + m;
+				} else if (val.length === 2) {
 					val = parseInt(val, 10) + '.00';
 				} else if (val.length === 1 && val !== "") {
-					// single digit -> 8 -> 08.00
 					val = '0' + val + '.00';
 				}
-				// If empty or partial, don't auto-fill
 			} else {
                 var num = parseFloat(val);
 
