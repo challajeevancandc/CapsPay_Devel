@@ -8724,35 +8724,40 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             }
 			var parts = val.split('.');
 			var max = field && field.maxValue;
+
+			// Always validate decimal part against conversion chart (regardless of maxValue)
+			var allowedMinuteDecimals = [
+				"00", "02", "03", "05", "07", "08", "10", "12", "13", "15", "17", "18", "20", "22", "23",
+				"25", "27", "28", "30", "32", "33", "35", "37", "38", "40", "42", "43", "45", "47", "48",
+				"50", "52", "53", "55", "57", "58", "60", "62", "63", "65", "67", "68", "70", "72", "73",
+				"75", "77", "78", "80", "82", "83", "85", "87", "88", "90", "92", "93", "95", "97", "98"
+			];
+
+			if (parts.length === 2) {
+				var minutePart = parts[1];
+				// Normalize single-digit decimals to 2 digits (e.g. "5" → "50")
+				if (minutePart.length === 1) minutePart += "0";
+				// Reject any decimal not in the time conversion chart
+				if (allowedMinuteDecimals.indexOf(minutePart) === -1) {
+					field.setValue('');
+					field.markInvalid("Invalid time entry, Please refer to the Time conversion chart");
+					return "Invalid Time Format.";
+				}
+			}
+
 			if (max && parts.length >= 1) {
 				var hourPart = parseInt(parts[0], 10);
-				var minutePart = parts.length > 1 ? parts[1] : "00";  // keep as string for chart lookup
+				var hourMinutePart = parts.length > 1 ? parts[1] : "00";
+				if (hourMinutePart.length === 1) hourMinutePart += "0";
 
-				// ✅ Allowed decimal-minute chart
-				var allowedMinuteDecimals = [
-					"00", "02", "03", "05", "07", "08", "10", "12", "13", "15", "17", "18", "20", "22", "23",
-					"25", "27", "28", "30", "32", "33", "35", "37", "38", "40", "42", "43", "45", "47", "48",
-					"50", "52", "53", "55", "57", "58", "60", "62", "63", "65", "67", "68", "70", "72", "73",
-					"75", "77", "78", "80", "82", "83", "85", "87", "88", "90", "92", "93", "95", "97", "98"
-				];
-
-				// ✅ Normalize single-digit decimals to 2 digits (e.g. "5" → "50")
-				if (minutePart.length === 1) minutePart += "0";
-
-				// ✅ Check if hour exceeds max
+				// Check if hour exceeds max
 				if (hourPart > max) {
 					field.setValue('');
 					return "Invalid Time Format.";
 				}
 
-				// ✅ Check if decimal part is valid according to conversion chart
-				if (parts.length === 2 && allowedMinuteDecimals.indexOf(minutePart) === -1) {
-					field.setValue('');
-					return "Invalid Time Format.";
-				}
-
-				// ✅ If hour == max, ensure decimal part is "00" (e.g. 24.00)
-				if (hourPart === max && minutePart !== "00") {
+				// If hour == max, ensure decimal part is "00" (e.g. 24.00)
+				if (hourPart === max && hourMinutePart !== "00") {
 					field.setValue('');
 					return "Invalid Time Format.";
 				}
