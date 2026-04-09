@@ -8657,7 +8657,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 editor.context.record.set(editor.context.field, val);
             }
 			var parts = val.split(':');
-			var max = field && field.maxValue;
+			var max = field && (field.maxValue || (field.initialConfig && field.initialConfig.maxValue));
 
 			if (max && parts.length >= 1) {
 				var hourPart = parseInt(parts[0], 10);
@@ -8723,7 +8723,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 editor.context.record.set(editor.context.field, val);
             }
 			var parts = val.split('.');
-			var max = field && field.maxValue;
+			var max = field && (field.maxValue || (field.initialConfig && field.initialConfig.maxValue));
 
 			// Always validate decimal part against conversion chart (regardless of maxValue)
 			var allowedMinuteDecimals = [
