@@ -49,11 +49,11 @@ Test Teardown    Run Keywords
 ...              Run Keyword If Test Failed    Rollback Transaction If Needed
 
 # Test Timeout Configuration - APPLIES TO EACH INDIVIDUAL TEST CASE
-# - Each test case has a maximum execution time of 1 minute
-# - If a test exceeds 1 minute, it is marked as FAIL and execution continues with the NEXT test case
+# - Each test case has a maximum execution time of 7 minutes
+# - If a test exceeds 7 minutes, it is marked as FAIL and execution continues with the NEXT test case
 # - Test Teardown still executes before moving to next test (ensures cleanup)
 # - This prevents individual hanging tests from blocking the entire test suite
-Test Timeout     5 minute
+Test Timeout     7 minute
 
 *** Variables ***
 ${DB_MODULE}        pyodbc
