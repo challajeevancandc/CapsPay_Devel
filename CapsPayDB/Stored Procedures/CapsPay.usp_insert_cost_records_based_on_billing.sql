@@ -171,6 +171,7 @@ BEGIN
         Is_Employer BIT,
         Country VARCHAR(50),
         Work_State VARCHAR(50),
+        resident_state VARCHAR(50),
         Bill_Amount DECIMAL(18, 2),
         Amount_Billed_On DECIMAL(18, 2),
         Taxable_Amount DECIMAL(18, 2),
@@ -188,13 +189,14 @@ BEGIN
     -- Populate base data with chronological ordering per specification
     -- Business Rule: Records are processed in order by eor_id, eor_employee_id, timecard_header_id, bill_record_created_on
     -- This ordering is critical for accurate wage cap calculation across multiple timecards
-    INSERT INTO #BaseData
+    INSERT INTO #BaseData (Eor_Id, Timecard_Header_Id, Tax_Type_Id, Is_Employer, Country, Work_State, resident_state, Bill_Amount, Amount_Billed_On, Taxable_Amount, Tax_Rate, Tax_Type, Pay_Year_Month, Bill_Record_Created_On, Eor_Employee_Id, Client_Id, Timecard_Header_Void_Id, Geocode, Row_Sequence)
     SELECT tch.Eor_Id,
            tch.Timecard_Header_Id,
            tax.Tax_Type_Id,
            pt.Is_Employer,
            pt.Country,
            tax.Work_State,
+           tax.state,
            ISNULL(tax.Amount, 0.00) AS Bill_Amount,
            ISNULL(tax.Amount_Billed_On, 0.00) AS Amount_Billed_On,
            ISNULL(tax.Taxable_Amount, 0.00) AS Taxable_Amount,
@@ -208,7 +210,7 @@ BEGIN
            CONCAT(ISNULL(tax_states.State_Num, '00'), @DEFAULT_GEOCODE_SUFFIX) AS Geocode,
            ROW_NUMBER() OVER (
                PARTITION BY tch.Eor_Id, tch.Eor_Employee_Id, tax.Tax_Type_Id
-               ORDER BY tch.Eor_Id, tch.Eor_Employee_Id, tch.Timecard_Header_Id, tax.Created_On
+               ORDER BY tch.Eor_Id, tch.Eor_Employee_Id,  tax.Created_On, tch.Timecard_Header_Id
                ) AS Row_Sequence
     FROM #tch_keys tch
              INNER JOIN CapsPay.Tc_Timecard_Billing_Tax tax
@@ -218,16 +220,8 @@ BEGIN
                         ON tax.Tax_Type_Id = pt.Tax_Type_Id
                             AND pt.Is_Deleted = 0
              LEFT JOIN CapsPay.Pr_Tax_States tax_states
-                       ON tax_states.State_Code = tax.Work_State
-    WHERE tax.Tax_Type_Id = @P_Tax_Type_Id
-      -- Exclude records that already have cost records (mainly for preview mode safety)
-      AND NOT EXISTS (
-        SELECT 1
-        FROM CapsPay.Ps_Eor_Tax existing_cost
-        WHERE existing_cost.Timecard_Header_Id = tch.Timecard_Header_Id
-          AND existing_cost.Tax_Type_Id = tax.Tax_Type_Id
-          AND existing_cost.Is_Deleted = 0
-    );
+                       ON tax_states.State_Code = iif(tch.eor_id=1,tax.Work_State,tax.state)
+    WHERE tax.Tax_Type_Id = @P_Tax_Type_Id;
 
 
     -- Create index for performance
@@ -349,7 +343,7 @@ BEGIN
         0 AS Is_Supplemental_Pay,
         0 AS Is_Pending,
         Country,
-        Work_State AS State,
+        iif(Eor_Id=1,Work_State,resident_state) AS State,
         Cost_Amount AS Amount,
         Cost_Amount_Calculated_On AS Amount_Calculated_On,
         Taxable_Amount,
