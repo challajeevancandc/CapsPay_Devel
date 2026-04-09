@@ -21,6 +21,7 @@ Stores cost (liability) tax records per timecard.
 **Key Columns:**
 - `Eor_Tax_Id` (PK) - Auto-increment primary key  
 - `Timecard_Header_Id` - Links to Tc_Timecard_Header
+- `Timecard_Header_Void_Id` - Links to the void/reversal timecard if this is a reversal record
 - `Tax_Type_Id` - Links to Pr_Tax_Type (13341 for FUTA BCR)
 - `State` - State code (CA, CT, NY) - ⚠️ NOT "State_Code"
 - `Amount` - Tax amount calculated - ⚠️ NOT "Tax_Amount"
@@ -30,6 +31,16 @@ Stores cost (liability) tax records per timecard.
 - `Pay_Year_Month` - Pay period (YYYYMM format)
 - `Is_Deleted` - Soft delete flag
 - `Updated_By` - User ID (10347)
+
+**Tax Reversal Records:**
+- **Identification:** A record is a tax reversal if:
+  - `Timecard_Header_Void_Id IS NOT NULL`
+  - AND (`Amount_Calculated_On < 0` OR `Taxable_Amount < 0`)
+- **Purpose:** Reversal records maintain the original timecard's tax values (including original tax rate)
+- **Important:** Reversal records should NOT be used for effective date rate validation
+  - They preserve the original rate from the timecard being reversed
+  - Their rate does not reflect the rate effective on the reversal date
+  - Example: Reversing a May 2025 record in December 2025 keeps the May rate (3.7%), not December rate (0.0%)
 
 **Important:** 
 - ❌ NO `Employee_Id` column (must join to Ps_Pay_Sheet.Eor_Employee_Id)
