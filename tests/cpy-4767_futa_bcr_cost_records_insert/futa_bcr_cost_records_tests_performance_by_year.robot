@@ -456,16 +456,15 @@ Load Common Test Data
     # Calculate total time and display summary
     ${preload_end_time}=    Get Current Date    result_format=epoch
     ${total_duration}=    Evaluate    ${preload_end_time} - ${preload_start_time}
-    ${total_duration_formatted}=    Convert Time    ${total_duration}    result_format=verbose
 
     Log To Console    ${\n}========================================
     Log To Console    PRELOAD SUMMARY
     Log To Console    ========================================
-    Log To Console    Cost Records:        ${record_count} (${query1_duration}s)
-    Log To Console    Employee Summaries:  ${employee_count} (${query2_duration}s)
-    Log To Console    Billing Summaries:   ${billing_count} (${query3_duration}s)
+    Log To Console    Cost Records: ${record_count} (${query1_duration}s)
+    Log To Console    Employee Summaries: ${employee_count} (${query2_duration}s)
+    Log To Console    Billing Summaries: ${billing_count} (${query3_duration}s)
     Log To Console    ----------------------------------------
-    Log To Console    Total Preload Time:  ${total_duration}s (${total_duration_formatted})
+    Log To Console    Total Preload Time: ${total_duration}s
     Log To Console    ========================================
     Log To Console    ✓ Suite data loading complete - ready for optimized test execution
     Log To Console    ========================================

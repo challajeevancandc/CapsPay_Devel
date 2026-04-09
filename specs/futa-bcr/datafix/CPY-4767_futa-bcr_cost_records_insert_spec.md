@@ -614,7 +614,6 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
 #### Scalability Targets
 - Must handle up to 10,000 employees per EOR
 - Must handle up to 100 payment records per employee
-- Must support concurrent execution for different EORs
 - Memory usage should remain stable regardless of dataset size
 
 ### Data Quality Requirements
@@ -756,34 +755,6 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
    - No data loss from previous runs (soft delete preserves)
    - Clean separation between runs
 
-### Concurrency Requirements
-
-#### Parallel Execution Support
-1. **Different EORs:**
-   - User A runs for EOR 1 (CAPS)
-   - User B runs for EOR 3 (PAI) at same time
-   - Both should complete successfully
-   - No locking conflicts
-   - Each operates on independent data sets
-
-2. **Different Years:**
-   - User A runs for 2025
-   - User B runs for 2026 at same time
-   - Both should complete successfully
-   - Soft delete filters by year (Pay_Year_Month)
-   - No cross-year interference
-
-3. **Preview vs Execute:**
-   - User A runs Preview mode
-   - User B runs Execute mode at same time
-   - Preview should not interfere with Execute
-   - Execute commits changes, Preview read-only
-
-#### Locking Strategy
-- Use READ UNCOMMITTED or NOLOCK for read operations
-- Use row-level locking for updates (default SQL Server behavior)
-- Transaction scope limited to Execute mode INSERT/UPDATE
-- Preview mode uses no transactions
 
 ### Testing Requirements
 
@@ -792,7 +763,6 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
 - **Scenario Coverage:** All business scenarios documented
 - **Edge Case Coverage:** All edge cases listed above
 - **Performance Tests:** All dataset sizes
-- **Concurrency Tests:** Multi-user scenarios
 
 #### Test Data Requirements
 1. **Baseline Test Data:**
@@ -928,7 +898,6 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
 | TC037 | Invalid tax type | Tax Type 999 | 0 records, warning logged |
 | TC038 | Future-dated transaction | 90+ days future | Processed with flag |
 | TC039 | Past year processing | Run for 2024 in 2025 | Only 2024 records affected |
-| TC040 | Concurrent processing | Multi-user | No conflicts |
 
 ### Category 4: Preview vs Execute Mode (Tests 21-25)
 
