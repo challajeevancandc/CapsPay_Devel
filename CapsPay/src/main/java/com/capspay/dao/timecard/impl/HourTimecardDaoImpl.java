@@ -464,4 +464,9 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		params.put("occupationId", occupationId);
 		return sessionTemplate.selectOne("hourTimecardSqlMap.resolveScheduleOccupationId", params);
 	}
+
+	@Override
+	public Integer getDistinctWarningTimecardCount(Long batchId) {
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getDistinctWarningTimecardCount", batchId);
+	}
 }
