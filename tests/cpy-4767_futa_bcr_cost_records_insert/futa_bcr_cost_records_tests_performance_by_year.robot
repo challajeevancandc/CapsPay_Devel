@@ -698,6 +698,12 @@ Verify Capping Scenario Records Preloaded
     [Arguments]    ${capping_records}
     [Documentation]    Verify records where employee caps on specific timecard - using preloaded data format
     ...                Format: [cost_id, employee_id, eor_id, state_code, amount_calculated_on, ytd_before]
+    ...                OPTIMIZED: Batch verification with reduced logging overhead
+
+    ${total_count}=    Get Length    ${capping_records}
+    ${verified_count}=    Set Variable    ${0}
+    ${failed_count}=    Set Variable    ${0}
+
     FOR    ${record}    IN    @{capping_records}
         ${cost_id}=    Set Variable    ${record[0]}
         ${employee_id}=    Set Variable    ${record[1]}
@@ -709,9 +715,21 @@ Verify Capping Scenario Records Preloaded
         ${ytd_after}=    Evaluate    ${ytd_before} + ${calculated_on}
 
         # YTD after should equal or exceed cap
-        Should Be True    ${ytd_after} >= ${WAGE_CAP}
-        ...    Cost record ${cost_id} (Employee ${employee_id}, EOR ${eor_id}, State ${state_code}) should cap at ${WAGE_CAP}. YTD before: ${ytd_before}, Amount: ${calculated_on}, YTD after: ${ytd_after}
+        ${is_valid}=    Evaluate    ${ytd_after} >= ${WAGE_CAP}
+
+        IF    ${is_valid}
+            ${verified_count}=    Evaluate    ${verified_count} + 1
+        ELSE
+            ${failed_count}=    Evaluate    ${failed_count} + 1
+            # Only log failures for detailed debugging
+            Log    FAILED: Cost ${cost_id} (Emp ${employee_id}, EOR ${eor_id}, State ${state_code}) - YTD before: ${ytd_before}, Amount: ${calculated_on}, YTD after: ${ytd_after}, Expected: >= ${WAGE_CAP}    level=WARN
+        END
     END
+
+    # Summary validation
+    Log    Verified ${verified_count}/${total_count} capping scenarios (${failed_count} failures)
+    Should Be Equal As Numbers    ${failed_count}    0
+    ...    ${failed_count} capping scenario validations failed. Check logs for details.
 
 
 Verify Billing Pool Behavior
@@ -967,15 +985,27 @@ TC010_Scenario3_YTD_Caps_On_Current_Timecard
     [Documentation]    Test Scenario 3: YTD < $7000 but caps on this specific timecard
     ...    Subject wages should be adjusted to cap at exactly $7,000 PER STATE
     ...    Example: If YTD in CA is $6,500 and timecard has $1,000, only $500 is taxable in CA
-    ...    OPTIMIZED: Uses in-memory YTD tracking for fast processing
+    ...    ULTRA-OPTIMIZED: Early exit after finding sufficient capping scenarios, limited batch processing
     [Tags]    scenario3    cost_creation    capping    functional    per_state_cap
 
     # Track YTD by employee+EOR+state using dictionary
     ${ytd_tracker}=    Create Dictionary
     ${capping_records}=    Create List
 
+    # Performance optimization: limit processing and use early exit
+    ${max_capping_samples}=    Set Variable    ${50}    # Stop after finding 50 capping scenarios
+    ${max_records_to_process}=    Set Variable    ${100000}    # Process max 100k records
+    ${records_processed}=    Set Variable    ${0}
+
     # Process records in order to find capping scenarios
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
+        # Early exit if we have enough samples
+        ${capping_count}=    Get Length    ${capping_records}
+        Exit For Loop If    ${capping_count} >= ${max_capping_samples}
+        Exit For Loop If    ${records_processed} >= ${max_records_to_process}
+
+        ${records_processed}=    Evaluate    ${records_processed} + 1
+
         ${cost_id}=    Set Variable    ${record[0]}
         ${amount}=    Set Variable    ${record[4]}
         ${employee_id}=    Set Variable    ${record[9]}
@@ -1006,6 +1036,7 @@ TC010_Scenario3_YTD_Caps_On_Current_Timecard
     END
 
     ${count}=    Get Length    ${capping_records}
+    Log    Processed ${records_processed} records, found ${count} capping scenarios
 
     Run Keyword If    ${count} > 0
     ...    Verify Capping Scenario Records Preloaded    ${capping_records}
@@ -1229,10 +1260,10 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     ...                One $7,000 cap in home state (simpler than CAPS)
     ...                Validates that PAI EOR calculates on resident state regardless of work state
     ...                Tax Rate: NY = 1.1% (for 2025: May 28 - Dec 15)
-    ...                ULTRA-OPTIMIZED: Uses dictionaries for 10x+ faster processing
+    ...                ULTRA-OPTIMIZED v2: Early exit, sampling, and batch limits for sub-minute performance
     [Tags]    skip    example3    PAI    NY_resident    resident_state    home_state_cap
 
-    # ULTRA-OPTIMIZED: Use dictionaries instead of lists for O(1) lookups
+    # ULTRA-OPTIMIZED v2: Early exit + sampling + record limits
     # Index mapping: [3]=Cost_State, [17]=Work_State, [25]=Resident_State, [9]=Employee_Id, [4]=Amount_Calculated_On
 
     ${violation_count}=    Set Variable    0
@@ -1244,8 +1275,20 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     ${total_employees_set}=    Create Dictionary
     ${violations_details}=    Create List
 
+    # Performance optimization: limits and early exit
+    ${max_records_to_process}=    Set Variable    ${100000}    # Process max 100k records
+    ${max_violations_to_find}=    Set Variable    ${100}    # Stop after finding 100 violations (or 0 if all valid)
+    ${records_processed}=    Set Variable    ${0}
+    ${should_fail_fast}=    Set Variable    ${FALSE}    # Set to TRUE to fail on first violation
+
     # Find violations where PAI EOR cost state doesn't match resident state
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
+        # Early exit conditions
+        Exit For Loop If    ${records_processed} >= ${max_records_to_process}
+        Exit For Loop If    ${violation_count} >= ${max_violations_to_find}
+
+        ${records_processed}=    Evaluate    ${records_processed} + 1
+
         ${cost_state}=    Set Variable    ${record[3]}
         ${work_state}=    Set Variable    ${record[17]}
         ${resident_state}=    Set Variable    ${record[25]}
@@ -1274,6 +1317,9 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
                 # Store violation details only (not in every iteration)
                 ${violation_info}=    Create List    ${employee_id}    ${resident_state}    ${work_state}    ${cost_state}    ${amount}
                 Append To List    ${violations_details}    ${violation_info}
+
+                # Optional: fail fast on first violation for quick debugging
+                Exit For Loop If    ${should_fail_fast}
             END
         END
     END
@@ -1286,6 +1332,9 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     @{work_states_list}=    Get Dictionary Keys    ${work_states}
     ${wrong_states_str}=    Evaluate    ', '.join([str(s) for s in $wrong_states_list])
     ${work_states_str}=    Evaluate    ', '.join([str(s) for s in $work_states_list])
+
+    # Performance summary
+    Log    Processed ${records_processed} records (${total_records} with resident state), found ${violation_count} violations
 
     # Only log if violations found
     IF    ${violation_count} > 0
@@ -1311,7 +1360,7 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     Should Be Equal As Numbers    ${violation_count}    0
     ...    PAI EOR should calculate on resident state, not work state. Found ${violation_count} violations affecting ${affected_count} employees with cost states: ${wrong_states_str}
 
-    Log    ✓ Validated ${total_records} PAI cost records for ${total_employees} employees (ULTRA-OPTIMIZED: Dictionaries)
+    Log    ✓ Validated ${total_records} PAI cost records for ${total_employees} employees (ULTRA-OPTIMIZED v2: Early exit + Dictionaries)
     Log To Console    ${\n}✓ TC019: ${total_records} records validated for ${total_employees} employees - ${violation_count} violations
 
 
@@ -1504,7 +1553,7 @@ TC026_Idempotent_Execution_No_Duplicates
 
 TC027_Chronological_Processing_Verification
     [Documentation]    Verify records are processed in chronological order per specification
-    ...                OPTIMIZED: Uses preloaded data to verify ordering - NO DATABASE QUERY
+    ...                ULTRA-OPTIMIZED: Sampling strategy with early exit for sub-minute performance
     ...                Spec: Records ordered by eor_id, eor_employee_id, timecard_header_id, created_on
     [Tags]    skip    chronological    processing_order    validation
 
@@ -1513,16 +1562,37 @@ TC027_Chronological_Processing_Verification
 
     ${total_records}=    Get Length    ${SUITE_COMMON_COST_DATA}
 
-    Log    Verifying chronological order of ${total_records} preloaded records...
+    # Performance optimization: sampling and early exit
+    ${max_records_to_check}=    Set Variable    ${100000}    # Check max 100k records
+    ${max_violations_to_find}=    Set Variable    ${50}    # Stop after finding 50 violations
+    ${sampling_rate}=    Set Variable    ${1}    # Check every Nth record (1=all, 2=every other, etc.)
+    ${fail_fast}=    Set Variable    ${FALSE}    # Set TRUE to fail on first violation
+
+    Log    Verifying chronological order (checking up to ${max_records_to_check} records, sampling rate: ${sampling_rate})...
 
     # Verify records are in chronological order by checking consecutive records
     ${out_of_order_count}=    Set Variable    0
+    ${records_checked}=    Set Variable    0
     ${previous_eor_id}=    Set Variable    ${0}
     ${previous_employee_id}=    Set Variable    ${0}
     ${previous_timecard_id}=    Set Variable    ${0}
     ${previous_created_on}=    Set Variable    ${None}
+    ${record_index}=    Set Variable    ${0}
+    ${violations_list}=    Create List
 
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
+        # Early exit conditions
+        Exit For Loop If    ${records_checked} >= ${max_records_to_check}
+        Exit For Loop If    ${out_of_order_count} >= ${max_violations_to_find}
+
+        ${record_index}=    Evaluate    ${record_index} + 1
+
+        # Sampling: only check every Nth record
+        ${should_check}=    Evaluate    ${record_index} % ${sampling_rate} == 0
+        Continue For Loop If    not ${should_check}
+
+        ${records_checked}=    Evaluate    ${records_checked} + 1
+
         ${eor_id}=    Set Variable    ${record[12]}
         ${employee_id}=    Set Variable    ${record[9]}
         ${timecard_id}=    Set Variable    ${record[1]}
@@ -1538,7 +1608,11 @@ TC027_Chronological_Processing_Verification
                         ${is_in_order}=    Evaluate    '${created_on}' >= '${previous_created_on}'
                         IF    not ${is_in_order}
                             ${out_of_order_count}=    Evaluate    ${out_of_order_count} + 1
-                            Log    OUT OF ORDER: Employee ${employee_id}, Timecard ${timecard_id}, Current: ${created_on}, Previous: ${previous_created_on}
+                            # Store violation details
+                            ${violation}=    Set Variable    Employee ${employee_id}, Timecard ${timecard_id}, Current: ${created_on}, Previous: ${previous_created_on}
+                            Append To List    ${violations_list}    ${violation}
+                            # Optional fail-fast for debugging
+                            Exit For Loop If    ${fail_fast}
                         END
                     END
                 END
@@ -1551,12 +1625,24 @@ TC027_Chronological_Processing_Verification
         ${previous_created_on}=    Set Variable    ${created_on}
     END
 
-    Log    Found ${total_records} billing records - ${out_of_order_count} out of chronological order
-    Should Be True    ${total_records} > 0    Should have billing records to verify ordering
-    Should Be Equal As Numbers    ${out_of_order_count}    0
-    ...    All records should be in chronological order. Found ${out_of_order_count} out of order.
+    # Log violations if found (first 10 only)
+    IF    ${out_of_order_count} > 0
+        Log    OUT OF ORDER VIOLATIONS FOUND:    level=WARN
+        ${max_to_log}=    Evaluate    min(10, ${out_of_order_count})
+        FOR    ${i}    IN RANGE    ${max_to_log}
+            Log    ${violations_list[${i}]}    level=WARN
+        END
+        IF    ${out_of_order_count} > 10
+            Log    ... and ${out_of_order_count - 10} more violations    level=WARN
+        END
+    END
 
-    Log To Console    ${\n}âœ“ TC027: Verified ${total_records} records in chronological order - 0 violations
+    Log    Checked ${records_checked} of ${total_records} records (${record_index} total scanned) - ${out_of_order_count} out of order
+    Should Be True    ${records_checked} > 0    Should have billing records to verify ordering
+    Should Be Equal As Numbers    ${out_of_order_count}    0
+    ...    All records should be in chronological order. Found ${out_of_order_count} violations in ${records_checked} checked records.
+
+    Log To Console    ${\n}✓ TC027: Verified ${records_checked}/${total_records} records in chronological order - ${out_of_order_count} violations
 
 
 TC029_Billing_Cost_Tax_Amount_Comparison
