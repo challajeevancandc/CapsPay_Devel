@@ -1030,7 +1030,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		// Step 1: Collect deductions
 		for (GtnDeductionDto deductionDto : gtnData.getDeductionList()) {
 
-			commonDao.saveAPILog("loadPreTaxDeductions - 1033", "inside loadPreTaxDeductions for loop ",
+			commonDao.saveAPILog("loadPreTaxDeductions - 1034", "inside loadPreTaxDeductions for loop ",
 					"deductionDto.getPayPeriod():" + deductionDto.getPayPeriod()
 							+ " gtnData.getWorkPeriod():" + gtnData.getWorkPeriod()
 							+ " deductionDto.getIsNotTaken():" + deductionDto.getIsNotTaken()
@@ -1052,7 +1052,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						BigDecimal::add
 				);
 
-				commonDao.saveAPILog("loadPreTaxDeductions - 1055", "inside loadPreTaxDeductions ",
+				commonDao.saveAPILog("loadPreTaxDeductions - 1046", "inside loadPreTaxDeductions ",
 						"deductionDto.getDeductionType():" + deductionDto.getDeductionType()
 								+ " amount: " + amount
 								+ " gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(), "");
@@ -1072,7 +1072,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 			BigDecimal totalDeduction = preTaxDeductions.get(deductionType);
 
-			commonDao.saveAPILog("loadPreTaxDeductions - 1075", "processing deductionType ",
+			commonDao.saveAPILog("loadPreTaxDeductions - 1095", "processing deductionType ",
 					"deductionType:" + deductionType
 							+ " totalDeduction:" + totalDeduction
 							+ " gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(), "");
@@ -1087,7 +1087,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// Step 3: Prorate across states
 			for (GtnStateGrossDataDetails stateDetail : gtnData.getStateGrossDetails()) {
 
-				commonDao.saveAPILog("loadPreTaxDeductions - 1090", "inside for stateGrossDetail ",
+				commonDao.saveAPILog("loadPreTaxDeductions - 1102", "inside for stateGrossDetail ",
 						"stateCode:" + stateDetail.getStateCode()
 								+ " stateWages:" + stateDetail.getStateWages()
 								+ " totalDeduction:" + totalDeduction
@@ -1095,6 +1095,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 				if (!GtnServiceHelper.stateHasSwt(stateDetail.getStateCode())) continue;
 
+				// Skip 401k for PA (42)
 				if ((deductionType.equals(BenefitType._401K)
 						|| deductionType.equals(BenefitType._403B)
 						|| deductionType.equals(BenefitType._SimpleIRA)
@@ -1109,7 +1110,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						.subtract(gtnData.getTotalNonTaxableStateWages())
 						.max(BigDecimal.ZERO);
 
-				commonDao.saveAPILog("loadPreTaxDeductions - 1112", "taxable calculation ",
+				commonDao.saveAPILog("loadPreTaxDeductions - 1146", "taxable calculation ",
 						"taxableWages:" + taxableWages
 								+ " totalFedWages:" + totalFedWages
 								+ " nonTaxable:" + gtnData.getTotalNonTaxableStateWages()
@@ -1125,7 +1126,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 					preTaxStates.put(stateDetail.getStateCode(), prorated);
 
-					commonDao.saveAPILog("loadPreTaxDeductions - 1128", "prorated deduction ",
+					commonDao.saveAPILog("loadPreTaxDeductions - 1155", "prorated deduction ",
 							"stateCode:" + stateDetail.getStateCode()
 									+ " prorated:" + prorated
 									+ " totalDeduction:" + totalDeduction
@@ -1133,14 +1134,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 			}
 
-			// Step 4: Apply V2 Benefits (ONLY ONCE PATH)
+			// Step 4: Apply V2 Benefits (FIX: unique reference code)
 
 			if (!preTaxStates.isEmpty()) {
 
 				for (Map.Entry<String, BigDecimal> entry : preTaxStates.entrySet()) {
 
+					String uniqueRef = entry.getKey() + DEFAULT_TAX_CODE + "_" + deductionType;
+
 					ste.setV2Benefits(
-							entry.getKey() + DEFAULT_TAX_CODE,
+							uniqueRef,
 							deductionType,
 							true,
 							true,
@@ -1155,8 +1158,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero()
 					);
 
-					commonDao.saveAPILog("loadPreTaxDeductions - 1158", "inside while preTaxStates ",
+					commonDao.saveAPILog("loadPreTaxDeductions - 1180", "inside while preTaxStates ",
 							"stateCode:" + entry.getKey()
+									+ " uniqueRef:" + uniqueRef
 									+ " amount:" + entry.getValue()
 									+ " deductionType:" + deductionType
 									+ " gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(), "");
@@ -1164,8 +1168,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 			} else {
 
+				String uniqueRef = deductionType.toString() + "_GLOBAL";
+
 				ste.setV2Benefits(
-						deductionType.toString(),
+						uniqueRef,
 						deductionType,
 						true,
 						true,
@@ -1180,8 +1186,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero()
 				);
 
-				commonDao.saveAPILog("loadPreTaxDeductions - 1182", "fallback deduction ",
+				commonDao.saveAPILog("loadPreTaxDeductions - 1197", "fallback deduction ",
 						"deductionType:" + deductionType
+								+ " uniqueRef:" + uniqueRef
 								+ " totalDeduction:" + totalDeduction
 								+ " gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(), "");
 			}
