@@ -23,6 +23,70 @@
 
 ---
 
+## Quick Reference: Key Implementation Facts
+
+### Data Source for Worked Hours
+```
+Table: CapsPay.Tc_Timecard_Gross
+Column: G_Hours → Sick_Time_Hours (after exempt conversion)
+Aggregation: SUM(Sick_Time_Hours) 
+Group By: Client_Id, Eor_Employee_Id, Work_State, City, Rule_Id
+```
+
+### Wait Period Calculation
+```sql
+DATEDIFF(DAY, First_Worked_Date_For_Client, GETDATE()) >= Wait_Period_Days
+```
+Where `First_Worked_Date_For_Client` = `MIN(tcg.work_start_date)` for the specific client.
+
+### Eligibility Check (All Must Be True)
+```
+1. Total Worked Hours >= Employee_Min_Work_Hours
+2. Total Work Days >= Employee_Min_Work_Days  
+3. Days Since First Work >= Wait_Period_Days
+   OR Is_Force_Eligibility = 1 (override)
+```
+
+### Accrual Formula
+```sql
+Sick_Accrual_Hours = (Total_Worked_Hours / Accrual_Min_Hours) * Accrual_Rate
+```
+
+### Annual Cap Enforcement
+```
+IF (Total_Sick_Time_Available + Prev_Year_Available) >= Max_Accrual_Per_Year THEN
+  New_Accrual = 0 (already at cap)
+ELSE IF (Calculated_Accrual + Current_Total) > Max_Accrual_Per_Year THEN
+  New_Accrual = Max_Accrual_Per_Year - Current_Total (partial to reach cap)
+ELSE
+  New_Accrual = Calculated_Accrual (under cap, full accrual)
+```
+
+### Rehire Logic
+```
+Gap = DATEDIFF(DAY, Last_Worked_Date, New_First_Worked_Date)
+
+IF (Is_Carry_On_Rehire = 1 AND Gap > Rehired_Days) THEN
+  Reset all balances and counters (start fresh)
+ELSE
+  Preserve and accumulate balances
+```
+
+### Balance Carry Over
+```
+IF (Is_Balance_Carry_Over = 1) THEN
+  Carry_Amount = MIN(Year_End_Balance, Balance_Carry_Over_Cap)
+ELSE
+  Carry_Amount = 0 (no carry over)
+```
+
+### Core Stored Procedures
+1. **`usp_sick_time_process`** - Main orchestrator, handles rule assignment
+2. **`usp_get_sick_time_data_for_weekly_processing`** - Gathers timecard data
+3. **`usp_sick_time_calculations`** - Performs calculations and updates
+
+---
+
 ## Overview
 
 The CapsPay sick time system calculates employee sick time accruals based on configurable rules stored in the **`CapsPay.Sick_Time_Accrual_Rule`** table. These rules determine:
@@ -74,6 +138,22 @@ This means:
 - Balances are isolated by client to support multi-client scenarios
 - Rule changes create new balance tracking records
 
+**Data Aggregation for Worked Hours:**
+
+Total worked hours are calculated from the database using the following aggregation:
+- **Source Table:** `CapsPay.Tc_Timecard_Gross`
+- **Hours Column:** `G_Hours` (Gross hours worked)
+- **Aggregation Keys:**
+  - `Client_Id` (from `Pr_Invoice_Group`)
+  - `Eor_Employee_Id` (from `Ps_Pay_Sheet`)
+  - `Rule_Id` (from `Sick_Time_Accrual_Rule` - applied based on jurisdiction)
+- **Table Joins:**
+  - `Tc_Timecard_Gross` → `Tc_Timecard_Header` (via `Timecard_Header_Id`)
+  - `Tc_Timecard_Header` → `Ps_Pay_Sheet` (via `Pay_Sheet_Id`)
+  - `Ps_Pay_Sheet` → `Pr_Invoice_Group` (via `Invoice_Group_Id`)
+
+**Reference:** See `database-tables-relations.md` for complete table schema and relationships.
+
 **Example Scenarios:**
 
 ```
@@ -114,11 +194,29 @@ Scenario 3: Multi-Client Employee
 ### Purpose
 Determine if an employee qualifies to start accruing sick time.
 
+### Key Data Requirements
+
+**📊 IMPORTANT: Data Aggregation Specifications**
+
+1. **Wait Period Calculation:**
+   - Compare `Wait_Period_Days` with the count of calendar days from employee's **first worked date for the specific client** to current date
+   - Formula: `DATEDIFF(DAY, First_Worked_Date_For_Client, GETDATE()) >= Wait_Period_Days`
+   - **NOT** a simple date addition - must count actual elapsed days
+
+2. **Total Worked Hours Calculation:**
+   - Source: `CapsPay.Tc_Timecard_Gross` table
+   - Column: `G_Hours` (Gross hours worked)
+   - Aggregation: GROUP BY `Client_Id`, `Eor_Employee_Id`, `Rule_Id`
+   - Joins: `Tc_Timecard_Gross` → `Tc_Timecard_Header` → `Ps_Pay_Sheet` → `Pr_Invoice_Group`
+   - Reference: See `database-tables-relations.md` for complete schema
+
 ### Eligibility Criteria
 
 An employee becomes eligible when **ALL** of the following conditions are met:
 
-1. **Wait Period Satisfied**: Current date ≥ First Worked Date + `Wait_Period_Days`
+1. **Wait Period Satisfied**: Days from first worked date (for the given client) until current date ≥ `Wait_Period_Days`
+   - **Important:** The wait period comparison is based on the number of calendar days elapsed from the employee's first worked date **for the specific client** to the current date
+   - Formula: `DATEDIFF(DAY, First_Worked_Date_For_Client, GETDATE()) >= Wait_Period_Days`
 2. **Minimum Work Hours Met**: Total worked hours ≥ `Employee_Min_Work_Hours`
 3. **Minimum Work Days Met**: Total worked days ≥ `Employee_Min_Work_Days`
 
@@ -130,15 +228,27 @@ DECLARE @IsEligible BIT = 0;
 DECLARE @FirstWorkedDate DATE;
 DECLARE @TotalWorkedHours DECIMAL(18,2);
 DECLARE @TotalWorkedDays INT;
+DECLARE @ClientId INT;
+DECLARE @RuleId INT;
 
--- Retrieve employee work history
-SELECT @FirstWorkedDate = MIN(Work_Date),
-       @TotalWorkedHours = SUM(Hours_Worked),
-       @TotalWorkedDays = COUNT(DISTINCT Work_Date)
-FROM Employee_Timecard_History
-WHERE Eor_Employee_Id = @EmployeeId;
+-- Retrieve employee work history FOR SPECIFIC CLIENT
+-- Work hours aggregated from Tc_Timecard_Gross table
+-- Reference: database-tables-relations.md for schema details
+SELECT @FirstWorkedDate = MIN(tcg.Work_Start_Date),
+       @TotalWorkedHours = SUM(tcg.G_Hours),  -- G_Hours column contains worked hours
+       @TotalWorkedDays = COUNT(DISTINCT CAST(tcg.Work_Start_Date AS DATE))
+FROM CapsPay.Tc_Timecard_Gross tcg
+INNER JOIN CapsPay.Tc_Timecard_Header tch ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+INNER JOIN CapsPay.Ps_Pay_Sheet ps ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+INNER JOIN CapsPay.Pr_Invoice_Group ig ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+WHERE ps.Eor_Employee_Id = @EmployeeId
+  AND ig.Client_Id = @ClientId  -- Aggregate by Client
+  AND ps.Is_Deleted = 0
+  AND tch.Is_Deleted = 0
+  AND tcg.Is_Deleted = 0;
 
 -- Check eligibility
+-- Wait period is the number of calendar days from first worked date to current date
 IF (DATEDIFF(DAY, @FirstWorkedDate, GETDATE()) >= @Wait_Period_Days
     AND @TotalWorkedHours >= @Employee_Min_Work_Hours
     AND @TotalWorkedDays >= @Employee_Min_Work_Days)
@@ -146,6 +256,28 @@ BEGIN
     SET @IsEligible = 1;
 END
 ```
+
+### Database Schema for Work Hours Calculation
+
+**Critical Tables for Total Worked Hours:**
+
+1. **CapsPay.Tc_Timecard_Gross** - Contains the `G_Hours` column with worked hours
+   - Primary source for hours data
+   - Related via: `Timecard_Header_Id → Tc_Timecard_Header → Ps_Pay_Sheet → Pr_Invoice_Group`
+   
+2. **CapsPay.Ps_Pay_Sheet** - Links employees to invoice groups
+   - Provides: `Eor_Employee_Id`, `Invoice_Group_Id`
+   
+3. **CapsPay.Pr_Invoice_Group** - Contains client information
+   - Provides: `Client_Id` for aggregation
+
+**Data Aggregation Keys:**
+- `Client_Id` - From Pr_Invoice_Group
+- `Eor_Employee_Id` - From Ps_Pay_Sheet  
+- `Rule_Id` - From Sick_Time_Accrual_Rule (applied based on jurisdiction)
+- `G_Hours` - Column containing worked hours from Tc_Timecard_Gross
+
+**Note:** See `database-tables-relations.md` for complete schema relationships.
 
 ### Example Scenarios
 
@@ -156,14 +288,14 @@ Rule Configuration:
 - Employee_Min_Work_Hours = 40
 - Employee_Min_Work_Days = 10
 
-Employee Work History:
-- First Worked Date: January 1, 2026
-- Total Hours Worked: 120 hours
+Employee Work History (For Specific Client):
+- First Worked Date (Client ABC Productions): January 1, 2026
+- Total Hours Worked: 120 hours (aggregated from Tc_Timecard_Gross.G_Hours)
 - Total Days Worked: 15 days
 - Current Date: April 5, 2026
 
 Calculation:
-✅ Wait Period: 95 days elapsed (90 required) ✓
+✅ Wait Period: DATEDIFF(DAY, Jan 1, Apr 5) = 95 days (90 required) ✓
 ✅ Hours Worked: 120 hours (40 required) ✓
 ✅ Days Worked: 15 days (10 required) ✓
 
@@ -177,14 +309,14 @@ Rule Configuration:
 - Employee_Min_Work_Hours = 100
 - Employee_Min_Work_Days = 20
 
-Employee Work History:
-- First Worked Date: January 15, 2026
-- Total Hours Worked: 60 hours
+Employee Work History (For Specific Client):
+- First Worked Date (Client XYZ Studios): January 15, 2026
+- Total Hours Worked: 60 hours (from G_Hours column)
 - Total Days Worked: 8 days
 - Current Date: April 5, 2026
 
 Calculation:
-✅ Wait Period: 80 days elapsed (90 required) ✗
+✅ Wait Period: DATEDIFF(DAY, Jan 15, Apr 5) = 80 days (90 required) ✗
 ✅ Hours Worked: 60 hours (100 required) ✗
 ✅ Days Worked: 8 days (20 required) ✗
 
@@ -643,6 +775,595 @@ Applied Rule: West Hollywood City Rule
 
 ---
 
+## Implementation Details from Stored Procedures
+
+### Purpose
+Document how the sick time calculations are actually implemented in the database stored procedures.
+
+### Three Core Stored Procedures
+
+| Procedure | Purpose | Key Responsibility |
+|-----------|---------|-------------------|
+| **`usp_sick_time_process`** | Main orchestrator | Coordinates sick time processing, handles rule assignment, exempt logic, rehire detection |
+| **`usp_get_sick_time_data_for_weekly_processing`** | Data gathering | Collects worked hours, aggregates weekly data, determines first worked dates |
+| **`usp_sick_time_calculations`** | Calculations engine | Performs eligibility checks, accrual calculations, balance updates, cap enforcement |
+
+### Aggregation Level (From Actual Implementation)
+
+**Key Finding:** Sick time data is aggregated at the level of:
+```sql
+GROUP BY 
+  Client_Id (or Client_Sick_Time_Pool_Id for pooled clients),
+  Eor_Employee_Id,
+  Work_State,
+  City,
+  Rule_Id
+```
+
+**Source Tables:**
+- `Tc_Timecard_Gross.G_Hours` → aggregated as `Sick_Time_Hours`
+- Joins: `Tc_Timecard_Gross` → `Tc_Timecard_Header` → `Ps_Pay_Sheet` → `Pr_Invoice_Group`
+
+**Example from `usp_sick_time_process` (Lines 731-775):**
+```sql
+SELECT ig.client_id,
+       cl.client_sick_time_pool_id,
+       ps.eor_employee_id,
+       sickRule.rule_id,
+       MIN(tcg.work_start_date) AS first_start_date
+FROM CapsPay.Ps_Pay_Sheet ps
+JOIN CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+LEFT JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
+WHERE ps.is_deleted = 0
+GROUP BY ig.client_id, cl.client_sick_time_pool_id, ps.eor_employee_id, sickRule.rule_id
+```
+
+### Eligibility Parameters Implementation
+
+#### 1. Wait Period Calculation
+
+**Location:** `usp_sick_time_calculations` (Lines 1557, 1654, 2606)
+
+**Actual Implementation:**
+```sql
+-- Eligibility check includes wait period comparison
+CASE
+  WHEN (aggr.employee_min_work_hours > 0
+        OR aggr.employee_min_work_days > 0
+        OR aggr.wait_period_days > 0)
+       AND (
+         -- ... other conditions ...
+         OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < aggr.wait_period_days)
+       )
+       AND (aggr.isforceeligibility = 0)
+  THEN 0
+  ELSE 1
+END AS isEligible
+```
+
+**Key Points:**
+- Uses `DATEDIFF(DAY, firstworkeddate, GETDATE())` to calculate days elapsed
+- `firstworkeddate` is the **minimum work_start_date for the client-employee-rule combination**
+- Stored in `Sick_Time_Accrual_Processed_Data.First_Worked_Date`
+
+#### 2. Minimum Work Hours
+
+**Location:** `usp_sick_time_calculations` (Lines 1554-1555, 1652, 2597-2598)
+
+**Actual Implementation:**
+```sql
+-- Eligibility check for minimum work hours
+((iif(isnull(ovl.is_only_void, 0)=1, 0, isnull(aggr.totalworkedhours, 0))
+  + COALESCE(aggr.prevhours, 0) < aggr.employee_min_work_hours)
+```
+
+**Key Points:**
+- `totalworkedhours` = Current period worked hours (from `Tc_Timecard_Gross.Sick_Time_Hours`)
+- `prevhours` = Previously accumulated worked hours (from `Sick_Time_Accrual_Processed_Data.Total_Worked_Hours`)
+- **Cumulative comparison:** Total all-time worked hours vs. minimum requirement
+- Void/negative adjustments excluded from calculation
+
+#### 3. Minimum Work Days
+
+**Location:** `usp_sick_time_calculations` (Lines 1556, 1653, 2599-2605)
+
+**Actual Implementation:**
+```sql
+-- Eligibility check for minimum work days
+(isnull(aggr.employeeworkdays, 0) < aggr.employee_min_work_days)
+```
+
+**Key Points:**
+- `employeeworkdays` = Count of distinct work days
+- Calculated from: `COUNT(DISTINCT CAST(tcg.Work_Start_Date AS DATE))`
+- Stored as cumulative total in `Sick_Time_Accrual_Processed_Data.Num_Worked_Days`
+
+#### 4. Force Eligibility Override
+
+**Location:** Multiple locations in `usp_sick_time_calculations`
+
+**Actual Implementation:**
+```sql
+-- Force eligibility overrides all checks
+procData.Is_Eligible = iif(isnull(rdata.isforceeligibility, 0) = 1, 1, rdata.iseligible)
+```
+
+**Key Points:**
+- `isforceeligibility` field allows manual override of eligibility rules
+- When set to 1, employee is eligible regardless of wait period, hours, or days
+- Used for special circumstances or grandfathered employees
+
+### Hours Calculation Implementation
+
+#### 1. Sick Accrual Hours Calculation
+
+**Location:** `usp_sick_time_calculations` (Line 678)
+
+**Actual Formula:**
+```sql
+-- Core accrual formula
+Calculated_Sick_Time = 
+  (SUM(workedhours) / IIF(MAX(accrual_min_hours) = 0, 1, MAX(accrual_min_hours))) 
+  * MAX(accrual_rate)
+```
+
+**Breakdown:**
+```sql
+-- From line 678 in usp_sick_time_calculations
+SELECT 
+  (CONVERT(DECIMAL(18, 6), SUM(t1.workedhours)) 
+   / CONVERT(DECIMAL(18, 6), iif(MAX(t1.accrual_min_hours) = 0, 1, MAX(t1.accrual_min_hours)))) 
+  * CONVERT(DECIMAL(18, 6), MAX(t1.accrual_rate)) AS Calculated_Sick_Time
+```
+
+**Key Points:**
+- Uses `SUM(workedhours)` across all records for employee-client-rule
+- Division by zero protection: replaces 0 with 1 for `accrual_min_hours`
+- Result stored in temporary tables, then applied with caps
+
+#### 2. Sick Time Hours Column
+
+**Location:** `usp_sick_time_process` (Lines 382-395, 489-511)
+
+**Purpose:** Pre-calculate worked hours considering exempt vs. non-exempt employees
+
+**Implementation:**
+```sql
+-- Update Sick_Time_Hours on Tc_Timecard_Gross
+UPDATE tcg
+SET tcg.Sick_Time_Hours = tcg.g_hours
+FROM Tc_Timecard_Gross tcg
+JOIN Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
+WHERE tcg.sick_time_hours = 0
+  AND isnull(tcg.g_hours, 0) != 0
+  AND (pt.is_sicktime_accrual = 1 
+       OR tcg.is_pay_type_sick_time_accrual = 1
+       OR pt.Is_Sick_Pay = 1)
+```
+
+**Exempt Employee Logic (Lines 504-511):**
+```sql
+-- For exempt employees with <= 1 day worked
+UPDATE #tmp
+SET sick_time_hours = g_hours * 8 * 
+    iif(work_start_date != work_end_date, 
+        DATEDIFF(DAY, work_start_date, work_end_date) + 1, 
+        1)
+WHERE isexempt = 1 
+  AND iscalculated = 0
+  AND g_hours <= 1
+```
+
+**Key Points:**
+- **Non-exempt:** `Sick_Time_Hours = G_Hours` (direct copy)
+- **Exempt (> 1 unit):** `Sick_Time_Hours = G_Hours` (direct copy)
+- **Exempt (<= 1 unit):** `Sick_Time_Hours = G_Hours * 8 * number_of_days`
+- Handles daily pay types that need conversion to hourly equivalents
+
+#### 3. Sick Taken Hours
+
+**Location:** `usp_get_sick_time_data_for_weekly_processing` (Lines 206-240, 328-362, 442-489)
+
+**Implementation:**
+```sql
+-- Separate tracking for accrual hours vs. sick pay hours
+CASE
+  WHEN pt.is_sicktime_accrual = 1 THEN
+    tcg.sick_time_hours  -- Accrual hours
+  ELSE
+    0
+END AS worked_hours,
+
+CASE  
+  WHEN pt.Is_Sick_Pay = 1 THEN
+    tcg.sick_time_hours  -- Sick time used
+  ELSE
+    0
+END AS sick_time_applied_hours
+```
+
+**Key Points:**
+- **Accrual hours:** Pay types where `is_sicktime_accrual = 1`
+- **Usage hours:** Pay types where `Is_Sick_Pay = 1`
+- Aggregated separately then summed: `sick_time_applied_hours`
+- Stored in: `Sick_Time_Accrual_Caps_Weekly_Data.Sick_Time_Applied_Hours`
+
+### Balance Carry Over Implementation
+
+#### Previous Year Balance Calculation
+
+**Location:** `usp_sick_time_calculations` (Lines 2173-2193, 3066-3086)
+
+**Actual Implementation:**
+```sql
+-- Calculate previous year balance on year transition
+procData.prev_year_sick_time_available = 
+  iif(rdata.front_load_hours > 0, 0,  -- No carry over if front-loaded
+    CASE
+      WHEN rdata.isrehire = 1 THEN
+        -- On rehire: apply carry over cap
+        iif(rdata.is_balance_carry_over = 1
+            AND isnull(rdata.balance_carry_over_cap, 0) > 0
+            AND (rdata.totalsicktimeavailable - rdata.totalsicktimetaken) >= 
+                isnull(rdata.balance_carry_over_cap, 0),
+            isnull(rdata.balance_carry_over_cap, 0),  -- Capped amount
+            (rdata.totalsicktimeavailable - rdata.totalsicktimetaken))  -- Actual balance
+      ELSE
+        -- Normal carry over: apply cap to accumulated balance
+        iif(rdata.is_balance_carry_over = 1
+            AND isnull(rdata.balance_carry_over_cap, 0) > 0
+            AND ((procData.prev_year_sick_time_available + rdata.totalsicktimeavailable) 
+                 - rdata.totalsicktimetaken) >= isnull(rdata.balance_carry_over_cap, 0),
+            isnull(rdata.balance_carry_over_cap, 0),  -- Capped amount
+            ((procData.prev_year_sick_time_available + rdata.totalsicktimeavailable) 
+             - rdata.totalsicktimetaken))  -- Actual balance
+    END)
+```
+
+**Key Points:**
+- Calculated at year-end transition (iteration = 1, prev_data = 1)
+- Formula: `(Total Available + Prev Year) - Total Taken`
+- Capped at `balance_carry_over_cap`
+- Reset to 0 if `is_balance_carry_over = 0`
+- Reset to 0 if front-loaded
+- Stored in: `Sick_Time_Accrual_Processed_Data.Prev_Year_Sick_Time_Available`
+
+### Balance Cap Implementation
+
+#### Maximum Accrual Per Year Cap
+
+**Location:** `usp_sick_time_calculations` (Lines 1490-1524, 2533-2567)
+
+**Actual Implementation:**
+```sql
+-- Cap enforcement during accrual calculation
+totalsicktimeavailable = 
+  iif(aggr.front_load_hours > 0, 
+      -- Front-loaded: apply cap immediately
+      CASE
+        WHEN aggr.max_accrual_per_year > 0
+             AND aggr.front_load_hours >= aggr.max_accrual_per_year THEN
+          aggr.max_accrual_per_year
+        ELSE
+          aggr.front_load_hours
+      END,
+      -- Regular accrual: check if at cap
+      CASE
+        WHEN (aggr.is_carry_on_rehire = 1
+              AND DATEDIFF(DAY, aggr.prevworkeddate, ...) > aggr.rehired_days) THEN
+          -- Rehire scenario: start fresh with calculated amount (capped)
+          iif(aggr.calculated_sick_time > aggr.max_accrual_per_year
+              AND aggr.max_accrual_per_year > 0, 
+              aggr.max_accrual_per_year, 
+              aggr.calculated_sick_time)
+        WHEN aggr.max_accrual_per_year > 0
+             AND (maxreachedemp.total_sick_time_availble + ... >= aggr.max_accrual_per_year) THEN
+          0  -- Already at cap, no new accrual
+        ELSE
+          CASE
+            WHEN aggr.max_accrual_per_year > 0
+                 AND (aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
+              0  -- Previous year balance already at cap
+            WHEN aggr.max_accrual_per_year > 0
+                 AND (aggr.calculated_sick_time + aggr.prevyearsicktimeavailable 
+                      >= aggr.max_accrual_per_year) THEN
+              -- Partial accrual up to cap
+              iif(aggr.max_accrual_per_year > aggr.prevyearsicktimeavailable,
+                  aggr.max_accrual_per_year - aggr.prevyearsicktimeavailable, 
+                  0)
+            ELSE
+              aggr.calculated_sick_time  -- Under cap, full accrual
+          END
+      END)
+```
+
+**Key Points:**
+- Cap logic checks: `(Total_Sick_Time_Available + Prev_Year_Available) >= Max_Accrual_Per_Year`
+- If at cap: New accrual = 0
+- If approaching cap: New accrual = (Cap - Current Total)
+- Cap = 0 means unlimited accrual
+- Cap applies to sum of current year + previous year carry over
+
+#### Available Balance Cap
+
+**Location:** Rule configuration (lines 180, 228, 298, etc.)
+
+**Key Points:**
+- Separate from accrual cap
+- Limits maximum **usable** balance at any time
+- Example: California allows 80 hours accrual but only 40 hours available for use
+- Not enforced in accrual calculations (enforced at usage/display time)
+
+### Rehire Logic Implementation
+
+#### Rehire Detection
+
+**Location:** `usp_sick_time_process` (Lines 777-803, 1298-1368)
+
+**Actual Implementation:**
+```sql
+-- Detect rehire based on gap in work dates
+SELECT 
+  isnull(cur.client_id, hist.client_id) AS Client_Id,
+  isnull(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
+  hist.last_worked_date,
+  cur.rule_id,
+  DATEDIFF(DAY, hist.last_worked_date, 
+           isnull(cur.first_start_date, CONVERT(DATE, GETDATE()))) AS dg,
+  CONVERT(BIT, 0) AS is_new
+INTO #tmp_for_rehiregapcheck
+FROM #tmp_hist AS hist  -- Historical last worked dates
+JOIN #cur cur ON cur.client_id = hist.client_id
+             AND cur.eor_employee_id = hist.eor_employee_id
+             AND cur.rule_id = hist.rule_id
+
+-- Mark as rehire in employee work days
+UPDATE #employee_work_days_final
+SET is_rehire = 
+  CASE
+    WHEN is_carry_on_rehire = 1
+         AND DATEDIFF(DAY, prev_work_end_date, work_start_date) > rehired_days THEN
+      1
+    ELSE
+      0
+  END
+```
+
+**Key Points:**
+- Compares gap between `last_worked_date` (from history) and current `work_start_date`
+- Gap > `rehired_days` triggers rehire status
+- Stored in: `#employee_work_days_final.is_rehire` (temporary)
+- Used to determine if balance should reset
+
+#### Rehire Balance Reset
+
+**Location:** `usp_sick_time_calculations` (Lines 1325-1368, 2007-2031, 2900-2927)
+
+**Actual Implementation:**
+```sql
+-- Reset logic on rehire
+UPDATE procData
+SET 
+  -- If rehire: use only current period hours, else accumulate
+  procData.Total_Worked_Hours = 
+    iif(rdata.isrehire = 1, 
+        rdata.totalworkedhours,  -- Reset to current only
+        procData.total_worked_hours + rdata.totalworkedhours),  -- Accumulate
+        
+  -- If rehire: use only current accrual, else accumulate with cap logic
+  procData.Total_Sick_Time_Availble = 
+    iif(rdata.isrehire = 1, 
+        rdata.totalsicktimeavailable,  -- Reset to newly calculated
+        ...cap logic...),
+        
+  -- If rehire: use only current period taken, else accumulate
+  procData.Total_Sick_Time_Taken = 
+    iif(rdata.isrehire = 0, 
+        procData.total_sick_time_taken + rdata.totalsicktimetaken, 
+        rdata.totalsicktimetaken),  -- Reset to current only
+        
+  -- If rehire: reset previous year balance to 0
+  procData.prev_year_sick_time_available = 
+    iif(rdata.front_load_hours > 0, 0, 
+        iif(rdata.isrehire = 0, 
+            procData.prev_year_sick_time_available, 
+            0)),  -- Reset on rehire
+            
+  -- Store rehire date
+  procData.Rehire_Date = isnull(rdata.rehiredate, procData.rehire_date)
+```
+
+**Key Points:**
+- When `is_carry_on_rehire = 1` AND gap > `rehired_days`: Reset all balances
+- When `is_carry_on_rehire = 0`: Balance preserved (no reset)
+- Rehire date stored for audit trail
+- Work days counter also reset
+
+#### Rehire with Balance Preservation
+
+**Location:** `usp_sick_time_calculations` (Line 2034, 2927, 3066-3086)
+
+**Implementation:**
+```sql
+-- Preserve previous year balance if is_carry_on_rehire = 0
+procData.prev_year_sick_time_available = 
+  iif(rdata.isrehire = 0, 
+      procData.prev_year_sick_time_available,  -- Preserve
+      0)  -- Reset if rehire
+```
+
+**Key Points:**
+- `is_carry_on_rehire = 0` means "do NOT reset on rehire" (preserve balance)
+- `is_carry_on_rehire = 1` means "reset on rehire" (start fresh)
+- Note: Field naming is inverse - 0 = carry/preserve, 1 = reset
+
+### Data Flow Through Tables
+
+```
+1. Raw Timecard Data
+   └─> Tc_Timecard_Gross.G_Hours
+       └─> Tc_Timecard_Gross.Sick_Time_Hours (calculated based on exempt status)
+
+2. Weekly Aggregation
+   └─> Sick_Time_Accrual_Caps_Weekly_Data
+       ├─> worked_hours (accrual eligible hours)
+       ├─> sick_time_applied_hours (sick time used)
+       ├─> first_worked_date (min work_start_date)
+       ├─> last_worked_date (max work_end_date)
+       └─> is_processed (0 = pending, 1 = processed)
+
+3. Processed Data (Current State)
+   └─> Sick_Time_Accrual_Processed_Data (Client-based)
+       ├─> Total_Worked_Hours (cumulative all-time)
+       ├─> Total_Sick_Time_Availble (current year accrued)
+       ├─> Total_Sick_Time_Taken (current year used)
+       ├─> Prev_Year_Sick_Time_Available (carried from prior year)
+       ├─> First_Worked_Date (first work date for client)
+       ├─> Last_Worked_Date (most recent work date)
+       ├─> Num_Worked_Days (cumulative work days count)
+       ├─> Is_Eligible (current eligibility status)
+       ├─> Rehire_Date (date of rehire if applicable)
+       └─> Partial_Hours (fractional hours for next accrual)
+       
+   └─> Pool_Sick_Time_Accrual_Processed_Data (Pool-based)
+       └─> Same structure for pooled clients
+
+4. Historical Snapshots
+   └─> Sick_Time_Accrual_Processed_History_Data
+       └─> Stores snapshot after each processing run
+   └─> Pool_Sick_Time_Accrual_Processed_History_Data
+       └─> Stores pool snapshots
+
+5. Pay Sheet Linkage
+   └─> Sick_Time_Pay_Sheet
+       ├─> Pay_Sheet_Id (links to paycheck)
+       └─> Sick_Time_Processed_History_Id (links to history snapshot)
+```
+
+### Eligible Hours Determination
+
+**Location:** `usp_get_sick_time_data_for_weekly_processing` (Lines 100-121, 219-240, 341-362)
+
+**Implementation:**
+```sql
+-- Only count hours if applicable rule exists for the employee
+worked_hours = 
+  CASE
+    WHEN EXISTS(
+      SELECT 1
+      FROM #tmp_sick_accrual_rule sickRule
+      WHERE sickRule.state = tcg.work_state
+        AND sickRule.city = COALESCE(map.city, '')
+        AND tcg.work_start_date >= sickRule.effective_date
+        AND (
+          -- Pool rule
+          (sheet.client_id = sickrule.clientid
+           AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
+          -- Client-employee rule
+          OR (sheet.eor_employee_id = sickRule.eoremployeeid
+              AND sheet.client_id = sickRule.clientid
+              AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL)
+          -- Client rule
+          OR (sheet.client_id = sickRule.clientid
+              AND sickRule.client_sick_time_rule_id IS NOT NULL)
+          -- Standard rule
+          OR (sickRule.eoremployeeid IS NULL
+              AND sickRule.clientid IS NULL)
+        )
+    ) THEN
+      tcg.sick_time_hours
+    ELSE
+      0  -- No applicable rule, no accrual
+  END
+```
+
+**Key Points:**
+- Hours only count if work date >= rule effective date
+- Hierarchy: Pool Rule > Client-Employee Rule > Client Rule > Standard Rule
+- Rule must match work state and city
+- Prevents accrual for states/cities without rules
+
+### Special Handling
+
+#### Exempt vs. Non-Exempt Logic
+
+**Purpose:** Convert daily rates to hourly equivalents for sick time tracking
+
+**Implementation in `usp_sick_time_process`:**
+```sql
+-- Determine if employee is exempt
+IsExempt = 
+  CASE
+    WHEN (sched_occ.description LIKE '%exempt%'
+          AND sched_occ.description NOT LIKE '%non-exempt%')
+         OR ISNULL(pt.Is_Daily_Pay, 0) = 1
+    THEN 1
+    ELSE 0
+  END
+```
+
+**Conversion Logic:**
+- **G_Hours > 1:** Treat as hours (no conversion)
+- **G_Hours <= 1:** Treat as days, convert: `G_Hours * 8 * number_of_days`
+- Applied before sick time calculations begin
+
+#### Negative Adjustments / Voids
+
+**Location:** `usp_sick_time_process` (Lines 513-524, 677-688)
+
+**Implementation:**
+```sql
+-- Handle negative adjustments (voids)
+UPDATE Neg
+SET neg.sick_time_hours = -1 * tcgo.sick_time_hours
+FROM #tmp neg
+JOIN CapsPay.Tc_Timecard_Header tcho 
+  ON neg.timecard_header_adjusted_from_id = tcho.timecard_header_id
+JOIN CapsPay.tc_timecard_gross tcgo 
+  ON tcgo.timecard_header_id = tcho.timecard_header_id
+     AND tcgo.work_start_date = neg.work_start_date
+     AND tcgo.work_end_date = neg.work_end_date
+     AND -1 * tcgo.g_hours = neg.g_hours
+WHERE Neg.is_negative_adjustment = 1
+```
+
+**Key Points:**
+- Negative adjustments reverse previous hours
+- Matched by work dates and hours (negative amount)
+- Reduces both accrued and taken hours
+- Excluded from eligibility calculations
+
+### Migrated Employee Handling
+
+**Location:** `usp_sick_time_calculations` (Lines 1867-1995, 1935-1958)
+
+**Purpose:** Handle employees migrated from legacy systems with pre-existing balances
+
+**Implementation:**
+```sql
+-- Check eligibility for migrated employees
+SELECT msg.Eor_Employee_Id, msg.Client_Id, msg.Rule_Id
+INTO #eligible
+FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data msg
+JOIN #tmp_sick_accrual_rule sr ON sr.Rule_Id = msg.Rule_Id
+WHERE sr.Employee_Min_Work_Hours <= (msg.Migrated_Total_Worked_Hours 
+                                      + msg.Total_Worked_Hours)
+  AND sr.Employee_Min_Work_Days <= (msg.Migrated_Total_Number_Of_Days 
+                                     + msg.Total_Number_Of_Days)
+  AND sr.Wait_Period_Days <= DATEDIFF(DAY, msg.Migrated_First_Work_Start_Date, GETDATE())
+  AND msg.Is_Rehire = 0
+```
+
+**Key Points:**
+- Migrated hours and days added to current totals for eligibility
+- `Migrated_First_Work_Start_Date` used for wait period calculation
+- Migrated employees tracked in: `Migrated_Employees_Sick_Time_Eligibility_Data`
+- Allows seamless transition from legacy systems
+
+---
+
 ## Complete Calculation Flow
 
 ### End-to-End Processing
@@ -873,30 +1594,37 @@ Check Stub Display:
 **SQL Query to Diagnose:**
 ```sql
 -- Check employee eligibility
+-- Uses actual database schema with Tc_Timecard_Gross.G_Hours
 SELECT 
-    ee.Eor_Employee_Id,
-    ee.First_Name + ' ' + ee.Last_Name AS Employee_Name,
-    MIN(tc.Work_Date) AS First_Work_Date,
-    DATEDIFF(DAY, MIN(tc.Work_Date), GETDATE()) AS Days_Since_First_Work,
-    SUM(tc.Hours_Worked) AS Total_Hours_Worked,
-    COUNT(DISTINCT tc.Work_Date) AS Total_Days_Worked,
-    stpr.Wait_Period_Days,
-    stpr.Employee_Min_Work_Hours,
-    stpr.Employee_Min_Work_Days,
+    ps.Eor_Employee_Id,
+    ig.Client_Id,
+    MIN(tcg.Work_Start_Date) AS First_Work_Date,
+    DATEDIFF(DAY, MIN(tcg.Work_Start_Date), GETDATE()) AS Days_Since_First_Work,
+    SUM(tcg.G_Hours) AS Total_Hours_Worked,
+    COUNT(DISTINCT CAST(tcg.Work_Start_Date AS DATE)) AS Total_Days_Worked,
+    star.Wait_Period_Days,
+    star.Employee_Min_Work_Hours,
+    star.Employee_Min_Work_Days,
     CASE 
-        WHEN DATEDIFF(DAY, MIN(tc.Work_Date), GETDATE()) >= stpr.Wait_Period_Days
-             AND SUM(tc.Hours_Worked) >= stpr.Employee_Min_Work_Hours
-             AND COUNT(DISTINCT tc.Work_Date) >= stpr.Employee_Min_Work_Days
+        WHEN DATEDIFF(DAY, MIN(tcg.Work_Start_Date), GETDATE()) >= star.Wait_Period_Days
+             AND SUM(tcg.G_Hours) >= star.Employee_Min_Work_Hours
+             AND COUNT(DISTINCT CAST(tcg.Work_Start_Date AS DATE)) >= star.Employee_Min_Work_Days
         THEN 'ELIGIBLE'
         ELSE 'NOT ELIGIBLE'
     END AS Eligibility_Status
-FROM CapsPay.Eor_Employee ee
-LEFT JOIN CapsPay.Timecard tc ON ee.Eor_Employee_Id = tc.Eor_Employee_Id
-LEFT JOIN CapsPay.Sick_Time_Accrual_Rule stpr ON ee.State_Id = stpr.State_Id
-WHERE ee.Eor_Employee_Id = @EmployeeId
-GROUP BY ee.Eor_Employee_Id, ee.First_Name, ee.Last_Name,
-         stpr.Wait_Period_Days, stpr.Employee_Min_Work_Hours, 
-         stpr.Employee_Min_Work_Days;
+FROM CapsPay.Tc_Timecard_Gross tcg
+INNER JOIN CapsPay.Tc_Timecard_Header tch ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+INNER JOIN CapsPay.Ps_Pay_Sheet ps ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+INNER JOIN CapsPay.Pr_Invoice_Group ig ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+LEFT JOIN CapsPay.Sick_Time_Accrual_Rule star ON star.Rule_Id = @RuleId  -- Rule determined by jurisdiction
+WHERE ps.Eor_Employee_Id = @EmployeeId
+  AND ig.Client_Id = @ClientId
+  AND ps.Is_Deleted = 0
+  AND tch.Is_Deleted = 0
+  AND tcg.Is_Deleted = 0
+GROUP BY ps.Eor_Employee_Id, ig.Client_Id,
+         star.Wait_Period_Days, star.Employee_Min_Work_Hours, 
+         star.Employee_Min_Work_Days;
 ```
 
 ### Issue 2: Incorrect Accrual Amount
@@ -921,27 +1649,37 @@ GROUP BY ee.Eor_Employee_Id, ee.First_Name, ee.Last_Name,
 **SQL Query to Diagnose:**
 ```sql
 -- Check accrual calculation
+-- Uses actual database schema with Tc_Timecard_Gross.G_Hours
 SELECT 
-    ee.Eor_Employee_Id,
-    ee.First_Name + ' ' + ee.Last_Name AS Employee_Name,
-    SUM(tc.Hours_Worked) AS Total_Hours_Worked,
-    stpr.Accrual_Min_Hours,
-    stpr.Accrual_Rate,
-    (SUM(tc.Hours_Worked) / stpr.Accrual_Min_Hours) * stpr.Accrual_Rate AS Calculated_Accrual,
+    ps.Eor_Employee_Id,
+    ig.Client_Id,
+    SUM(tcg.G_Hours) AS Total_Hours_Worked,
+    star.Accrual_Min_Hours,
+    star.Accrual_Rate,
+    (SUM(tcg.G_Hours) / star.Accrual_Min_Hours) * star.Accrual_Rate AS Calculated_Accrual,
     stph.Accrued_Hours AS System_Accrual,
     CASE 
-        WHEN ABS((SUM(tc.Hours_Worked) / stpr.Accrual_Min_Hours) * stpr.Accrual_Rate - stph.Accrued_Hours) > 0.01
+        WHEN ABS((SUM(tcg.G_Hours) / star.Accrual_Min_Hours) * star.Accrual_Rate - stph.Accrued_Hours) > 0.01
         THEN 'MISMATCH'
         ELSE 'MATCH'
     END AS Validation_Status
-FROM CapsPay.Eor_Employee ee
-JOIN CapsPay.Timecard tc ON ee.Eor_Employee_Id = tc.Eor_Employee_Id
-JOIN CapsPay.Sick_Time_Accrual_Rule stpr ON ee.State_Id = stpr.State_Id
-LEFT JOIN CapsPay.Sick_Time_Processed_History stph ON ee.Eor_Employee_Id = stph.Eor_Employee_Id
-WHERE ee.Eor_Employee_Id = @EmployeeId
-  AND tc.Work_Date BETWEEN @StartDate AND @EndDate
-GROUP BY ee.Eor_Employee_Id, ee.First_Name, ee.Last_Name,
-         stpr.Accrual_Min_Hours, stpr.Accrual_Rate, stph.Accrued_Hours;
+FROM CapsPay.Tc_Timecard_Gross tcg
+INNER JOIN CapsPay.Tc_Timecard_Header tch ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+INNER JOIN CapsPay.Ps_Pay_Sheet ps ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+INNER JOIN CapsPay.Pr_Invoice_Group ig ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+INNER JOIN CapsPay.Sick_Time_Accrual_Rule star ON star.Rule_Id = @RuleId
+LEFT JOIN CapsPay.Sick_Time_Processed_History stph 
+    ON ps.Eor_Employee_Id = stph.Eor_Employee_Id 
+    AND ig.Client_Id = stph.Client_Id
+    AND star.Rule_Id = stph.Rule_Id
+WHERE ps.Eor_Employee_Id = @EmployeeId
+  AND ig.Client_Id = @ClientId
+  AND tcg.Work_Start_Date BETWEEN @StartDate AND @EndDate
+  AND ps.Is_Deleted = 0
+  AND tch.Is_Deleted = 0
+  AND tcg.Is_Deleted = 0
+GROUP BY ps.Eor_Employee_Id, ig.Client_Id,
+         star.Accrual_Min_Hours, star.Accrual_Rate, stph.Accrued_Hours;
 ```
 
 ### Issue 3: Balance Not Carrying Over
@@ -1263,11 +2001,24 @@ When configuring new sick time rules, validate:
 
 **Document End**
 
-**Version:** 1.1  
-**Last Updated:** April 5, 2026  
+**Version:** 1.2  
+**Last Updated:** April 8, 2026  
 **Maintained By:** CapsPay Development Team  
 **Review Cycle:** Quarterly or upon regulatory changes  
+
 **Change Log:**
+- v1.2 (April 8, 2026): 
+  - Added comprehensive "Implementation Details from Stored Procedures" section
+  - Clarified wait period calculation using client-specific first worked date
+  - Documented actual database schema and table joins (Tc_Timecard_Gross.G_Hours)
+  - Added aggregation specifications (Client_Id, Eor_Employee_Id, Rule_Id, Work_State, City)
+  - Documented exempt vs. non-exempt employee hour conversion logic
+  - Added actual SQL implementation from three core stored procedures
+  - Updated diagnostic SQL queries to use correct table schema
+  - Added migrated employee handling documentation
+  - Clarified rehire logic with actual code implementation
+  - Documented balance carry over calculations with code examples
+  - Added balance cap enforcement implementation details
 - v1.1 (April 5, 2026): Added Appendix A with production rules data
 - v1.0 (April 5, 2026): Initial release
 

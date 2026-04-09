@@ -28,10 +28,7 @@ Library          String
 Library          DateTime
 Library          OperatingSystem
 
-Suite Setup      Run Keywords
-...              Setup Database Connection
-...              AND
-...              Cleanup Existing Test Data
+Suite Setup      Setup Database Connection
 Suite Teardown   Disconnect From Database
 Test Setup       Log Test Start
 Test Teardown    Run Keywords
@@ -129,24 +126,6 @@ Setup Database Connection
         END
     END
 
-Cleanup Existing Test Data
-    [Documentation]    Delete existing test data created by previous test runs
-    ...                This ensures a clean state before running new tests
-    ...                Soft-deletes records by setting is_deleted=1
-    Log    Cleaning up existing test data created by user ${TEST_USER_ID}...
-
-    ${cleanup_query}=    Catenate    SEPARATOR=${SPACE}
-    ...    UPDATE CapsPay.Ps_Eor_Tax
-    ...    SET is_deleted = 1,
-    ...        updated_on = GETDATE(),
-    ...        updated_by = ${TEST_USER_ID}
-    ...    WHERE tax_type_id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...      AND is_deleted = 0
-    ...      AND updated_by = ${TEST_USER_ID}
-
-    Execute SQL String    ${cleanup_query}
-    Log    Cleanup complete: Soft-deleted existing test data records (tax_type_id=${FUTA_BCR_TAX_TYPE_ID}, updated_by=${TEST_USER_ID})
-    Log To Console    ${\n}Cleanup: Soft-deleted existing test data from previous runs
 
 Log Test Start
     [Documentation]    Log the start of each test case and record start time
@@ -705,97 +684,6 @@ TC010_Scenario3_YTD_Caps_On_Current_Timecard
     ...    ELSE
     ...    Log    No capping scenarios found in test data
 
-TC011_Validate_No_Employee_Exceeds_Cap
-    [Documentation]    Validation: Verify no employee has cost calculated on wages > $7,000 PER STATE
-    ...    Validates per: Employee + EOR + State + Year
-    ...    An employee CAN have $7K in CA + $7K in CT + $7K in NY = $21K total (separate caps)
-    [Tags]    validation    critical    data_integrity    per_state_cap
-
-    FOR    ${year}    IN    @{TEST_YEARS}
-        ${query}=    Catenate    SEPARATOR=${SPACE}
-        ...    SELECT
-        ...    ps.Eor_Employee_Id,
-        ...    ig.Eor_Id,
-        ...    cost.State,
-        ...    SUM(cost.Amount_Calculated_On) AS Total_Amount_Calculated_On
-        ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
-        ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
-        ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-        ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-        ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-        ...    AND cost.State IN ('CA', 'CT', 'NY')
-        ...    AND YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) = ${year}
-        ...    AND cost.Is_Deleted = 0
-        ...    GROUP BY ps.Eor_Employee_Id, ig.Eor_Id, cost.State
-        ...    HAVING SUM(cost.Amount_Calculated_On) > ${WAGE_CAP}
-
-        @{violations}=    Execute SQL Query And Return Results    ${query}
-        ${count}=    Get Length    ${violations}
-
-        Should Be Equal As Numbers    ${count}    0
-        ...    No employee should exceed ${WAGE_CAP} cap in year ${year}. Found ${count} violations.
-
-        Log    Year ${year}: Validation passed - no employees exceed cap
-    END
-
-TC012_Validate_Cost_Billing_Alignment
-    [Documentation]    Validation: Verify cost and billing records are properly aligned
-    [Tags]    validation    data_integrity
-
-    # Check for billing records without cost records - single query with CTEs
-    ${query}=    Catenate    SEPARATOR=${SPACE}
-    ...    WITH BillingTaxRecords AS (
-    ...        SELECT
-    ...            btax.Timecard_Header_Id,
-    ...            btax.Tax_Type_Id,
-    ...            btax.timecard_billing_tax_id
-    ...        FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
-    ...        WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...            AND btax.Work_State IN ('CA', 'CT', 'NY')
-    ...            AND btax.Is_Deleted = 0
-    ...    ),
-    ...    ValidTimecards AS (
-    ...        SELECT
-    ...            btr.Timecard_Header_Id,
-    ...            btr.Tax_Type_Id,
-    ...            tch.Pay_Sheet_Id
-    ...        FROM BillingTaxRecords btr
-    ...        INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-    ...            ON tch.Timecard_Header_Id = btr.Timecard_Header_Id AND tch.Is_Deleted = 0
-    ...    ),
-    ...    FilteredByPayYear AS (
-    ...        SELECT
-    ...            vt.Timecard_Header_Id,
-    ...            vt.Tax_Type_Id
-    ...        FROM ValidTimecards vt
-    ...        INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
-    ...            ON ps.Pay_Sheet_Id = vt.Pay_Sheet_Id
-    ...            AND ps.Is_Deleted = 0
-    ...            AND ps.Pay_Year IN (2025, 2026)
-    ...    ),
-    ...    ExistingCostRecords AS (
-    ...        SELECT
-    ...            cost.Timecard_Header_Id,
-    ...            cost.Tax_Type_Id
-    ...        FROM FilteredByPayYear fpy
-    ...        INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
-    ...            ON cost.Timecard_Header_Id = fpy.Timecard_Header_Id
-    ...            AND cost.Tax_Type_Id = fpy.Tax_Type_Id
-    ...            AND cost.Is_Deleted = 0
-    ...    )
-    ...    SELECT COUNT(*) AS MissingCostRecords
-    ...    FROM FilteredByPayYear fpy
-    ...    LEFT JOIN ExistingCostRecords ecr
-    ...        ON ecr.Timecard_Header_Id = fpy.Timecard_Header_Id
-    ...        AND ecr.Tax_Type_Id = fpy.Tax_Type_Id
-    ...    WHERE ecr.Timecard_Header_Id IS NULL
-
-    @{results}=    Execute SQL Query And Return Results    ${query}
-
-    ${missing_count}=    Set Variable    ${results[0][0]}
-
-    Should Be Equal As Numbers    ${missing_count}    0
-    ...    All billing records should have corresponding cost records. Found ${missing_count} missing.
 
 TC013_EOR_CAPS_Work_State_Calculation
     [Documentation]    Test EOR CAPS calculates on work state (CA, CT, NY only) except CA residents on all states
@@ -1073,12 +961,22 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     ...        INNER JOIN CapsPay.Eo_Eor_Employee_Master em WITH (NOLOCK)
     ...            ON em.Eor_Employee_Master_Id = e.Eor_Employee_Master_Id AND em.Is_Deleted = 0
     ...        WHERE ti.Cost_State != ea.State
+    ...    ),
+    ...    DistinctStates AS (
+    ...        SELECT DISTINCT Cost_State FROM ViolationRecords
+    ...        UNION ALL
+    ...        SELECT NULL WHERE NOT EXISTS (SELECT 1 FROM ViolationRecords)
+    ...    ),
+    ...    DistinctWorkStates AS (
+    ...        SELECT DISTINCT Work_State FROM ViolationRecords
+    ...        UNION ALL
+    ...        SELECT NULL WHERE NOT EXISTS (SELECT 1 FROM ViolationRecords)
     ...    )
     ...    SELECT COUNT(*) AS Violation_Count,
     ...           COUNT(DISTINCT Eor_Employee_Id) AS Affected_Employees,
     ...           ISNULL(SUM(Amount_Calculated_On), 0) AS Total_Affected_Amount,
-    ...           STRING_AGG(DISTINCT Cost_State, ', ') WITHIN GROUP (ORDER BY Cost_State) AS Wrong_States,
-    ...           STRING_AGG(DISTINCT Work_State, ', ') WITHIN GROUP (ORDER BY Work_State) AS Work_States
+    ...           (SELECT STRING_AGG(Cost_State, ', ') FROM DistinctStates WHERE Cost_State IS NOT NULL) AS Wrong_States,
+    ...           (SELECT STRING_AGG(Work_State, ', ') FROM DistinctWorkStates WHERE Work_State IS NOT NULL) AS Work_States
     ...    FROM ViolationRecords
 
     @{validation_results}=    Execute SQL Query And Return Results    ${validation_query}
@@ -1127,75 +1025,6 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     Log    ✓ Validated ${total_records} PAI cost records for ${total_employees} NY residents (Total: $${total_amount})
     Log To Console    ${\n}✓ TC019: ${total_records} records validated for ${total_employees} employees - 0 violations found
 
-TC020_Cost_Record_After_Cap_Has_Zero_Values
-    [Documentation]    Verify cost records created after cap have $0 calculated on and tax amount
-    ...                Cap is PER STATE - after $7,000 reached in a state, subsequent records in that state = $0
-    ...                Employee can still accrue in other states up to $7,000 per state
-    [Tags]    capping    post_cap    validation    per_state_cap
-
-    # Find timecards processed after employee reached cap
-    ${query}=    Catenate    SEPARATOR=${SPACE}
-    ...    WITH CappingPoint AS (
-    ...    SELECT
-    ...    Eor_Employee_Id,
-    ...    Eor_Id,
-    ...    State,
-    ...    MIN(Pay_Date) AS Cap_Reached_Date,
-    ...    YEAR(MIN(Pay_Date)) AS Cap_Year
-    ...    FROM (
-    ...    SELECT
-    ...    ps.Eor_Employee_Id,
-    ...    ig.Eor_Id,
-    ...    cost.State,
-    ...    ig.Pay_Date,
-    ...    SUM(cost.Amount_Calculated_On) OVER (
-    ...    PARTITION BY ps.Eor_Employee_Id, ig.Eor_Id, cost.State, YEAR(ig.Pay_Date)
-    ...    ORDER BY ig.Pay_Date
-    ...    ROWS UNBOUNDED PRECEDING
-    ...    ) AS Running_Total
-    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...    AND cost.State IN ('CA', 'CT', 'NY')
-    ...    AND cost.Is_Deleted = 0
-    ...    ) AS Running
-    ...    WHERE Running_Total >= ${WAGE_CAP}
-    ...    GROUP BY Eor_Employee_Id, Eor_Id, State, YEAR(Pay_Date)
-    ...    )
-    ...    SELECT
-    ...    cost.Ps_Eor_Tax_Id,
-    ...    ps.Eor_Employee_Id,
-    ...    cost.Amount_Calculated_On,
-    ...    cost.Amount,
-    ...    ig.Pay_Date
-    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    ...    INNER JOIN CappingPoint cp ON
-    ...    ps.Eor_Employee_Id = cp.Eor_Employee_Id
-    ...    AND ig.Eor_Id = cp.Eor_Id
-    ...    AND cost.State = cp.State
-    ...    AND YEAR(ig.Pay_Date) = cp.Cap_Year
-    ...    WHERE ig.Pay_Date > cp.Cap_Reached_Date
-    ...    AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...    AND cost.Is_Deleted = 0
-
-    @{post_cap_records}=    Execute SQL Query And Return Results    ${query}
-
-    FOR    ${record}    IN    @{post_cap_records}
-        ${cost_id}=    Set Variable    ${record[0]}
-        ${calculated_on}=    Set Variable    ${record[2]}
-        ${tax_amount}=    Set Variable    ${record[3]}
-
-        # Post-cap records should have $0 for calculated on and tax amount
-        Should Be Equal As Numbers    ${calculated_on}    0
-        ...    Post-cap cost record ${cost_id} should have $0 calculated on
-        Should Be Equal As Numbers    ${tax_amount}    0
-        ...    Post-cap cost record ${cost_id} should have $0 tax amount
-    END
 
 TC021_Taxable_Gross_Continues_After_Cap
     [Documentation]    Verify taxable gross wages continue to accumulate after cap is reached
@@ -1572,8 +1401,7 @@ TC032_Preview_Returns_Debug_Columns
 
     # Get Tax Type ID
     ${query_tax_type}=    Catenate    SEPARATOR=${SPACE}
-    ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WITH (NOLOCK)
-    ...    WHERE Tax_Type_Id IN (SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WITH (NOLOCK) WHERE Description LIKE '%SUPPLEMENTAL FUTA BCR%' AND Is_Deleted = 0)
+    ...    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type WITH (NOLOCK) WHERE Description LIKE '%SUPPLEMENTAL FUTA BCR%' AND Is_Deleted = 0
 
     @{tax_type_result}=    Execute SQL Query And Return Results    ${query_tax_type}
     ${tax_type_id}=    Set Variable    ${tax_type_result[0][0]}
@@ -1759,7 +1587,7 @@ TC034_Penny_Rounding_Scenarios
         ...    Amount,
         ...    Amount_Calculated_On,
         ...    Tax_Rate,
-        ...    (Amount_Calculated_On * Tax_Rate) AS Calculated_Amount
+        ...    FLOOR(Amount_Calculated_On * Tax_Rate)/100.00 AS Calculated_Amount
         ...    FROM CapsPay.Ps_Eor_Tax WITH (NOLOCK)
         ...    WHERE Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
         ...    AND Is_Deleted = 0
@@ -2318,7 +2146,6 @@ TC050_First_Day_Of_Year_Processing
 TC051_Single_Employee_Many_Records_Performance
         [Documentation]    Verify performance with single employee having many payment records
         [Tags]    performance    scalability    single_employee
-
         Log    Testing single employee with many records performance...
 
         ${start_time}=    Get Current Date    result_format=epoch
@@ -2431,6 +2258,7 @@ TC054_Audit_Trail_Validation
         ...    FROM CapsPay.Ps_Eor_Tax WITH (NOLOCK)
         ...    WHERE Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
         ...    AND Updated_By = ${TEST_USER_ID}
+        ...    AND Is_Deleted = 0
         ...    ORDER BY Updated_On DESC
 
         @{results}=    Execute SQL Query And Return Results    ${query}
@@ -2513,6 +2341,8 @@ TC055_Soft_Delete_Integrity
     Should Be True    ${active_count} >= 0
     ...    Active record count should be retrievable
 
+
+
 TC028_Data_Integrity_Orphaned_Cost_Records
     [Documentation]    Verify no orphaned cost records exist without valid billing records
     [Tags]    data_integrity    validation
@@ -2520,6 +2350,8 @@ TC028_Data_Integrity_Orphaned_Cost_Records
     ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT COUNT(*) AS OrphanedRecords
     ...    FROM CapsPay.Ps_Eor_Tax c WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch on c.Timecard_Header_Id = tch.Timecard_Header_Id
+    ...    AND tch.Is_Deleted  = 0
     ...    WHERE c.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...    AND c.State IN ('CA', 'CT', 'NY')
     ...    AND c.Is_Deleted = 0
@@ -2594,4 +2426,593 @@ TC022_Verify_Tax_Rate_Application_By_Date
         Should Be Equal As Numbers    ${rate}    ${RATE_2025_ELIMINATED}
         ...    Rate should be 0 after Dec 16, 2025
     END
+
+TC020_Cost_Record_After_Cap_Has_Zero_Values
+    [Documentation]    Verify cost records created after cap have $0 calculated on and tax amount
+    ...                Cap is PER STATE - after $7,000 reached in a state, subsequent records in that state = $0
+    ...                Employee can still accrue in other states up to $7,000 per state
+    [Tags]    capping    post_cap    validation    per_state_cap
+
+    # Find timecards processed after employee reached cap
+    ${query}=    Catenate    SEPARATOR=${SPACE}
+    ...    WITH CappingPoint AS (
+    ...    SELECT
+    ...    Eor_Employee_Id,
+    ...    Eor_Id,
+    ...    State,
+    ...    MIN(Pay_Date) AS Cap_Reached_Date,
+    ...    YEAR(MIN(Pay_Date)) AS Cap_Year
+    ...    FROM (
+    ...    SELECT
+    ...    ps.Eor_Employee_Id,
+    ...    ig.Eor_Id,
+    ...    cost.State,
+    ...    ig.Pay_Date,
+    ...    SUM(cost.Amount_Calculated_On) OVER (
+    ...    PARTITION BY ps.Eor_Employee_Id, ig.Eor_Id, cost.State, YEAR(ig.Pay_Date)
+    ...    ORDER BY ig.Pay_Date
+    ...    ROWS UNBOUNDED PRECEDING
+    ...    ) AS Running_Total
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...    AND cost.State IN ('CA', 'CT', 'NY')
+    ...    AND cost.Is_Deleted = 0
+    ...    ) AS Running
+    ...    WHERE Running_Total >= ${WAGE_CAP}
+    ...    GROUP BY Eor_Employee_Id, Eor_Id, State, YEAR(Pay_Date)
+    ...    )
+    ...    SELECT
+    ...    cost.Ps_Eor_Tax_Id,
+    ...    ps.Eor_Employee_Id,
+    ...    cost.Amount_Calculated_On,
+    ...    cost.Amount,
+    ...    ig.Pay_Date
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    INNER JOIN CappingPoint cp ON
+    ...    ps.Eor_Employee_Id = cp.Eor_Employee_Id
+    ...    AND ig.Eor_Id = cp.Eor_Id
+    ...    AND cost.State = cp.State
+    ...    AND YEAR(ig.Pay_Date) = cp.Cap_Year
+    ...    WHERE ig.Pay_Date > cp.Cap_Reached_Date
+    ...    AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...    AND cost.Is_Deleted = 0
+
+    @{post_cap_records}=    Execute SQL Query And Return Results    ${query}
+
+    FOR    ${record}    IN    @{post_cap_records}
+        ${cost_id}=    Set Variable    ${record[0]}
+        ${calculated_on}=    Set Variable    ${record[2]}
+        ${tax_amount}=    Set Variable    ${record[3]}
+
+        # Post-cap records should have $0 for calculated on and tax amount
+        Should Be Equal As Numbers    ${calculated_on}    0
+        ...    Post-cap cost record ${cost_id} should have $0 calculated on
+        Should Be Equal As Numbers    ${tax_amount}    0
+        ...    Post-cap cost record ${cost_id} should have $0 tax amount
+    END
+
+TC011_Validate_No_Employee_Exceeds_Cap
+    [Documentation]    Validation: Verify no employee has cost calculated on wages > $7,000 PER STATE
+    ...    Validates per: Employee + EOR + State + Year
+    ...    An employee CAN have $7K in CA + $7K in CT + $7K in NY = $21K total (separate caps)
+    [Tags]    validation    critical    data_integrity    per_state_cap
+
+    FOR    ${year}    IN    @{TEST_YEARS}
+        Log To Console    ${\n}========================================
+        Log To Console    TC011: Validating wage caps for year ${year}
+        Log To Console    ========================================
+
+        ${query}=    Catenate    SEPARATOR=${SPACE}
+        ...    SELECT
+        ...    ps.Eor_Employee_Id,
+        ...    ig.Eor_Id,
+        ...    cost.State,
+        ...    SUM(cost.Amount_Calculated_On) AS Total_Amount_Calculated_On
+        ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+        ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+        ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+        ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+        ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+        ...    AND cost.State IN ('CA', 'CT', 'NY')
+        ...    AND YEAR(CAST(CAST(cost.Pay_Year_Month AS VARCHAR(6)) + '01' AS DATE)) = ${year}
+        ...    AND cost.Is_Deleted = 0
+        ...    GROUP BY ps.Eor_Employee_Id, ig.Eor_Id, cost.State
+        ...    HAVING SUM(cost.Amount_Calculated_On) > ${WAGE_CAP}
+
+        @{violations}=    Execute SQL Query And Return Results    ${query}
+        ${count}=    Get Length    ${violations}
+
+        # Print troubleshooting data
+        Log To Console    Query returned ${count} records with wages exceeding cap
+
+        IF    ${count} > 0
+            Log To Console    ${\n}VIOLATIONS FOUND - Details:
+            ${violation_index}=    Set Variable    ${1}
+            FOR    ${violation}    IN    @{violations}
+                ${employee_id}=    Set Variable    ${violation[0]}
+                ${eor_id}=    Set Variable    ${violation[1]}
+                ${state}=    Set Variable    ${violation[2]}
+                ${total_wages}=    Set Variable    ${violation[3]}
+
+                Log To Console    ${\n}Violation #${violation_index}:
+                Log To Console    ${SPACE}${SPACE}EOR ID: ${eor_id}
+                Log To Console    ${SPACE}${SPACE}Employee ID: ${employee_id}
+                Log To Console    ${SPACE}${SPACE}State: ${state}
+                Log To Console    ${SPACE}${SPACE}Total Amount Calculated On: $${total_wages}
+                Log To Console    ${SPACE}${SPACE}Wage Cap: $${WAGE_CAP}
+                Log To Console    ${SPACE}${SPACE}Excess: $${total_wages - ${WAGE_CAP}}
+
+                Log    VIOLATION: EOR_ID=${eor_id}, Employee_ID=${employee_id}, State=${state}, Total_Wages=$${total_wages}, Cap=$${WAGE_CAP}
+
+                ${violation_index}=    Evaluate    ${violation_index} + 1
+            END
+        ELSE
+            Log To Console    ✓ No violations found for year ${year}
+        END
+
+        Should Be Equal As Numbers    ${count}    0
+        ...    No employee should exceed ${WAGE_CAP} cap in year ${year}. Found ${count} violations.
+
+        Log    Year ${year}: Validation passed - no employees exceed cap
+    END
+
+TC012_Validate_Cost_Billing_Alignment
+    [Documentation]    Validation: Verify cost and billing records are properly aligned
+    [Tags]    validation    data_integrity
+
+    Log To Console    ${\n}========================================
+    Log To Console    TC012: Validating Cost and Billing Alignment
+    Log To Console    ========================================
+
+    # Check for billing records without cost records - single query with CTEs
+    ${query}=    Catenate    SEPARATOR=${SPACE}
+    ...    WITH BillingTaxRecords AS (
+    ...        SELECT distinct
+    ...            btax.Timecard_Header_Id,
+    ...            btax.Tax_Type_Id,
+    ...            btax.timecard_billing_tax_id
+    ...        FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+    ...        WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...            AND btax.Work_State IN ('CA', 'CT', 'NY')
+    ...            AND btax.Is_Deleted = 0
+    ...    ),
+    ...    ValidTimecards AS (
+    ...        SELECT distinct
+    ...            btr.Timecard_Header_Id,
+    ...            btr.Tax_Type_Id,
+    ...            tch.Pay_Sheet_Id
+    ...        FROM BillingTaxRecords btr
+    ...        INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...            ON tch.Timecard_Header_Id = btr.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    ),
+    ...    FilteredByPayYear AS (
+    ...        SELECT distinct
+    ...            vt.Timecard_Header_Id,
+    ...            vt.Tax_Type_Id
+    ...        FROM ValidTimecards vt
+    ...        INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...            ON ps.Pay_Sheet_Id = vt.Pay_Sheet_Id
+    ...            AND ps.Is_Deleted = 0
+    ...            AND ps.Pay_Year IN (2025, 2026)
+    ...    ),
+    ...    ExistingCostRecords AS (
+    ...        SELECT distinct
+    ...            cost.Timecard_Header_Id,
+    ...            cost.Tax_Type_Id
+    ...        FROM FilteredByPayYear fpy
+    ...        INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...            ON cost.Timecard_Header_Id = fpy.Timecard_Header_Id
+    ...            AND cost.Tax_Type_Id = fpy.Tax_Type_Id
+    ...            AND cost.Is_Deleted = 0
+    ...    )
+    ...    SELECT COUNT(*) AS MissingCostRecords
+    ...    FROM FilteredByPayYear fpy
+    ...    LEFT JOIN ExistingCostRecords ecr
+    ...        ON ecr.Timecard_Header_Id = fpy.Timecard_Header_Id
+    ...        AND ecr.Tax_Type_Id = fpy.Tax_Type_Id
+    ...    WHERE ecr.Timecard_Header_Id IS NULL
+
+    @{results}=    Execute SQL Query And Return Results    ${query}
+
+    ${missing_count}=    Set Variable    ${results[0][0]}
+
+    # Print troubleshooting data
+    Log To Console    ${\n}Cost/Billing Alignment Check Results:
+    Log To Console    ${SPACE}${SPACE}Billing records without cost records: ${missing_count}
+    Log    Missing cost records count: ${missing_count}
+
+    IF    ${missing_count} > 0
+        Log To Console    ${\n}⚠ WARNING: Found ${missing_count} billing records without corresponding cost records
+        Log To Console    ${\n}Fetching details of missing records...
+
+        # Query to get details of missing records
+        ${detail_query}=    Catenate    SEPARATOR=${SPACE}
+        ...    WITH BillingTaxRecords AS (
+        ...        SELECT distinct
+        ...            btax.Timecard_Header_Id,
+        ...            btax.Tax_Type_Id,
+        ...            btax.timecard_billing_tax_id,
+        ...            btax.Work_State,
+        ...            btax.Taxable_Amount
+        ...        FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+        ...        WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+        ...            AND btax.Work_State IN ('CA', 'CT', 'NY')
+        ...            AND btax.Is_Deleted = 0
+        ...    ),
+        ...    ValidTimecards AS (
+        ...        SELECT distinct
+        ...            btr.Timecard_Header_Id,
+        ...            btr.Tax_Type_Id,
+        ...            btr.Work_State,
+        ...            btr.Taxable_Amount,
+        ...            tch.Pay_Sheet_Id
+        ...        FROM BillingTaxRecords btr
+        ...        INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+        ...            ON tch.Timecard_Header_Id = btr.Timecard_Header_Id AND tch.Is_Deleted = 0
+        ...    ),
+        ...    FilteredByPayYear AS (
+        ...        SELECT
+        ...            vt.Timecard_Header_Id,
+        ...            vt.Tax_Type_Id,
+        ...            vt.Work_State,
+        ...            vt.Taxable_Amount,
+        ...            ps.Pay_Sheet_Id,
+        ...            ps.Eor_Employee_Id,
+        ...            ps.Pay_Year
+        ...        FROM ValidTimecards vt
+        ...        INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+        ...            ON ps.Pay_Sheet_Id = vt.Pay_Sheet_Id
+        ...            AND ps.Is_Deleted = 0
+        ...            AND ps.Pay_Year IN (2025, 2026)
+        ...    ),
+        ...    ExistingCostRecords AS (
+        ...        SELECT distinct
+        ...            cost.Timecard_Header_Id,
+        ...            cost.Tax_Type_Id
+        ...        FROM FilteredByPayYear fpy
+        ...        INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+        ...            ON cost.Timecard_Header_Id = fpy.Timecard_Header_Id
+        ...            AND cost.Tax_Type_Id = fpy.Tax_Type_Id
+        ...            AND cost.Is_Deleted = 0
+        ...    )
+        ...    SELECT TOP 20
+        ...        fpy.Timecard_Header_Id,
+        ...        fpy.Pay_Sheet_Id,
+        ...        fpy.Eor_Employee_Id,
+        ...        fpy.Work_State,
+        ...        fpy.Taxable_Amount,
+        ...        fpy.Pay_Year
+        ...    FROM FilteredByPayYear fpy
+        ...    LEFT JOIN ExistingCostRecords ecr
+        ...        ON ecr.Timecard_Header_Id = fpy.Timecard_Header_Id
+        ...        AND ecr.Tax_Type_Id = fpy.Tax_Type_Id
+        ...    WHERE ecr.Timecard_Header_Id IS NULL
+
+        @{missing_details}=    Execute SQL Query And Return Results    ${detail_query}
+        ${detail_count}=    Get Length    ${missing_details}
+
+        Log To Console    ${\n}Showing first ${detail_count} missing records (max 20):
+
+        ${record_index}=    Set Variable    ${1}
+        FOR    ${record}    IN    @{missing_details}
+            ${timecard_id}=    Set Variable    ${record[0]}
+            ${pay_sheet_id}=    Set Variable    ${record[1]}
+            ${employee_id}=    Set Variable    ${record[2]}
+            ${work_state}=    Set Variable    ${record[3]}
+            ${gross_wage}=    Set Variable    ${record[4]}
+            ${pay_year}=    Set Variable    ${record[5]}
+
+            Log To Console    ${\n}Missing Record #${record_index}:
+            Log To Console    ${SPACE}${SPACE}Timecard Header ID: ${timecard_id}
+            Log To Console    ${SPACE}${SPACE}Pay Sheet ID: ${pay_sheet_id}
+            Log To Console    ${SPACE}${SPACE}Employee ID: ${employee_id}
+            Log To Console    ${SPACE}${SPACE}Work State: ${work_state}
+            Log To Console    ${SPACE}${SPACE}Gross Wage: $${gross_wage}
+            Log To Console    ${SPACE}${SPACE}Pay Year: ${pay_year}
+
+            Log    MISSING COST: Timecard=${timecard_id}, PaySheet=${pay_sheet_id}, Employee=${employee_id}, State=${work_state}, Wage=$${gross_wage}, Year=${pay_year}
+
+            ${record_index}=    Evaluate    ${record_index} + 1
+        END
+
+        IF    ${missing_count} > 20
+            Log To Console    ${\n}... and ${missing_count - 20} more records
+        END
+    ELSE
+        Log To Console    ✓ All billing records have corresponding cost records
+    END
+
+    Should Be Equal As Numbers    ${missing_count}    0
+    ...    All billing records should have corresponding cost records. Found ${missing_count} missing.
+
+TC056_Validate_All_Billing_Employees_Have_Cost_Records
+    [Documentation]    Validate all employees from billing records have corresponding cost records
+    ...                Compares distinct employee lists between billing and cost for FUTA BCR (Tax Type ID 13341)
+    ...                Reports missing employee IDs if validation fails
+    [Tags]    validation    employee_validation    data_integrity    critical
+
+    Log    Validating all billing employees have cost records for FUTA BCR tax...
+
+    # Query to find employees with billing records but no cost records
+    ${query}=    Catenate    SEPARATOR=${SPACE}
+    ...    WITH BillingEmployees AS (
+    ...        SELECT DISTINCT ps.Eor_Employee_Id,
+    ...               em.First_Name,
+    ...               em.Last_Name,
+    ...               e.Eor_Employee_Master_Id
+    ...        FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+    ...        INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...            ON tch.Timecard_Header_Id = btax.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...        INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...            AND ps.Pay_Year IN (2025, 2026)
+    ...        INNER JOIN CapsPay.Eo_Eor_Employee e WITH (NOLOCK)
+    ...            ON e.Eor_Employee_Id = ps.Eor_Employee_Id AND e.Is_Deleted = 0
+    ...        INNER JOIN CapsPay.Eo_Eor_Employee_Master em WITH (NOLOCK)
+    ...            ON em.Eor_Employee_Master_Id = e.Eor_Employee_Master_Id AND em.Is_Deleted = 0
+    ...        WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...            AND btax.Work_State IN ('CA', 'CT', 'NY')
+    ...            AND btax.Is_Deleted = 0
+    ...    ),
+    ...    CostEmployees AS (
+    ...        SELECT DISTINCT ps.Eor_Employee_Id
+    ...        FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...        INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...            ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...        INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...            AND ps.Pay_Year IN (2025, 2026)
+    ...        WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...            AND cost.State IN ('CA', 'CT', 'NY')
+    ...            AND cost.Is_Deleted = 0
+    ...    ),
+    ...    MissingEmployees AS (
+    ...        SELECT be.Eor_Employee_Id,
+    ...               be.First_Name,
+    ...               be.Last_Name,
+    ...               be.Eor_Employee_Master_Id
+    ...        FROM BillingEmployees be
+    ...        LEFT JOIN CostEmployees ce ON ce.Eor_Employee_Id = be.Eor_Employee_Id
+    ...        WHERE ce.Eor_Employee_Id IS NULL
+    ...    )
+    ...    SELECT top 2 Eor_Employee_Id,
+    ...           First_Name,
+    ...           Last_Name,
+    ...           Eor_Employee_Master_Id,
+    ...           (SELECT COUNT(DISTINCT Eor_Employee_Id) FROM BillingEmployees) AS Total_Billing_Employees,
+    ...           (SELECT COUNT(DISTINCT Eor_Employee_Id) FROM CostEmployees) AS Total_Cost_Employees,
+    ...           (SELECT COUNT(*) FROM MissingEmployees) AS Missing_Count
+    ...    FROM MissingEmployees
+    ...    ORDER BY Last_Name, First_Name
+
+    @{missing_employees}=    Execute SQL Query And Return Results    ${query}
+
+    # Log summary statistics
+    IF    len(@{missing_employees}) > 0
+        ${first_record}=    Set Variable    ${missing_employees[0]}
+        ${total_billing}=    Set Variable    ${first_record[4]}
+        ${total_cost}=    Set Variable    ${first_record[5]}
+        ${missing_count}=    Set Variable    ${first_record[6]}
+
+        Log    Billing Employees: ${total_billing}
+        Log    Cost Employees: ${total_cost}
+        Log    Missing Employees: ${missing_count}
+
+        # Log each missing employee
+        Log    ${\n}Missing Employees (without cost records):
+        FOR    ${emp}    IN    @{missing_employees}
+            ${emp_id}=    Set Variable    ${emp[0]}
+            ${first_name}=    Set Variable    ${emp[1]}
+            ${last_name}=    Set Variable    ${emp[2]}
+            ${master_id}=    Set Variable    ${emp[3]}
+            Log    Employee ID: ${emp_id} | Name: ${first_name} ${last_name} | Master ID: ${master_id}
+            Log To Console    ${\n}❌ Missing: Employee ID ${emp_id} - ${first_name} ${last_name} (Master: ${master_id})
+        END
+
+        # Fail with list of missing employee IDs
+        ${missing_ids}=    Evaluate    ', '.join([str(emp[0]) for emp in $missing_employees])
+        Fail    All billing employees should have cost records. Missing ${missing_count} employees: ${missing_ids}
+    ELSE
+        Log    ✅ All billing employees have corresponding cost records
+        Log To Console    ${\n}✅ TC056: All billing employees validated - 0 missing
+    END
+
+TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
+    [Documentation]    Verify billing and cost totals match per FUTA BCR specifications
+    ...                Provides detailed employee-level report showing totals by employee
+    ...                Reports: Employee ID, Last Name, First Name, Master ID, Billing Total, Cost Total, Variance
+    ...                Pass: Totals match within acceptable rounding tolerance
+    ...                Fail: Shows detailed variance report by employee
+    [Tags]    validation    totals    billing_cost_comparison    reporting
+
+    Log    Comparing billing vs cost totals for FUTA BCR tax by employee...
+
+    # Query to get employee-level billing vs cost comparison
+    ${query}=    Catenate    SEPARATOR=${SPACE}
+    ...    WITH BillingTotals AS (
+    ...        SELECT ps.Eor_Employee_Id,
+    ...               SUM(btax.Taxable_Amount) AS Total_Billing_Taxable,
+    ...               COUNT(DISTINCT btax.Timecard_Billing_Tax_Id) AS Billing_Record_Count
+    ...        FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+    ...        INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...            ON tch.Timecard_Header_Id = btax.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...        INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...            AND ps.Pay_Year IN (2025, 2026)
+    ...        WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...            AND btax.Work_State IN ('CA', 'CT', 'NY')
+    ...            AND btax.Is_Deleted = 0
+    ...        GROUP BY ps.Eor_Employee_Id
+    ...    ),
+    ...    CostTotals AS (
+    ...        SELECT ps.Eor_Employee_Id,
+    ...               SUM(cost.Taxable_Amount) AS Total_Cost_Taxable,
+    ...               SUM(cost.Amount_Calculated_On) AS Total_Cost_Calculated_On,
+    ...               SUM(cost.Amount) AS Total_Cost_Tax_Amount,
+    ...               COUNT(DISTINCT cost.Ps_Eor_Tax_Id) AS Cost_Record_Count
+    ...        FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...        INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...            ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...        INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...            AND ps.Pay_Year IN (2025, 2026)
+    ...        WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...            AND cost.State IN ('CA', 'CT', 'NY')
+    ...            AND cost.Is_Deleted = 0
+    ...        GROUP BY ps.Eor_Employee_Id
+    ...    ),
+    ...    EmployeeComparison AS (
+    ...        SELECT COALESCE(bt.Eor_Employee_Id, ct.Eor_Employee_Id) AS Eor_Employee_Id,
+    ...               em.Last_Name,
+    ...               em.First_Name,
+    ...               e.Eor_Employee_Master_Id,
+    ...               ISNULL(bt.Total_Billing_Taxable, 0) AS Billing_Taxable,
+    ...               ISNULL(ct.Total_Cost_Taxable, 0) AS Cost_Taxable,
+    ...               ISNULL(ct.Total_Cost_Calculated_On, 0) AS Cost_Calculated_On,
+    ...               ISNULL(ct.Total_Cost_Tax_Amount, 0) AS Cost_Tax_Amount,
+    ...               ISNULL(bt.Billing_Record_Count, 0) AS Billing_Count,
+    ...               ISNULL(ct.Cost_Record_Count, 0) AS Cost_Count,
+    ...               ABS(ISNULL(bt.Total_Billing_Taxable, 0) - ISNULL(ct.Total_Cost_Taxable, 0)) AS Variance
+    ...        FROM BillingTotals bt
+    ...        FULL OUTER JOIN CostTotals ct ON bt.Eor_Employee_Id = ct.Eor_Employee_Id
+    ...        INNER JOIN CapsPay.Eo_Eor_Employee e WITH (NOLOCK)
+    ...            ON e.Eor_Employee_Id = COALESCE(bt.Eor_Employee_Id, ct.Eor_Employee_Id)
+    ...            AND e.Is_Deleted = 0
+    ...        INNER JOIN CapsPay.Eo_Eor_Employee_Master em WITH (NOLOCK)
+    ...            ON em.Eor_Employee_Master_Id = e.Eor_Employee_Master_Id AND em.Is_Deleted = 0
+    ...    )
+    ...    SELECT Eor_Employee_Id,
+    ...           Last_Name,
+    ...           First_Name,
+    ...           Eor_Employee_Master_Id,
+    ...           Billing_Taxable,
+    ...           Cost_Taxable,
+    ...           Cost_Calculated_On,
+    ...           Cost_Tax_Amount,
+    ...           Billing_Count,
+    ...           Cost_Count,
+    ...           Variance,
+    ...           (SELECT COUNT(*) FROM EmployeeComparison) AS Total_Employees,
+    ...           (SELECT SUM(Billing_Taxable) FROM EmployeeComparison) AS Grand_Total_Billing,
+    ...           (SELECT SUM(Cost_Taxable) FROM EmployeeComparison) AS Grand_Total_Cost,
+    ...           (SELECT SUM(Variance) FROM EmployeeComparison) AS Grand_Total_Variance
+    ...    FROM EmployeeComparison
+    ...    WHERE Variance > 0.01
+    ...    ORDER BY Variance DESC, Last_Name, First_Name
+
+    @{comparison_results}=    Execute SQL Query And Return Results    ${query}
+
+    # Determine pass/fail and generate detailed report
+    ${has_variances}=    Evaluate    len(@{comparison_results}) > 0
+
+    IF    ${has_variances}
+        # Generate detailed variance report
+        ${first_record}=    Set Variable    ${comparison_results[0]}
+        ${total_employees}=    Set Variable    ${first_record[11]}
+        ${grand_billing}=    Set Variable    ${first_record[12]}
+        ${grand_cost}=    Set Variable    ${first_record[13]}
+        ${grand_variance}=    Set Variable    ${first_record[14]}
+
+        Log    ${\n}════════════════════════════════════════════════════════
+        Log    BILLING VS COST VARIANCE REPORT - FUTA BCR (Tax Type 13341)
+        Log    ════════════════════════════════════════════════════════
+        Log    Total Employees Analyzed: ${total_employees}
+        Log    Grand Total Billing: $${grand_billing}
+        Log    Grand Total Cost: $${grand_cost}
+        Log    Grand Total Variance: $${grand_variance}
+        Log    Employees with Variances: ${comparison_results.__len__()}
+        Log    ${\n}Detailed Employee Variance Report:
+        Log    ────────────────────────────────────────────────────────
+
+        Log To Console    ${\n}═══════════════════════════════════════════════════════════════════
+        Log To Console    ❌ BILLING VS COST VARIANCE DETECTED
+        Log To Console    ═══════════════════════════════════════════════════════════════════
+        Log To Console    Grand Totals:
+        Log To Console    ${SPACE}${SPACE}Total Employees: ${total_employees}
+        Log To Console    ${SPACE}${SPACE}Billing Total: $${grand_billing}
+        Log To Console    ${SPACE}${SPACE}Cost Total: $${grand_cost}
+        Log To Console    ${SPACE}${SPACE}Variance: $${grand_variance}
+        Log To Console    ${\n}Employees with Variances (${comparison_results.__len__()} found):
+        Log To Console    ───────────────────────────────────────────────────────────────────
+
+        FOR    ${record}    IN    @{comparison_results}
+            ${emp_id}=    Set Variable    ${record[0]}
+            ${last_name}=    Set Variable    ${record[1]}
+            ${first_name}=    Set Variable    ${record[2]}
+            ${master_id}=    Set Variable    ${record[3]}
+            ${billing}=    Set Variable    ${record[4]}
+            ${cost}=    Set Variable    ${record[5]}
+            ${calc_on}=    Set Variable    ${record[6]}
+            ${tax_amt}=    Set Variable    ${record[7]}
+            ${bill_count}=    Set Variable    ${record[8]}
+            ${cost_count}=    Set Variable    ${record[9]}
+            ${variance}=    Set Variable    ${record[10]}
+
+            Log    Employee: ${emp_id} | ${last_name}, ${first_name} | Master: ${master_id}
+            Log    ${SPACE}${SPACE}Billing Taxable: $${billing} (${bill_count} records)
+            Log    ${SPACE}${SPACE}Cost Taxable: $${cost} (${cost_count} records)
+            Log    ${SPACE}${SPACE}Cost Calculated On: $${calc_on}
+            Log    ${SPACE}${SPACE}Cost Tax Amount: $${tax_amt}
+            Log    ${SPACE}${SPACE}Variance: $${variance}
+            Log    ────────────────────────────────────────────────────────
+
+            Log To Console    ${\n}Employee ID: ${emp_id} | ${last_name}, ${first_name} (Master: ${master_id})
+            Log To Console    ${SPACE}${SPACE}Billing: $${billing} (${bill_count} recs) | Cost: $${cost} (${cost_count} recs) | Variance: $${variance}
+        END
+
+        # Fail with summary
+        ${variance_count}=    Get Length    ${comparison_results}
+        Fail    Billing vs Cost totals mismatch! Found ${variance_count} employees with variances totaling $${grand_variance}. See detailed report above.
+    ELSE
+        # Query for summary statistics even when passing
+        ${summary_query}=    Catenate    SEPARATOR=${SPACE}
+        ...    SELECT COUNT(DISTINCT ps.Eor_Employee_Id) AS Total_Employees,
+        ...           SUM(btax.Taxable_Amount) AS Total_Billing,
+        ...           (SELECT SUM(cost.Taxable_Amount)
+        ...            FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+        ...            INNER JOIN CapsPay.Tc_Timecard_Header tch2 WITH (NOLOCK)
+        ...                ON tch2.Timecard_Header_Id = cost.Timecard_Header_Id AND tch2.Is_Deleted = 0
+        ...            INNER JOIN CapsPay.Ps_Pay_Sheet ps2 WITH (NOLOCK)
+        ...                ON ps2.Pay_Sheet_Id = tch2.Pay_Sheet_Id AND ps2.Is_Deleted = 0
+        ...                AND ps2.Pay_Year IN (2025, 2026)
+        ...            WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+        ...                AND cost.State IN ('CA', 'CT', 'NY')
+        ...                AND cost.Is_Deleted = 0) AS Total_Cost
+        ...    FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+        ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+        ...        ON tch.Timecard_Header_Id = btax.Timecard_Header_Id AND tch.Is_Deleted = 0
+        ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+        ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+        ...        AND ps.Pay_Year IN (2025, 2026)
+        ...    WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+        ...        AND btax.Work_State IN ('CA', 'CT', 'NY')
+        ...        AND btax.Is_Deleted = 0
+
+        @{summary}=    Execute SQL Query And Return Results    ${summary_query}
+        ${total_emps}=    Set Variable    ${summary[0][0]}
+        ${total_billing}=    Set Variable    ${summary[0][1]}
+        ${total_cost}=    Set Variable    ${summary[0][2]}
+
+        Log    ✅ Billing vs Cost Totals Match!
+        Log    Total Employees: ${total_emps}
+        Log    Total Billing: $${total_billing}
+        Log    Total Cost: $${total_cost}
+        Log    Variance: $0.00
+
+        Log To Console    ${\n}═══════════════════════════════════════════════════════════════════
+        Log To Console    ✅ BILLING VS COST TOTALS MATCH
+        Log To Console    ═══════════════════════════════════════════════════════════════════
+        Log To Console    Total Employees: ${total_emps}
+        Log To Console    Billing Total: $${total_billing}
+        Log To Console    Cost Total: $${total_cost}
+        Log To Console    Variance: $0.00
+        Log To Console    ═══════════════════════════════════════════════════════════════════
+    END
+
 

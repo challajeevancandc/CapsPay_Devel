@@ -151,7 +151,7 @@ BEGIN
                AND tch.Is_Deleted = 0
     WHERE ps.Is_Deleted = 0
           AND ig.Eor_Id = @P_Eor_Id
-          AND ig.Is_Sent_To_Accounting = 1
+          --AND ig.Is_Sent_To_Accounting = 1
           AND ps.Pay_Year = @P_Pay_Year;
 
     -- Create indexes for better join performance
@@ -220,7 +220,6 @@ BEGIN
              LEFT JOIN CapsPay.Pr_Tax_States tax_states
                        ON tax_states.State_Code = tax.Work_State
     WHERE tax.Tax_Type_Id = @P_Tax_Type_Id
-      AND ISNULL(tax.Amount, 0.00) != 0
       -- Exclude records that already have cost records (mainly for preview mode safety)
       AND NOT EXISTS (
         SELECT 1
@@ -377,7 +376,7 @@ BEGIN
         Cumulative_Amount_Billed_On
     INTO #FinalResults
     FROM RecursiveCapped
-    OPTION (MAXRECURSION 10000);
+    OPTION (MAXRECURSION 0);
 
     SET @RowsPreview = @@ROWCOUNT;
 
