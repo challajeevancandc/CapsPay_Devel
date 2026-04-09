@@ -151,7 +151,7 @@ BEGIN
                AND tch.Is_Deleted = 0
     WHERE ps.Is_Deleted = 0
           AND ig.Eor_Id = @P_Eor_Id
-          AND ig.Is_Sent_To_Accounting = 1
+          --AND ig.Is_Sent_To_Accounting = 1
           AND ps.Pay_Year = @P_Pay_Year;
 
     -- Create indexes for better join performance
