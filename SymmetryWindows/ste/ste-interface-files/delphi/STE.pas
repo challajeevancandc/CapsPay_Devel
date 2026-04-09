@@ -443,7 +443,9 @@ type
 	ste_JEDD_Milford_VIII_JEDD  = 162,
 	ste_JEDD_Union_Twp_Village_of_Batavia_JEDD_9_Tax = 163,
 	ste_JEDD_Sycamore_Township_City_of_Montgomery_JEDD_Tax = 164,
-	ste_JEDD_Coopers_Hawk_JEDD_Tax = 165
+	ste_JEDD_Coopers_Hawk_JEDD_Tax = 165,
+	ste_JEDD_Union_Township = 166,
+	ste_JEDD_Jersey_Township = 167
 
 );
 
