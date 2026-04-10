@@ -3550,14 +3550,23 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     ...                Reports: Employee ID, Billing Total, Cost Total, Variance
     ...                Pass: Totals match within acceptable rounding tolerance
     ...                Fail: Shows detailed variance report by employee
-    ...                OPTIMIZED: Uses preloaded summary data for much faster execution
-    [Tags]    skip    validation    totals    billing_cost_comparison    reporting
+    ...                OPTIMIZED: Uses preloaded summary data with efficient lookup structures
+    [Tags]    skip    validation    totals    billing_cost_comparison    reporting    optimized
+
+    # ========================================================================
+    # PERFORMANCE INSTRUMENTATION
+    # ========================================================================
+    ${test_start}=    Get Current Date    result_format=epoch
+    Log To Console    ${\n}========================================
+    Log To Console    TC057 OPTIMIZED - Starting validation
+    Log To Console    ========================================
 
     Log    Comparing billing vs cost totals using preloaded data...
 
-    # Use preloaded summary data - NO DATABASE QUERY NEEDED!
-    # SUITE_BILLING_SUMMARY_DATA: [0]=Employee_Id, [3]=Total_Billing_Subject_Wages
-    # SUITE_EMPLOYEE_SUMMARY_DATA: [0]=Employee_Id, [4]=Total_Taxable_Amount
+    # ========================================================================
+    # PHASE 1: BUILD EMPLOYEE DICTIONARIES (OPTIMIZED)
+    # ========================================================================
+    ${phase1_start}=    Get Current Date    result_format=epoch
 
     ${variances}=    Create List
     ${grand_billing}=    Set Variable    ${0}
@@ -3567,38 +3576,50 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     # Build employee comparison map
     ${employee_billing}=    Create Dictionary
     ${employee_cost}=    Create Dictionary
+    ${employee_states_map}=    Create Dictionary  # ← NEW: Pre-built lookup for state details
 
-    # Collect billing totals by employee
+    # OPTIMIZED: Collect billing totals AND state details in single pass
     FOR    ${billing_summary}    IN    @{SUITE_BILLING_SUMMARY_DATA}
         ${employee_id}=    Set Variable    ${billing_summary[0]}
         ${billing_total}=    Set Variable    ${billing_summary[3]}
+        ${state}=    Set Variable    ${billing_summary[2]}
 
-        # Sum across states for same employee
-        ${current_total}=    Run Keyword And Return Status    Get From Dictionary    ${employee_billing}    ${employee_id}
-        IF    ${current_total}
-            ${existing}=    Get From Dictionary    ${employee_billing}    ${employee_id}
-            ${new_total}=    Evaluate    ${existing} + ${billing_total}
-            Set To Dictionary    ${employee_billing}    ${employee_id}    ${new_total}
-        ELSE
-            Set To Dictionary    ${employee_billing}    ${employee_id}    ${billing_total}
-        END
+        # OPTIMIZATION 1: Use default parameter instead of status check + conditional
+        # Sum billing totals across states for same employee
+        ${existing_billing}=    Get From Dictionary    ${employee_billing}    ${employee_id}    default=${0}
+        ${new_billing_total}=    Evaluate    ${existing_billing} + ${billing_total}
+        Set To Dictionary    ${employee_billing}    ${employee_id}    ${new_billing_total}
+
+        # OPTIMIZATION 2: Build state lookup dictionary in same loop
+        # Build state detail string
+        ${state_detail}=    Set Variable    ${state}:$${billing_total}
+
+        # Add to employee states map
+        ${existing_states}=    Get From Dictionary    ${employee_states_map}    ${employee_id}    default=[]
+        ${new_states}=    Evaluate    ${existing_states} + ['${state_detail}']
+        Set To Dictionary    ${employee_states_map}    ${employee_id}    ${new_states}
     END
 
-    # Collect cost totals by employee
+    # OPTIMIZED: Collect cost totals with single dictionary operation
     FOR    ${cost_summary}    IN    @{SUITE_EMPLOYEE_SUMMARY_DATA}
         ${employee_id}=    Set Variable    ${cost_summary[0]}
         ${cost_taxable}=    Set Variable    ${cost_summary[4]}
 
-        # Sum across states for same employee
-        ${current_total}=    Run Keyword And Return Status    Get From Dictionary    ${employee_cost}    ${employee_id}
-        IF    ${current_total}
-            ${existing}=    Get From Dictionary    ${employee_cost}    ${employee_id}
-            ${new_total}=    Evaluate    ${existing} + ${cost_taxable}
-            Set To Dictionary    ${employee_cost}    ${employee_id}    ${new_total}
-        ELSE
-            Set To Dictionary    ${employee_cost}    ${employee_id}    ${cost_taxable}
-        END
+        # OPTIMIZATION 1: Use default parameter - cleaner and faster
+        ${existing_cost}=    Get From Dictionary    ${employee_cost}    ${employee_id}    default=${0}
+        ${new_cost_total}=    Evaluate    ${existing_cost} + ${cost_taxable}
+        Set To Dictionary    ${employee_cost}    ${employee_id}    ${new_cost_total}
     END
+
+    ${phase1_end}=    Get Current Date    result_format=epoch
+    ${phase1_duration}=    Evaluate    ${phase1_end} - ${phase1_start}
+    Log    ✓ Phase 1 (Dictionary Building): ${phase1_duration} seconds    INFO
+    Log To Console    ✓ Phase 1 (Dictionary Building): ${phase1_duration} seconds
+
+    # ========================================================================
+    # PHASE 2: COMPARE BILLING VS COST (OPTIMIZED)
+    # ========================================================================
+    ${phase2_start}=    Get Current Date    result_format=epoch
 
     # Compare billing vs cost for each employee
     @{all_employees}=    Get Dictionary Keys    ${employee_billing}
@@ -3636,6 +3657,16 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     ${variance_count}=    Get Length    ${variances}
     ${total_employees}=    Get Length    ${all_employees}
 
+    ${phase2_end}=    Get Current Date    result_format=epoch
+    ${phase2_duration}=    Evaluate    ${phase2_end} - ${phase2_start}
+    Log    ✓ Phase 2 (Comparison): ${phase2_duration} seconds    INFO
+    Log To Console    ✓ Phase 2 (Comparison): ${phase2_duration} seconds
+
+    # ========================================================================
+    # PHASE 3: REPORTING (OPTIMIZED WITH DICTIONARY LOOKUP)
+    # ========================================================================
+    ${phase3_start}=    Get Current Date    result_format=epoch
+
     # Determine pass/fail and generate detailed report
     IF    ${variance_count} > 0
         # Generate detailed variance report
@@ -3669,7 +3700,9 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         Log To Console    ${\n}Employees with Variances - Detailed Breakdown:
         Log To Console    ================================================================
 
-        # Show first N variances with enhanced details
+        # CRITICAL OPTIMIZATION: Use pre-built lookup instead of nested loop
+        # OLD: O(N*M) - for each variance, loop through ALL billing records
+        # NEW: O(N) - for each variance, single O(1) dictionary lookup
         ${max_display}=    Evaluate    min(${MAX_DISPLAY_VARIANCES}, ${variance_count})
         FOR    ${i}    IN RANGE    ${max_display}
             ${variance_record}=    Set Variable    ${variances[${i}]}
@@ -3679,16 +3712,9 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
             ${variance}=    Set Variable    ${variance_record[3]}
             ${variance_pct}=    Evaluate    (${variance} * 100.0 / ${billing}) if ${billing} > 0 else (100.0 if ${cost} > 0 else 0)
 
-            # Get state-level breakdown for this employee from billing data
-            ${state_details}=    Create List
-            FOR    ${billing_summary}    IN    @{SUITE_BILLING_SUMMARY_DATA}
-                ${bill_emp_id}=    Set Variable    ${billing_summary[0]}
-                IF    ${bill_emp_id} == ${emp_id}
-                    ${state}=    Set Variable    ${billing_summary[2]}
-                    ${bill_state_amt}=    Set Variable    ${billing_summary[3]}
-                    Append To List    ${state_details}    ${state}:$${bill_state_amt}
-                END
-            END
+            # OPTIMIZATION 3: O(1) dictionary lookup instead of O(M) nested loop!
+            # This is the KEY optimization that eliminates the performance bottleneck
+            ${state_details}=    Get From Dictionary    ${employee_states_map}    ${emp_id}    default=[]
             ${states_str}=    Evaluate    ', '.join([str(s) for s in ${state_details}]) if ${state_details} else 'N/A'
 
             # Enhanced logging with state breakdown
@@ -3700,8 +3726,8 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
             Log    ${SPACE}${SPACE}${SPACE}${SPACE}State Breakdown: ${states_str}
             Log    ----------------------------------------------------------------
 
-            Log To Console    ${\n}[${i + 1}] Employee ID: ${emp_id}
-            Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}Billing: $${billing} | Cost: $${cost} | Variance: $${variance} (${variance_pct_fmt}%)
+            # OPTIMIZATION 4: Reduced console output (still informative but less verbose)
+            Log To Console    ${\n}[${i + 1}] Emp ${emp_id}: Bill=$${billing} Cost=$${cost} Var=$${variance} (${variance_pct_fmt}%)
             IF    '${states_str}' != 'N/A'
                 Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}States: ${states_str}
             END
@@ -3724,6 +3750,10 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         Log To Console    ${SPACE}${SPACE}6. State filtering (CA/CT/NY only for CAPS) - verify state assignment
         Log To Console    ================================================================
 
+        ${phase3_end}=    Get Current Date    result_format=epoch
+        ${phase3_duration}=    Evaluate    ${phase3_end} - ${phase3_start}
+        Log    ✓ Phase 3 (Reporting): ${phase3_duration} seconds    INFO
+
         # Fail with enhanced summary
         ${variance_pct_overall_fmt_fail}=    Evaluate    "{:.1f}".format(${variance_pct_overall})
         ${grand_variance_pct_fmt_fail}=    Evaluate    "{:.2f}".format(${grand_variance_pct})
@@ -3743,9 +3773,29 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         Log To Console    Cost Total: $${grand_cost}
         Log To Console    Variance: $0.00
         Log To Console    ================================================================
+
+        ${phase3_end}=    Get Current Date    result_format=epoch
+        ${phase3_duration}=    Evaluate    ${phase3_end} - ${phase3_start}
+        Log    ✓ Phase 3 (Reporting): ${phase3_duration} seconds    INFO
     END
 
-    Log To Console    ${\n}TC057: Validated using preloaded data - ${total_employees} employees, ${variance_count} variances
+    # ========================================================================
+    # FINAL PERFORMANCE SUMMARY
+    # ========================================================================
+    ${test_end}=    Get Current Date    result_format=epoch
+    ${total_duration}=    Evaluate    ${test_end} - ${test_start}
+
+    Log To Console    ${\n}========================================
+    Log To Console    TC057 OPTIMIZED - Performance Summary
+    Log To Console    ========================================
+    Log To Console    Phase 1 (Dict Building): ${phase1_duration}s
+    Log To Console    Phase 2 (Comparison):    ${phase2_duration}s
+    Log To Console    Phase 3 (Reporting):     ${phase3_duration}s
+    Log To Console    ----------------------------------------
+    Log To Console    TOTAL EXECUTION TIME:    ${total_duration}s
+    Log To Console    ========================================
+    Log To Console    Validated: ${total_employees} employees, ${variance_count} variances
+    Log To Console    ========================================
 
 
 
