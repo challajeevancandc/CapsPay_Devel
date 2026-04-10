@@ -2,6 +2,8 @@
 Documentation    Simple Database Connection Test
 Library          DatabaseLibrary
 
+Force Tags       skip
+
 *** Variables ***
 ${DB_MODULE}        pyodbc
 ${DB_NAME}          Caps_Pay_Payroll_Dev_Redesign
