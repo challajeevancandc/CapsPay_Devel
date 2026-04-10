@@ -3071,6 +3071,9 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
         ${running_total}=    Set Variable    ${0}
         ${employee_post_cap}=    Set Variable    0
 
+        # Always use the numeric wage cap for comparison
+        ${cap}=    Set Variable    ${WAGE_CAP}
+
         FOR    ${record}    IN    @{employee_records}
             ${rec_eor_id}=    Set Variable    ${record[12]}
             ${amount_calculated_on}=    Set Variable    ${record[4]}
@@ -3084,7 +3087,7 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
                 ${running_total}=    Evaluate    ${running_total} + ${amount_calculated_on}
 
                 # If running total exceeded cap BEFORE this record, validate $0 values
-                IF    ${ytd_before_this_record} >= ${WAGE_CAP}
+                IF    ${ytd_before_this_record} >= ${cap}
                     # Batch validation - check both conditions together
                     ${is_zero_calc}=    Evaluate    ${amount_calculated_on} == 0
                     ${is_zero_amt}=    Evaluate    ${amount} == 0
