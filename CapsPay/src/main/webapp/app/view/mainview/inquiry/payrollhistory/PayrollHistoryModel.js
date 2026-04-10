@@ -45,6 +45,10 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryModel', {
         localTaxList: {
             model: 'CapsPay.model.inquiry.LocalTax'
         },
+        // CPY-3934: Canada province tax store
+        canadaProvinceTaxList: {
+            model: 'CapsPay.model.inquiry.CanadaProvinceTax'
+        },
         taxYearList: {
             fields: ['yearId', 'yearValue'],
             data: [{

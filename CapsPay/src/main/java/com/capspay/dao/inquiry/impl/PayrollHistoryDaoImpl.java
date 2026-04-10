@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.inquiry.*;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,14 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.inquiry.PayrollHistoryDao;
-import com.capspay.dto.inquiry.PayrollHistoryDeductionsDto;
-import com.capspay.dto.inquiry.PayrollHistoryEarningsDto;
-import com.capspay.dto.inquiry.PayrollHistoryEftInformationDto;
-import com.capspay.dto.inquiry.PayrollHistoryEmployerContributionDto;
-import com.capspay.dto.inquiry.PayrollHistoryFedaralDto;
-import com.capspay.dto.inquiry.PayrollHistoryLocalDto;
-import com.capspay.dto.inquiry.PayrollHistoryStateDto;
-import com.capspay.dto.inquiry.PayrollHistoryW4InformationDto;
 
 @Repository
 public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
@@ -146,4 +139,37 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 		return rptSessionTemplate.selectOne("payrollHistorySqlMap.getPayrollHistoryFedaralemployeeContributionDetails", parameter);
 	}
 
+    @Override
+    public PayrollHistoryCanadaFederalDto getPayrollHistoryCanadaFederalDetails(Integer eorEmployeeId, Long paySheetId, Integer checkNumber, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, Integer quarter) {
+        logger.info("PayrollHistoryDaoImpl -> getPayrollHistoryCanadaFederalDetails");
+
+        Map<String, Object> parameter = new HashMap<String, Object>();
+        parameter.put("eorEmployeeId", eorEmployeeId);
+        parameter.put("paySheetId", paySheetId);
+        parameter.put("checkNumber", checkNumber);
+        parameter.put("isAllCheckDates", isAllCheckDates);
+        parameter.put("checkDateFrom", checkDateFrom);
+        parameter.put("checkDateTo", checkDateTo);
+        parameter.put("taxYear", taxYear);
+        parameter.put("quarter", quarter);
+
+        return rptSessionTemplate.selectOne("payrollHistorySqlMap.getPayrollHistoryCanadaFederalDetails", parameter);
+    }
+
+    @Override
+    public List<PayrollHistoryCanadaProvinceDto> getPayrollHistoryCanadaProvinceDetailList(Integer eorEmployeeId, Long paySheetId, Integer checkNumber, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, Integer quarter) {
+        logger.info("PayrollHistoryDaoImpl -> getPayrollHistoryCanadaProvinceDetailList");
+
+        Map<String, Object> parameter = new HashMap<String, Object>();
+        parameter.put("eorEmployeeId", eorEmployeeId);
+        parameter.put("paySheetId", paySheetId);
+        parameter.put("checkNumber", checkNumber);
+        parameter.put("isAllCheckDates", isAllCheckDates);
+        parameter.put("checkDateFrom", checkDateFrom);
+        parameter.put("checkDateTo", checkDateTo);
+        parameter.put("taxYear", taxYear);
+        parameter.put("quarter", quarter);
+
+        return rptSessionTemplate.selectList("payrollHistorySqlMap.getPayrollHistoryCanadaProvinceDetailList", parameter);
+    }
 }

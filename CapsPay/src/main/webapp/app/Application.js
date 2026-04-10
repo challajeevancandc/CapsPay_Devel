@@ -266,6 +266,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments',
               'CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedByState',
               'CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
+              'CapsPay.model.inquiry.CanadaProvinceTax',
               /*EOR*/
               'CapsPay.view.mainview.eor.eoremployee.EorEmployee',
               'CapsPay.view.common.eoremployeesearch.EorEmployeeSearch',

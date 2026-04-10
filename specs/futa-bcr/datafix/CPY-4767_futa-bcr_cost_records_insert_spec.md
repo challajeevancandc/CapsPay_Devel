@@ -21,6 +21,7 @@ Stores cost (liability) tax records per timecard.
 **Key Columns:**
 - `Eor_Tax_Id` (PK) - Auto-increment primary key  
 - `Timecard_Header_Id` - Links to Tc_Timecard_Header
+- `Timecard_Header_Void_Id` - Links to the void/reversal timecard if this is a reversal record
 - `Tax_Type_Id` - Links to Pr_Tax_Type (13341 for FUTA BCR)
 - `State` - State code (CA, CT, NY) - ⚠️ NOT "State_Code"
 - `Amount` - Tax amount calculated - ⚠️ NOT "Tax_Amount"
@@ -30,6 +31,16 @@ Stores cost (liability) tax records per timecard.
 - `Pay_Year_Month` - Pay period (YYYYMM format)
 - `Is_Deleted` - Soft delete flag
 - `Updated_By` - User ID (10347)
+
+**Tax Reversal Records:**
+- **Identification:** A record is a tax reversal if:
+  - `Timecard_Header_Void_Id IS NOT NULL`
+  - AND (`Amount_Calculated_On < 0` OR `Taxable_Amount < 0`)
+- **Purpose:** Reversal records maintain the original timecard's tax values (including original tax rate)
+- **Important:** Reversal records should NOT be used for effective date rate validation
+  - They preserve the original rate from the timecard being reversed
+  - Their rate does not reflect the rate effective on the reversal date
+  - Example: Reversing a May 2025 record in December 2025 keeps the May rate (3.7%), not December rate (0.0%)
 
 **Important:** 
 - ❌ NO `Employee_Id` column (must join to Ps_Pay_Sheet.Eor_Employee_Id)
@@ -614,7 +625,6 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
 #### Scalability Targets
 - Must handle up to 10,000 employees per EOR
 - Must handle up to 100 payment records per employee
-- Must support concurrent execution for different EORs
 - Memory usage should remain stable regardless of dataset size
 
 ### Data Quality Requirements
@@ -756,34 +766,6 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
    - No data loss from previous runs (soft delete preserves)
    - Clean separation between runs
 
-### Concurrency Requirements
-
-#### Parallel Execution Support
-1. **Different EORs:**
-   - User A runs for EOR 1 (CAPS)
-   - User B runs for EOR 3 (PAI) at same time
-   - Both should complete successfully
-   - No locking conflicts
-   - Each operates on independent data sets
-
-2. **Different Years:**
-   - User A runs for 2025
-   - User B runs for 2026 at same time
-   - Both should complete successfully
-   - Soft delete filters by year (Pay_Year_Month)
-   - No cross-year interference
-
-3. **Preview vs Execute:**
-   - User A runs Preview mode
-   - User B runs Execute mode at same time
-   - Preview should not interfere with Execute
-   - Execute commits changes, Preview read-only
-
-#### Locking Strategy
-- Use READ UNCOMMITTED or NOLOCK for read operations
-- Use row-level locking for updates (default SQL Server behavior)
-- Transaction scope limited to Execute mode INSERT/UPDATE
-- Preview mode uses no transactions
 
 ### Testing Requirements
 
@@ -792,7 +774,6 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
 - **Scenario Coverage:** All business scenarios documented
 - **Edge Case Coverage:** All edge cases listed above
 - **Performance Tests:** All dataset sizes
-- **Concurrency Tests:** Multi-user scenarios
 
 #### Test Data Requirements
 1. **Baseline Test Data:**
@@ -928,7 +909,6 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
 | TC037 | Invalid tax type | Tax Type 999 | 0 records, warning logged |
 | TC038 | Future-dated transaction | 90+ days future | Processed with flag |
 | TC039 | Past year processing | Run for 2024 in 2025 | Only 2024 records affected |
-| TC040 | Concurrent processing | Multi-user | No conflicts |
 
 ### Category 4: Preview vs Execute Mode (Tests 21-25)
 

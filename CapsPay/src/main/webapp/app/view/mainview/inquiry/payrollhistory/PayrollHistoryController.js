@@ -57,6 +57,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 		me.lookupReference('stateTaxGrid').getStore().removeAll();
 		me.lookupReference('localTaxGrid').getStore().removeAll();
 		me.lookupReference('deductionGrid').getStore().removeAll();
+        // CPY-3934: Clear Canada province grid
+        me.lookupReference('canadaProvinceTaxGrid').getStore().removeAll();
 	},
 	onCheckInquiryBtnClick : function(btn) {
 
@@ -123,6 +125,20 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 						}
 					}
 					me.getStore('stateTaxList').loadData(stateList);
+                    // CPY-3934: Load Canada Province data
+                    var canadaProvinceList = result.payrollHistoryCanadaProvince;
+                    if (canadaProvinceList && canadaProvinceList.length > 0) {
+                        // Remove empty entries
+                        for (var i = 0; i < canadaProvinceList.length; i++) {
+                            if (canadaProvinceList[i].provinceTaxableGross == 0 && canadaProvinceList[i].provinceWH == 0) {
+                                canadaProvinceList.splice(i, 1);
+                                i--;
+                            }
+                        }
+                        me.getStore('canadaProvinceTaxList').loadData(canadaProvinceList);
+                    } else {
+                        me.getStore('canadaProvinceTaxList').removeAll();
+                    }
 					me.lookupReference('deductionsTotal').setValue(result.deductionsTotal ? result.deductionsTotal : 0.00);
 					if (result.payrollHistoryEarnings != null) {
 						me.lookupReference('wagesTotal').setValue(result.payrollHistoryEarnings.wagesTotal ? result.payrollHistoryEarnings.wagesTotal : 0.00);
@@ -134,7 +150,10 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					var federalTaxTotal = result.payrollHistoryFedaral.totalFederal;
 					var stateTaxTotal = result.stateTaxTotal ? result.stateTaxTotal : 0.00;
 					var localTaxTotal = result.localTaxTotal ? result.localTaxTotal : 0.00;
-					var netAmount = wageTotal - (deductionsTotal + federalTaxTotal + stateTaxTotal + localTaxTotal);
+                    // CPY-3934: Include Canada tax totals in net amount calculation
+                    var canadaFederalTaxTotal = (result.payrollHistoryCanadaFederal && result.payrollHistoryCanadaFederal.totalCanadaFederal) ? result.payrollHistoryCanadaFederal.totalCanadaFederal : 0.00;
+                    var canadaProvinceTaxTotal = result.canadaProvinceTaxTotal ? result.canadaProvinceTaxTotal : 0.00;
+					var netAmount = wageTotal - (deductionsTotal + federalTaxTotal + stateTaxTotal + localTaxTotal + canadaFederalTaxTotal + canadaProvinceTaxTotal);
 					var earningRecord = Ext.create('Ext.data.Model', {});
 					Ext.apply(earningRecord.data, result.payrollHistoryEarnings);
 					Ext.ComponentQuery.query('inquiry-payrollhistory-earnings')[0].loadRecord(earningRecord);
@@ -147,6 +166,14 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					var federalRecord = Ext.create('Ext.data.Model', {});
 					Ext.apply(federalRecord.data, result.payrollHistoryFedaral);
 					Ext.ComponentQuery.query('inquiry-payrollhistory-federal')[0].loadRecord(federalRecord);
+
+                    // CPY-3934: Load Canada federal data
+                    if (result.payrollHistoryCanadaFederal) {
+                        var canadaFederalRecord = Ext.create('Ext.data.Model', {});
+                        Ext.apply(canadaFederalRecord.data, result.payrollHistoryCanadaFederal);
+                        Ext.ComponentQuery.query('inquiry-payrollhistory-federal')[0].loadRecord(canadaFederalRecord);
+                    }
+
 					var employerContributionRecord = Ext.create('Ext.data.Model', {});
 					Ext.apply(employerContributionRecord.data, result.payrollHistoryEmployerContribution);
 					Ext.ComponentQuery.query('inquiry-payrollhistory-earnings')[0].loadRecord(employerContributionRecord);

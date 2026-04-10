@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subReport-Invoiceclientparent" pageWidth="100" pageHeight="100" columnWidth="100" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="220c1475-1a77-4837-b481-c41ea335302c">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pidInvoice" class="java.lang.Long"/>
+	<parameter name="mainReportTotal" class="java.math.BigDecimal"/>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
+	<parameter name="ReportId" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[EXEC capspay.rp_invoice_details $P{pidInvoice},0,0,$P{pIsGTN},$P{ReportId};]]>
+	</queryString>
+	<field name="amount" class="java.math.BigDecimal"/>
+	<variable name="ReportTotal" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{amount}]]></variableExpression>
+		<initialValueExpression><![CDATA[BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<variable name="subReportTotal" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[($V{ReportTotal} == null ? BigDecimal.ZERO : $V{ReportTotal})
+            .add($P{mainReportTotal} == null ? BigDecimal.ZERO : $P{mainReportTotal})]]></variableExpression>
+	</variable>
+	<detail>
+		<band height="1"/>
+	</detail>
+</jasperReport>

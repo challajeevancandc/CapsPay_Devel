@@ -35,5 +35,12 @@
     <select id="getPayrollHistoryFedaralemployeeContributionDetails" resultType="com.capspay.dto.inquiry.PayrollHistoryEmployerContributionDto" parameterType="java.util.Map">
     	EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_fed_emp_contrib #{eorEmployeeId}, #{paySheetId}, #{isAllCheckDates}, #{checkNumber}, #{checkDateFrom}, #{checkDateTo}, #{taxYear}, #{quarter};
     </select>
-    
+
+    <select id="getPayrollHistoryCanadaFederalDetails" resultType="com.capspay.dto.inquiry.PayrollHistoryCanadaFederalDto" parameterType="java.util.Map">
+        EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_canada_federal #{eorEmployeeId}, #{paySheetId}, #{isAllCheckDates}, #{checkNumber}, #{checkDateFrom}, #{checkDateTo}, #{taxYear}, #{quarter};
+    </select>
+
+    <select id="getPayrollHistoryCanadaProvinceDetailList" resultType="com.capspay.dto.inquiry.PayrollHistoryCanadaProvinceDto" parameterType="java.util.Map">
+        EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_canada_province #{eorEmployeeId}, #{paySheetId}, #{isAllCheckDates}, #{checkNumber}, #{checkDateFrom}, #{checkDateTo}, #{taxYear}, #{quarter};
+    </select>
 </mapper>
