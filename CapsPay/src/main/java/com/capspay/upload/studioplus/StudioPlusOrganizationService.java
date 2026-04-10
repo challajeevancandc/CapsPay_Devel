@@ -516,4 +516,47 @@ public class StudioPlusOrganizationService {
 		return null;
 	}
 
+	public int updateImportFleStatus(String fileKey) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		int statusCode;
+		try {
+			String token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+			commonDao.saveAPILog(methodName, "Starting Excel Import fileKey", fileKey, null);
+			// GraphQL Query
+			String query = "mutation($input: API_updateSubstateInput!) { " +
+					"  API_updateSubstate(input: $input) { " +
+					"    status " +
+					"  } " +
+					"}";
+			logger.info("GraphQL Query update Import Fle Status: " + query);
+			// JSON Variables for GraphQL
+			String variables = String.format(
+					"{\"input\": {\"fileKey\": \"%s\", \"APICode\": \"caps\", \"substate\": \"Completed\"}}",
+					fileKey
+			);
+			logger.info("GraphQL Variables: " + variables);
+			commonDao.saveAPILog(methodName, "Update Import Fle Status GraphQL Query & Variables", "Query: "+query+", Variables: "+ variables, null);
+			// Call the API
+			CloseableHttpResponse response = GraphQLUtil.callPostAPI(query, variables, token, environment.getProperty("STUDIO_PLUS_URL"));
+			logger.info("Update Import Fle Status GraphQL Response: " + response);
+
+			statusCode = response.getStatusLine().getStatusCode();
+			logger.info("Update Import Fle Status GraphQL Response status: " + statusCode);
+
+			if (statusCode == 200) {
+				// Parse the response to extract the file URL
+				String jsonResponse = EntityUtils.toString(response.getEntity());
+				commonDao.saveAPILog(methodName, "Update Import Fle Status GraphQL Response ", jsonResponse, null);
+			}
+			else {
+				logger.error("Error: Received non-OK status code " + statusCode);
+				commonDao.saveAPILog(methodName, "Error: Received non-OK status code", String.valueOf(statusCode), null);
+			}
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Studio", "Exception message:" + ExceptionUtils.getStackTrace(e), null);
+			throw new Exception("Error while updating excel import file status: " +e.getMessage(), e);
+		}
+		return statusCode;
+	}
+
 }

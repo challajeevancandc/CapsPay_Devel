@@ -898,27 +898,26 @@ public class ConsumerProcessService {
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
 		String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
 		if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
-			commonDao.saveAPILog(methodName, "QueueCheck", "printing check for pension only batch for invoice group "+ printJobs.get(0).getInvoiceGroupId(),null);
 			gtnCalculationService.updateInvoiceGroupStatus(printJobs.get(0).getInvoiceGroupId(), GtnConstants.PROCESSED);
 			if (printJobs.get(0).getIsAutoMode().equalsIgnoreCase("Y")) {
 				gtnCalculationService.setIsReadyToPrint(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getBankId());
 			} else {
 				gtnCalculationService.setChecksPrinted(printJobs.get(0).getInvoiceGroupId());
+			}
+			InvoiceGroup invoiceGroupData =null;
+			invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, printJobs.get(0).getInvoiceGroupId());
+			if(invoiceGroupData != null){
+				invoiceGroupData.setPayDate(DateUtil.getCurrentDate());
+				invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
+				invoiceGroupData.setUpdatedOn(new Date());
+				LocalDate localDate = LocalDate.now();
+				Date currentDate = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+				invoiceGroupData.setCheckPrintDate(currentDate);
+				preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
+				List<Long> batchIds = batchService.getBatchIdsByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
+				batchService.updateCheckPrintDate(batchIds, DateUtil.getCurrentDate(), 0);
+				commonDao.saveAPILog(methodName, "Save Paydate", "PayDate updated Completed",null);
 
-				InvoiceGroup invoiceGroupData =null;
-				invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, printJobs.get(0).getInvoiceGroupId());
-				if(invoiceGroupData != null){
-					invoiceGroupData.setPayDate(DateUtil.getCurrentDate());
-					invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
-					invoiceGroupData.setUpdatedOn(new Date());
-					LocalDate localDate = LocalDate.now();
-					Date currentDate = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
-					invoiceGroupData.setCheckPrintDate(currentDate);
-					preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
-					List<Long> batchIds = batchService.getBatchIdsByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
-					batchService.updateCheckPrintDate(batchIds, DateUtil.getCurrentDate(), 0);
-					commonDao.saveAPILog(methodName, "Save Paydate", "PayDate updated Completed",null);
-				}
 			}
 			return;
 		}

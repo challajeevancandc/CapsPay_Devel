@@ -10,8 +10,7 @@ import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.GtnConstants;
+import com.capspay.utils.*;
 import com.symmetry.ste.*;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -43,7 +42,6 @@ import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.OptionType;
 import com.symmetry.ste.STEObjectPool;
@@ -332,8 +330,13 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								}
 								if (grossRow.getRegisteredCorp() == 0) {
 									gtnData.getStateUnregisteredCorps().add(grossRow.getWorkGeoCode().substring(0, 2));
-								}
-								
+								} else if (grossRow.getRegisteredCorp() == 1
+                                        && !"".equals(CommonUtil.nullCheck(grossRow.getWorkGeoCode()))
+                                        && "17".equals(grossRow.getWorkGeoCode().substring(0, 2))
+                                        && grossRow.getCorpState() != null
+                                        && "IL".equals(grossRow.getCorpState())) {
+                                    gtnData.getStateUnregisteredCorps().add(grossRow.getWorkGeoCode().substring(0, 2));
+                                }
 								//Load Gross for Employee
 								addWages(gtnData, grossRow, 0);
 								

@@ -80,6 +80,7 @@ public class TaxableGrossDto implements Serializable {
 	private BigDecimal sumCanadaTaxableAmount = BigDecimal.ZERO;
 
 	private Integer isPaySheetPerTimecard;
+    private String corpState;
 
 	public Integer getIsWorkedHours() {
 		return isWorkedHours;
@@ -625,4 +626,12 @@ public class TaxableGrossDto implements Serializable {
 	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
 		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
 	}
+
+    public String getCorpState() {
+        return corpState;
+    }
+
+    public void setCorpState(String corpState) {
+        this.corpState = corpState;
+    }
 }

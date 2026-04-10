@@ -468,7 +468,8 @@ SELECT
         WHERE rpa.Security_User_Id = #{securityUserId}
           AND rpa.Report_Id = #{reportId}
           AND rpa.Report_Complete_Datetime IS NULL
-          AND rpa.Is_Error = 0;
+          AND rpa.Is_Error = 0
+          AND rpa.Created_on >= DATEADD(MINUTE,-25,GETDATE())
 
         SELECT TOP 1
         @createdOn = created_on

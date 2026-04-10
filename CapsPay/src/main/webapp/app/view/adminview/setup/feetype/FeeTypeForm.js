@@ -138,7 +138,10 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					displayField : 'value',
 					queryMode : 'local',
 					reference : 'rateType',
-					name : 'rateType'
+					name : 'rateType',
+					listeners : {
+						select : 'onRateTypeChange'
+					}
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
