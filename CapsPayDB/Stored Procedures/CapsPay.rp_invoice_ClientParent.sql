@@ -370,9 +370,9 @@ AS
                  inv.invoice_num AS invoice_num,
                  CASE
                    WHEN isnull(inv_grp.is_finalized, 0) = 1 THEN
-                     'Invoice Report - Client Parent Top Sheet'
+                     'Invoice Report'
                    ELSE
-                     'Pre-Invoice Report - Client Parent Top Sheet'
+                     'Pre-Invoice Report'
                  END AS invoice_title,
                  dates.min_work_date AS min_work_date,
                  dates.max_work_date AS max_work_date,
@@ -704,9 +704,9 @@ AS
         inv.invoice_num,
         CASE
                    WHEN isnull(inv_grp.is_finalized, 0) = 1 THEN
-                     'Invoice Report - Client Parent Top Sheet'
+                     'Invoice Report'
                    ELSE
-                     'Pre-Invoice Report - Client Parent Top Sheet'
+                     'Pre-Invoice Report'
        END,
         dates.min_work_date,
         dates.max_work_date,
