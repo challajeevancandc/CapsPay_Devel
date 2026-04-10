@@ -82,7 +82,7 @@ ${MAX_RECORDS_TO_PROCESS}           5000   # Reduced for faster processing while
 ${MAX_VIOLATIONS_TO_FIND}           50     # Reduced to fail fast and show critical issues
 ${MAX_DISPLAY_FAILURES}             30     # Balanced - enough detail without overwhelming output
 ${MAX_DISPLAY_VARIANCES}            30     # Increased to show more variance patterns
-${SAMPLE_SIZE_DEFAULT}              25     # Increased for better statistical confidence
+${SAMPLE_SIZE_DEFAULT}              25      # Reduced for faster debugging
 ${QUERY_TIMEOUT_SECONDS}            5
 # Performance optimization: Process representative samples from each state
 ${SAMPLES_PER_STATE}                30     # Sample 30 employees per state (CA, CT, NY)
@@ -2928,16 +2928,28 @@ TC022_Verify_Tax_Rate_Application_By_Date
     ${sample_size}=    Set Variable    ${SAMPLE_SIZE_DEFAULT}
     @{states}=    Create List    CA    CT    NY
     FOR    ${state}    IN    @{states}
+        Log    [TC022] Processing state: ${state}
         @{state_records}=    Create List
         FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
             ${rec_state}=    Set Variable    ${record[2]}
             IF    '${rec_state}' == '${state}'
                 Append To List    ${state_records}    ${record}
+                ${current_count}=    Get Length    ${state_records}
+                IF    ${current_count} >= ${sample_size}
+                    BREAK
+                END
             END
         END
         ${total_records}=    Get Length    ${state_records}
-        ${sample_count}=    Evaluate    min(${sample_size}, ${total_records})
-        ${sampled_records}=    Get Slice From List    ${state_records}    0    ${sample_count}
+        Log    [TC022] Collected ${total_records} sample records for state ${state}
+        # Log sampled record IDs for traceability
+        ${sampled_ids}=    Create List
+        FOR    ${rec}    IN    @{state_records}
+            Append To List    ${sampled_ids}    ${rec[0]}
+        END
+        Log    [TC022] Sampled Cost IDs for ${state}: ${sampled_ids}
+        # Use state_records directly as sampled_records
+        ${sampled_records}=    Set Variable    ${state_records}
         FOR    ${record}    IN    @{sampled_records}
             ${state}=    Set Variable    ${record[2]}
             ${rate}=    Set Variable    ${record[6]}
@@ -2949,46 +2961,49 @@ TC022_Verify_Tax_Rate_Application_By_Date
             ${amount_calculated_on}=    Set Variable    ${record[3]}
             ${taxable_amount}=    Set Variable    ${record[5]}
             ${void_id}=    Set Variable    ${record[17]}
+            Log    [TC022] Processing Cost ID: ${cost_id}, State: ${state}, Rate: ${rate}, Pay Date: ${pay_date}, Employee: ${employee_id}, EOR: ${eor_id}, Timecard: ${timecard_id}, Void ID: ${void_id}, Amount Calc On: ${amount_calculated_on}, Taxable: ${taxable_amount}
             # SKIP REVERSAL RECORDS
             ${is_reversal}=    Run Keyword And Return Status    Evaluate    '${void_id}' != 'None' and (${amount_calculated_on} < 0 or ${taxable_amount} < 0)
             IF    ${is_reversal}
                 ${reversal_skipped_count}=    Evaluate    ${reversal_skipped_count} + 1
-                Log    Skipping reversal record: Cost ID ${cost_id}, Void ID ${void_id}, Amount Calc On ${amount_calculated_on}, Taxable ${taxable_amount}
+                Log    [TC022] Skipping reversal record: Cost ID ${cost_id}, Void ID ${void_id}, Amount Calc On ${amount_calculated_on}, Taxable ${taxable_amount}
                 CONTINUE
             END
             ${pay_date_str}=    Convert To String    ${pay_date}
             IF    '${pay_date_str}' >= '2025-05-28' and '${pay_date_str}' < '2025-12-16'
                 ${before_count}=    Evaluate    ${before_count} + 1
+                Log    [TC022] Validating rate for Cost ID ${cost_id} in window 2025-05-28 to 2025-12-16
                 IF    '${state}' == 'CA'
                     ${status}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${rate}    ${CA_2025_RATE_INITIAL}
                     IF    not ${status}
                         ${failure_msg}=    Set Variable    CA: Expected ${CA_2025_RATE_INITIAL}, Found ${rate} | Date: ${pay_date_str} | Employee: ${employee_id} | EOR: ${eor_id} | Timecard: ${timecard_id} | Cost ID: ${cost_id}
                         Append To List    ${failures}    ${failure_msg}
-                        Log    ❌ FAIL: ${failure_msg}    level=ERROR
+                        Log    [TC022] ❌ FAIL: ${failure_msg}    level=ERROR
                     END
                 ELSE IF    '${state}' == 'NY'
                     ${status}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${rate}    ${NY_2025_RATE_INITIAL}
                     IF    not ${status}
                         ${failure_msg}=    Set Variable    NY: Expected ${NY_2025_RATE_INITIAL}, Found ${rate} | Date: ${pay_date_str} | Employee: ${employee_id} | EOR: ${eor_id} | Timecard: ${timecard_id} | Cost ID: ${cost_id}
                         Append To List    ${failures}    ${failure_msg}
-                        Log    ❌ FAIL: ${failure_msg}    level=ERROR
+                        Log    [TC022] ❌ FAIL: ${failure_msg}    level=ERROR
                     END
                 ELSE IF    '${state}' == 'CT'
                     ${status}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${rate}    ${CT_2025_RATE_INITIAL}
                     IF    not ${status}
                         ${failure_msg}=    Set Variable    CT: Expected ${CT_2025_RATE_INITIAL}, Found ${rate} | Date: ${pay_date_str} | Employee: ${employee_id} | EOR: ${eor_id} | Timecard: ${timecard_id} | Cost ID: ${cost_id}
                         Append To List    ${failures}    ${failure_msg}
-                        Log    ❌ FAIL: ${failure_msg}    level=ERROR
+                        Log    [TC022] ❌ FAIL: ${failure_msg}    level=ERROR
                     END
                 END
             END
             IF    '${pay_date_str}' >= '2025-12-16' and '${pay_date_str}' < '2026-01-01'
                 ${after_count}=    Evaluate    ${after_count} + 1
+                Log    [TC022] Validating post-elimination rate for Cost ID ${cost_id}
                 ${status}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${rate}    ${RATE_2025_ELIMINATED}
                 IF    not ${status}
                     ${failure_msg}=    Set Variable    Post-Elimination: Expected ${RATE_2025_ELIMINATED}, Found ${rate} | State: ${state} | Date: ${pay_date_str} | Employee: ${employee_id} | EOR: ${eor_id} | Timecard: ${timecard_id} | Cost ID: ${cost_id}
                     Append To List    ${failures}    ${failure_msg}
-                    Log    ❌ FAIL: ${failure_msg}    level=ERROR
+                    Log    [TC022] ❌ FAIL: ${failure_msg}    level=ERROR
                 END
             END
         END
