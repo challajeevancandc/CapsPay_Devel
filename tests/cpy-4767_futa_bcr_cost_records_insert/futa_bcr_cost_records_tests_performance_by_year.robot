@@ -92,7 +92,7 @@ ${MIN_RECORDS_FOR_CAPPING}          2      # Minimum records needed to validate 
 ${ENVIRONMENT}      TEST
 
 # Pay Year Parameter - Can be overridden via command line with --variable PAY_YEAR:2025 or --variable PAY_YEAR:2026
-${PAY_YEAR}         2025
+${PAY_YEAR}         2026
 
 # EOR ID Parameter - Can be overridden via command line with --variable EOR_ID:1 (CAPS) or --variable EOR_ID:3 (PAI)
 # Default: 1 (CAPS) - Run tests for CAPS EOR only
@@ -342,24 +342,24 @@ Load Common Test Data
 
     ${common_data_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT
-    ...        cost.Ps_Eor_Tax_Id,                    -- [0] Cost ID
-    ...        cost.Timecard_Header_Id,               -- [1] Timecard ID
-    ...        cost.State,                            -- [2] Cost State
-    ...        cost.Amount_Calculated_On,             -- [3] Amount Calculated On
-    ...        cost.Amount,                           -- [4] Tax Amount
-    ...        cost.Taxable_Amount,                   -- [5] Taxable Amount
-    ...        cost.Tax_Rate,                         -- [6] Tax Rate
-    ...        cost.Pay_Year_Month,                   -- [7] Pay Year Month
-    ...        ps.Eor_Employee_Id,                    -- [8] Employee ID
-    ...        ps.Pay_Year,                           -- [9] Pay Year
-    ...        ig.Eor_Id,                             -- [10] EOR ID
-    ...        ig.Client_Id,                          -- [11] Client ID
-    ...        ig.Pay_Date,                           -- [12] Pay Date
-    ...        btax.Work_State,                       -- [13] Work State
-    ...        btax.Amount_Billed_On,                 -- [14] Billing Amount
-    ...        btax.Created_On AS Bill_Created_On,    -- [15] Bill Record Created On
-    ...        ea.State AS Resident_State,            -- [16] Resident State
-    ...        cost.Timecard_Header_Void_Id           -- [17] Void ID (for reversals)
+    ...        cost.Ps_Eor_Tax_Id,
+    ...        cost.Timecard_Header_Id,
+    ...        cost.State,
+    ...        cost.Amount_Calculated_On,
+    ...        cost.Amount,
+    ...        cost.Taxable_Amount,
+    ...        cost.Tax_Rate,
+    ...        cost.Pay_Year_Month,
+    ...        ps.Eor_Employee_Id,
+    ...        ps.Pay_Year,
+    ...        ig.Eor_Id,
+    ...        ig.Client_Id,
+    ...        ig.Pay_Date,
+    ...        btax.Work_State,
+    ...        btax.Amount_Billed_On,
+    ...        btax.Created_On AS Bill_Created_On,
+    ...        ea.State AS Resident_State,
+    ...        cost.Timecard_Header_Void_Id
     ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
     ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
@@ -495,16 +495,14 @@ Load Audit Trail Data For TC054
         ${audit_query_start}=    Get Current Date    result_format=epoch
 
         ${audit_query}=    Catenate    SEPARATOR=${SPACE}
-        ...    SELECT
-        ...        Ps_Eor_Tax_Id,        -- [0] Cost ID
-        ...        Updated_By,           -- [1] Updated By User ID
-        ...        Updated_On,           -- [2] Updated On Timestamp
-        ...        Update_Count          -- [3] Update Count (0 = INSERT)
+        ...    SELECT distinct
+        ...        Updated_By,
+        ...        Created_on,
+        ...        Update_Count
         ...    FROM CapsPay.Ps_Eor_Tax WITH (NOLOCK)
         ...    WHERE Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
         ...        AND Updated_By = ${TEST_USER_ID}
         ...        AND Is_Deleted = 0
-        ...    ORDER BY Ps_Eor_Tax_Id
         ...    OPTION (MAXDOP 1)
 
         @{audit_data}=    Execute SQL Query And Return Results    ${audit_query}
@@ -1953,14 +1951,15 @@ TC032_Negative_Wage_Correction
             ${bill_created_on}=    Set Variable    ${record[15]}
             ${employee_id}=    Set Variable    ${record[8]}
             ${eor_id}=    Set Variable    ${record[10]}
+            ${cost_id}=    Set Variable    ${record[0]}
 
             # Check for negative billing amounts
             IF    '${amount_billed_on}' != 'None' and ${amount_billed_on} < 0
                 ${negative_count}=    Evaluate    ${negative_count} + 1
-                ${neg_info}=    Create List    ${billing_tax_id}    ${amount_billed_on}    ${employee_id}    ${eor_id}
+                ${neg_info}=    Create List    ${cost_id}    ${amount_billed_on}    ${employee_id}    ${eor_id}
                 Append To List    ${negative_records}    ${neg_info}
 
-                Log    Found negative correction: Billing ${billing_tax_id}, Employee ${employee_id}, Amount: ${amount_billed_on}
+                Log    Found negative correction: Cost ID ${cost_id}, Employee ${employee_id}, Amount: ${amount_billed_on}, Created: ${bill_created_on}
             END
         END
 
@@ -2727,63 +2726,103 @@ TC054_Audit_Trail_Validation
         [Documentation]    Verify all INSERT operations are properly logged with user ID and timestamp
         ...                Uses Updated_By and Updated_On fields (no Created_By field exists in table)
         ...                Verifies Update_Count = 0 to confirm these are new inserts (not updates)
-        ...                OPTIMIZED: Uses preloaded data for much faster execution
-        [Tags]    skip    security    audit    compliance
+        ...                OPTIMIZED: Uses separate query with only required audit fields
+        [Tags]    TC054    security    audit    compliance
 
-        Log    Testing audit trail validation for INSERT operations using preloaded data...
+        Log    Testing audit trail validation for INSERT operations using optimized query...
 
-        # Use preloaded data - NO DATABASE QUERY NEEDED!
-        # Index mapping: [0]=Ps_Eor_Tax_Id, [22]=Updated_By, [23]=Updated_On, [24]=Update_Count
-        # Note: Preloaded data already filters Is_Deleted = 0
+        # Execute separate optimized query for TC054 - only select required audit fields
+        ${audit_query}=    Catenate    SEPARATOR=${SPACE}
+        ...    SELECT DISTINCT
+        ...        Updated_By,
+        ...        Created_On,
+        ...        Update_Count
+        ...    FROM CapsPay.Ps_Eor_Tax WITH (NOLOCK)
+        ...    WHERE Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+        ...        AND Updated_By = ${TEST_USER_ID}
+        ...        AND Is_Deleted = 0
+        ...    OPTION (MAXDOP 1)
+
+        @{audit_records}=    Execute SQL Query And Return Results    ${audit_query}
 
         ${validation_count}=    Set Variable    0
-        ${records_by_test_user}=    Create List
+        ${violation_count}=    Set Variable    0
+        ${violations}=    Create List
 
-        # Filter preloaded records by TEST_USER_ID
-        FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
-            ${cost_id}=    Set Variable    ${record[0]}
-            ${updated_by}=    Set Variable    ${record[22]}
-            ${updated_on}=    Set Variable    ${record[23]}
-            ${update_count}=    Set Variable    ${record[24]}
+        # Validate each audit record
+        FOR    ${record}    IN    @{audit_records}
+            ${updated_by}=    Set Variable    ${record[0]}
+            ${created_on}=    Set Variable    ${record[1]}
+            ${update_count}=    Set Variable    ${record[2]}
 
-            # Only validate records created by TEST_USER_ID
-            IF    ${updated_by} == ${TEST_USER_ID}
-                Append To List    ${records_by_test_user}    ${record}
+            ${validation_count}=    Evaluate    ${validation_count} + 1
 
-                # Verify Updated_By is set to test user
-                Should Be Equal As Numbers    ${updated_by}    ${TEST_USER_ID}
-                ...    Updated_By should be set to test user ID (${TEST_USER_ID})
+            # Verify Updated_By is set to test user
+            ${check1}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${updated_by}    ${TEST_USER_ID}
+            IF    not ${check1}
+                ${violation_count}=    Evaluate    ${violation_count} + 1
+                ${msg}=    Set Variable    Updated_By=${updated_by} (expected ${TEST_USER_ID})
+                Append To List    ${violations}    ${msg}
+                Log    ❌ ${msg}    level=ERROR
+            END
 
-                # Verify Updated_On is not NULL (datetime object from database)
-                Should Not Be Equal    ${updated_on}    ${None}
-                ...    Updated_On should be populated (not NULL)
+            # Verify Created_On is not NULL (datetime object from database)
+            ${check2}=    Run Keyword And Return Status    Should Not Be Equal    ${created_on}    ${None}
+            IF    not ${check2}
+                ${violation_count}=    Evaluate    ${violation_count} + 1
+                ${msg}=    Set Variable    Created_On is NULL
+                Append To List    ${violations}    ${msg}
+                Log    ❌ ${msg}    level=ERROR
+            END
 
-                # Convert datetime to string for verification
-                ${updated_on_str}=    Convert To String    ${updated_on}
-                Should Not Be Empty    ${updated_on_str}
-                ...    Updated_On should have a value when converted to string
+            # Convert datetime to string for verification
+            IF    '${created_on}' != 'None'
+                ${created_on_str}=    Convert To String    ${created_on}
+                ${check3}=    Run Keyword And Return Status    Should Not Be Empty    ${created_on_str}
+                IF    not ${check3}
+                    ${violation_count}=    Evaluate    ${violation_count} + 1
+                    ${msg}=    Set Variable   Created_On converts to empty string
+                    Append To List    ${violations}    ${msg}
+                    Log    ❌ ${msg}    level=ERROR
+                END
+            END
 
-                # Verify Update_Count is 0 for newly inserted records (not yet modified)
-                Should Be Equal As Numbers    ${update_count}    0
-                ...    Update_Count should be 0 for newly inserted records (confirms INSERT, not UPDATE)
+            # Verify Update_Count is 0 for newly inserted records (not yet modified)
+            ${check4}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${update_count}    0
+            IF    not ${check4}
+                ${violation_count}=    Evaluate    ${violation_count} + 1
+                ${msg}=    Set Variable   Update_Count=${update_count} (expected 0 for INSERT)
+                Append To List    ${violations}    ${msg}
+                Log    ❌ ${msg}    level=ERROR
+            END
 
-                # Note: Is_Deleted is implicitly False since preloaded data only includes Is_Deleted = 0
-                # This is validated by the data loading query itself
-
-                # Log audit info
-                Log    Cost ${cost_id}: Inserted by user ${updated_by} on ${updated_on}, Updates: ${update_count}, Is_Deleted: False
-
-                ${validation_count}=    Evaluate    ${validation_count} + 1
+            # Log success for valid records (only first 10 to avoid clutter)
+            IF    ${check1} and ${check2} and ${check3} and ${check4} and ${validation_count} <= 10
+                Log    ✓ Valid audit trail (Updated_By=${updated_by}, Created_On=${created_on}, Update_Count=${update_count})
             END
         END
 
-        ${test_user_count}=    Get Length    ${records_by_test_user}
-        Log    âœ“ Validated ${validation_count} audit records for TEST_USER_ID (${TEST_USER_ID}) using preloaded data
-        Log To Console    ${\n}âœ“ TC054: ${validation_count} records validated from preloaded data - all audit fields correct
+        # Report violations if any found
+        IF    ${violation_count} > 0
+            Log    ${\n}╔══════════════════════════════════════════════════════════════════════════════════════╗    level=ERROR
+            Log    ║ TC054 AUDIT TRAIL VALIDATION FAILURES - ${violation_count} VIOLATION(S) DETECTED        level=ERROR
+            Log    ╚══════════════════════════════════════════════════════════════════════════════════════╝    level=ERROR
+            Log To Console    ${\n}╔══════════════════════════════════════════════════════════════════════════════════════╗
+            Log To Console    ║ ❌ TC054 AUDIT TRAIL VALIDATION FAILURES - ${violation_count} VIOLATION(S) DETECTED
+            Log To Console    ╚══════════════════════════════════════════════════════════════════════════════════════╝
+            Log To Console    ${\n}Failed Cost IDs:
+            FOR    ${violation}    IN    @{violations}
+                Log To Console    ${SPACE}${SPACE}${violation}
+            END
+            Fail    TC054: ${violation_count} audit trail violations found in ${validation_count} records. See detailed violations above.
+        ELSE
+            Log    ✓ Validated ${validation_count} audit records for TEST_USER_ID (${TEST_USER_ID}) - all audit fields correct
+            Log To Console    ${\n}✓ TC054: ${validation_count} records validated - all audit fields correct (no violations)
+        END
 
         # Ensure we found at least some records for the test user
-        Should Be True    ${test_user_count} > 0
-        ...    Should find at least one record created by TEST_USER_ID (${TEST_USER_ID}) in preloaded data
+        Should Be True    ${validation_count} > 0
+        ...    Should find at least one record created by TEST_USER_ID (${TEST_USER_ID})
 
 TC055_Soft_Delete_Integrity
         [Documentation]    Verify soft deleted records are properly excluded from calculations
