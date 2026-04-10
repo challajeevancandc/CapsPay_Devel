@@ -3,6 +3,25 @@ Documentation    FUTA BCR Cost Records Test Suite - CPY-4767
 ...              Tests for Supplemental BCR Tax cost record generation and validation
 ...              Covers CA, CT, and NY states for years 2025 and 2026
 ...
+...              CRITICAL FIELD USAGE RULES:
+...              ═══════════════════════════════════════════════════════════════════
+...              1. TAXABLE_AMOUNT (cost.Taxable_Amount):
+...                 • Matches billing's Taxable_Amount (same field in both tables)
+...                 • Continues to accumulate AFTER cap is reached (not capped)
+...                 • NEVER used for cap comparison
+...                 • Only used for billing vs cost validation
+...
+...              2. AMOUNT_CALCULATED_ON (cost.Amount_Calculated_On):
+...                 • Subject wages used for tax calculation (respects $7,000 cap)
+...                 • ALWAYS used for cap comparison and enforcement
+...                 • Stops accumulating at $7,000 per employee/EOR/state/year
+...                 • This is the field that determines if employee is at/over cap
+...
+...              3. WAGE CAP ($7,000):
+...                 • Checked ONLY against Amount_Calculated_On
+...                 • NEVER compared with Taxable_Amount
+...                 • Separate cap per: Employee + EOR + State + Year
+...
 ...              PARAMETERIZED EXECUTION:
 ...              â€¢ PAY_YEAR: Specify year to test (2025 or 2026) via --variable PAY_YEAR:2026
 ...              â€¢ EOR_ID: Specify EOR to test (1=CAPS, 3=PAI) via --variable EOR_ID:1
@@ -327,6 +346,18 @@ Load Common Test Data
     ...                Executes comprehensive queries to get all cost, billing, and employee data
     ...                Data is stored in suite variables for reuse across all test cases
     ...                ENHANCED: Now includes Created_On, Updated_By, and employee address info
+    ...
+    ...                SUITE_EMPLOYEE_SUMMARY_DATA STRUCTURE:
+    ...                [0] = Eor_Employee_Id
+    ...                [1] = Eor_Id
+    ...                [2] = State
+    ...                [3] = Total_Calculated_On     ← USED FOR CAP CHECKS ($7,000 limit)
+    ...                [4] = Total_Taxable_Amount    ← Matches billing Taxable_Amount (NOT for caps)
+    ...                [5] = RecordCount
+    ...                [6] = ClientCount
+    ...                [7] = Total_Cost_Tax_Amount
+    ...                [8] = First_Pay_Date
+    ...                [9] = Last_Pay_Date
 
     # Start overall timing
     ${preload_start_time}=    Get Current Date    result_format=epoch
@@ -338,8 +369,9 @@ Load Common Test Data
 
     Log    Loading comprehensive test data for year ${PAY_YEAR} and EOR ${EOR_ID}...    level=INFO
 
-    # Single comprehensive query to get all cost records with related billing data
-    Log To Console    ${\n}\\[1/3] Loading cost records with billing data...
+    # Single comprehensive query to get all cost records
+    # IMPORTANT: Do NOT join billing table - query cost table only
+    Log To Console    ${\n}\\[1/3] Loading cost records...
     ${query1_start}=    Get Current Date    result_format=epoch
 
     ${common_data_query}=    Catenate    SEPARATOR=${SPACE}
@@ -357,11 +389,9 @@ Load Common Test Data
     ...        ig.Eor_Id,
     ...        ig.Client_Id,
     ...        ig.Pay_Date,
-    ...        btax.Work_State,
-    ...        btax.Amount_Billed_On,
-    ...        btax.Created_On AS Bill_Created_On,
     ...        ea.State AS Resident_State,
-    ...        cost.Timecard_Header_Void_Id
+    ...        cost.Timecard_Header_Void_Id,
+    ...        cost.Created_On
     ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
     ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
@@ -371,16 +401,12 @@ Load Common Test Data
     ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
     ...    LEFT JOIN CapsPay.Eo_Eor_Employee_Address ea WITH (NOLOCK)
     ...        ON ea.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND ea.Is_Deleted = 0
-    ...    LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
-    ...        ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
-    ...        AND btax.Tax_Type_Id = cost.Tax_Type_Id
-    ...        AND btax.Is_Deleted = 0
     ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...        AND cost.State IN ('CA', 'CT', 'NY')
     ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...        AND ig.Eor_Id = ${EOR_ID}
     ...        AND cost.Is_Deleted = 0
-    ...    ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, cost.State, btax.Created_On
+    ...    ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, cost.State, cost.Created_On, cost.Ps_Eor_Tax_Id
     ...    OPTION (MAXDOP 1, RECOMPILE)
 
     # Load the data once
@@ -391,7 +417,7 @@ Load Common Test Data
     ${query1_duration}=    Evaluate    ${query1_end} - ${query1_start}
 
     ${record_count}=    Get Length    ${common_cost_data}
-    Log    Loaded ${record_count} cost records with comprehensive data (billing, employee address, audit trail)    level=INFO
+    Log    Loaded ${record_count} cost records with employee address and audit trail data    level=INFO
     Log To Console    ✓ Query 1 completed: ${record_count} cost records loaded in ${query1_duration} seconds
 
     # Preload employee summary with additional aggregations
@@ -410,18 +436,18 @@ Load Common Test Data
     ...        SUM(cost.Amount) AS Total_Cost_Tax_Amount,
     ...        MIN(ig.Pay_Date) AS First_Pay_Date,
     ...        MAX(ig.Pay_Date) AS Last_Pay_Date
-    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
-    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
-    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...        ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...        ON cost.Timecard_Header_Id = tch.Timecard_Header_Id AND cost.Is_Deleted = 0
     ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...        AND cost.State IN ('CA', 'CT', 'NY')
     ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...        AND ig.Eor_Id = ${EOR_ID}
-    ...        AND cost.Is_Deleted = 0
+    ...        AND ig.Is_Deleted = 0
     ...    GROUP BY ps.Eor_Employee_Id, ig.Eor_Id, cost.State
     ...    OPTION (MAXDOP 1, RECOMPILE)
 
@@ -444,21 +470,22 @@ Load Common Test Data
     ...        ps.Eor_Employee_Id,
     ...        ig.Eor_Id,
     ...        btax.Work_State,
+    ...        SUM(btax.Taxable_Amount) AS Total_Billing_Taxable_Amount,
     ...        SUM(btax.Amount_Billed_On) AS Total_Billing_Subject_Wages,
     ...        SUM(btax.Amount) AS Total_Billing_Tax_Amount,
     ...        COUNT(DISTINCT ig.Client_Id) AS Billing_Client_Count
-    ...    FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-    ...        ON tch.Timecard_Header_Id = btax.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
-    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
-    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...        ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+    ...        ON btax.Timecard_Header_Id = tch.Timecard_Header_Id AND btax.Is_Deleted = 0
     ...    WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...        AND btax.Work_State IN ('CA', 'CT', 'NY')
     ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...        AND ig.Eor_Id = ${EOR_ID}
-    ...        AND btax.Is_Deleted = 0
+    ...        AND ig.Is_Deleted = 0
     ...    GROUP BY ps.Eor_Employee_Id, ig.Eor_Id, btax.Work_State
     ...    OPTION (MAXDOP 1, RECOMPILE)
 
@@ -561,11 +588,12 @@ Get Preloaded Multi Client Employees
 Get Preloaded Capped Employees
     [Documentation]    Filter preloaded data to find employees at cap ($7,000)
     ...                Returns list of employee/state combinations at cap
+    ...                IMPORTANT: Uses Amount_Calculated_On for cap check, NOT Taxable_Amount
 
     ${capped_list}=    Create List
 
     FOR    ${record}    IN    @{SUITE_EMPLOYEE_SUMMARY_DATA}
-        ${total_calculated}=    Set Variable    ${record[3]}
+        ${total_calculated}=    Set Variable    ${record[3]}    # Amount_Calculated_On - USED for cap check
         ${record_count}=    Set Variable    ${record[5]}
 
         IF    ${total_calculated} == ${WAGE_CAP} and ${record_count} > 1
@@ -1169,6 +1197,7 @@ TC014_EOR_PAI_Resident_State_Calculation
 TC016_Multi_Client_Cost_Cap_Per_EOR
     [Documentation]    Test Example 4 (Chenna) - Multiple clients, cost capped at employee+EOR+STATE level
     ...                Cap is $7,000 PER STATE PER YEAR - employee can have separate caps in CA, CT, and NY
+    ...                IMPORTANT: Cap comparison uses Amount_Calculated_On [3], NOT Taxable_Amount [4]
     ...                OPTIMIZED: Uses preloaded data for much faster execution
     [Tags]    skip    multi_client    cost_capping    example4    functional
 
@@ -1182,7 +1211,7 @@ TC016_Multi_Client_Cost_Cap_Per_EOR
         ${employee_id}=    Set Variable    ${cost_record[0]}
         ${eor_id}=    Set Variable    ${cost_record[1]}
         ${state_code}=    Set Variable    ${cost_record[2]}
-        ${total_cost}=    Set Variable    ${cost_record[3]}
+        ${total_cost}=    Set Variable    ${cost_record[3]}    # Amount_Calculated_On - USED for cap check
         ${client_count}=    Set Variable    ${cost_record[6]}
 
         # STEP 2: Get billing totals for this specific employee (separate query to avoid many-to-many)
@@ -1206,6 +1235,7 @@ TC016_Multi_Client_Cost_Cap_Per_EOR
         ${billing_client_count}=    Set Variable    ${billing_results[0][1]}
 
         # VALIDATION 1: Cost should not exceed cap PER STATE at employee+EOR+STATE level
+        # IMPORTANT: Cap comparison uses Amount_Calculated_On, NOT Taxable_Amount
         ${validation1_status}=    Run Keyword And Return Status
         ...    Should Be True    ${total_cost} <= ${WAGE_CAP}
 
@@ -1435,6 +1465,8 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
 
 TC021_Taxable_Gross_Continues_After_Cap
     [Documentation]    Verify taxable gross wages continue to accumulate after cap is reached
+    ...                IMPORTANT: This test validates Taxable_Amount behavior (continues after cap)
+    ...                Cap is checked using Amount_Calculated_On, NOT Taxable_Amount
     ...                OPTIMIZED: Uses preloaded data for much faster execution
     [Tags]    skip    capping    taxable_gross    validation
 
@@ -1445,11 +1477,12 @@ TC021_Taxable_Gross_Continues_After_Cap
         ${employee_id}=    Set Variable    ${record[0]}
         ${eor_id}=    Set Variable    ${record[1]}
         ${state}=    Set Variable    ${record[2]}
-        ${total_calculated_on}=    Set Variable    ${record[3]}
-        ${total_taxable_gross}=    Set Variable    ${record[4]}
+        ${total_calculated_on}=    Set Variable    ${record[3]}    # Amount_Calculated_On - capped at $7,000
+        ${total_taxable_gross}=    Set Variable    ${record[4]}    # Taxable_Amount - continues after cap
         ${record_count}=    Set Variable    ${record[5]}
 
         # Taxable gross should be >= calculated on (continues after cap)
+        # NOTE: Taxable_Amount is NOT used for cap comparison
         ${validation_status}=    Run Keyword And Return Status
         ...    Should Be True    ${total_taxable_gross} >= ${total_calculated_on}
 
@@ -1591,39 +1624,35 @@ TC032_Large_Payment_Boundary_Test
     Log To Console    ========================================
 
     # Find employees with very large single payments (>$10,000 in a single record)
-    ${large_payment_query}=    Catenate    SEPARATOR=${SPACE}
+    # Step 1: Query billing records with large payments (>$10,000)
+    # IMPORTANT: Query billing table separately, then match with cost in test logic
+    ${large_billing_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 25
+    ...        tch.Timecard_Header_Id,
     ...        ps.Eor_Employee_Id,
     ...        ig.Eor_Id,
-    ...        cost.State,
-    ...        cost.Amount_Calculated_On,
-    ...        cost.Taxable_Amount,
-    ...        cost.Amount,
+    ...        btax.Work_State,
     ...        btax.Amount_Billed_On,
-    ...        cost.Pay_Year_Month
-    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...        btax.Tax_Type_Id
+    ...    FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...        ON tch.Timecard_Header_Id = btax.Timecard_Header_Id AND tch.Is_Deleted = 0
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
     ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
     ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    ...    LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
-    ...        ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
-    ...        AND btax.Tax_Type_Id = cost.Tax_Type_Id
-    ...        AND btax.Is_Deleted = 0
-    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...        AND cost.State IN ('CA', 'CT', 'NY')
+    ...    WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND btax.Work_State IN ('CA', 'CT', 'NY')
     ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...        AND ig.Eor_Id = ${EOR_ID}
-    ...        AND cost.Is_Deleted = 0
+    ...        AND btax.Is_Deleted = 0
     ...        AND btax.Amount_Billed_On > 10000
     ...    ORDER BY btax.Amount_Billed_On DESC
 
-    @{large_payment_records}=    Execute SQL Query And Return Results    ${large_payment_query}
-    ${large_payment_count}=    Get Length    ${large_payment_records}
+    @{large_billing_records}=    Execute SQL Query And Return Results    ${large_billing_query}
+    ${large_payment_count}=    Get Length    ${large_billing_records}
 
-    Log To Console    Found ${large_payment_count} records with billing amount > $10,000
+    Log To Console    Found ${large_payment_count} billing records with amount > $10,000
 
     IF    ${large_payment_count} == 0
         Log To Console    ⚠️ No large payments (>$10K) found in ${PAY_YEAR} for EOR ${EOR_ID}
@@ -1635,38 +1664,65 @@ TC032_Large_Payment_Boundary_Test
     ${violations}=    Create List
     ${validated_count}=    Set Variable    0
 
-    # Validate each large payment
-    FOR    ${record}    IN    @{large_payment_records}
-        ${employee_id}=    Set Variable    ${record[0]}
-        ${eor_id}=    Set Variable    ${record[1]}
-        ${state}=    Set Variable    ${record[2]}
-        ${cost_calc}=    Set Variable    ${record[3]}
-        ${taxable}=    Set Variable    ${record[4]}
-        ${cost_amt}=    Set Variable    ${record[5]}
-        ${billing_amt}=    Set Variable    ${record[6]}
+    # Step 2: For each large billing record, get matching cost record
+    FOR    ${billing_rec}    IN    @{large_billing_records}
+        ${timecard_id}=    Set Variable    ${billing_rec[0]}
+        ${employee_id}=    Set Variable    ${billing_rec[1]}
+        ${eor_id}=    Set Variable    ${billing_rec[2]}
+        ${work_state}=    Set Variable    ${billing_rec[3]}
+        ${amount_billed_on}=    Set Variable    ${billing_rec[4]}
+
+        # Query cost record for this timecard
+        ${cost_query}=    Catenate    SEPARATOR=${SPACE}
+        ...    SELECT
+        ...        cost.State,
+        ...        cost.Amount_Calculated_On,
+        ...        cost.Taxable_Amount,
+        ...        cost.Amount,
+        ...        cost.Pay_Year_Month
+        ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+        ...    WHERE cost.Timecard_Header_Id = ${timecard_id}
+        ...        AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+        ...        AND cost.Is_Deleted = 0
+
+        @{cost_records}=    Execute SQL Query And Return Results    ${cost_query}
+        ${cost_count}=    Get Length    ${cost_records}
+
+        IF    ${cost_count} == 0
+            Log    WARNING: No cost record found for Timecard ${timecard_id}, Billing Amount: ${amount_billed_on}
+            CONTINUE
+        END
+
+        # Process cost record (should only be one per timecard/tax type)
+        ${cost_rec}=    Set Variable    ${cost_records[0]}
+        ${state}=    Set Variable    ${cost_rec[0]}
+        ${amount_calculated_on}=    Set Variable    ${cost_rec[1]}
+        ${taxable_amount}=    Set Variable    ${cost_rec[2]}
+        ${amount}=    Set Variable    ${cost_rec[3]}
+        ${pay_year_month}=    Set Variable    ${cost_rec[4]}
 
         # Validation 1: Cost calculated on should never exceed $7,000 cap
-        IF    ${cost_calc} > ${WAGE_CAP}
-            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Cost exceeds cap (Cost: $${cost_calc}, Cap: $${WAGE_CAP}, Billing: $${billing_amt})
+        IF    ${amount_calculated_on} > ${WAGE_CAP}
+            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Cost exceeds cap (Cost: $${amount_calculated_on}, Cap: $${WAGE_CAP}, Billing: $${amount_billed_on})
             Append To List    ${violations}    ${violation}
         END
 
         # Validation 2: For first payment in year, if billing > cap, cost should equal cap
         # (This assumes this is the first/only payment - we validate the cap logic)
-        IF    ${billing_amt} > ${WAGE_CAP} and ${cost_calc} > 0
+        IF    ${amount_billed_on} > ${WAGE_CAP} and ${amount_calculated_on} > 0
             # Cost should be capped at $7,000 or less (YTD might already have some)
-            IF    ${cost_calc} > ${WAGE_CAP}
-                ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Large payment not properly capped (Billing: $${billing_amt}, Cost: $${cost_calc}, Should be ≤ $${WAGE_CAP})
+            IF    ${amount_calculated_on} > ${WAGE_CAP}
+                ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Large payment not properly capped (Billing: $${amount_billed_on}, Cost: $${amount_calculated_on}, Should be ≤ $${WAGE_CAP})
                 Append To List    ${violations}    ${violation}
             END
         END
 
         # Validation 3: No precision errors - decimals should be properly rounded
-        ${cost_calc_rounded}=    Evaluate    round(${cost_calc}, 2)
-        ${cost_amt_rounded}=    Evaluate    round(${cost_amt}, 2)
+        ${cost_calc_rounded}=    Evaluate    round(${amount_calculated_on}, 2)
+        ${cost_amt_rounded}=    Evaluate    round(${amount}, 2)
 
-        IF    ${cost_calc} != ${cost_calc_rounded}
-            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Precision error in cost calculation (Value: ${cost_calc})
+        IF    ${amount_calculated_on} != ${cost_calc_rounded}
+            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Precision error in cost calculation (Value: ${amount_calculated_on})
             Append To List    ${violations}    ${violation}
         END
 
@@ -1712,6 +1768,7 @@ TC031_Zero_Dollar_Payment_Test
     Log To Console    ========================================
 
     # Find cost records with $0 taxable or calculated amounts
+    # Query cost records with $0 amounts - cost table only, no billing join
     ${zero_payment_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 50
     ...        ps.Eor_Employee_Id,
@@ -1721,8 +1778,8 @@ TC031_Zero_Dollar_Payment_Test
     ...        cost.Taxable_Amount,
     ...        cost.Amount,
     ...        cost.Tax_Rate,
-    ...        btax.Amount_Billed_On,
-    ...        cost.Pay_Year_Month
+    ...        cost.Pay_Year_Month,
+    ...        cost.Timecard_Header_Id
     ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
     ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
@@ -1730,10 +1787,6 @@ TC031_Zero_Dollar_Payment_Test
     ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
     ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    ...    LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
-    ...        ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
-    ...        AND btax.Tax_Type_Id = cost.Tax_Type_Id
-    ...        AND btax.Is_Deleted = 0
     ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...        AND cost.State IN ('CA', 'CT', 'NY')
     ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
@@ -1760,6 +1813,8 @@ TC031_Zero_Dollar_Payment_Test
     ${zero_taxable_count}=    Set Variable    0
 
     # Validate each zero dollar record
+    # New indices: [0]=Employee_Id, [1]=Eor_Id, [2]=State, [3]=Amount_Calculated_On,
+    #              [4]=Taxable_Amount, [5]=Amount, [6]=Tax_Rate, [7]=Pay_Year_Month, [8]=Timecard_Header_Id
     FOR    ${record}    IN    @{zero_payment_records}
         ${employee_id}=    Set Variable    ${record[0]}
         ${eor_id}=    Set Variable    ${record[1]}
@@ -1768,7 +1823,7 @@ TC031_Zero_Dollar_Payment_Test
         ${taxable}=    Set Variable    ${record[4]}
         ${cost_amt}=    Set Variable    ${record[5]}
         ${tax_rate}=    Set Variable    ${record[6]}
-        ${billing_amt}=    Set Variable    ${record[7]}
+        ${pay_year_month}=    Set Variable    ${record[7]}
 
         # Track zero amounts
         IF    ${cost_calc} == 0
@@ -2148,6 +2203,7 @@ TC031_Multi_EOR_Employee_Separate_Caps
     [Documentation]    Verify employee working for multiple EORs has separate $7,000 caps per EOR
     ...    NOTE: Caps are also separate PER STATE within each EOR (not tested here)
     ...    Full cap structure: Employee + EOR + State = $7,000
+    ...    IMPORTANT: Cap comparison uses Amount_Calculated_On, NOT Taxable_Amount
     ...    OPTIMIZED: Uses preloaded data for much faster execution
     [Tags]    skip    multi_eor    cost_capping    critical
 
@@ -2161,7 +2217,7 @@ TC031_Multi_EOR_Employee_Separate_Caps
         ${employee_id}=    Set Variable    ${summary[0]}
         ${eor_id}=    Set Variable    ${summary[1]}
         ${state}=    Set Variable    ${summary[2]}
-        ${total_calculated}=    Set Variable    ${summary[3]}
+        ${total_calculated}=    Set Variable    ${summary[3]}    # Amount_Calculated_On - USED for cap check
 
         # Create key for employee+state
         ${emp_key}=    Set Variable    ${employee_id}_${state}
@@ -2214,6 +2270,7 @@ TC031_Multi_EOR_Employee_Separate_Caps
                 END
 
                 # Each EOR should have separate cap
+                # IMPORTANT: Cap comparison uses Amount_Calculated_On
                 Should Be True    ${total_for_eor} <= ${WAGE_CAP}
                 ...    Employee ${employee_id} EOR ${eor_id} should not exceed ${WAGE_CAP}. Found: ${total_for_eor}
 
@@ -2769,6 +2826,7 @@ TC045_Multiple_Execute_Runs_Idempotency
 
 TC046_Cross_Year_Tracking
         [Documentation]    Verify wage limits reset properly at year boundaries
+        ...                IMPORTANT: Cap comparison uses Amount_Calculated_On, NOT Taxable_Amount
         ...                OPTIMIZED: Uses preloaded data for much faster execution
         [Tags]    skip    year_boundary    reset    temporal
 
@@ -2782,7 +2840,7 @@ TC046_Cross_Year_Tracking
         # Aggregate totals by employee and year from preloaded data
         FOR    ${summary}    IN    @{SUITE_EMPLOYEE_SUMMARY_DATA}
             ${employee_id}=    Set Variable    ${summary[0]}
-            ${total}=    Set Variable    ${summary[3]}
+            ${total}=    Set Variable    ${summary[3]}    # Amount_Calculated_On - USED for cap check
 
             # Since data is filtered by PAY_YEAR, all records are for the same year
             ${key}=    Set Variable    ${employee_id}_${PAY_YEAR}
@@ -2811,6 +2869,7 @@ TC046_Cross_Year_Tracking
             ${pay_year}=    Set Variable    ${key_parts[1]}
 
             # Each year should have independent cap
+            # IMPORTANT: Cap comparison uses Amount_Calculated_On
             Should Be True    ${year_total} <= ${WAGE_CAP}
             ...    Employee ${employee_id} year ${pay_year} should not exceed ${WAGE_CAP}. Found: ${year_total}
 
@@ -3272,6 +3331,7 @@ TC022_Verify_Tax_Rate_Application_By_Date
     ${sample_size}=    Set Variable    ${SAMPLE_SIZE_DEFAULT}
 
     # Query for CA state data
+    # Query for CA state data (cost table only - no billing join)
     ${ca_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP ${sample_size}
     ...        cost.Ps_Eor_Tax_Id,
@@ -3287,11 +3347,9 @@ TC022_Verify_Tax_Rate_Application_By_Date
     ...        ig.Eor_Id,
     ...        ig.Client_Id,
     ...        ig.Pay_Date,
-    ...        btax.Work_State,
-    ...        btax.Amount_Billed_On,
-    ...        btax.Created_On AS Bill_Created_On,
     ...        ea.State AS Resident_State,
-    ...        cost.Timecard_Header_Void_Id
+    ...        cost.Timecard_Header_Void_Id,
+    ...        cost.Created_On
     ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
     ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
@@ -3301,18 +3359,14 @@ TC022_Verify_Tax_Rate_Application_By_Date
     ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
     ...    LEFT JOIN CapsPay.Eo_Eor_Employee_Address ea WITH (NOLOCK)
     ...        ON ea.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND ea.Is_Deleted = 0
-    ...    LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
-    ...        ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
-    ...        AND btax.Tax_Type_Id = cost.Tax_Type_Id
-    ...        AND btax.Is_Deleted = 0
     ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...        AND cost.State = 'CA'
     ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...        AND ig.Eor_Id = ${EOR_ID}
     ...        AND cost.Is_Deleted = 0
-    ...    ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, btax.Created_On
+    ...    ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, cost.Created_On, cost.Ps_Eor_Tax_Id
 
-    # Query for CT state data
+    # Query for CT state data (cost table only - no billing join)
     ${ct_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP ${sample_size}
     ...        cost.Ps_Eor_Tax_Id,
@@ -3328,11 +3382,9 @@ TC022_Verify_Tax_Rate_Application_By_Date
     ...        ig.Eor_Id,
     ...        ig.Client_Id,
     ...        ig.Pay_Date,
-    ...        btax.Work_State,
-    ...        btax.Amount_Billed_On,
-    ...        btax.Created_On AS Bill_Created_On,
     ...        ea.State AS Resident_State,
-    ...        cost.Timecard_Header_Void_Id
+    ...        cost.Timecard_Header_Void_Id,
+    ...        cost.Created_On
     ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
     ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
@@ -3342,18 +3394,14 @@ TC022_Verify_Tax_Rate_Application_By_Date
     ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
     ...    LEFT JOIN CapsPay.Eo_Eor_Employee_Address ea WITH (NOLOCK)
     ...        ON ea.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND ea.Is_Deleted = 0
-    ...    LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
-    ...        ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
-    ...        AND btax.Tax_Type_Id = cost.Tax_Type_Id
-    ...        AND btax.Is_Deleted = 0
     ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...        AND cost.State = 'CT'
     ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...        AND ig.Eor_Id = ${EOR_ID}
     ...        AND cost.Is_Deleted = 0
-    ...    ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, btax.Created_On
+    ...    ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, cost.Created_On, cost.Ps_Eor_Tax_Id
 
-    # Query for NY state data
+    # Query for NY state data (cost table only - no billing join)
     ${ny_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP ${sample_size}
     ...        cost.Ps_Eor_Tax_Id,
@@ -3369,11 +3417,9 @@ TC022_Verify_Tax_Rate_Application_By_Date
     ...        ig.Eor_Id,
     ...        ig.Client_Id,
     ...        ig.Pay_Date,
-    ...        btax.Work_State,
-    ...        btax.Amount_Billed_On,
-    ...        btax.Created_On AS Bill_Created_On,
     ...        ea.State AS Resident_State,
-    ...        cost.Timecard_Header_Void_Id
+    ...        cost.Timecard_Header_Void_Id,
+    ...        cost.Created_On
     ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
     ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
@@ -3383,16 +3429,12 @@ TC022_Verify_Tax_Rate_Application_By_Date
     ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
     ...    LEFT JOIN CapsPay.Eo_Eor_Employee_Address ea WITH (NOLOCK)
     ...        ON ea.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND ea.Is_Deleted = 0
-    ...    LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
-    ...        ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
-    ...        AND btax.Tax_Type_Id = cost.Tax_Type_Id
-    ...        AND btax.Is_Deleted = 0
     ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...        AND cost.State = 'NY'
     ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...        AND ig.Eor_Id = ${EOR_ID}
     ...        AND cost.Is_Deleted = 0
-    ...    ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, btax.Created_On
+    ...    ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, cost.Created_On, cost.Ps_Eor_Tax_Id
 
     # Execute queries to get state-specific data
     Log    [TC022] Fetching CA state data from database...
@@ -3411,8 +3453,11 @@ TC022_Verify_Tax_Rate_Application_By_Date
     Log    [TC022] Fetched ${ny_count} NY records
 
     # Use individual state query results - direct database access per state
-    # Index mapping: [2]=State, [6]=Tax_Rate, [12]=Pay_Date, [17]=Timecard_Header_Void_Id
-    # [3]=Amount_Calculated_On, [5]=Taxable_Amount
+    # Index mapping (after removing billing columns):
+    # [0]=Ps_Eor_Tax_Id, [1]=Timecard_Header_Id, [2]=State, [3]=Amount_Calculated_On
+    # [4]=Amount, [5]=Taxable_Amount, [6]=Tax_Rate, [7]=Pay_Year_Month
+    # [8]=Eor_Employee_Id, [9]=Pay_Year, [10]=Eor_Id, [11]=Client_Id
+    # [12]=Pay_Date, [13]=Resident_State, [14]=Timecard_Header_Void_Id, [15]=Created_On
 
     ${before_count}=    Set Variable    0
     ${after_count}=    Set Variable    0
@@ -3451,7 +3496,7 @@ TC022_Verify_Tax_Rate_Application_By_Date
             ${cost_id}=    Set Variable    ${record[0]}
             ${amount_calculated_on}=    Set Variable    ${record[3]}
             ${taxable_amount}=    Set Variable    ${record[5]}
-            ${void_id}=    Set Variable    ${record[17]}
+            ${void_id}=    Set Variable    ${record[14]}
             Log    [TC022] Processing Cost ID: ${cost_id}, State: ${state}, Rate: ${rate}, Pay Date: ${pay_date}, Employee: ${employee_id}, EOR: ${eor_id}, Timecard: ${timecard_id}, Void ID: ${void_id}, Amount Calc On: ${amount_calculated_on}, Taxable: ${taxable_amount}
             # SKIP REVERSAL RECORDS
             ${is_reversal}=    Run Keyword And Return Status    Evaluate    '${void_id}' != 'None' and (${amount_calculated_on} < 0 or ${taxable_amount} < 0)
@@ -3538,6 +3583,8 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
     [Documentation]    Verify cost records created after cap have $0 calculated on and tax amount
     ...                Cap is PER STATE - after $7,000 reached in a state, subsequent records in that state = $0
     ...                Employee can still accrue in other states up to $7,000 per state
+    ...                IMPORTANT: Cap is checked using Amount_Calculated_On, NOT Taxable_Amount
+    ...                Taxable_Amount continues to accumulate after cap (not capped)
     ...                OPTIMIZED: Direct database queries per employee instead of in-memory filtering
     ...                Stratified sampling by state (CA/CT/NY) for comprehensive coverage
     [Tags]    skip    capping    post_cap    validation    per_state_cap
@@ -3571,6 +3618,7 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
         # Get all cost records for this employee/state using direct database query
         # Only select columns needed: Ps_Eor_Tax_Id, Amount_Calculated_On, Amount, Eor_Id
         # Ordered by Created_On for correct running total calculation
+        # IMPORTANT: Do NOT join billing table - query cost table only
         ${employee_query}=    Catenate    SEPARATOR=${SPACE}
         ...    SELECT
         ...        cost.Ps_Eor_Tax_Id,
@@ -3584,16 +3632,12 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
         ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
         ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
         ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-        ...    LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
-        ...        ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
-        ...        AND btax.Tax_Type_Id = cost.Tax_Type_Id
-        ...        AND btax.Is_Deleted = 0
         ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
         ...        AND cost.State = '${state}'
         ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
         ...        AND ps.Eor_Employee_Id = ${employee_id}
         ...        AND cost.Is_Deleted = 0
-        ...    ORDER BY btax.Created_On
+        ...    ORDER BY cost.Created_On, cost.Ps_Eor_Tax_Id
         ...    OPTION (MAXDOP 1)
 
         @{employee_records}=    Execute SQL Query And Return Results    ${employee_query}
@@ -3609,18 +3653,19 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
         ${employee_post_cap}=    Set Variable    0
 
         # Always use the numeric wage cap for comparison
+        # IMPORTANT: Cap comparison uses Amount_Calculated_On only
         ${cap}=    Set Variable    ${WAGE_CAP}
 
         FOR    ${record}    IN    @{employee_records}
             # New query structure: [0]=Ps_Eor_Tax_Id, [1]=Amount_Calculated_On, [2]=Amount, [3]=Eor_Id
             ${cost_id}=    Set Variable    ${record}[0]
-            ${amount_calculated_on}=    Set Variable    ${record}[1]
+            ${amount_calculated_on}=    Set Variable    ${record}[1]    # USED for cap comparison
             ${amount}=    Set Variable    ${record}[2]
             ${rec_eor_id}=    Set Variable    ${record}[3]
 
             # Only process records for the same EOR
             IF    ${rec_eor_id} == ${eor_id}
-                # Calculate YTD before this record
+                # Calculate YTD before this record (based on Amount_Calculated_On)
                 ${ytd_before_this_record}=    Set Variable    ${running_total}
                 ${running_total}=    Evaluate    ${running_total} + ${amount_calculated_on}
 
@@ -3688,7 +3733,7 @@ TC011_Validate_No_Employee_Exceeds_Cap
     @{violations}=    Create List
 
     FOR    ${record}    IN    @{SUITE_EMPLOYEE_SUMMARY_DATA}
-        ${total_calculated}=    Set Variable    ${record[3]}
+        ${total_calculated}=    Set Variable    ${record[3]}    # Amount_Calculated_On - USED for cap comparison
 
         IF    ${total_calculated} > ${WAGE_CAP}
             Append To List    ${violations}    ${record}
@@ -3916,6 +3961,10 @@ TC056_Validate_All_Billing_Employees_Have_Cost_Records
 
 TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     [Documentation]    Verify billing and cost totals match per FUTA BCR specifications
+    ...                IMPORTANT FIELD MAPPING:
+    ...                • Billing Taxable_Amount ↔ Cost Taxable_Amount (should match)
+    ...                • This test validates Taxable_Amount synchronization between tables
+    ...                • Cap enforcement uses Amount_Calculated_On (different field, not tested here)
     ...                Provides detailed employee-level report showing totals by employee
     ...                Reports: Employee ID, Billing Total, Cost Total, Variance
     ...                Pass: Totals match within acceptable rounding tolerance
@@ -3951,7 +4000,7 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     # OPTIMIZED: Collect billing totals AND state details in single pass
     FOR    ${billing_summary}    IN    @{SUITE_BILLING_SUMMARY_DATA}
         ${employee_id}=    Set Variable    ${billing_summary[0]}
-        ${billing_total}=    Set Variable    ${billing_summary[3]}
+        ${billing_total}=    Set Variable    ${billing_summary[3]}    # Billing Taxable_Amount - matches cost.Taxable_Amount
         ${state}=    Set Variable    ${billing_summary[2]}
 
         # OPTIMIZATION 1: Use default parameter instead of status check + conditional
@@ -3973,7 +4022,7 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     # OPTIMIZED: Collect cost totals with single dictionary operation
     FOR    ${cost_summary}    IN    @{SUITE_EMPLOYEE_SUMMARY_DATA}
         ${employee_id}=    Set Variable    ${cost_summary[0]}
-        ${cost_taxable}=    Set Variable    ${cost_summary[4]}
+        ${cost_taxable}=    Set Variable    ${cost_summary[3]}    # Cost Taxable_Amount - matches billing.Taxable_Amount (NOT for caps)
 
         # OPTIMIZATION 1: Use default parameter - cleaner and faster
         ${existing_cost}=    Get From Dictionary    ${employee_cost}    ${employee_id}    default=${0}
