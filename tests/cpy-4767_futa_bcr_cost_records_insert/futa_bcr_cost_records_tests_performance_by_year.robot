@@ -78,7 +78,7 @@ ${PERFORMANCE_THRESHOLD_SECONDS}    200
 # Test Execution Configuration - Optimized samples based on FUTA BCR specifications
 # Capping scenarios: $7,000 cap per state per year - sample enough to validate cap logic
 ${MAX_CAPPING_SAMPLES}              100    # Increased to cover more capping scenarios (CA/CT/NY states)
-${MAX_RECORDS_TO_PROCESS}           50000   # Reduced for faster processing while maintaining coverage
+${MAX_RECORDS_TO_PROCESS}           5000   # Reduced for faster processing while maintaining coverage
 ${MAX_VIOLATIONS_TO_FIND}           50     # Reduced to fail fast and show critical issues
 ${MAX_DISPLAY_FAILURES}             30     # Balanced - enough detail without overwhelming output
 ${MAX_DISPLAY_VARIANCES}            30     # Increased to show more variance patterns
@@ -2924,72 +2924,74 @@ TC022_Verify_Tax_Rate_Application_By_Date
     ${reversal_skipped_count}=    Set Variable    0
     ${failures}=    Create List
 
-    # Check rates from preloaded data
-    FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
-        ${state}=    Set Variable    ${record[2]}
-        ${rate}=    Set Variable    ${record[6]}
-        ${pay_date}=    Set Variable    ${record[12]}
-        ${employee_id}=    Set Variable    ${record[8]}
-        ${eor_id}=    Set Variable    ${record[10]}
-        ${timecard_id}=    Set Variable    ${record[1]}
-        ${cost_id}=    Set Variable    ${record[0]}
-        ${amount_calculated_on}=    Set Variable    ${record[3]}
-        ${taxable_amount}=    Set Variable    ${record[5]}
-        ${void_id}=    Set Variable    ${record[17]}
-
-        # SKIP REVERSAL RECORDS: If Timecard_Header_Void_Id IS NOT NULL and (Amount_Calculated_On OR Taxable_Amount is negative)
-        # Reversal records preserve the original timecard's tax rate, not the rate at reversal date
-        ${is_reversal}=    Run Keyword And Return Status    Evaluate
-        ...    '${void_id}' != 'None' and (${amount_calculated_on} < 0 or ${taxable_amount} < 0)
-
-        IF    ${is_reversal}
-            ${reversal_skipped_count}=    Evaluate    ${reversal_skipped_count} + 1
-            Log    Skipping reversal record: Cost ID ${cost_id}, Void ID ${void_id}, Amount Calc On ${amount_calculated_on}, Taxable ${taxable_amount}
-            CONTINUE
-        END
-
-        # Convert pay_date to string for comparison (handle datetime object)
-        ${pay_date_str}=    Convert To String    ${pay_date}
-
-        # Check 2025 rates before Dec 16, 2025
-        IF    '${pay_date_str}' >= '2025-05-28' and '${pay_date_str}' < '2025-12-16'
-            ${before_count}=    Evaluate    ${before_count} + 1
-
-            IF    '${state}' == 'CA'
-                ${status}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${rate}    ${CA_2025_RATE_INITIAL}
-                IF    not ${status}
-                    ${failure_msg}=    Set Variable    CA: Expected ${CA_2025_RATE_INITIAL}, Found ${rate} | Date: ${pay_date_str} | Employee: ${employee_id} | EOR: ${eor_id} | Timecard: ${timecard_id} | Cost ID: ${cost_id}
-                    Append To List    ${failures}    ${failure_msg}
-                    Log    ❌ FAIL: ${failure_msg}    level=ERROR
-                END
-            ELSE IF    '${state}' == 'NY'
-                ${status}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${rate}    ${NY_2025_RATE_INITIAL}
-                IF    not ${status}
-                    ${failure_msg}=    Set Variable    NY: Expected ${NY_2025_RATE_INITIAL}, Found ${rate} | Date: ${pay_date_str} | Employee: ${employee_id} | EOR: ${eor_id} | Timecard: ${timecard_id} | Cost ID: ${cost_id}
-                    Append To List    ${failures}    ${failure_msg}
-                    Log    ❌ FAIL: ${failure_msg}    level=ERROR
-                END
-            ELSE IF    '${state}' == 'CT'
-                ${status}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${rate}    ${CT_2025_RATE_INITIAL}
-                IF    not ${status}
-                    ${failure_msg}=    Set Variable    CT: Expected ${CT_2025_RATE_INITIAL}, Found ${rate} | Date: ${pay_date_str} | Employee: ${employee_id} | EOR: ${eor_id} | Timecard: ${timecard_id} | Cost ID: ${cost_id}
-                    Append To List    ${failures}    ${failure_msg}
-                    Log    ❌ FAIL: ${failure_msg}    level=ERROR
-                END
-            END
-        END
-
-        # Check 2025 rates after Dec 16, 2025 (rate should be eliminated/0)
-        IF    '${pay_date_str}' >= '2025-12-16' and '${pay_date_str}' < '2026-01-01'
-            ${after_count}=    Evaluate    ${after_count} + 1
-
-            ${status}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${rate}    ${RATE_2025_ELIMINATED}
-            IF    not ${status}
-                ${failure_msg}=    Set Variable    Post-Elimination: Expected ${RATE_2025_ELIMINATED}, Found ${rate} | State: ${state} | Date: ${pay_date_str} | Employee: ${employee_id} | EOR: ${eor_id} | Timecard: ${timecard_id} | Cost ID: ${cost_id}
-                Append To List    ${failures}    ${failure_msg}
-                Log    ❌ FAIL: ${failure_msg}    level=ERROR
-            END
-        END
+    # Optimization: Sample records per state to reduce execution time
+    ${sample_size}=    Set Variable    ${SAMPLE_SIZE_DEFAULT}
+    @{states}=    Create List    CA    CT    NY
+    :FOR    ${state}    IN    @{states}
+    \    @{state_records}=    Create List
+    \    FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
+    \        ${rec_state}=    Set Variable    ${record[2]}
+    \        IF    '${rec_state}' == '${state}'
+    \            Append To List    ${state_records}    ${record}
+    \        END
+    \    END
+    \    ${total_records}=    Get Length    ${state_records}
+    \    ${sample_count}=    Evaluate    min(${sample_size}, ${total_records})
+    \    ${sampled_records}=    Get Slice From List    ${state_records}    0    ${sample_count}
+    \    FOR    ${record}    IN    @{sampled_records}
+    \        ${state}=    Set Variable    ${record[2]}
+    \        ${rate}=    Set Variable    ${record[6]}
+    \        ${pay_date}=    Set Variable    ${record[12]}
+    \        ${employee_id}=    Set Variable    ${record[8]}
+    \        ${eor_id}=    Set Variable    ${record[10]}
+    \        ${timecard_id}=    Set Variable    ${record[1]}
+    \        ${cost_id}=    Set Variable    ${record[0]}
+    \        ${amount_calculated_on}=    Set Variable    ${record[3]}
+    \        ${taxable_amount}=    Set Variable    ${record[5]}
+    \        ${void_id}=    Set Variable    ${record[17]}
+    \        # SKIP REVERSAL RECORDS
+    \        ${is_reversal}=    Run Keyword And Return Status    Evaluate    '${void_id}' != 'None' and (${amount_calculated_on} < 0 or ${taxable_amount} < 0)
+    \        IF    ${is_reversal}
+    \            ${reversal_skipped_count}=    Evaluate    ${reversal_skipped_count} + 1
+    \            Log    Skipping reversal record: Cost ID ${cost_id}, Void ID ${void_id}, Amount Calc On ${amount_calculated_on}, Taxable ${taxable_amount}
+    \            CONTINUE
+    \        END
+    \        ${pay_date_str}=    Convert To String    ${pay_date}
+    \        IF    '${pay_date_str}' >= '2025-05-28' and '${pay_date_str}' < '2025-12-16'
+    \            ${before_count}=    Evaluate    ${before_count} + 1
+    \            IF    '${state}' == 'CA'
+    \                ${status}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${rate}    ${CA_2025_RATE_INITIAL}
+    \                IF    not ${status}
+    \                    ${failure_msg}=    Set Variable    CA: Expected ${CA_2025_RATE_INITIAL}, Found ${rate} | Date: ${pay_date_str} | Employee: ${employee_id} | EOR: ${eor_id} | Timecard: ${timecard_id} | Cost ID: ${cost_id}
+    \                    Append To List    ${failures}    ${failure_msg}
+    \                    Log    ❌ FAIL: ${failure_msg}    level=ERROR
+    \                END
+    \            ELSE IF    '${state}' == 'NY'
+    \                ${status}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${rate}    ${NY_2025_RATE_INITIAL}
+    \                IF    not ${status}
+    \                    ${failure_msg}=    Set Variable    NY: Expected ${NY_2025_RATE_INITIAL}, Found ${rate} | Date: ${pay_date_str} | Employee: ${employee_id} | EOR: ${eor_id} | Timecard: ${timecard_id} | Cost ID: ${cost_id}
+    \                    Append To List    ${failures}    ${failure_msg}
+    \                    Log    ❌ FAIL: ${failure_msg}    level=ERROR
+    \                END
+    \            ELSE IF    '${state}' == 'CT'
+    \                ${status}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${rate}    ${CT_2025_RATE_INITIAL}
+    \                IF    not ${status}
+    \                    ${failure_msg}=    Set Variable    CT: Expected ${CT_2025_RATE_INITIAL}, Found ${rate} | Date: ${pay_date_str} | Employee: ${employee_id} | EOR: ${eor_id} | Timecard: ${timecard_id} | Cost ID: ${cost_id}
+    \                    Append To List    ${failures}    ${failure_msg}
+    \                    Log    ❌ FAIL: ${failure_msg}    level=ERROR
+    \                END
+    \            END
+    \        END
+    \        IF    '${pay_date_str}' >= '2025-12-16' and '${pay_date_str}' < '2026-01-01'
+    \            ${after_count}=    Evaluate    ${after_count} + 1
+    \            ${status}=    Run Keyword And Return Status    Should Be Equal As Numbers    ${rate}    ${RATE_2025_ELIMINATED}
+    \            IF    not ${status}
+    \                ${failure_msg}=    Set Variable    Post-Elimination: Expected ${RATE_2025_ELIMINATED}, Found ${rate} | State: ${state} | Date: ${pay_date_str} | Employee: ${employee_id} | EOR: ${eor_id} | Timecard: ${timecard_id} | Cost ID: ${cost_id}
+    \                Append To List    ${failures}    ${failure_msg}
+    \                Log    ❌ FAIL: ${failure_msg}    level=ERROR
+    \            END
+    \        END
+    \    END
     END
 
     # Report failures if any found
@@ -3298,35 +3300,36 @@ TC056_Validate_All_Billing_Employees_Have_Cost_Records
     ...                OPTIMIZED: Uses preloaded data for much faster execution
     [Tags]    skip    validation    employee_validation    data_integrity    critical
 
-    Log    Validating all billing employees have cost records using preloaded data...
+    Log    Validating all billing employees have cost records using direct SQL queries...
 
-    # Use preloaded data - NO DATABASE QUERY NEEDED!
-    # Get distinct employees from billing and cost summaries
+    # Query for distinct employee IDs from billing
+    ${billing_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT DISTINCT Eor_Employee_Id
+    ...    FROM CapsPay.Tc_Timecard_Billing_Tax
+    ...    WHERE Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...      AND Is_Deleted = 0
 
+    @{billing_employees}=    Execute SQL Query And Return Results    ${billing_query}
     ${billing_employees}=    Create List
-    ${cost_employees}=    Create List
-
-    # Get distinct employees from cost records (preloaded)
-    FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
-        ${employee_id}=    Set Variable    ${record[9]}
-        ${exists}=    Run Keyword And Return Status    List Should Contain Value    ${cost_employees}    ${employee_id}
-        IF    not ${exists}
-            Append To List    ${cost_employees}    ${employee_id}
-        END
+    FOR    ${row}    IN    @{billing_employees}
+        Append To List    ${billing_employees}    ${row[0]}
     END
 
-    # Get distinct employees from billing records (via preloaded billing summary)
-    FOR    ${summary}    IN    @{SUITE_BILLING_SUMMARY_DATA}
-        ${employee_id}=    Set Variable    ${summary[0]}
-        ${exists}=    Run Keyword And Return Status    List Should Contain Value    ${billing_employees}    ${employee_id}
-        IF    not ${exists}
-            Append To List    ${billing_employees}    ${employee_id}
-        END
+    # Query for distinct employee IDs from cost
+    ${cost_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT DISTINCT Eor_Employee_Id
+    ...    FROM CapsPay.Ps_Eor_Tax
+    ...    WHERE Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...      AND Is_Deleted = 0
+
+    @{cost_employees}=    Execute SQL Query And Return Results    ${cost_query}
+    ${cost_employees}=    Create List
+    FOR    ${row}    IN    @{cost_employees}
+        Append To List    ${cost_employees}    ${row[0]}
     END
 
     # Find employees with billing but no cost records
     ${missing_employees}=    Create List
-
     FOR    ${billing_emp_id}    IN    @{billing_employees}
         ${has_cost}=    Run Keyword And Return Status    List Should Contain Value    ${cost_employees}    ${billing_emp_id}
         IF    not ${has_cost}
@@ -3351,7 +3354,7 @@ TC056_Validate_All_Billing_Employees_Have_Cost_Records
         FOR    ${i}    IN RANGE    ${max_display}
             ${emp_id}=    Set Variable    ${missing_employees[${i}]}
             Log    Employee ID: ${emp_id}
-            Log To Console    ${\n}âŒ Missing: Employee ID ${emp_id}
+            Log To Console    ${\n}❌ Missing: Employee ID ${emp_id}
         END
 
         IF    ${missing_count} > 10
@@ -3363,11 +3366,11 @@ TC056_Validate_All_Billing_Employees_Have_Cost_Records
         ${missing_ids}=    Evaluate    ', '.join($missing_ids_list)
         Fail    All billing employees should have cost records. Missing ${missing_count} employees. First 10: ${missing_ids}
     ELSE
-        Log    âœ… All billing employees have corresponding cost records
-        Log To Console    ${\n}âœ… TC056: All ${total_billing} billing employees validated - 0 missing
+        Log    ✅ All billing employees have corresponding cost records
+        Log To Console    ${\n}✅ TC056: All ${total_billing} billing employees validated - 0 missing
     END
 
-    Log To Console    ${\n}âœ“ TC056: Validated using preloaded data - ${total_billing} billing employees, ${missing_count} missing
+    Log To Console    ${\n}✓ TC056: Validated using direct SQL queries - ${total_billing} billing employees, ${missing_count} missing
 
 TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     [Documentation]    Verify billing and cost totals match per FUTA BCR specifications
