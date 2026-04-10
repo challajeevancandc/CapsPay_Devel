@@ -15,11 +15,14 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.capspay.dto.gtn.*;
@@ -1027,35 +1030,26 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		Map<BenefitType, BigDecimal> preTaxDeductions = new HashMap<>();
 		boolean isCatchUp = false;
 
+		String residentState = gtnData.getResStateCode();
+
 		// Step 1: Collect deductions
 		for (GtnDeductionDto deductionDto : gtnData.getDeductionList()) {
 
-			commonDao.saveAPILog("loadPreTaxDeductions - 1034", "inside loadPreTaxDeductions for loop ",
-					"deductionDto.getPayPeriod():" + deductionDto.getPayPeriod()
-							+ " gtnData.getWorkPeriod():" + gtnData.getWorkPeriod()
-							+ " deductionDto.getIsNotTaken():" + deductionDto.getIsNotTaken()
-							+ " deductionDto.getCalculatedDeduction():" + deductionDto.getCalculatedDeduction()
-							+ " deductionDto.getDescription(): " + deductionDto.getDescription()
-							+ " deductionDto.getIsPreTax():" + deductionDto.getIsPreTax()
-							+ " gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(), "");
+			commonDao.saveAPILog("loadPreTaxDeductions - 1033", "inside loadPreTax loop",
+					"deductionType:" + deductionDto.getDeductionType()
+							+ " amount:" + deductionDto.getCalculatedDeduction()
+							+ " isPreTax:" + deductionDto.getIsPreTax()
+							+ " timecard:" + gtnData.getTimecardHeaderId(), "");
 
 			if (deductionDto.getPayPeriod().equals("" + gtnData.getWorkPeriod())
 					&& deductionDto.getIsNotTaken() == 0
 					&& deductionDto.getCalculatedDeduction().compareTo(BigDecimal.ZERO) != 0
 					&& deductionDto.getIsPreTax() == 1) {
 
-				BigDecimal amount = deductionDto.getCalculatedDeduction();
-
-				preTaxDeductions.merge(
+				preTaxDeductions.put(
 						deductionDto.getDeductionType(),
-						amount,
-						BigDecimal::add
+						deductionDto.getCalculatedDeduction()
 				);
-
-				commonDao.saveAPILog("loadPreTaxDeductions - 1046", "inside loadPreTaxDeductions ",
-						"deductionDto.getDeductionType():" + deductionDto.getDeductionType()
-								+ " amount: " + amount
-								+ " gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(), "");
 
 				if ("401K CATCH-UP".equalsIgnoreCase(deductionDto.getDescription())) {
 					isCatchUp = true;
@@ -1067,15 +1061,27 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 		if (preTaxDeductions.isEmpty()) return;
 
-		// Step 2: Process each deduction type
+		//  Step 2: PA Resident Rule (NO PRE-TAX AT ALL)
+		if ("42".equals(residentState)) {
+
+			commonDao.saveAPILog("loadPreTaxDeductions - PA_RULE",
+					"Skipping ALL pre-tax for PA resident",
+					"residentState:" + residentState
+							+ " timecard:" + gtnData.getTimecardHeaderId(),
+					"");
+
+			return; // ❗ HARD STOP (requirement)
+		}
+
+		// Step 3: Process each deduction
 		for (BenefitType deductionType : preTaxDeductions.keySet()) {
 
 			BigDecimal totalDeduction = preTaxDeductions.get(deductionType);
 
-			commonDao.saveAPILog("loadPreTaxDeductions - 1095", "processing deductionType ",
+			commonDao.saveAPILog("loadPreTaxDeductions - 1075", "processing deduction",
 					"deductionType:" + deductionType
-							+ " totalDeduction:" + totalDeduction
-							+ " gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(), "");
+							+ " total:" + totalDeduction
+							+ " timecard:" + gtnData.getTimecardHeaderId(), "");
 
 			Map<String, BigDecimal> preTaxStates = new HashMap<>();
 
@@ -1084,24 +1090,36 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 			if (totalFedWages.compareTo(BigDecimal.ZERO) == 0) continue;
 
-			// Step 3: Prorate across states
+			//  Step 4: State loop
 			for (GtnStateGrossDataDetails stateDetail : gtnData.getStateGrossDetails()) {
 
-				commonDao.saveAPILog("loadPreTaxDeductions - 1102", "inside for stateGrossDetail ",
-						"stateCode:" + stateDetail.getStateCode()
-								+ " stateWages:" + stateDetail.getStateWages()
-								+ " totalDeduction:" + totalDeduction
-								+ " gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(), "");
+				String workState = stateDetail.getStateCode();
 
-				if (!GtnServiceHelper.stateHasSwt(stateDetail.getStateCode())) continue;
+				commonDao.saveAPILog("loadPreTaxDeductions - 1090", "state loop",
+						"state:" + workState
+								+ " wages:" + stateDetail.getStateWages()
+								+ " timecard:" + gtnData.getTimecardHeaderId(), "");
 
-				// Skip 401k for PA (42)
-				if ((deductionType.equals(BenefitType._401K)
-						|| deductionType.equals(BenefitType._403B)
-						|| deductionType.equals(BenefitType._SimpleIRA)
-						|| "NQDC".equalsIgnoreCase(deductionType.toString()))
-						&& "42".equals(stateDetail.getStateCode())) {
+				if (!GtnServiceHelper.stateHasSwt(workState)) continue;
+
+				// Reciprocity Hook (IMPORTANT)
+				// If reciprocity applies → skip work state, use resident instead
+				if (isReciprocal(residentState, workState)) {
+
+					commonDao.saveAPILog("loadPreTaxDeductions - RECIPROCITY",
+							"Skipping work state due to reciprocity",
+							"resident:" + residentState
+									+ " workState:" + workState
+									+ " timecard:" + gtnData.getTimecardHeaderId(),
+							"");
+
 					continue;
+				}
+
+				//  NJ Rule (example: allow pre-tax but depends on config)
+				if ("34".equals(residentState)) {
+					// NJ specific handling (currently allow normal flow)
+					// can be extended later if needed
 				}
 
 				BigDecimal stateWages = stateDetail.getStateWages();
@@ -1109,12 +1127,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				BigDecimal taxableWages = totalFedWages
 						.subtract(gtnData.getTotalNonTaxableStateWages())
 						.max(BigDecimal.ZERO);
-
-				commonDao.saveAPILog("loadPreTaxDeductions - 1146", "taxable calculation ",
-						"taxableWages:" + taxableWages
-								+ " totalFedWages:" + totalFedWages
-								+ " nonTaxable:" + gtnData.getTotalNonTaxableStateWages()
-								+ " gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(), "");
 
 				if (taxableWages.compareTo(BigDecimal.ZERO) == 0) continue;
 
@@ -1124,58 +1136,27 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 				if (prorated.compareTo(BigDecimal.ZERO) > 0) {
 
-					preTaxStates.put(stateDetail.getStateCode(), prorated);
+					preTaxStates.put(workState, prorated);
 
-					commonDao.saveAPILog("loadPreTaxDeductions - 1155", "prorated deduction ",
-							"stateCode:" + stateDetail.getStateCode()
-									+ " prorated:" + prorated
-									+ " totalDeduction:" + totalDeduction
-									+ " gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(), "");
+					commonDao.saveAPILog("loadPreTaxDeductions - 1128", "prorated",
+							"state:" + workState
+									+ " amount:" + prorated
+									+ " deduction:" + deductionType
+									+ " timecard:" + gtnData.getTimecardHeaderId(), "");
 				}
 			}
 
-			// Step 4: Apply V2 Benefits (FIX: unique reference code)
+			//  Step 5: Apply V2 (NO OVERWRITE)
+			for (Map.Entry<String, BigDecimal> entry : preTaxStates.entrySet()) {
 
-			if (!preTaxStates.isEmpty()) {
-
-				for (Map.Entry<String, BigDecimal> entry : preTaxStates.entrySet()) {
-
-					String uniqueRef = entry.getKey() + DEFAULT_TAX_CODE + "_" + deductionType;
-
-					ste.setV2Benefits(
-							uniqueRef,
-							deductionType,
-							true,
-							true,
-							new Money(entry.getValue()),
-							Money.zero(),
-							Money.zero(),
-							Money.zero(),
-							isCatchUp,
-							Money.zero(),
-							Money.zero(),
-							Money.zero(),
-							Money.zero()
-					);
-
-					commonDao.saveAPILog("loadPreTaxDeductions - 1180", "inside while preTaxStates ",
-							"stateCode:" + entry.getKey()
-									+ " uniqueRef:" + uniqueRef
-									+ " amount:" + entry.getValue()
-									+ " deductionType:" + deductionType
-									+ " gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(), "");
-				}
-
-			} else {
-
-				String uniqueRef = deductionType.toString() + "_GLOBAL";
+				String uniqueRef = entry.getKey() + DEFAULT_TAX_CODE + "_" + deductionType;
 
 				ste.setV2Benefits(
 						uniqueRef,
 						deductionType,
 						true,
 						true,
-						new Money(totalDeduction),
+						new Money(entry.getValue()),
 						Money.zero(),
 						Money.zero(),
 						Money.zero(),
@@ -1186,13 +1167,24 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero()
 				);
 
-				commonDao.saveAPILog("loadPreTaxDeductions - 1197", "fallback deduction ",
-						"deductionType:" + deductionType
-								+ " uniqueRef:" + uniqueRef
-								+ " totalDeduction:" + totalDeduction
-								+ " gtnData.getTimecardHeaderId(): " + gtnData.getTimecardHeaderId(), "");
+				commonDao.saveAPILog("loadPreTaxDeductions - 1158", "applied",
+						"state:" + entry.getKey()
+								+ " amount:" + entry.getValue()
+								+ " ref:" + uniqueRef
+								+ " timecard:" + gtnData.getTimecardHeaderId(), "");
 			}
 		}
+	}
+	private boolean isReciprocal(String resident, String work) {
+
+		Map<String, Set<String>> reciprocityMap = new HashMap<>();
+
+		reciprocityMap.put("42", new HashSet<>(Arrays.asList("34", "24", "18", "39", "51", "54"))); // PA
+		reciprocityMap.put("34", new HashSet<>(Arrays.asList("42"))); // NJ
+		reciprocityMap.put("18", new HashSet<>(Arrays.asList("42", "39", "26", "55"))); // IN
+
+		return reciprocityMap.containsKey(resident)
+				&& reciprocityMap.get(resident).contains(work);
 	}
 
 	private List<GtnCalculatedTaxData> retrieveEmployeeResSutaTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
