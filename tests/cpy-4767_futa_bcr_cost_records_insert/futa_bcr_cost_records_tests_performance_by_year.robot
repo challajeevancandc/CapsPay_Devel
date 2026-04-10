@@ -4000,7 +4000,7 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     # OPTIMIZED: Collect billing totals AND state details in single pass
     FOR    ${billing_summary}    IN    @{SUITE_BILLING_SUMMARY_DATA}
         ${employee_id}=    Set Variable    ${billing_summary[0]}
-        ${billing_total}=    Set Variable    ${billing_summary[3]}    # Billing Taxable_Amount - matches cost.Taxable_Amount
+        ${billing_total}=    Set Variable    ${billing_summary[4]}    # Billing Taxable_Amount - matches cost.Taxable_Amount
         ${state}=    Set Variable    ${billing_summary[2]}
 
         # OPTIMIZATION 1: Use default parameter instead of status check + conditional
