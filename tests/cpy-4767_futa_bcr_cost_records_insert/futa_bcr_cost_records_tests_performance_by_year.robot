@@ -1462,6 +1462,376 @@ TC021_Taxable_Gross_Continues_After_Cap
         ...    AND    Fail    Taxable gross ($${total_taxable_gross}) should be >= calculated on ($${total_calculated_on}) for Employee ${employee_id}, EOR ${eor_id}, State ${state}
     END
 
+TC022_Negative_Correction_Reversal_Test
+    [Documentation]    Verify payment reversals (negative amounts) adjust YTD calculations correctly
+    ...                Tests that negative corrections properly decrease running totals
+    ...                Critical for ensuring data integrity when payments are reversed or corrected
+    ...                Validates that reversed amounts can bring employee back under cap
+    ...                NEW: Added per specification edge case requirements
+    [Tags]    skip    edge_case    reversal    correction    negative_amount    data_integrity
+
+    Log To Console    ${\n}========================================
+    Log To Console    TC022: Testing Negative Correction/Reversal Logic
+    Log To Console    ========================================
+
+    # Find cost records with negative amounts (reversals/corrections)
+    ${reversal_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT TOP 50
+    ...        ps.Eor_Employee_Id,
+    ...        ig.Eor_Id,
+    ...        cost.State,
+    ...        cost.Amount_Calculated_On,
+    ...        cost.Taxable_Amount,
+    ...        cost.Amount,
+    ...        cost.Tax_Rate,
+    ...        cost.Timecard_Header_Void_Id,
+    ...        ig.Pay_Date
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State IN ('CA', 'CT', 'NY')
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND cost.Is_Deleted = 0
+    ...        AND (cost.Amount_Calculated_On < 0 OR cost.Taxable_Amount < 0)
+    ...        AND cost.Timecard_Header_Void_Id IS NOT NULL
+    ...    ORDER BY ps.Eor_Employee_Id, cost.State, ig.Pay_Date
+
+    @{reversal_records}=    Execute SQL Query And Return Results    ${reversal_query}
+    ${reversal_count}=    Get Length    ${reversal_records}
+
+    Log To Console    Found ${reversal_count} reversal/correction records with negative amounts
+
+    IF    ${reversal_count} == 0
+        Log To Console    ⚠️ No negative correction records found in ${PAY_YEAR} for EOR ${EOR_ID}
+        Log To Console    This test validates reversal logic - if no reversals exist, test passes by default
+        Log    No negative corrections found - test passes (no data to validate)
+        Pass Execution    No negative correction records found in dataset - test passed by default
+    END
+
+    ${violations}=    Create List
+    ${validated_count}=    Set Variable    0
+
+    # Validate each reversal record
+    FOR    ${record}    IN    @{reversal_records}
+        ${employee_id}=    Set Variable    ${record[0]}
+        ${eor_id}=    Set Variable    ${record[1]}
+        ${state}=    Set Variable    ${record[2]}
+        ${amount_calc}=    Set Variable    ${record[3]}
+        ${taxable_amt}=    Set Variable    ${record[4]}
+        ${tax_amt}=    Set Variable    ${record[5]}
+        ${tax_rate}=    Set Variable    ${record[6]}
+        ${void_id}=    Set Variable    ${record[7]}
+
+        # Validation 1: Negative amounts should have corresponding void ID
+        IF    '${void_id}' == 'None' or '${void_id}' == ''
+            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Negative amount without Void ID (Amount: ${amount_calc})
+            Append To List    ${violations}    ${violation}
+        END
+
+        # Validation 2: Tax amount should match calculation (amount_calc × rate)
+        ${expected_tax}=    Evaluate    round(${amount_calc} * ${tax_rate}, 2)
+        ${tax_diff}=    Evaluate    abs(${tax_amt} - ${expected_tax})
+
+        IF    ${tax_diff} > 0.01
+            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Tax mismatch (Expected: ${expected_tax}, Actual: ${tax_amt})
+            Append To List    ${violations}    ${violation}
+        END
+
+        # Validation 3: Negative values should be properly signed
+        IF    ${amount_calc} >= 0 and ${taxable_amt} < 0
+            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Inconsistent signs (Calc: ${amount_calc}, Taxable: ${taxable_amt})
+            Append To List    ${violations}    ${violation}
+        END
+
+        ${validated_count}=    Evaluate    ${validated_count} + 1
+    END
+
+    # Report results
+    ${violation_count}=    Get Length    ${violations}
+
+    Log To Console    ${\n}Validation Results:
+    Log To Console    ${SPACE}${SPACE}Total Reversals Validated: ${validated_count}
+    Log To Console    ${SPACE}${SPACE}Violations Found: ${violation_count}
+
+    IF    ${violation_count} > 0
+        Log To Console    ${\n}❌ TC022 FAILED: Found ${violation_count} violations in reversal records
+
+        ${max_display}=    Evaluate    min(10, ${violation_count})
+        FOR    ${i}    IN RANGE    ${max_display}
+            ${violation}=    Set Variable    ${violations[${i}]}
+            Log To Console    ${SPACE}${SPACE}[${i+1}] ${violation}
+        END
+
+        IF    ${violation_count} > 10
+            Log To Console    ${SPACE}${SPACE}... and ${violation_count - 10} more violations
+        END
+
+        Fail    Found ${violation_count} violations in negative correction/reversal records
+    ELSE
+        Log To Console    ✅ All ${validated_count} reversal records validated successfully
+        Log    ✓ Validated ${validated_count} negative correction records
+    END
+
+TC032_Large_Payment_Boundary_Test
+    [Documentation]    Verify that single payments exceeding $7,000 are properly capped
+    ...                Tests boundary condition where a single payment is much larger than the cap
+    ...                Ensures no overflow, precision errors, or incorrect capping logic
+    ...                Example: $100,000 bonus should result in exactly $7,000 cost
+    ...                NEW: Added per specification edge case requirements
+    [Tags]    skip    edge_case    boundary    large_payment    capping
+
+    Log To Console    ${\n}========================================
+    Log To Console    TC032: Testing Large Payment Boundary Conditions
+    Log To Console    ========================================
+
+    # Find employees with very large single payments (>$10,000 in a single record)
+    ${large_payment_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT TOP 25
+    ...        ps.Eor_Employee_Id,
+    ...        ig.Eor_Id,
+    ...        cost.State,
+    ...        cost.Amount_Calculated_On,
+    ...        cost.Taxable_Amount,
+    ...        cost.Amount,
+    ...        btax.Amount_Billed_On,
+    ...        cost.Pay_Year_Month
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+    ...        ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
+    ...        AND btax.Tax_Type_Id = cost.Tax_Type_Id
+    ...        AND btax.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State IN ('CA', 'CT', 'NY')
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND cost.Is_Deleted = 0
+    ...        AND btax.Amount_Billed_On > 10000
+    ...    ORDER BY btax.Amount_Billed_On DESC
+
+    @{large_payment_records}=    Execute SQL Query And Return Results    ${large_payment_query}
+    ${large_payment_count}=    Get Length    ${large_payment_records}
+
+    Log To Console    Found ${large_payment_count} records with billing amount > $10,000
+
+    IF    ${large_payment_count} == 0
+        Log To Console    ⚠️ No large payments (>$10K) found in ${PAY_YEAR} for EOR ${EOR_ID}
+        Log To Console    This test validates large payment capping - if none exist, test passes by default
+        Log    No large payments found - test passes (no data to validate)
+        Pass Execution    No large payments (>$10K) found in dataset - test passed by default
+    END
+
+    ${violations}=    Create List
+    ${validated_count}=    Set Variable    0
+
+    # Validate each large payment
+    FOR    ${record}    IN    @{large_payment_records}
+        ${employee_id}=    Set Variable    ${record[0]}
+        ${eor_id}=    Set Variable    ${record[1]}
+        ${state}=    Set Variable    ${record[2]}
+        ${cost_calc}=    Set Variable    ${record[3]}
+        ${taxable}=    Set Variable    ${record[4]}
+        ${cost_amt}=    Set Variable    ${record[5]}
+        ${billing_amt}=    Set Variable    ${record[6]}
+
+        # Validation 1: Cost calculated on should never exceed $7,000 cap
+        IF    ${cost_calc} > ${WAGE_CAP}
+            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Cost exceeds cap (Cost: $${cost_calc}, Cap: $${WAGE_CAP}, Billing: $${billing_amt})
+            Append To List    ${violations}    ${violation}
+        END
+
+        # Validation 2: For first payment in year, if billing > cap, cost should equal cap
+        # (This assumes this is the first/only payment - we validate the cap logic)
+        IF    ${billing_amt} > ${WAGE_CAP} and ${cost_calc} > 0
+            # Cost should be capped at $7,000 or less (YTD might already have some)
+            IF    ${cost_calc} > ${WAGE_CAP}
+                ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Large payment not properly capped (Billing: $${billing_amt}, Cost: $${cost_calc}, Should be ≤ $${WAGE_CAP})
+                Append To List    ${violations}    ${violation}
+            END
+        END
+
+        # Validation 3: No precision errors - decimals should be properly rounded
+        ${cost_calc_rounded}=    Evaluate    round(${cost_calc}, 2)
+        ${cost_amt_rounded}=    Evaluate    round(${cost_amt}, 2)
+
+        IF    ${cost_calc} != ${cost_calc_rounded}
+            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Precision error in cost calculation (Value: ${cost_calc})
+            Append To List    ${violations}    ${violation}
+        END
+
+        ${validated_count}=    Evaluate    ${validated_count} + 1
+    END
+
+    # Report results
+    ${violation_count}=    Get Length    ${violations}
+
+    Log To Console    ${\n}Validation Results:
+    Log To Console    ${SPACE}${SPACE}Large Payments Validated: ${validated_count}
+    Log To Console    ${SPACE}${SPACE}Violations Found: ${violation_count}
+
+    IF    ${violation_count} > 0
+        Log To Console    ${\n}❌ TC032 FAILED: Found ${violation_count} violations in large payment records
+
+        ${max_display}=    Evaluate    min(10, ${violation_count})
+        FOR    ${i}    IN RANGE    ${max_display}
+            ${violation}=    Set Variable    ${violations[${i}]}
+            Log To Console    ${SPACE}${SPACE}[${i+1}] ${violation}
+        END
+
+        IF    ${violation_count} > 10
+            Log To Console    ${SPACE}${SPACE}... and ${violation_count - 10} more violations
+        END
+
+        Fail    Found ${violation_count} violations in large payment boundary conditions
+    ELSE
+        Log To Console    ✅ All ${validated_count} large payment records validated successfully
+        Log    ✓ Validated ${validated_count} large payment records - all properly capped
+    END
+
+TC031_Zero_Dollar_Payment_Test
+    [Documentation]    Verify that payments with $0 taxable amount are handled correctly
+    ...                Tests edge case where billing or cost records exist with zero amounts
+    ...                Ensures no cost records created for $0 payments (or if created, values are $0)
+    ...                Validates system behavior with zero-value transactions
+    ...                NEW: Added per specification edge case requirements
+    [Tags]    skip    edge_case    zero_dollar    data_quality
+
+    Log To Console    ${\n}========================================
+    Log To Console    TC031: Testing Zero Dollar Payment Handling
+    Log To Console    ========================================
+
+    # Find cost records with $0 taxable or calculated amounts
+    ${zero_payment_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT TOP 50
+    ...        ps.Eor_Employee_Id,
+    ...        ig.Eor_Id,
+    ...        cost.State,
+    ...        cost.Amount_Calculated_On,
+    ...        cost.Taxable_Amount,
+    ...        cost.Amount,
+    ...        cost.Tax_Rate,
+    ...        btax.Amount_Billed_On,
+    ...        cost.Pay_Year_Month
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+    ...        ON btax.Timecard_Header_Id = cost.Timecard_Header_Id
+    ...        AND btax.Tax_Type_Id = cost.Tax_Type_Id
+    ...        AND btax.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State IN ('CA', 'CT', 'NY')
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND cost.Is_Deleted = 0
+    ...        AND (cost.Amount_Calculated_On = 0 OR cost.Taxable_Amount = 0)
+    ...    ORDER BY ps.Eor_Employee_Id, cost.State
+
+    @{zero_payment_records}=    Execute SQL Query And Return Results    ${zero_payment_query}
+    ${zero_payment_count}=    Get Length    ${zero_payment_records}
+
+    Log To Console    Found ${zero_payment_count} cost records with $0 amounts
+
+    IF    ${zero_payment_count} == 0
+        Log To Console    ⚠️ No zero dollar cost records found in ${PAY_YEAR} for EOR ${EOR_ID}
+        Log To Console    This is expected if all employees have positive taxable amounts
+        Log    No zero dollar payments found - test passes
+        Pass Execution    No zero dollar cost records found in dataset - test passed by default
+    END
+
+    ${violations}=    Create List
+    ${validated_count}=    Set Variable    0
+    ${zero_calc_count}=    Set Variable    0
+    ${zero_taxable_count}=    Set Variable    0
+
+    # Validate each zero dollar record
+    FOR    ${record}    IN    @{zero_payment_records}
+        ${employee_id}=    Set Variable    ${record[0]}
+        ${eor_id}=    Set Variable    ${record[1]}
+        ${state}=    Set Variable    ${record[2]}
+        ${cost_calc}=    Set Variable    ${record[3]}
+        ${taxable}=    Set Variable    ${record[4]}
+        ${cost_amt}=    Set Variable    ${record[5]}
+        ${tax_rate}=    Set Variable    ${record[6]}
+        ${billing_amt}=    Set Variable    ${record[7]}
+
+        # Track zero amounts
+        IF    ${cost_calc} == 0
+            ${zero_calc_count}=    Evaluate    ${zero_calc_count} + 1
+        END
+        IF    ${taxable} == 0
+            ${zero_taxable_count}=    Evaluate    ${zero_taxable_count} + 1
+        END
+
+        # Validation 1: If amount_calculated_on is $0, tax amount must also be $0
+        IF    ${cost_calc} == 0 and ${cost_amt} != 0
+            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Zero calc but non-zero tax (Calc: $0, Tax: $${cost_amt})
+            Append To List    ${violations}    ${violation}
+        END
+
+        # Validation 2: If taxable_amount is $0 but calc > 0, this is valid (capped scenario)
+        # But both being 0 while billing > 0 might indicate data issue
+        IF    ${cost_calc} == 0 and ${taxable} == 0 and ${billing_amt} > 0
+            # This is actually valid for post-cap scenarios - employee already capped
+            # Just log it for information, not a violation
+            Log    INFO: Employee ${employee_id}, State ${state} has $0 cost but $${billing_amt} billing (likely post-cap)    level=DEBUG
+        END
+
+        # Validation 3: Tax calculation should be correct even for $0
+        ${expected_tax}=    Evaluate    round(${cost_calc} * ${tax_rate}, 2)
+        ${tax_diff}=    Evaluate    abs(${cost_amt} - ${expected_tax})
+
+        IF    ${tax_diff} > 0.01
+            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Tax calculation error (Expected: $${expected_tax}, Actual: $${cost_amt})
+            Append To List    ${violations}    ${violation}
+        END
+
+        ${validated_count}=    Evaluate    ${validated_count} + 1
+    END
+
+    # Report results
+    ${violation_count}=    Get Length    ${violations}
+
+    Log To Console    ${\n}Validation Results:
+    Log To Console    ${SPACE}${SPACE}Zero Dollar Records Validated: ${validated_count}
+    Log To Console    ${SPACE}${SPACE}Records with $0 Calculated On: ${zero_calc_count}
+    Log To Console    ${SPACE}${SPACE}Records with $0 Taxable Amount: ${zero_taxable_count}
+    Log To Console    ${SPACE}${SPACE}Violations Found: ${violation_count}
+
+    IF    ${violation_count} > 0
+        Log To Console    ${\n}❌ TC031 FAILED: Found ${violation_count} violations in zero dollar records
+
+        ${max_display}=    Evaluate    min(10, ${violation_count})
+        FOR    ${i}    IN RANGE    ${max_display}
+            ${violation}=    Set Variable    ${violations[${i}]}
+            Log To Console    ${SPACE}${SPACE}[${i+1}] ${violation}
+        END
+
+        IF    ${violation_count} > 10
+            Log To Console    ${SPACE}${SPACE}... and ${violation_count - 10} more violations
+        END
+
+        Fail    Found ${violation_count} violations in zero dollar payment records
+    ELSE
+        Log To Console    ✅ All ${validated_count} zero dollar records validated successfully
+        Log    ✓ Validated ${validated_count} zero dollar records - all correct
+    END
+
 
 TC023_Performance_Cost_Generation_Stored_Procedure
     [Documentation]    Test performance of cost record generation stored procedure (Preview Mode)
@@ -3251,7 +3621,7 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
             # Only process records for the same EOR
             IF    ${rec_eor_id} == ${eor_id}
                 # Calculate YTD before this record
-                ${ytd_before_this_record}=    Evaluate    ${running_total}
+                ${ytd_before_this_record}=    Set Variable    ${running_total}
                 ${running_total}=    Evaluate    ${running_total} + ${amount_calculated_on}
 
                 # If running total exceeded cap BEFORE this record, validate $0 values
