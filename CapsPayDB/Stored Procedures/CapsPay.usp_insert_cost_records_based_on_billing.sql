@@ -110,7 +110,7 @@ BEGIN
                            AND pet.Tax_Type_Id = @P_Tax_Type_Id
                            AND pet.Is_Deleted = 0
                 WHERE ps.Is_Deleted = 0
-                  AND YEAR(ps.pay_date) = @P_Pay_Year;
+                  AND YEAR(ig.Pay_Date) = @P_Pay_Year;
 
                 -- Create index for better performance
                 CREATE CLUSTERED INDEX IX_taxids_ps_eor_tax_id ON #taxids (ps_eor_tax_id);
@@ -152,7 +152,7 @@ BEGIN
     WHERE ps.Is_Deleted = 0
           AND ig.Eor_Id = @P_Eor_Id
           --AND ig.Is_Sent_To_Accounting = 1
-          AND ps.Pay_Year = @P_Pay_Year;
+          AND YEAR(ig.Pay_Date) = @P_Pay_Year;
 
     -- Create indexes for better join performance
     CREATE CLUSTERED INDEX IX_tch_keys_Timecard_Header_Id ON #tch_keys (Timecard_Header_Id);
