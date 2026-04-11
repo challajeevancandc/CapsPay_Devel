@@ -57,7 +57,7 @@ D:\newcaps\
 - Tax pool setup configuration
 
 **Key Specifications:**
-- ✅ Cost cap: $7,000 per EOR + Employee + Tax Type
+- ✅ Cost cap: $7,000 per EOR + Employee + STATE + Tax Type (separate cap per state)
 - ✅ Processing order: `eor_id → eor_employee_id → timecard_header_id → bill_record_created_on`
 - ✅ Preview mode (default) and Execute mode
 - ✅ States: CA, CT, NY
