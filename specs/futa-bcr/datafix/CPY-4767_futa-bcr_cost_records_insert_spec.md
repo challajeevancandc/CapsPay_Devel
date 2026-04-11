@@ -202,7 +202,7 @@ The `usp_insert_cost_records_based_on_billing` stored procedure follows this pro
 - **Filters:**
   - `Tax_Type_Id = @P_Tax_Type_Id` (13341 for Supplemental BCR)
   - Matches `@P_Eor_Id` (via JOIN to `Pr_Invoice_Group`)
-  - Matches `@P_Pay_Year` (via `YEAR(Pay_Year_Month / 100)` calculation from `Pay_Year_Month`)
+  - Matches `@P_Pay_Year` (via `YEAR(ig.Pay_Date)` from `Pr_Invoice_Group.Pay_Date`)
   - Only soft deletes records where `Is_Deleted = 0`
 - **Update Actions:**
   - `Is_Deleted = 1`
@@ -220,8 +220,8 @@ The `usp_insert_cost_records_based_on_billing` stored procedure follows this pro
 - Filters by:
   - `@P_Eor_Id` (from `Pr_Invoice_Group.Eor_Id`)
   - `@P_Tax_Type_Id` (Tax Type 13341)
-  - `@P_Pay_Year` (from `Ps_Pay_Sheet.Pay_Year`)
-  - `Is_Sent_To_Accounting = 1` (only accounting-ready records)
+  - `@P_Pay_Year` (via `YEAR(ig.Pay_Date)` from `Pr_Invoice_Group.Pay_Date`)
+  - `Is_Sent_To_Accounting = 1` (only accounting-ready records - optional, may be commented out)
   - Excludes records with existing cost records (after soft delete in execute mode, this filter is redundant)
 
 **Step 2: Chronological Ordering**
@@ -1016,13 +1016,14 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
+| 2.2 | April 11, 2026 | Technical Team | Clarified year filtering uses `YEAR(ig.Pay_Date)` from `Pr_Invoice_Group.Pay_Date` instead of `Pay_Year_Month` for both soft delete and data collection steps |
 | 2.1 | April 7, 2026 | Business Team Feedback | Updated tax rate emphasis, clarified $7,000 cap is per STATE, corrected Bill Bailey example (CO resident, removed CO work), added work state scope (CA/CT/NY only for CAPS) |
 | 2.0 | April 6, 2026 | Technical Team | Enhanced with Extended Specifications |
 | 1.0 | Initial | Technical Team | Initial specification |
 
 ---
 
-*Document Version: 2.1*  
-*Last Updated: April 7, 2026*  
-*Status: Updated per Business Feedback - Ready for Review*
+*Document Version: 2.2*  
+*Last Updated: April 11, 2026*  
+*Status: Updated - Year Filtering Clarification*
 

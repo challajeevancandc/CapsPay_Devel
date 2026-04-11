@@ -1595,14 +1595,18 @@ TC022_Negative_Correction_Reversal_Test
     IF    ${violation_count} > 0
         Log To Console    ${\n}❌ TC022 FAILED: Found ${violation_count} violations in reversal records
 
-        ${max_display}=    Evaluate    min(10, ${violation_count})
-        FOR    ${i}    IN RANGE    ${max_display}
-            ${violation}=    Set Variable    ${violations[${i}]}
-            Log To Console    ${SPACE}${SPACE}[${i+1}] ${violation}
+        ${display_count}=    Set Variable    0
+        FOR    ${violation}    IN    @{violations}
+            ${display_count}=    Evaluate    ${display_count} + 1
+            Log To Console    ${SPACE}${SPACE}[${display_count}] ${violation}
+            IF    ${display_count} >= 10
+                BREAK
+            END
         END
 
         IF    ${violation_count} > 10
-            Log To Console    ${SPACE}${SPACE}... and ${violation_count - 10} more violations
+            ${remaining}=    Evaluate    ${violation_count} - 10
+            Log To Console    ${SPACE}${SPACE}... and ${remaining} more violations
         END
 
         Fail    Found ${violation_count} violations in negative correction/reversal records
@@ -1670,7 +1674,7 @@ TC032_Large_Payment_Boundary_Test
         ${employee_id}=    Set Variable    ${billing_rec[1]}
         ${eor_id}=    Set Variable    ${billing_rec[2]}
         ${work_state}=    Set Variable    ${billing_rec[3]}
-        ${amount_billed_on}=    Set Variable    ${billing_rec[4]}
+        ${amount_calculated_on}=    Set Variable    ${billing_rec[4]}
 
         # Query cost record for this timecard
         ${cost_query}=    Catenate    SEPARATOR=${SPACE}
@@ -1689,7 +1693,7 @@ TC032_Large_Payment_Boundary_Test
         ${cost_count}=    Get Length    ${cost_records}
 
         IF    ${cost_count} == 0
-            Log    WARNING: No cost record found for Timecard ${timecard_id}, Billing Amount: ${amount_billed_on}
+            Log    WARNING: No cost record found for Timecard ${timecard_id}, Billing Amount: ${amount_calculated_on}
             CONTINUE
         END
 
@@ -1703,16 +1707,16 @@ TC032_Large_Payment_Boundary_Test
 
         # Validation 1: Cost calculated on should never exceed $7,000 cap
         IF    ${amount_calculated_on} > ${WAGE_CAP}
-            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Cost exceeds cap (Cost: $${amount_calculated_on}, Cap: $${WAGE_CAP}, Billing: $${amount_billed_on})
+            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Cost exceeds cap (Cost: $${amount_calculated_on}, Cap: $${WAGE_CAP}, Billing: $${amount_calculated_on})
             Append To List    ${violations}    ${violation}
         END
 
         # Validation 2: For first payment in year, if billing > cap, cost should equal cap
         # (This assumes this is the first/only payment - we validate the cap logic)
-        IF    ${amount_billed_on} > ${WAGE_CAP} and ${amount_calculated_on} > 0
+        IF    ${amount_calculated_on} > ${WAGE_CAP} and ${amount_calculated_on} > 0
             # Cost should be capped at $7,000 or less (YTD might already have some)
             IF    ${amount_calculated_on} > ${WAGE_CAP}
-                ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Large payment not properly capped (Billing: $${amount_billed_on}, Cost: $${amount_calculated_on}, Should be ≤ $${WAGE_CAP})
+                ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Large payment not properly capped (Billing: $${amount_calculated_on}, Cost: $${amount_calculated_on}, Should be ≤ $${WAGE_CAP})
                 Append To List    ${violations}    ${violation}
             END
         END
@@ -1739,14 +1743,18 @@ TC032_Large_Payment_Boundary_Test
     IF    ${violation_count} > 0
         Log To Console    ${\n}❌ TC032 FAILED: Found ${violation_count} violations in large payment records
 
-        ${max_display}=    Evaluate    min(10, ${violation_count})
-        FOR    ${i}    IN RANGE    ${max_display}
-            ${violation}=    Set Variable    ${violations[${i}]}
-            Log To Console    ${SPACE}${SPACE}[${i+1}] ${violation}
+        ${display_count}=    Set Variable    0
+        FOR    ${violation}    IN    @{violations}
+            ${display_count}=    Evaluate    ${display_count} + 1
+            Log To Console    ${SPACE}${SPACE}[${display_count}] ${violation}
+            IF    ${display_count} >= 10
+                BREAK
+            END
         END
 
         IF    ${violation_count} > 10
-            Log To Console    ${SPACE}${SPACE}... and ${violation_count - 10} more violations
+            ${remaining}=    Evaluate    ${violation_count} - 10
+            Log To Console    ${SPACE}${SPACE}... and ${remaining} more violations
         END
 
         Fail    Found ${violation_count} violations in large payment boundary conditions
@@ -1871,14 +1879,18 @@ TC031_Zero_Dollar_Payment_Test
     IF    ${violation_count} > 0
         Log To Console    ${\n}❌ TC031 FAILED: Found ${violation_count} violations in zero dollar records
 
-        ${max_display}=    Evaluate    min(10, ${violation_count})
-        FOR    ${i}    IN RANGE    ${max_display}
-            ${violation}=    Set Variable    ${violations[${i}]}
-            Log To Console    ${SPACE}${SPACE}[${i+1}] ${violation}
+        ${display_count}=    Set Variable    0
+        FOR    ${violation}    IN    @{violations}
+            ${display_count}=    Evaluate    ${display_count} + 1
+            Log To Console    ${SPACE}${SPACE}[${display_count}] ${violation}
+            IF    ${display_count} >= 10
+                BREAK
+            END
         END
 
         IF    ${violation_count} > 10
-            Log To Console    ${SPACE}${SPACE}... and ${violation_count - 10} more violations
+            ${remaining}=    Evaluate    ${violation_count} - 10
+            Log To Console    ${SPACE}${SPACE}... and ${remaining} more violations
         END
 
         Fail    Found ${violation_count} violations in zero dollar payment records
@@ -2035,10 +2047,10 @@ TC027_Chronological_Processing_Verification
 
         ${records_checked}=    Evaluate    ${records_checked} + 1
 
-        ${eor_id}=    Set Variable    ${record[12]}
-        ${employee_id}=    Set Variable    ${record[9]}
+        ${eor_id}=    Set Variable    ${record[10]}
+        ${employee_id}=    Set Variable    ${record[8]}
         ${timecard_id}=    Set Variable    ${record[1]}
-        ${created_on}=    Set Variable    ${record[20]}
+        ${created_on}=    Set Variable    ${record[15]}
 
         # Check if order is maintained: eor_id, employee_id, timecard_id, created_on
         IF    ${previous_eor_id} != 0
@@ -2095,18 +2107,28 @@ TC029_Billing_Cost_Tax_Amount_Comparison
     Log    Comparing billing vs cost tax amounts using preloaded data...
 
     # Use preloaded data - NO DATABASE QUERY NEEDED!
-    # Index mapping: [8]=Employee_Id, [10]=Eor_Id, [2]=State, [4]=Cost_Amount, [11]=Client_Id
-    # NOTE: Billing tax amount not available in SUITE_COMMON_COST_DATA - needs separate query
+    # SUITE_COMMON_COST_DATA Index mapping: [8]=Employee_Id, [10]=Eor_Id, [2]=State, [4]=Cost_Amount, [11]=Client_Id
+    # SUITE_BILLING_SUMMARY_DATA Index mapping: [0]=Employee_Id, [1]=Eor_Id, [2]=State, [5]=Total_Billing_Tax_Amount
 
     ${comparison_dict}=    Create Dictionary
+    ${billing_dict}=    Create Dictionary
 
-    # Aggregate by employee/EOR/state
+    # Build billing lookup dictionary from SUITE_BILLING_SUMMARY_DATA
+    FOR    ${billing_record}    IN    @{SUITE_BILLING_SUMMARY_DATA}
+        ${emp_id}=    Set Variable    ${billing_record[0]}
+        ${eor_id}=    Set Variable    ${billing_record[1]}
+        ${state}=    Set Variable    ${billing_record[2]}
+        ${billing_tax}=    Set Variable    ${billing_record[5]}
+        ${billing_key}=    Set Variable    ${emp_id}_${eor_id}_${state}
+        Set To Dictionary    ${billing_dict}    ${billing_key}    ${billing_tax}
+    END
+
+    # Aggregate cost data by employee/EOR/state
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
         ${employee_id}=    Set Variable    ${record[8]}
         ${eor_id}=    Set Variable    ${record[10]}
         ${state}=    Set Variable    ${record[2]}
         ${cost_tax}=    Set Variable    ${record[4]}
-        # Billing tax not in common data - using billing summary instead
         ${client_id}=    Set Variable    ${record[11]}
 
         # Create unique key
@@ -2119,11 +2141,9 @@ TC029_Billing_Cost_Tax_Amount_Comparison
             ${existing}=    Get From Dictionary    ${comparison_dict}    ${key}
             ${parts}=    Split String    ${existing}    |
             ${existing_cost}=    Set Variable    ${parts[0]}
-            ${existing_billing}=    Set Variable    ${parts[1]}
-            ${existing_clients}=    Set Variable    ${parts[2]}
+            ${existing_clients}=    Set Variable    ${parts[1]}
 
             ${new_cost}=    Evaluate    ${existing_cost} + ${cost_tax}
-            ${new_billing}=    Evaluate    ${existing_billing} + ${billing_tax}
 
             # Track unique clients
             ${client_list}=    Split String    ${existing_clients}    ,
@@ -2133,9 +2153,9 @@ TC029_Billing_Cost_Tax_Amount_Comparison
             END
             ${new_clients}=    Evaluate    ','.join([str(c) for c in ${client_list}])
 
-            Set To Dictionary    ${comparison_dict}    ${key}    ${new_cost}|${new_billing}|${new_clients}
+            Set To Dictionary    ${comparison_dict}    ${key}    ${new_cost}|${new_clients}
         ELSE
-            Set To Dictionary    ${comparison_dict}    ${key}    ${cost_tax}|${billing_tax}|${client_id}
+            Set To Dictionary    ${comparison_dict}    ${key}    ${cost_tax}|${client_id}
         END
     END
 
@@ -2146,8 +2166,16 @@ TC029_Billing_Cost_Tax_Amount_Comparison
         ${value}=    Get From Dictionary    ${comparison_dict}    ${key}
         ${parts}=    Split String    ${value}    |
         ${total_cost_tax}=    Set Variable    ${parts[0]}
-        ${total_billing_tax}=    Set Variable    ${parts[1]}
-        ${clients_str}=    Set Variable    ${parts[2]}
+        ${clients_str}=    Set Variable    ${parts[1]}
+
+        # Lookup billing tax from billing_dict
+        ${has_billing}=    Run Keyword And Return Status    Dictionary Should Contain Key    ${billing_dict}    ${key}
+        IF    not ${has_billing}
+            Log    Warning: No billing data found for key ${key}, skipping comparison
+            CONTINUE
+        END
+        ${total_billing_tax}=    Get From Dictionary    ${billing_dict}    ${key}
+
         ${client_list}=    Split String    ${clients_str}    ,
         ${client_count}=    Get Length    ${client_list}
 
@@ -2357,19 +2385,19 @@ TC032_Negative_Wage_Correction
 
         # Find billing records with negative amounts
         FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
-            ${amount_billed_on}=    Set Variable    ${record[14]}
-            ${bill_created_on}=    Set Variable    ${record[15]}
+            ${amount_calculated_on}=    Set Variable    ${record[14]}
+            ${created_on}=    Set Variable    ${record[15]}
             ${employee_id}=    Set Variable    ${record[8]}
             ${eor_id}=    Set Variable    ${record[10]}
             ${cost_id}=    Set Variable    ${record[0]}
 
             # Check for negative billing amounts
-            IF    '${amount_billed_on}' != 'None' and ${amount_billed_on} < 0
+            IF    '${amount_calculated_on}' != 'None' and ${amount_calculated_on} < 0
                 ${negative_count}=    Evaluate    ${negative_count} + 1
-                ${neg_info}=    Create List    ${cost_id}    ${amount_billed_on}    ${employee_id}    ${eor_id}
+                ${neg_info}=    Create List    ${cost_id}    ${amount_calculated_on}    ${employee_id}    ${eor_id}
                 Append To List    ${negative_records}    ${neg_info}
 
-                Log    Found negative correction: Cost ID ${cost_id}, Employee ${employee_id}, Amount: ${amount_billed_on}, Created: ${bill_created_on}
+                Log    Found negative correction: Cost ID ${cost_id}, Employee ${employee_id}, Amount: ${amount_calculated_on}, Created: ${created_on}
             END
         END
 
@@ -2406,22 +2434,22 @@ TC033_Extremely_Large_Single_Payment
 
             ${records_processed}=    Evaluate    ${records_processed} + 1
 
-            ${amount_billed_on}=    Set Variable    ${record[18]}
-            ${billing_tax_id}=    Set Variable    ${record[16]}
-            ${employee_id}=    Set Variable    ${record[9]}
-            ${eor_id}=    Set Variable    ${record[12]}
-            ${work_state}=    Set Variable    ${record[17]}
+            ${amount_calculated_on}=    Set Variable    ${record[3]}
+            ${cost_id}=    Set Variable    ${record[0]}
+            ${employee_id}=    Set Variable    ${record[8]}
+            ${eor_id}=    Set Variable    ${record[10]}
+            ${work_state}=    Set Variable    ${record[16]}
 
             # Check for large billing amounts
-            IF    '${amount_billed_on}' != 'None' and ${amount_billed_on} > ${WAGE_CAP}
+            IF    '${amount_calculated_on}' != 'None' and ${amount_calculated_on} > ${WAGE_CAP}
                 ${large_payment_count}=    Evaluate    ${large_payment_count} + 1
-                ${large_info}=    Create List    ${billing_tax_id}    ${amount_billed_on}    ${employee_id}    ${eor_id}    ${work_state}
+                ${large_info}=    Create List    ${cost_id}    ${amount_calculated_on}    ${employee_id}    ${eor_id}    ${work_state}
                 Append To List    ${large_records}    ${large_info}
 
-                Log    Billing ${billing_tax_id}: Employee ${employee_id}, Amount ${amount_billed_on}, State ${work_state}
+                Log    Cost ${cost_id}: Employee ${employee_id}, Amount ${amount_calculated_on}, State ${work_state}
 
                 # Verify billing amount is indeed large
-                Should Be True    ${amount_billed_on} > ${WAGE_CAP}
+                Should Be True    ${amount_calculated_on} > ${WAGE_CAP}
                 ...    Billing amount should exceed wage cap
             END
         END
@@ -2482,7 +2510,7 @@ TC035_Multiple_Records_Same_Day
         Log    Testing same-day multiple records processing order using preloaded data...
 
         # Use preloaded data - NO DATABASE QUERY NEEDED!
-        # Index mapping: [8]=Employee_Id, [10]=Eor_Id, [15]=Bill_Record_Created_On
+        # Index mapping: [8]=Employee_Id, [10]=Eor_Id, [15]=Created_On
 
         ${same_day_combinations}=    Create Dictionary
 
@@ -2601,9 +2629,9 @@ TC038_Future_Dated_Transaction
 
         # Find billing records dated in the future
         FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
-            ${pay_date}=    Set Variable    ${record[15]}
-            ${billing_tax_id}=    Set Variable    ${record[16]}
-            ${bill_created_on}=    Set Variable    ${record[20]}
+            ${pay_date}=    Set Variable    ${record[12]}
+            ${cost_id}=    Set Variable    ${record[0]}
+            ${created_on}=    Set Variable    ${record[15]}
 
             # Check if pay_date is in the future
             IF    '${pay_date}' != 'None'
@@ -2612,7 +2640,7 @@ TC038_Future_Dated_Transaction
 
                 IF    ${is_future}
                     ${future_count}=    Evaluate    ${future_count} + 1
-                    Log    Future record: Billing ${billing_tax_id}, Pay Date: ${pay_date_str}, Created: ${bill_created_on}
+                    Log    Future record: Billing ${cost_id}, Pay Date: ${pay_date_str}, Created: ${created_on}
                 END
             END
         END
@@ -2896,7 +2924,7 @@ TC047_Late_Posted_Prior_Year_Payment
             ${pay_year}=    Set Variable    ${record[9]}
             ${created_on}=    Set Variable    ${record[15]}
             ${cost_id}=    Set Variable    ${record[0]}
-            ${amount_billed_on}=    Set Variable    ${record[14]}
+            ${amount_calculated_on}=    Set Variable    ${record[14]}
 
             # Extract year from Created_On timestamp
             IF    '${created_on}' != 'None'
@@ -2907,10 +2935,10 @@ TC047_Late_Posted_Prior_Year_Payment
                 # Check if created year differs from pay year
                 IF    ${created_year_int} != ${pay_year}
                     ${late_post_count}=    Evaluate    ${late_post_count} + 1
-                    ${late_info}=    Create List    ${billing_tax_id}    ${pay_year}    ${created_year_int}    ${amount_billed_on}
+                    ${late_info}=    Create List    ${cost_id}    ${pay_year}    ${created_year_int}    ${amount_calculated_on}
                     Append To List    ${late_records}    ${late_info}
 
-                    Log    Billing ${billing_tax_id}: Pay Year ${pay_year}, Created Year ${created_year_int}
+                    Log    Cost ${cost_id}: Pay Year ${pay_year}, Created Year ${created_year_int}
                 END
             END
         END
@@ -2940,9 +2968,9 @@ TC049_Leap_Year_Handling
 
         # Find records in late February (days 28-29)
         FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
-            ${created_on}=    Set Variable    ${record[20]}
-            ${billing_tax_id}=    Set Variable    ${record[16]}
-            ${pay_year}=    Set Variable    ${record[10]}
+            ${created_on}=    Set Variable    ${record[15]}
+            ${cost_id}=    Set Variable    ${record[0]}
+            ${pay_year}=    Set Variable    ${record[9]}
 
             # Check if created in late February
             IF    '${created_on}' != 'None'
@@ -2961,10 +2989,10 @@ TC049_Leap_Year_Handling
 
                     IF    ${month_int} == 2 and ${day_int} >= 28
                         ${feb_count}=    Evaluate    ${feb_count} + 1
-                        ${feb_info}=    Create List    ${billing_tax_id}    ${created_on_str}    ${pay_year}
+                        ${feb_info}=    Create List    ${cost_id}    ${created_on_str}    ${pay_year}
                         Append To List    ${feb_records}    ${feb_info}
 
-                        Log    Late February record: Billing ${billing_tax_id}, Date: ${created_on_str}, Pay Year: ${pay_year}
+                        Log    Late February record: Cost ${cost_id}, Date: ${created_on_str}, Pay Year: ${pay_year}
                     END
                 END
             END
@@ -2986,17 +3014,17 @@ TC050_First_Day_Of_Year_Processing
         Log    Testing first day of year processing using preloaded data...
 
         # Use preloaded data - NO DATABASE QUERY NEEDED!
-        # Index mapping: [20]=Bill_Record_Created_On, [16]=Timecard_Billing_Tax_Id, [10]=Pay_Year, [18]=Amount_Billed_On
+        # Index mapping: [15]=Created_On, [0]=Ps_Eor_Tax_Id, [9]=Pay_Year, [3]=Amount_Calculated_On
 
         ${jan1_count}=    Set Variable    0
         ${jan1_records}=    Create List
 
         # Find records on January 1
         FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
-            ${created_on}=    Set Variable    ${record[20]}
-            ${billing_tax_id}=    Set Variable    ${record[16]}
-            ${pay_year}=    Set Variable    ${record[10]}
-            ${amount_billed_on}=    Set Variable    ${record[18]}
+            ${created_on}=    Set Variable    ${record[15]}
+            ${cost_id}=    Set Variable    ${record[0]}
+            ${pay_year}=    Set Variable    ${record[9]}
+            ${amount_calculated_on}=    Set Variable    ${record[3]}
 
             # Check if created on January 1
             IF    '${created_on}' != 'None'
@@ -3015,10 +3043,10 @@ TC050_First_Day_Of_Year_Processing
 
                     IF    ${month_int} == 1 and ${day_int} == 1
                         ${jan1_count}=    Evaluate    ${jan1_count} + 1
-                        ${jan1_info}=    Create List    ${cost_id}    ${created_on_str}    ${pay_year}    ${amount_billed_on}
+                        ${jan1_info}=    Create List    ${cost_id}    ${created_on_str}    ${pay_year}    ${amount_calculated_on}
                         Append To List    ${jan1_records}    ${jan1_info}
 
-                        Log    January 1 record: Cost ID ${cost_id}, Date: ${created_on_str}, Pay Year: ${pay_year}, Amount: ${amount_billed_on}
+                        Log    January 1 record: Cost ID ${cost_id}, Date: ${created_on_str}, Pay Year: ${pay_year}, Amount: ${amount_calculated_on}
                     END
                 END
             END
@@ -3702,13 +3730,17 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
     ${violation_count}=    Get Length    ${violations}
     IF    ${violation_count} > 0
         Log To Console    ${\n}❌ TC020 FAILED: Found ${violation_count} post-cap records with non-zero values
-        ${max_display}=    Evaluate    min(${MAX_DISPLAY_FAILURES}, ${violation_count})
-        FOR    ${i}    IN RANGE    ${max_display}
-            ${violation}=    Set Variable    ${violations[${i}]}
-            Log To Console    ${SPACE}${SPACE}[${i+1}] ${violation}
+        ${display_count}=    Set Variable    0
+        FOR    ${violation}    IN    @{violations}
+            ${display_count}=    Evaluate    ${display_count} + 1
+            Log To Console    ${SPACE}${SPACE}[${display_count}] ${violation}
+            IF    ${display_count} >= ${MAX_DISPLAY_FAILURES}
+                BREAK
+            END
         END
         IF    ${violation_count} > ${MAX_DISPLAY_FAILURES}
-            Log To Console    ${SPACE}${SPACE}... and ${violation_count - ${MAX_DISPLAY_FAILURES}} more violations
+            ${remaining}=    Evaluate    ${violation_count} - ${MAX_DISPLAY_FAILURES}
+            Log To Console    ${SPACE}${SPACE}... and ${remaining} more violations
         END
         Fail    Found ${violation_count} post-cap records with non-zero values (should be $0)
     END
@@ -3805,16 +3837,16 @@ TC012_Validate_Cost_Billing_Alignment
 
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
         ${timecard_id}=    Set Variable    ${record[1]}
-        ${billing_tax_id}=    Set Variable    ${record[16]}
+        ${cost_id}=    Set Variable    ${record[0]}
 
-        # If there's a billing record (billing_tax_id is not None)
-        IF    '${billing_tax_id}' != 'None'
+        # If there's a billing record (cost_id is not None)
+        IF    '${cost_id}' != 'None'
             ${exists}=    Run Keyword And Return Status    List Should Contain Value    ${billing_timecard_ids}    ${timecard_id}
             IF    not ${exists}
                 Append To List    ${billing_timecard_ids}    ${timecard_id}
                 # Store additional info for reporting
-                ${employee_id}=    Set Variable    ${record[9]}
-                ${work_state}=    Set Variable    ${record[17]}
+                ${employee_id}=    Set Variable    ${record[8]}
+                ${work_state}=    Set Variable    ${record[16]}
                 Set To Dictionary    ${billing_timecard_info}    ${timecard_id}    ${employee_id}|${work_state}
             END
         END
