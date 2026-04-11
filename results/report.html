@@ -5,16 +5,60 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="-1">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta content="Robot Framework 6.1.1 (Python 3.9.11 on win32)" name="Generator">
+<meta content="Robot Framework 7.4.2 (Python 3.9.11 on win32)" name="Generator">
 <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,AAABAAEAEBAAAAEAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKcAAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAAqAAAAAAAAAAAAAAAAAAAALIAAAD/AAAA4AAAANwAAADcAAAA3AAAANwAAADcAAAA3AAAANwAAADcAAAA4AAAAP8AAACxAAAAAAAAAKYAAAD/AAAAuwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC/AAAA/wAAAKkAAAD6AAAAzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAN8AAAD/AAAA+gAAAMMAAAAAAAAAAgAAAGsAAABrAAAAawAAAGsAAABrAAAAawAAAGsAAABrAAAADAAAAAAAAADaAAAA/wAAAPoAAADDAAAAAAAAAIsAAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAANEAAAAAAAAA2gAAAP8AAAD6AAAAwwAAAAAAAAAAAAAAMgAAADIAAAAyAAAAMgAAADIAAAAyAAAAMgAAADIAAAAFAAAAAAAAANoAAAD/AAAA+gAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADaAAAA/wAAAPoAAADDAAAAAAAAADwAAAB8AAAAAAAAAGAAAABcAAAAAAAAAH8AAABKAAAAAAAAAAAAAAAAAAAA2gAAAP8AAAD6AAAAwwAAAAAAAADCAAAA/wAAACkAAADqAAAA4QAAAAAAAAD7AAAA/wAAALAAAAAGAAAAAAAAANoAAAD/AAAA+gAAAMMAAAAAAAAAIwAAAP4AAAD/AAAA/wAAAGAAAAAAAAAAAAAAAMkAAAD/AAAAigAAAAAAAADaAAAA/wAAAPoAAADDAAAAAAAAAAAAAAAIAAAAcAAAABkAAAAAAAAAAAAAAAAAAAAAAAAAEgAAAAAAAAAAAAAA2gAAAP8AAAD7AAAAywAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAN4AAAD/AAAAqwAAAP8AAACvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALIAAAD/AAAAsgAAAAAAAAC5AAAA/wAAAMoAAADAAAAAwAAAAMAAAADAAAAAwAAAAMAAAADAAAAAwAAAAMkAAAD/AAAAvAAAAAAAAAAAAAAAAAAAAKwAAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAArQAAAAAAAAAAwAMAAIABAAAf+AAAP/wAAD/8AAAgBAAAP/wAAD/8AAA//AAAJIwAADHEAAA//AAAP/wAAB/4AACAAQAAwAMAAA==">
-<style media="all" type="text/css">
+<style media="all">
+:root {
+    --text-color: black;
+    --background-color: white;
+    --primary-color: #ddd;
+    --secondary-color: #ccc;
+    --link-color: #15c;
+    --link-hover-color: #61c;
+    --highlight-color: #eee;
+    --target-color: #f9f9f9;
+    --pass-color: #97bd61;
+    --fail-color: #ce3e01;
+    --warn-color: #fed84f;
+    --pass-link-color: #098a09;
+    --warn-link-color: #927201;
+    --fail-link-color: #ce3e01;
+    --ascending-icon: url(data:image/gif;base64,R0lGODlhCwAJAKEAAAAAAH9/fwAAAAAAACH5BAEAAAIALAAAAAALAAkAAAIUlBWnFr3cnIr0WQOyBmvzp13CpxQAOw==);
+    --descending-icon: url(data:image/gif;base64,R0lGODlhCwAJAKEAAAAAAH9/fwAAAAAAACH5BAEAAAIALAAAAAALAAkAAAIUlAWnBr3cnIr0WROyDmvzp13CpxQAOw==);
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+    }
+}
+[data-theme="dark"] {
+    --text-color: #e2e1d7;
+    --background-color: #1c2227;
+    --primary-color: #26373b;
+    --secondary-color: #424f5a;
+    --link-color: #8cc4ff;
+    --link-hover-color: #bb86fc;
+    --highlight-color: #002b36;
+    --target-color: #1a252e;
+    --pass-link-color: #97bd61;
+    --warn-link-color: #fed84f;
+    --fail-link-color: #ff9b8f;
+    --ascending-icon: url(data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAJAgMAAACZCj6+AAAAAXNSR0IB2cksfwAAAAlwSFlzAAALEwAACxMBAJqcGAAAAAlQTFRFAAAAfn5+////f/cqYgAAAAN0Uk5TAP//RFDWIQAAACdJREFUeJxjYHBgYGAMYGBgDWFgEA1lAAOtVQwMXCsYGJgWADkNDAA78QP9oKr7vwAAAABJRU5ErkJggg==);
+    --descending-icon: url(data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAJAgMAAACZCj6+AAAAAXNSR0IB2cksfwAAAAlwSFlzAAALEwAACxMBAJqcGAAAAAlQTFRFAAAA////fn5+K6jOaAAAAAN0Uk5TAP//RFDWIQAAACdJREFUeJxjYHBgYGAMYGBgDWFgEA1lAAOtVQwMXCsYGJgWADkNDAA78QP9oKr7vwAAAABJRU5ErkJggg==);
+}
 /* Generic and misc styles */
 body {
     font-family: Helvetica, sans-serif;
     font-size: 0.8em;
-    color: black;
+    color: black; /* Fallback value */
+    color: var(--text-color);
     padding: 6px;
-    background: white;
+    background: white; /* Fallback value */
+    background: var(--background-color);
+    margin-left: 15px;
+}
+body[theme-toggled] {
+    transition: background 0.3s, background-color 0.3s, color 0.3s, border-color 0.3s;
 }
 table {
     table-layout: fixed;
@@ -29,20 +73,37 @@ br {
     mso-data-placement: same-cell; /* maintain line breaks in Excel */
 }
 hr {
-    background: #ccc;
+    background: #ccc; /* Fallback value */
+    background: var(--secondary-color);
     height: 1px;
     border: 0;
 }
 a, a:link, a:visited {
     text-decoration: none;
-    color: #15c;
+    color: #15c; /* Fallback value */
+    color: var(--link-color);
 }
 a > img {
-    border: 1px solid #15c !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    border-color: #15c !important; /* Fallback value */
+    border-color: var(--link-color) !important;
 }
 a:hover, a:active {
     text-decoration: underline;
-    color: #61c;
+    color: #61c; /* Fallback value */
+    color: var(--link-hover-color);
+}
+select {
+    background-color: white; /* Fallback value */
+    background-color: var(--background-color);
+    color: black; /* Fallback value */
+    color: var(--text-color);
+    border-width: 2px;
+    border-style: solid;
+    border-color: #ccc; /* Fallback value */
+    border-color: var(--secondary-color);
+    border-radius: 4px;
 }
 .parent-name {
     font-size: 0.7em;
@@ -55,15 +116,16 @@ a:hover, a:active {
 #header {
     width: 65em;
     height: 3em;
-    margin: 6px 0;
+    margin: 1em 0 0 0;
 }
 h1 {
     float: left;
-    margin: 0 0 0.5em 0;
+    margin: 0 0 1em 0;
     width: 75%;
 }
 h2 {
     clear: left;
+    margin: 1.5em 0 0.5em 0;
 }
 #generated {
     float: right;
@@ -83,14 +145,17 @@ h2 {
 }
 /* Status text colors -- !important allows using them in links */
 .fail {
-    color: #ce3e01 !important;
+    color: #ce3e01 !important; /* Fallback value */
+    color: var(--fail-link-color) !important;
     font-weight: bold;
 }
 .pass {
-    color: #098a09 !important;
+    color: #098a09 !important; /* Fallback value */
+    color: var(--pass-link-color) !important;
 }
 .skip {
-    color: #927201 !important;
+    color: #927201 !important; /* Fallback value */
+    color: var(--warn-link-color) !important;
     font-weight: bold;
 }
 .label {
@@ -98,26 +163,37 @@ h2 {
     font-size: 0.75em;
     letter-spacing: 1px;
     white-space: nowrap;
-    color: black;
-    background-color: #ddd;
+    color: black; /* Fallback value */
+    color: var(--text-color);
+    background-color: #ddd; /* Fallback value */
+    background-color: var(--primary-color);
     border-radius: 3px;
 }
-.label.debug, .label.trace, .label.error, .label.keyword {
+/* https://stackoverflow.com/questions/75238633 */
+@supports (-moz-appearance: none) {
+    .label {
+        padding-top: 4px;
+    }
+}
+.label.debug, .label.trace, .label.error {
     letter-spacing: 0;
 }
 .label.pass, .label.fail, .label.error, .label.skip, .label.warn {
     font-weight: bold;
 }
 .label.pass {
-    background-color: #97bd61;
+    background-color: #97bd61; /* Fallback value */
+    background-color: var(--pass-color);
     color: #000 !important;
 }
 .label.fail, .label.error {
-    background-color: #ce3e01;
+    background-color: #ce3e01; /* Fallback value */
+    background-color: var(--fail-color);
     color: #fff !important;
 }
 .label.skip, .label.warn {
-    background-color: #fed84f;
+    background-color: #fed84f; /* Fallback value */
+    background-color: var(--warn-color);
     color: #000 !important;
 }
 /* Top right header */
@@ -146,7 +222,8 @@ h2 {
     padding: 0.3em 0;
     font-size: 0.9em;
     border-bottom-left-radius: 4px;
-    background: #ddd;
+    background: #ddd; /* Fallback value */
+    background: var(--primary-color);
 }
 /* Statistics table */
 .statistics {
@@ -156,15 +233,20 @@ h2 {
     margin-bottom: 1em;
 }
 .statistics tr:hover {
-    background: #f4f4f4;
+    background: #eee; /* Fallback value */
+    background: var(--highlight-color);
     cursor: pointer;
 }
 .statistics th, .statistics td {
-    border: 1px solid #ccc;
+    border-width: 1px;
+    border-style: solid;
+    border-color: #ccc; /* Fallback value */
+    border-color: var(--secondary-color);
     padding: 0.1em 0.3em;
 }
 .statistics th {
-    background-color: #ddd;
+    background-color: #ddd; /* Fallback value */
+    background-color: var(--primary-color);
     padding: 0.2em 0.3em;
 }
 .statistics td {
@@ -200,27 +282,33 @@ th.stats-col-graph:hover {
 }
 /* Statistics graph */
 .graph, .empty-graph {
-    border: 1px solid #ccc;
+    border-width: 1px;
+    border-style: solid;
+    border-color: #ccc; /* Fallback value */
+    border-color: var(--secondary-color);
     width: auto;
     height: 7px;
     padding: 0;
-    background: #aaa;
 }
 .empty-graph {
-    background: #eee;
+    background: #eee; /* Fallback value */
+    background: var(--highlight-color);
 }
 .pass-bar, .fail-bar, .skip-bar {
     float: left;
     height: 100%;
 }
 .fail-bar {
-    background: #ce3e01;
+    background: #ce3e01; /* Fallback value */
+    background: var(--fail-color);
 }
 .pass-bar {
-    background: #97bd61;
+    background: #97bd61; /* Fallback value */
+    background: var(--pass-color);
 }
 .skip-bar {
-    background: #fed84f;
+    background: #fed84f; /* Fallback value */
+    background: var(--warn-color);
 }
 /* Tablesorter - adapted from provided Blue Skin */
 .tablesorter-header {
@@ -230,47 +318,90 @@ th.stats-col-graph:hover {
     cursor: pointer;
 }
 .tablesorter-header:hover {
-    background-color: #ccc;
+    background-color: #ccc; /* Fallback value */
+    background-color: var(--secondary-color);
 }
 .tablesorter-headerAsc {
-    background-image: url(data:image/gif;base64,R0lGODlhCwAJAKEAAAAAAH9/fwAAAAAAACH5BAEAAAIALAAAAAALAAkAAAIUlBWnFr3cnIr0WQOyBmvzp13CpxQAOw==);
-    background-color: #ccc !important;
+    background-image: url(data:image/gif;base64,R0lGODlhCwAJAKEAAAAAAH9/fwAAAAAAACH5BAEAAAIALAAAAAALAAkAAAIUlBWnFr3cnIr0WQOyBmvzp13CpxQAOw==); /* Fallback value */
+    background-image: var(--ascending-icon);
+    background-color: #ccc !important; /* Fallback value */
+    background-color: var(--secondary-color) !important;
 }
 .tablesorter-headerDesc {
-    background-image: url(data:image/gif;base64,R0lGODlhCwAJAKEAAAAAAH9/fwAAAAAAACH5BAEAAAIALAAAAAALAAkAAAIUlAWnBr3cnIr0WROyDmvzp13CpxQAOw==);
-    background-color: #ccc !important;
+    background-image: url(data:image/gif;base64,R0lGODlhCwAJAKEAAAAAAH9/fwAAAAAAACH5BAEAAAIALAAAAAALAAkAAAIUlAWnBr3cnIr0WROyDmvzp13CpxQAOw==); /* Fallback value */
+    background-image: var(--descending-icon);
+    background-color: #ccc !important; /* Fallback value */
+    background-color: var(--secondary-color) !important;
 }
 .sorter-false {
     background-image: none;
     cursor: default;
 }
 .sorter-false:hover {
-    background-color: #ddd;
+    background-color: #ddd; /* Fallback value */
+    background-color: var(--primary-color);
+}
+#theme-toggle {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    width: 28px;
+    height: 28px;
+    border: none;
+    padding: 4px;
+    z-index: 1000;
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    background: var(--highlight-color);
+}
+[data-theme="dark"] .dark-mode-icon,
+[data-theme="light"] .light-mode-icon {
+    display: none;
+}
+[data-theme="dark"] .light-mode-icon,
+[data-theme="light"] .dark-mode-icon {
+    display: block;
 }
 </style>
-<style media="all" type="text/css">
+<style media="all">
+:root {
+    --col-toggle-color: #6c6c6c; /* same as in sort icon */
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --col-toggle-color: #adadad;
+    }
+}
 /* Generic table styles */
 table {
     margin: 0 1px;
-    background: white;
+    background: white; /* Fallback value */
+    background: var(--background-color);
 }
 tr {
-    background: white;
+    background: white; /* Fallback value */
+    background: var(--background-color);
 }
 th {
-    background: #ddd;
-    color: black;
+    background: #ddd; /* Fallback value */
+    background: var(--primary-color);
+    color: black; /* Fallback value */
+    color: var(--text-color);
 }
 /* Summary and total/tag/suite details */
 .details {
-    border: 1px solid #ccc;
+    border-color: #ccc; /* Fallback value */
+    border-color: var(--secondary-color);
+    border-width: 1px;
+    border-style: solid;
     border-spacing: 0.2em;
     clear: both;
     width: 65em;
     margin-bottom: 1em;
 }
 .details th {
-    background: white;
+    background: white; /* Fallback value */
+    background: var(--background-color);
     width: 11em;
     text-align: left;
     vertical-align: top;
@@ -297,8 +428,30 @@ th {
     display: none;
 }
 /* Search */
+input[type='submit'], input[type='button'] {
+    background-color: #ddd; /* Fallback value */
+    background-color: var(--primary-color);
+    border-radius: 4px;
+    border: 0;
+    padding: 4px 6px 4px 6px;
+    color: black; /* Fallback value */
+    color: var(--text-color);
+}
+input[type='submit']:hover, input[type='button']:hover {
+    background-color: #ccc; /* Fallback value */
+    background-color: var(--secondary-color);
+}
 #search-suite, #search-test, #search-include, #search-exclude {
     width: 25em;
+    background-color: white; /* Fallback value */
+    background-color: var(--background-color);
+    border-color: #ccc; /* Fallback value */
+    border-color: var(--secondary-color);
+    border-width: 2px;
+    border-style: solid;
+    border-radius: 2px;
+    color: black; /* Fallback value */
+    color: var(--text-color);
 }
 #search a:hover {
     text-decoration: none;
@@ -306,8 +459,12 @@ th {
 #search-help div {
     margin: 0.5em 0.5em 0.7em 0;
     padding: 0.7em;
-    background: #eee;
-    border: 1px solid #ccc;
+    background: #eee; /* Fallback value */
+    background: var(--highlight-color);
+    border-color: #ccc; /* Fallback value */
+    border-color: var(--secondary-color);
+    border-width: 1px;
+    border-style: solid;
     border-radius: 3px;
 }
 #search-help h3, #search-help p {
@@ -342,18 +499,24 @@ th {
 }
 .detail-tab {
     float: left;
-    background: #ddd;
-    border: 1px solid #ccc;
+    background: #ddd; /* Fallback value */
+    background: var(--primary-color);
+    border-color: #ccc; /* Fallback value */
+    border-color: var(--secondary-color);
+    border-width: 1px;
+    border-style: solid;
     border-bottom-width: 0;
     margin: 0 0.5em 0 0;
     padding-top: 0.1em;
     border-radius: 3px 3px 0 0;
 }
 .detail-tab:hover {
-    background: #ccc;
+    background: #ccc; /* Fallback value */
+    background: var(--secondary-color);
 }
 .detail-tab a {
-    color: black;
+    color: black; /* Fallback value */
+    color: var(--text-color);
     text-decoration: none;
     font-weight: bold;
     padding: 0 1em;
@@ -361,19 +524,23 @@ th {
 .detail-tab-selected {
     position: relative;
     top: 1px;
-    background: white;
+    background: white; /* Fallback value */
+    background: var(--background-color);
 }
 .detail-tab-selected:hover {
-    background: white;
+    background: white; /* Fallback value */
+    background: var(--background-color);
 }
 /* Test details table */
 #test-details {
     width: 100%;
     border-spacing: 1px;
-    background-color: #ccc;
+    background-color: #ccc; /* Fallback value */
+    background-color: var(--secondary-color);
 }
 #test-details > tbody > tr:hover {
-    background: #f4f4f4;
+    background: #eee; /* Fallback value */
+    background: var(--highlight-color);
     cursor: pointer;
 }
 #test-details th, #test-details td {
@@ -388,11 +555,13 @@ th {
 }
 .details-col-toggle {
     float: left;
-    color: #6c6c6c; /* same as in sort icon */
+    color: #6c6c6c; /* Fallback value */
+    color: var(--col-toggle-color);
     cursor: pointer;
 }
 .details-col-toggle:hover {
-    color: black;
+    color: black; /* Fallback value */
+    color: var(--text-color);
 }
 .details-col-name {
     min-width: 20em;
@@ -433,10 +602,18 @@ th {
     background-image: none;
 }
 th.hidden:hover {
-    background-color: #ccc;
+    background-color: #ddd; /* Fallback value */
+    background-color: var(--primary-color);
+}
+#status-bar {
+    height: 100%;
+    width: 10px;
+    position: fixed;
+    top: 0;
+    left: 0;
 }
 </style>
-<style media="print" type="text/css">
+<style media="print">
 body {
     background: white !important;
     padding: 0;
@@ -476,7 +653,7 @@ a:link, a:visited {
     background: #ddd !important;
 }
 </style>
-<style media="all" type="text/css">
+<style media="all">
 #javascript-disabled {
     width: 600px;
     margin: 100px auto 0 auto;
@@ -499,7 +676,7 @@ a:link, a:visited {
     font-style: italic;
 }
 </style>
-<style media="all" type="text/css">
+<style media="all">
 .doc > * {
     margin: 0.7em 1em 0.1em 1em;
     padding: 0;
@@ -511,14 +688,12 @@ a:link, a:visited {
     margin-top: 0.1em;
 }
 .doc table {
-    border: 1px solid #ccc;
     background: transparent;
     border-collapse: collapse;
     empty-cells: show;
     font-size: 0.9em;
 }
 .doc table th, .doc table td {
-    border: 1px solid #ccc;
     background: transparent;
     padding: 0.1em 0.3em;
     height: 1.2em;
@@ -528,24 +703,32 @@ a:link, a:visited {
     letter-spacing: 0.1em;
 }
 .doc pre {
+    border-radius: 2px;
     font-size: 1.1em;
     letter-spacing: 0.05em;
-    background: #f4f4f4;
+    background: #eee; /* Fallback value */
+    background: var(--highlight-color);
 }
 .doc code {
+    border-radius: 2px;
     padding: 0 0.2em;
     letter-spacing: 0.05em;
-    background: #eee;
+    background: #eee; /* Fallback value */
+    background: var(--highlight-color);
 }
 .doc li {
     list-style-position: inside;
     list-style-type: square;
 }
-.doc img {
-    border: 1px solid #ccc;
+.doc img, .doc table, .doc table th, .doc table td {
+    border-width: 1px;
+    border-style: solid;
+    border-color: #ccc; /* Fallback value */
+    border-color: var(--secondary-color);
 }
 .doc hr {
-    background: #ccc;
+    background: #ccc; /* Fallback value */
+    background: var(--secondary-color);
     height: 1px;
     border: 0;
 }
@@ -642,7 +825,6 @@ window.model = (function () {
         suite.populateSuites = createIterablePopulator('Suite');
         suite.childrenNames = ['keyword', 'suite', 'test'];
         suite.callWhenChildrenReady = function (callable) { callable(); };
-        suite.message = data.message;
         suite.children = function () {
             return suite.keywords().concat(suite.tests()).concat(suite.suites());
         };
@@ -733,6 +915,7 @@ window.model = (function () {
             name: data.name,
             doc: data.doc,
             status: data.status,
+            message: data.message,
             times: data.times,
             id: data.parent ? data.parent.id + '-' + data.id : data.id
         };
@@ -753,7 +936,6 @@ window.model = (function () {
                 return test.keywords();
         };
         test.tags = data.tags;
-        test.message = data.message;
         test.matchesTagPattern = function (pattern) {
             return containsTagPattern(test.tags, pattern);
         };
@@ -764,13 +946,12 @@ window.model = (function () {
     }
     function Keyword(data) {
         var kw = createModelObject(data);
-        var flatTypes = ['RETURN', 'BREAK', 'CONTINUE'];
         kw.libname = data.libname;
         kw.fullName = (kw.libname ? kw.libname + '.' : '') + kw.name;
         kw.type = data.type;
         kw.template = 'keywordTemplate';
         kw.arguments = data.args;
-        kw.assign = data.assign + (data.assign ? ' =' : '');
+        kw.assign = data.assign;
         kw.tags = data.tags;
         kw.timeout = data.timeout;
         kw.populateKeywords = createIterablePopulator('Keyword');
@@ -881,58 +1062,48 @@ window.stats = (function () {
             });
     }
     function calculatePercents(total, passed, failed, skipped) {
-        if (total == 0) {
+        if (total == 0)
             return [0.0, 0.0, 0.0];
-        }
         var pass = 100.0 * passed / total;
         var skip = 100.0 * skipped / total;
         var fail = 100.0 * failed / total;
         if (pass > 0 && pass < 0.1)
-            pass = 0.1
+            pass = 0.1;
         if (fail > 0 && fail < 0.1)
-            fail = 0.1
+            fail = 0.1;
         if (skip > 0 && skip < 0.1)
-            skip = 0.1
+            skip = 0.1;
         if (pass > 99.95 && pass < 100)
-            pass = 99.9
+            pass = 99.9;
         if (fail > 99.95 && fail < 100)
-            fail = 99.9
+            fail = 99.9;
         if (skip > 99.95 && skip < 100)
-            skip = 99.9
-        return [Math.round(pass*10)/10, Math.round(skip*10)/10, Math.round(fail*10)/10];
+            skip = 99.9;
+        return [round1(pass), round1(skip), round1(fail)];
     }
     function calculateWidths(num1, num2, num3) {
         if (num1 + num2 + num3 === 0)
             return [0.0, 0.0, 0.0];
         // Make small percentages better visible
         if (num1 > 0 && num1 < 1)
-            num1 = 1
+            num1 = 1.0;
         if (num2 > 0 && num2 < 1)
-            num2 = 1
+            num2 = 1.0;
         if (num3 > 0 && num3 < 1)
-            num3 = 1
+            num3 = 1.0;
         // Handle situation where some are rounded up
         while (num1 + num2 + num3 > 100) {
-            if (num1 > num2 && num1 > num3)
-                num1 -= 0.1;
-            else if (num2 > num1 && num2 > num3)
-                num2 -= 0.1;
-            else if (num3 > num1 && num3 > num2)
-                num3 -= 0.1;
-            else if (num1 > num3 && num1 == num2) {
-                num1 -= 0.1;
-                num2 -= 0.1;
-            }
-            else if (num1 > num2 && num1 == num3) {
-                num1 -= 0.1;
-                num3 -= 0.1;
-            }
-            else if (num2 > num1 && num2 == num3) {
-                num2 -= 0.1;
-                num3 -= 0.1;
-            }
+            if (num1 >= num2 && num1 >= num3)
+                num1 = round1(num1 - 0.1);
+            else if (num2 >= num1 && num2 >= num3)
+                num2 = round1(num2 - 0.1);
+            else
+                num3 = round1(num3 - 0.1);
         }
-        return [Math.ceil(num1*10)/10, Math.ceil(num2*10)/10, Math.ceil(num3*10)/10];
+        return [num1, num2, num3];
+    }
+    function round1(num) {
+        return Math.round(num*10) / 10;
     }
     return {
         Statistics: Statistics
@@ -1149,8 +1320,9 @@ window.testdata = function () {
     var _statistics = null;
     var LEVELS = ['TRACE', 'DEBUG', 'INFO', 'WARN', 'ERROR', 'FAIL', 'SKIP'];
     var STATUSES = ['FAIL', 'PASS', 'SKIP', 'NOT RUN'];
-    var KEYWORD_TYPES = ['KEYWORD', 'SETUP', 'TEARDOWN', 'FOR', 'ITERATION', 'IF', 'ELSE IF', 'ELSE', 'RETURN',
-                         'TRY', 'EXCEPT', 'FINALLY', 'WHILE', 'CONTINUE', 'BREAK', 'ERROR'];
+    var KEYWORD_TYPES = ['KEYWORD', 'SETUP', 'TEARDOWN', 'FOR', 'ITERATION', 'IF',
+                         'ELSE IF', 'ELSE', 'RETURN', 'VAR', 'TRY', 'EXCEPT', 'FINALLY',
+                         'WHILE', 'GROUP', 'CONTINUE', 'BREAK', 'ERROR'];
     function addElement(elem) {
         if (!elem.id)
             elem.id = uniqueId();
@@ -1193,6 +1365,7 @@ window.testdata = function () {
         return createKeyword(parent, element, strings, index - messages.length);
     }
     function createKeyword(parent, element, strings, index) {
+        var status = element[8];
         var kw = model.Keyword({
             parent: parent,
             type: KEYWORD_TYPES[element[0]],
@@ -1208,7 +1381,12 @@ window.testdata = function () {
                 this.doc = function () { return doc; };
                 return doc;
             },
-            status: parseStatus(element[8], strings),
+            status: parseStatus(status),
+            message: function () {
+                var msg = status.length == 4 ? strings.get(status[3]) : '';
+                this.message = function () { return msg; };
+                return msg;
+            },
             times: model.Times(times(element[8])),
             isChildrenLoaded: typeof(element[9]) !== 'number'
         });
@@ -1419,6 +1597,20 @@ window.testdata = function () {
 }();
 </script>
 <script type="text/javascript">
+const lightModeIcon = `
+<svg class="light-mode-icon" xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 24 24"
+    viewBox="0 0 24 24" fill="var(--text-color)">
+    <rect fill="none" height="24" width="24" />
+    <path
+        d="M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0 c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2 c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1 C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06 c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41 l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41 c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36 c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z" />
+</svg>`
+const darkModeIcon = `
+<svg class="dark-mode-icon" xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 24 24"
+    viewBox="0 0 24 24" fill="var(--text-color)">
+    <rect fill="none" height="24" width="24" />
+    <path
+        d="M11.01,3.05C6.51,3.54,3,7.36,3,12c0,4.97,4.03,9,9,9c4.63,0,8.45-3.5,8.95-8c0.09-0.79-0.78-1.42-1.54-0.95 c-0.84,0.54-1.84,0.85-2.91,0.85c-2.98,0-5.4-2.42-5.4-5.4c0-1.06,0.31-2.06,0.84-2.89C12.39,3.94,11.9,2.98,11.01,3.05z" />
+</svg>`
 function removeJavaScriptDisabledWarning() {
     // Not using jQuery here for maximum speed
     document.getElementById('javascript-disabled').style.display = 'none';
@@ -1454,6 +1646,10 @@ function setTitle(suiteName, type) {
 function addHeader() {
     var generated = util.timestamp(window.output.generated);
     $.tmpl('<h1>${title}</h1>' +
+           '<button id=theme-toggle>' +
+             lightModeIcon +
+             darkModeIcon +
+           '</button>' +
            '<div id="generated">' +
              '<span>Generated<br>${generated}</span><br>' +
              '<span id="generated-ago">${ago} ago</span>' +
@@ -1465,6 +1661,7 @@ function addHeader() {
         ago: util.createGeneratedAgoString(generated),
         title: document.title
     }).appendTo($('#header'));
+    document.getElementById('theme-toggle')?.addEventListener('click', theme.onClick);
 }
 function addReportOrLogLink(myType) {
     var url;
@@ -1493,7 +1690,7 @@ function addStatistics() {
         '<th class="stats-col-elapsed">Elapsed</th>' +
         '<th class="stats-col-graph">Pass / Fail / Skip</th>';
     var statTable =
-        '<h2>{Test} Statistics</h2>' +
+        '<h2>Statistics</h2>' +
         '<table class="statistics" id="total-stats"><thead><tr>' +
         '<th class="stats-col-name">Total Statistics</th>' + statHeaders +
         '</tr></thead></table>' +
@@ -1503,7 +1700,7 @@ function addStatistics() {
         '<table class="statistics" id="suite-stats"><thead><tr>' +
         '<th class="stats-col-name">Statistics by Suite</th>' + statHeaders +
         '</tr></thead></table>';
-    $(testOrTask(statTable)).appendTo('#statistics-container');
+    $(statTable).appendTo('#statistics-container');
     util.map(['total', 'tag', 'suite'], addStatTable);
     addTooltipsToElapsedTimes();
     enableStatisticsSorter();
@@ -1593,13 +1790,65 @@ function stopPropagation(event) {
     if (event.stopPropagation)
         event.stopPropagation();
 }
+const theme = function () {
+    const storageKey = 'theme-preference';
+    const urlParams = new URLSearchParams(window.location.search);
+    var storage;
+    var theme;
+    function init(givenStorage) {
+        storage = givenStorage;
+        theme = { value: getPreference() };
+        document.body.setAttribute('data-theme', theme.value);
+        reflectPreference();
+        window.matchMedia('(prefers-color-scheme: dark)')
+            .addEventListener('change', ({matches:isDark}) => {
+                theme.value = isDark ? 'dark' : 'light';
+                setPreference();
+            });
+        window.addEventListener('storage', ({key, newValue}) => {
+            if (key === storage.fullKey(storageKey)) {
+                theme.value = newValue === 'dark' ? 'dark' : 'light';
+                setPreference();
+            }
+        });
+    }
+    function getPreference() {
+        if (urlParams.has('theme')) {
+            var urlTheme = urlParams.get('theme') === 'dark' ? 'dark' : 'light';
+            storage.set(storageKey, urlTheme);
+            urlParams.delete('theme');
+            return urlTheme;
+        }
+        if (storage.get(storageKey))
+            return storage.get(storageKey) === 'dark' ? 'dark' : 'light';
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    function setPreference() {
+        storage.set(storageKey, theme.value);
+        reflectPreference();
+    }
+    function reflectPreference() {
+        document.body.setAttribute('data-theme', theme.value);
+        document.querySelector('#theme-toggle')?.setAttribute('aria-label', theme.value);
+        const event = new Event('theme-change', {value: theme.value});
+        document.dispatchEvent(event);
+    }
+    function onClick() {
+        theme.value = theme.value === 'light' ? 'dark' : 'light';
+        document.body.setAttribute('theme-toggled', "");
+        setPreference();
+    }
+    return {init: init, getPreference: getPreference, setPreference: setPreference,
+        reflectPreference: reflectPreference, onClick: onClick};
+}();
 </script>
 <script type="text/javascript">
 storage = function () {
     var prefix = 'robot-framework-';
     var storage;
     function init(user) {
-        prefix += user + '-';
+        if (user)
+            prefix += user + '-';
         storage = getStorage();
     }
     function getStorage() {
@@ -1613,38 +1862,41 @@ storage = function () {
             return {};
         }
     }
-    function get(name, defaultValue) {
-        var value = storage[prefix + name];
+    function get(key, defaultValue) {
+        var value = storage[fullKey(key)];
         if (typeof value === 'undefined')
             return defaultValue;
         return value;
     }
-    function set(name, value) {
-        storage[prefix + name] = value;
+    function set(key, value) {
+        storage[fullKey(key)] = value;
     }
-    return {init: init, get: get, set: set};
+    function fullKey(key) {
+        return prefix + key;
+    }
+    return {init: init, get: get, set: set, fullKey: fullKey};
 }();
 </script>
 <script type="text/javascript">
 window.output = {};
 </script>
 <script type="text/javascript">
-window.output["suite"] = [1,2,3,4,[],[0,0,1217246],[],[[5,0,6,[7,8],[1,4890,639],[]],[9,0,10,[11,8],[1,5529,642],[]],[12,0,13,[11,8],[1,6171,631],[]],[14,0,15,[16,17,18,19],[1,6802,11,20],[]],[21,0,22,[16,18,23,19],[1,6818,0,20],[]],[24,0,25,[16,18,26,19],[1,6818,0,20],[]],[27,0,28,[29,17,18,19],[1,6828,3,20],[]],[30,0,31,[32,33,34],[0,6831,1260,35],[]],[36,0,37,[38,32,33,39],[1,8091,10395],[]],[40,0,41,[38,32,33,42],[0,18486,654,43],[]],[44,0,45,[46,47,48],[0,19140,637,49],[]],[50,0,51,[47,48],[0,19777,357092,52],[]],[53,0,54,[55,56,33],[1,376885,0,57],[]],[58,0,59,[56,33,60],[1,376885,0,57],[]],[61,0,62,[63,33,64],[0,376885,625,65],[]],[66,0,67,[68,69,33,64],[0,377510,22128,70],[]],[71,0,72,[55,73,74,64],[1,399638,11,75],[]],[76,0,77,[55,78,79,23],[0,399649,620,80],[]],[81,0,82,[83,84,60,85],[0,400269,616,80],[]],[86,0,87,[38,88,48],[0,400885,738,89],[]],[90,0,91,[38,92,48],[0,401624,7222,93],[]],[94,0,95,[96,19,48],[0,408846,5260,97],[]],[98,0,99,[100,101,102],[0,414106,204788,103],[]],[104,0,105,[106,107,102],[1,618894,426770],[]],[108,0,109,[110,111,102],[0,1045672,39148,112],[]],[113,0,114,[47,115,102],[0,1084828,668,116],[]],[117,0,118,[119,120,48],[0,1085499,2688,121],[]],[122,0,123,[47,48],[0,1088189,6703,124],[]],[125,0,126,[127,48],[0,1094898,68314,128],[]],[129,0,130,[131,132,133],[1,1163213,44650],[]],[134,0,135,[68,46,136],[1,1207863,7783],[]],[137,0,138,[139,140,106],[0,1215662,660,116],[]],[141,0,142,[143,144],[0,1216322,625,116],[]]],[],[33,14,19,0]];
+window.output["suite"] = [0,1,2,3,[],[1,0,330288],[],[[4,5,6,[7,8,9,10],[1,239221,90744],[]]],[],[1,1,0,0]];
 </script>
 <script type="text/javascript">
 window.output["strings"] = [];
 </script>
 <script type="text/javascript">
-window.output["strings"] = window.output["strings"].concat(["*","*Futa Bcr Cost Records Tests","*D:\\newcaps\\tests\\cpy-4767_futa_bcr_cost_records_insert\\futa_bcr_cost_records_tests.robot","*../tests/cpy-4767_futa_bcr_cost_records_insert/futa_bcr_cost_records_tests.robot","eNpNkEFOQjEQhveeYpaaABqikBBCAs+YuJBHsC5YNaUdoElf20wLkQt4AI/oSZzXJ+quM//0n++faZw9vYk5LKo1VCFlWKMOZBII5OL1aDNCH6rVpn8/Ho1LN8EuEEsxOmzQZ+XKb6HeQbcOVBxgjx5JZRs8KG/gpJw1XVmFE1KCat6DSvSKutxAyipj531GxfrwbvhQRH6MprdxdjWNs+eXVb0W86WYwIqCxpSs30NNBukXXRFC7EQ0YD3oAwUfXNhbzbChDG9VKzKN0FLYBrUiIxfWOfaTnGVQETKQkbWHnUXHjLVgs1OwGiUnwQGIA8K/scw2nKKJgD4dicMwReRdG/EIvFkfXTlAKqm0auc4ri5XHHQhJoCBpDXw9fFZnthEF86Il16+sB5Q8fylvWVy2V1e6h8kDnf9h3fTnvAbsYywOg==","*TC001_Verify_Database_Connection","*<p>Verify connection to development database is successful\x3c/p>","*database","*smoke","*TC002_Verify_Required_Tables_Exist","*<p>Verify that required tables exist in the database\x3c/p>","*schema","*TC003_Verify_Cost_Generation_Stored_Procedure_Exists","*<p>Verify the cost record generation stored procedure exists\x3c/p>","*TC004_Verify_Tax_Rates_2025_CA","*<p>Verify CA tax rates for 2025 are configured correctly NOTE: This test queries tax configuration which may vary by environment\x3c/p>","*2025","*CA","*configuration","*tax_rates","*Tax rates defined in specification - validated during SP execution","*TC005_Verify_Tax_Rates_2025_NY","*<p>Verify NY tax rates for 2025 are configured correctly NOTE: Tax rates defined in specification\x3c/p>","*NY","*TC006_Verify_Tax_Rates_2025_CT","*<p>Verify CT tax rates for 2025 are configured correctly NOTE: Tax rates defined in specification\x3c/p>","*CT","*TC007_Verify_Tax_Rates_2026_CA","*<p>Verify CA tax rates for 2026 are configured correctly NOTE: Tax rates defined in specification\x3c/p>","*2026","*TC008_Scenario1_YTD_Less_Than_Cap_Cost_Record_Creation","*<p>Test Scenario 1: YTD subject wages &lt; $7000 Cost record should use billing values for calculated on, taxable amount, tax amount\x3c/p>","*cost_creation","*functional","*scenario1","*ProgrammingError: ('42S22', \"[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]Invalid column name 'Eor_Tax_Id'. (207) (SQLExecDirectW)\")","*TC009_Scenario2_YTD_Equals_Cap_Cost_Record_Zero_Values","*<p>Test Scenario 2: YTD subject wages = $7000 (employee is capped) Cost record should have $0 for calculated on and tax amount\x3c/p>","*capping","*scenario2","*TC010_Scenario3_YTD_Caps_On_Current_Timecard","*<p>Test Scenario 3: YTD &lt; $7000 but caps on this specific timecard Subject wages should be adjusted to cap at exactly $7000\x3c/p>","*scenario3","eNrdzcEKgkAUheFXObgZhYgaAqF2pQuhqDBoMYgM4ygDzly4mfj4SZt6gTbtfg4cvgtTx9p7F7qcmXiLWGxkKaVYIFLvqqBOzjA9qB0qdc72B2TsRstYp2iJUV6PKC3PS6W+ugij7l0DQ/3TBwTtLUROXN/0VBeNWCKWqzRBPH/yyZrMsTXDPdnhR+7H/A8iSl4yJo/x","*TC011_Validate_No_Employee_Exceeds_Cap","*<p>Validation: Verify no employee has cost calculated on wages &gt; $7000\x3c/p>","*critical","*data_integrity","*validation","*ProgrammingError: ('42000', \"[42000] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]Incorrect syntax near the keyword 'SELECT'. (156) (SQLExecDirectW)\")","*TC012_Validate_Cost_Billing_Alignment","*<p>Validation: Verify cost and billing records are properly aligned\x3c/p>","*All billing records should have corresponding cost records. Found 26354 missing.: 26354.0 != 0.0","*TC013_EOR_CAPS_Work_State_Calculation","*<p>Test EOR CAPS calculates on work state (except CA residents on all states) NOTE: This test requires employee resident state data\x3c/p>","*CAPS","*eor_rules","*EOR rules validated during stored procedure execution","*TC014_EOR_PAI_Resident_State_Calculation","*<p>Test EOR PAI calculates on resident state NOTE: This test requires employee resident state data\x3c/p>","*PAI","*TC015_Billing_Pool_Multi_Client_Billing","*<p>Test billing pool setup - clients in same pool share billing cap\x3c/p>","*billing_pool","*multi_client","eNrdj80KgkAYRV/l4mYUImoIhNqVLoR+DBctRETGUQZm5oMvkx6/oVVP0MLd4cDlcEumkTvnjB9zZuI9YrGTlZRihaj+UoP6YhTTk4apqW/Z8YSMzawZ2xQDMar7GZXmYJr6hws/d9b0UGRfzsN3TkMcjbWh1ZZEti16sUYsN2mCOAzzt1aZYa2mR3LA/+LLal2DWv6zKPkAA/Plfw==","*TC016_Multi_Client_Cost_Cap_Per_EOR","*<p>Test Example 4 (Chenna) - Multiple clients, cost capped at employee+EOR level\x3c/p>","*cost_capping","*example4","*Employee 1535129 EOR 1 CA: Cost should not exceed 7000.00","*TC017_Jane_Doe_Example_CA_Resident_CAPS_EOR","*<p>Test Example 1: Jane Doe - CA Resident working in multiple states for CAPS NOTE: This test requires employee master data\x3c/p>","*CA_resident","*example1","*Example scenario validated during stored procedure execution","*TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR","*<p>Test Example 2: Bill Bailey - Non-CA resident working in NY for CAPS\x3c/p>","*example2","*non_CA_resident","eNq9jU0KwjAUBq/y0U1aENEgFHSn7UJQ/MnCRSgS0tcSaBJ4jcXjW1x5AnfDwDBXjj0b713oa+bIW+RiI5WUYoFMf6mBPjvLcYxdavSl2h9QsZuIsS7RRYa6naCIZ9PoHz6GyQyuhY3DywcE4wniTqNrKaSnSiaRWCKXq7JAPnf1m2zlmGx6FDv87Z0VH2u4VUM=","*TC019_John_Smith_Example_PAI_EOR_Resident_State","*<p>Test Example 3: John Smith - NY resident working in different states for PAI\x3c/p>","*example3","*NY_resident","*resident_state","*TC020_Cost_Record_After_Cap_Has_Zero_Values","*<p>Verify cost records created after cap have $0 calculated on and tax amount\x3c/p>","*post_cap","*ProgrammingError: ('42000', \"[42000] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]Incorrect syntax near the keyword 'WHERE'. (156) (SQLExecDirectW)\")","*TC021_Taxable_Gross_Continues_After_Cap","*<p>Verify taxable gross wages continue to accumulate after cap is reached\x3c/p>","*taxable_gross","*Taxable gross (0.00) should be &gt;= calculated on (7000.00)","*TC022_Verify_Tax_Rate_Application_By_Date","*<p>Verify correct tax rate is applied based on invoice date\x3c/p>","*date_based","*0.0 != 0.037","*TC023_Performance_Cost_Generation_Stored_Procedure","*<p>Test performance of cost record generation stored procedure (Preview Mode)\x3c/p>","*performance","*preview","*stored_procedure","*Stored procedure should complete within 60 seconds. Took 205s","*TC024_Preview_Mode_Does_Not_Insert_Records","*<p>Verify preview mode (@P_Execute_Insert = 0) does not insert records\x3c/p>","*preview_mode","*safety","*TC025_Execute_Mode_Inserts_Records","*<p>Verify execute mode (@P_Execute_Insert = 1) inserts cost records\x3c/p>","*execute_mode","*insert","*Execute mode should insert records. Before: 6243, After: 6243","*TC026_Idempotent_Execution_No_Duplicates","*<p>Verify running the SP twice does not create duplicates\x3c/p>","*idempotent","*Resolving variable '${tax_type_result[0][0]}' failed: IndexError: list index out of range","*TC027_Chronological_Processing_Verification","*<p>Verify records are processed in chronological order per specification\x3c/p>","*chronological","*processing_order","*Should have billing records to verify ordering","*TC028_Data_Integrity_Orphaned_Cost_Records","*<p>Verify no orphaned cost records exist without valid billing records\x3c/p>","*No orphaned cost records should exist. Found 17306: 17306.0 != 0.0","*TC029_Billing_Cost_Tax_Amount_Comparison","*<p>Compare billing vs cost tax amounts for data consistency\x3c/p>","*billing_cost_comparison","*Employee 1798320: Cost tax (48.72) should not exceed billing tax (32.48)","*TC030_Transaction_Rollback_On_Error","*<p>Verify transaction automatically rolls back on error\x3c/p>","*error_handling","*rollback","*transaction","*TC031_Multi_EOR_Employee_Separate_Caps","*<p>Verify employee working for multiple EORs has separate $7,000 caps\x3c/p>","*multi_eor","*TC032_Preview_Returns_Debug_Columns","*<p>Verify preview mode returns additional debug columns\x3c/p>","*columns","*debugging","*TC033_EOR_Parameter_Filtering","*<p>Verify @P_Eor_Id parameter correctly filters records\x3c/p>","*eor_filter","*parameter_validation"]);
+window.output["strings"] = window.output["strings"].concat(["*Futa Bcr Cost Records Tests Performance By Year","*D:\\newcaps\\tests\\cpy-4767_futa_bcr_cost_records_insert\\futa_bcr_cost_records_tests_performance_by_year.robot","*../tests/cpy-4767_futa_bcr_cost_records_insert/futa_bcr_cost_records_tests_performance_by_year.robot","eNrtV81u20YQvvcp5lCkFCrLf3UMKLaBNUUHCmRRkKja6oVYkStpG4pLkCs5uhl5glx66K3wuU+RvomfpDO7IiXZTn0vAgiWyJmd+eZnZz6fZRdXw4DBpdsHVxUa+iJSeVxAIPBhsJBawB64vdHeL6dvT83bAiYqR1GWJWIuUs0TczrgnyAiC7mxAFORipxrqVLgaQxLnsjYPrpqKfICXFYHN6gbaXcEheZaWNsrwVF+dHB0YoT44+3Zfnbxw1l24fbbQdtlHbhqe50WDAfsvQf9YccbNOHxjy//jw8cNiBgt+yy44Xs2h92A3AotQ3MMR8nImRztUh1DUO+f4BrrqMZZm4sk0Sm058K2FUDp+BzARMpkhhkCmOlZ6BJoagZA65KtUwXaEIr4FG0mC8SrAWwq8DrQ8QzkAVWlaOXGJxUaXqXidie7nq/otaiQBnVjtQjNc94LgusNWn4abLaKKxhwrKw7bJpjLLGRw2wUYdYaHfYYYHXCv3uOgc2qNDlSWRgxqGfrjMxWIx/F5GGOz7FYCqPmjpzrU795+SiyFCvgB9P6wcHB4TZxsI6N2w0+GYw1IwiRUFkGt/61CorNlmjyLguDWciBzHPErUSYt/z+/umyfepv83hYIaZxY+elfXRMzwdCy3yuUwxCDmpDJAi1/t0eQhYma3jBtzQJXBZDxzrd50OdyaijxiJ3+2MgE+5TDHdL6Vvq442Wjx0J7FLnjSSiVegnLqDcoPxNcEr8f0MGCL+HVCQ+D3CMEuUPdZn1x72U/s3rwXerecOg7bfbcI/D4+f//76AD02Ckce6zdhgLWRk5WZAtSRmiaRY6YBloSGQQ2WksPe3hLrQvg2h0lamUQ0Ybu1MUjoKnuH55iwQR2Oz3us/czg+uhhZau/SEGlRkD15aAl3SkENFGR6Rcya6qPTTIWGitI6UGNOU8jUebBu2XXPTOtSstm0BIWY40CaEKu8JJ+O8CXgL5J9LuJTMSbqX63axvjK02fvGL65AXTxzumyzja1z2/H7Bu0Cx7vWpCM43B6WE3DQK8u3Wgn+SiRsDuH75++f71/evpl70DdL8c23lwDoc1JB92fCHbkHZDPeENdyr/CImKzGwvNvfKZchlChnjoMa3wdYOwMuKw5x1OutFMcnVHFhJQUyP/vV4/yfuLbG1IWh1ok2HJ4n1yafTXEwNaTGoapXrrkr3/tM9XUdjw3p0ypDwNcKggGsbGNXE3cJSXa4dn4ySFNHlbcINmUfIuOxxEq3JleP6dXiPzoLbOggdNbbcdP3nnI42J2FNbUB5GdBmqrefVOy4tqkAw0yVy+F5Dsa8sIXoe4N2y0OO82r6ZwpnrtGq6CAKWkJzmWxVHvMucLnzNF1gsVbgfOD4K19RO1WTMedmN76+waojPo7xElDJhhAUt4jqmCSYq1zs0I2SgdBWt+HhCfO02lqOW8O0l6tIFAUtEj+PsXIlH8elDJkVWr/RLFepStQUK55g55ByldMgCgNcUBHP4/DSEq4Q899wEfh651u+0fUDNLZUMhIhsjCBxBO5yJYa7TlEPs+Q+RQL7ABCQbxmFLS2WVVh7iMVaoshNWwQTRAqD2W8qS09l7xmR6BL1DPB8eSOjJhjaP+7CKM1QqJzG7Q1yui/ZhhrwQ==","*TC008_Scenario1_YTD_Less_Than_Cap_Cost_Record_Creation","*2 minutes","*<p>Test Scenario 1: YTD subject wages &lt; $7000 Cost record should use billing values for calculated on, taxable amount, tax amount OPTIMIZED: Uses preloaded data with early exit - NO DATABASE QUERY, NO INTERMEDIATE LISTS\x3c/p>","*cost_creation","*functional","*scenario1","*skip"]);
 </script>
 <script type="text/javascript">
-window.output["stats"] = [[{"elapsed":"00:20:12","fail":19,"label":"All Tests","pass":14,"skip":0}],[{"elapsed":"00:00:00","fail":0,"label":"2025","pass":3,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"2026","pass":1,"skip":0},{"elapsed":"00:01:08","fail":1,"label":"billing_cost_comparison","pass":0,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"billing_pool","pass":0,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"CA","pass":2,"skip":0},{"elapsed":"00:00:19","fail":3,"label":"capping","pass":1,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"CAPS","pass":2,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"CA_resident","pass":1,"skip":0},{"elapsed":"00:00:03","fail":1,"label":"chronological","pass":0,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"columns","pass":0,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"configuration","pass":4,"skip":0},{"elapsed":"00:00:30","fail":1,"label":"cost_capping","pass":1,"skip":0},{"elapsed":"00:00:12","fail":2,"label":"cost_creation","pass":1,"skip":0},{"elapsed":"00:00:08","fail":1,"label":"critical","pass":1,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"CT","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"database","pass":1,"skip":0},{"elapsed":"00:06:05","fail":4,"label":"data_integrity","pass":0,"skip":0},{"elapsed":"00:00:05","fail":1,"label":"date_based","pass":0,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"debugging","pass":0,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"eor_filter","pass":0,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"eor_rules","pass":2,"skip":0},{"elapsed":"00:00:45","fail":0,"label":"error_handling","pass":1,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"example1","pass":1,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"example2","pass":0,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"example3","pass":0,"skip":0},{"elapsed":"00:00:22","fail":1,"label":"example4","pass":0,"skip":0},{"elapsed":"00:00:39","fail":1,"label":"execute_mode","pass":0,"skip":0},{"elapsed":"00:00:35","fail":4,"label":"functional","pass":3,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"idempotent","pass":0,"skip":0},{"elapsed":"00:00:39","fail":1,"label":"insert","pass":0,"skip":0},{"elapsed":"00:00:23","fail":2,"label":"multi_client","pass":1,"skip":0},{"elapsed":"00:00:08","fail":0,"label":"multi_eor","pass":1,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"non_CA_resident","pass":0,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"NY","pass":1,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"NY_resident","pass":0,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"PAI","pass":1,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"parameter_validation","pass":0,"skip":0},{"elapsed":"00:03:25","fail":1,"label":"performance","pass":0,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"post_cap","pass":0,"skip":0},{"elapsed":"00:03:25","fail":1,"label":"preview","pass":0,"skip":0},{"elapsed":"00:07:07","fail":1,"label":"preview_mode","pass":1,"skip":0},{"elapsed":"00:00:03","fail":1,"label":"processing_order","pass":0,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"resident_state","pass":0,"skip":0},{"elapsed":"00:00:45","fail":0,"label":"rollback","pass":1,"skip":0},{"elapsed":"00:07:07","fail":0,"label":"safety","pass":1,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"scenario1","pass":0,"skip":0},{"elapsed":"00:00:10","fail":0,"label":"scenario2","pass":1,"skip":0},{"elapsed":"00:00:01","fail":1,"label":"scenario3","pass":0,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"schema","pass":2,"skip":0},{"elapsed":"00:00:02","fail":0,"label":"smoke","pass":3,"skip":0},{"elapsed":"00:11:11","fail":3,"label":"stored_procedure","pass":1,"skip":0},{"elapsed":"00:00:07","fail":1,"label":"taxable_gross","pass":0,"skip":0},{"elapsed":"00:00:05","fail":1,"label":"tax_rates","pass":4,"skip":0},{"elapsed":"00:00:45","fail":0,"label":"transaction","pass":1,"skip":0},{"elapsed":"00:07:29","fail":8,"label":"validation","pass":0,"skip":0}],[{"elapsed":"00:20:17","fail":19,"id":"s1","label":"Futa Bcr Cost Records Tests","name":"Futa Bcr Cost Records Tests","pass":14,"skip":0}]];
+window.output["stats"] = [[{"elapsed":"00:01:31","fail":0,"label":"All Tests","pass":1,"skip":0}],[{"elapsed":"00:01:31","fail":0,"label":"cost_creation","pass":1,"skip":0},{"elapsed":"00:01:31","fail":0,"label":"functional","pass":1,"skip":0},{"elapsed":"00:01:31","fail":0,"label":"scenario1","pass":1,"skip":0},{"elapsed":"00:01:31","fail":0,"label":"skip","pass":1,"skip":0}],[{"elapsed":"00:05:30","fail":0,"id":"s1","label":"Futa Bcr Cost Records Tests Performance By Year","name":"Futa Bcr Cost Records Tests Performance By Year","pass":1,"skip":0}]];
 </script>
 <script type="text/javascript">
-window.output["baseMillis"] = 1775389415712;
+window.output["baseMillis"] = 1775878040732;
 </script>
 <script type="text/javascript">
-window.output["generated"] = 1219415;
+window.output["generated"] = 343398;
 </script>
 <script type="text/javascript">
 window.output["expand_keywords"] = null;
@@ -1654,7 +1906,7 @@ window.settings = {"background":{"fail":"#f66","pass":"#9e9","skip":"#fed84f"},"
 </script>
 <title></title>
 </head>
-<body>
+<body data-theme="dark">
 <div id="javascript-disabled">
   <h1>Opening Robot Framework report failed</h1>
   <ul>
@@ -1664,13 +1916,15 @@ window.settings = {"background":{"fail":"#f66","pass":"#9e9","skip":"#fed84f"},"
   </ul>
 </div>
 <script type="text/javascript">removeJavaScriptDisabledWarning();</script>
-
+<div id="status-bar"></div>
 <div id="header"></div>
 <div id="statistics-container"></div>
 <div id="test-details-container"></div>
 
 <script type="text/javascript">
 $(document).ready(function () {
+    storage.init();
+    theme.init(storage);
     try {
         var topsuite = window.testdata.suite();
     } catch (error) {
@@ -1678,24 +1932,37 @@ $(document).ready(function () {
         return;
     }
     window.prevLocationHash = '';
-    setBackground(topsuite);
     initLayout(topsuite.name, 'Report');
-    storage.init('report');
+    setStatusColor(topsuite);
     addSummary(topsuite);
     addStatistics();
     addDetails();
     window.onhashchange = showDetailsByHash;
+    document.addEventListener("theme-change", () => {
+        setStatusColor(topsuite);
+    });
 });
 
-function setBackground(topsuite) {
+function setStatusColor(topsuite) {
     var color;
-    if (topsuite.fail)
+    let fail = Boolean(topsuite.fail);
+    let pass = Boolean(!topsuite.fail && topsuite.pass);
+    let skip = Boolean(!topsuite.fail && !topsuite.pass);
+    if (theme.getPreference() === 'dark') {
+        $('#status-bar').toggleClass("fail-bar", fail);
+        $('#status-bar').toggleClass("pass-bar", pass);
+        $('#status-bar').toggleClass("skip-bar", skip);
+        $('body').css('background-color', "#1c2227");
+        return;
+    }
+    if (fail)
         color = window.settings.background.fail;
-    else if (topsuite.pass)
+    else if (pass)
         color = window.settings.background.pass;
     else
         color = window.settings.background.skip;
     $('body').css('background-color', color);
+    $('#status-bar').toggleClass("fail-bar pass-bar skip-bar", false);
 }
 
 function addSummary(topsuite) {
@@ -2012,7 +2279,7 @@ function hideHiddenDetailsColumns(elem) {
 </script>
 
 <script type="text/x-jquery-tmpl" id="summaryTableTemplate">
-  <h2>Summary Information</h2>
+  <h2>Summary</h2>
   <table class="details">
     <tr>
       <th>Status:</th>
@@ -2081,7 +2348,7 @@ function hideHiddenDetailsColumns(elem) {
 
 <script type="text/x-jquery-tmpl" id="tagStatisticsRowTemplate">
   <tr onclick="tagDetailSelected('${label}')" class="row-${$item.index}">
-    <td class="stats-col-name" title="{{html doc}}">
+    <td class="stats-col-name" title="${doc}">
       <div class="stat-name">
         <a href="#tags?${label}">{{html label}}</a>
         {{if info}}(${info}){{/if}}
@@ -2109,7 +2376,7 @@ function hideHiddenDetailsColumns(elem) {
 </script>
 
 <script type="text/x-jquery-tmpl" id="detailsHeaderTemplate">
-  <h2 id="${linkTarget}">{{= testOrTask('{Test} Details')}}</h2>
+  <h2 id="${linkTarget}">Details</h2>
   <ul id="detail-tabs">
     <li class="${totalTabStatus} detail-tab">
       <a href="#totals" onclick="renderTotalSelector()"

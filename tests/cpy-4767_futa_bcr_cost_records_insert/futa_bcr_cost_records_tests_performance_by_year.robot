@@ -1595,14 +1595,18 @@ TC022_Negative_Correction_Reversal_Test
     IF    ${violation_count} > 0
         Log To Console    ${\n}❌ TC022 FAILED: Found ${violation_count} violations in reversal records
 
-        ${max_display}=    Evaluate    min(10, ${violation_count})
-        FOR    ${i}    IN RANGE    ${max_display}
-            ${violation}=    Set Variable    ${violations[${i}]}
-            Log To Console    ${SPACE}${SPACE}[${i+1}] ${violation}
+        ${display_count}=    Set Variable    0
+        FOR    ${violation}    IN    @{violations}
+            ${display_count}=    Evaluate    ${display_count} + 1
+            Log To Console    ${SPACE}${SPACE}[${display_count}] ${violation}
+            IF    ${display_count} >= 10
+                BREAK
+            END
         END
 
         IF    ${violation_count} > 10
-            Log To Console    ${SPACE}${SPACE}... and ${violation_count - 10} more violations
+            ${remaining}=    Evaluate    ${violation_count} - 10
+            Log To Console    ${SPACE}${SPACE}... and ${remaining} more violations
         END
 
         Fail    Found ${violation_count} violations in negative correction/reversal records
@@ -1739,14 +1743,18 @@ TC032_Large_Payment_Boundary_Test
     IF    ${violation_count} > 0
         Log To Console    ${\n}❌ TC032 FAILED: Found ${violation_count} violations in large payment records
 
-        ${max_display}=    Evaluate    min(10, ${violation_count})
-        FOR    ${i}    IN RANGE    ${max_display}
-            ${violation}=    Set Variable    ${violations[${i}]}
-            Log To Console    ${SPACE}${SPACE}[${i+1}] ${violation}
+        ${display_count}=    Set Variable    0
+        FOR    ${violation}    IN    @{violations}
+            ${display_count}=    Evaluate    ${display_count} + 1
+            Log To Console    ${SPACE}${SPACE}[${display_count}] ${violation}
+            IF    ${display_count} >= 10
+                BREAK
+            END
         END
 
         IF    ${violation_count} > 10
-            Log To Console    ${SPACE}${SPACE}... and ${violation_count - 10} more violations
+            ${remaining}=    Evaluate    ${violation_count} - 10
+            Log To Console    ${SPACE}${SPACE}... and ${remaining} more violations
         END
 
         Fail    Found ${violation_count} violations in large payment boundary conditions
@@ -1871,14 +1879,18 @@ TC031_Zero_Dollar_Payment_Test
     IF    ${violation_count} > 0
         Log To Console    ${\n}❌ TC031 FAILED: Found ${violation_count} violations in zero dollar records
 
-        ${max_display}=    Evaluate    min(10, ${violation_count})
-        FOR    ${i}    IN RANGE    ${max_display}
-            ${violation}=    Set Variable    ${violations[${i}]}
-            Log To Console    ${SPACE}${SPACE}[${i+1}] ${violation}
+        ${display_count}=    Set Variable    0
+        FOR    ${violation}    IN    @{violations}
+            ${display_count}=    Evaluate    ${display_count} + 1
+            Log To Console    ${SPACE}${SPACE}[${display_count}] ${violation}
+            IF    ${display_count} >= 10
+                BREAK
+            END
         END
 
         IF    ${violation_count} > 10
-            Log To Console    ${SPACE}${SPACE}... and ${violation_count - 10} more violations
+            ${remaining}=    Evaluate    ${violation_count} - 10
+            Log To Console    ${SPACE}${SPACE}... and ${remaining} more violations
         END
 
         Fail    Found ${violation_count} violations in zero dollar payment records
@@ -2095,18 +2107,28 @@ TC029_Billing_Cost_Tax_Amount_Comparison
     Log    Comparing billing vs cost tax amounts using preloaded data...
 
     # Use preloaded data - NO DATABASE QUERY NEEDED!
-    # Index mapping: [8]=Employee_Id, [10]=Eor_Id, [2]=State, [4]=Cost_Amount, [11]=Client_Id
-    # NOTE: Billing tax amount not available in SUITE_COMMON_COST_DATA - needs separate query
+    # SUITE_COMMON_COST_DATA Index mapping: [8]=Employee_Id, [10]=Eor_Id, [2]=State, [4]=Cost_Amount, [11]=Client_Id
+    # SUITE_BILLING_SUMMARY_DATA Index mapping: [0]=Employee_Id, [1]=Eor_Id, [2]=State, [5]=Total_Billing_Tax_Amount
 
     ${comparison_dict}=    Create Dictionary
+    ${billing_dict}=    Create Dictionary
 
-    # Aggregate by employee/EOR/state
+    # Build billing lookup dictionary from SUITE_BILLING_SUMMARY_DATA
+    FOR    ${billing_record}    IN    @{SUITE_BILLING_SUMMARY_DATA}
+        ${emp_id}=    Set Variable    ${billing_record[0]}
+        ${eor_id}=    Set Variable    ${billing_record[1]}
+        ${state}=    Set Variable    ${billing_record[2]}
+        ${billing_tax}=    Set Variable    ${billing_record[5]}
+        ${billing_key}=    Set Variable    ${emp_id}_${eor_id}_${state}
+        Set To Dictionary    ${billing_dict}    ${billing_key}    ${billing_tax}
+    END
+
+    # Aggregate cost data by employee/EOR/state
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
         ${employee_id}=    Set Variable    ${record[8]}
         ${eor_id}=    Set Variable    ${record[10]}
         ${state}=    Set Variable    ${record[2]}
         ${cost_tax}=    Set Variable    ${record[4]}
-        # Billing tax not in common data - using billing summary instead
         ${client_id}=    Set Variable    ${record[11]}
 
         # Create unique key
@@ -2119,11 +2141,9 @@ TC029_Billing_Cost_Tax_Amount_Comparison
             ${existing}=    Get From Dictionary    ${comparison_dict}    ${key}
             ${parts}=    Split String    ${existing}    |
             ${existing_cost}=    Set Variable    ${parts[0]}
-            ${existing_billing}=    Set Variable    ${parts[1]}
-            ${existing_clients}=    Set Variable    ${parts[2]}
+            ${existing_clients}=    Set Variable    ${parts[1]}
 
             ${new_cost}=    Evaluate    ${existing_cost} + ${cost_tax}
-            ${new_billing}=    Evaluate    ${existing_billing} + ${billing_tax}
 
             # Track unique clients
             ${client_list}=    Split String    ${existing_clients}    ,
@@ -2133,9 +2153,9 @@ TC029_Billing_Cost_Tax_Amount_Comparison
             END
             ${new_clients}=    Evaluate    ','.join([str(c) for c in ${client_list}])
 
-            Set To Dictionary    ${comparison_dict}    ${key}    ${new_cost}|${new_billing}|${new_clients}
+            Set To Dictionary    ${comparison_dict}    ${key}    ${new_cost}|${new_clients}
         ELSE
-            Set To Dictionary    ${comparison_dict}    ${key}    ${cost_tax}|${billing_tax}|${client_id}
+            Set To Dictionary    ${comparison_dict}    ${key}    ${cost_tax}|${client_id}
         END
     END
 
@@ -2146,8 +2166,16 @@ TC029_Billing_Cost_Tax_Amount_Comparison
         ${value}=    Get From Dictionary    ${comparison_dict}    ${key}
         ${parts}=    Split String    ${value}    |
         ${total_cost_tax}=    Set Variable    ${parts[0]}
-        ${total_billing_tax}=    Set Variable    ${parts[1]}
-        ${clients_str}=    Set Variable    ${parts[2]}
+        ${clients_str}=    Set Variable    ${parts[1]}
+
+        # Lookup billing tax from billing_dict
+        ${has_billing}=    Run Keyword And Return Status    Dictionary Should Contain Key    ${billing_dict}    ${key}
+        IF    not ${has_billing}
+            Log    Warning: No billing data found for key ${key}, skipping comparison
+            CONTINUE
+        END
+        ${total_billing_tax}=    Get From Dictionary    ${billing_dict}    ${key}
+
         ${client_list}=    Split String    ${clients_str}    ,
         ${client_count}=    Get Length    ${client_list}
 
@@ -3702,13 +3730,17 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
     ${violation_count}=    Get Length    ${violations}
     IF    ${violation_count} > 0
         Log To Console    ${\n}❌ TC020 FAILED: Found ${violation_count} post-cap records with non-zero values
-        ${max_display}=    Evaluate    min(${MAX_DISPLAY_FAILURES}, ${violation_count})
-        FOR    ${i}    IN RANGE    ${max_display}
-            ${violation}=    Set Variable    ${violations[${i}]}
-            Log To Console    ${SPACE}${SPACE}[${i+1}] ${violation}
+        ${display_count}=    Set Variable    0
+        FOR    ${violation}    IN    @{violations}
+            ${display_count}=    Evaluate    ${display_count} + 1
+            Log To Console    ${SPACE}${SPACE}[${display_count}] ${violation}
+            IF    ${display_count} >= ${MAX_DISPLAY_FAILURES}
+                BREAK
+            END
         END
         IF    ${violation_count} > ${MAX_DISPLAY_FAILURES}
-            Log To Console    ${SPACE}${SPACE}... and ${violation_count - ${MAX_DISPLAY_FAILURES}} more violations
+            ${remaining}=    Evaluate    ${violation_count} - ${MAX_DISPLAY_FAILURES}
+            Log To Console    ${SPACE}${SPACE}... and ${remaining} more violations
         END
         Fail    Found ${violation_count} post-cap records with non-zero values (should be $0)
     END
