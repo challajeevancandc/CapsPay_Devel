@@ -1199,7 +1199,7 @@ TC016_Multi_Client_Cost_Cap_Per_EOR
     ...                Cap is $7,000 PER STATE PER YEAR - employee can have separate caps in CA, CT, and NY
     ...                IMPORTANT: Cap comparison uses Amount_Calculated_On [3], NOT Taxable_Amount [4]
     ...                OPTIMIZED: Uses preloaded data for much faster execution
-    [Tags]    skip    multi_client    cost_capping    example4    functional
+    [Tags]    skip    multi_client    cost_capping    example4    functional    exteremelySlow
 
     # Use preloaded data - NO DATABASE QUERY NEEDED!
     @{multi_client_cost}=    Get Preloaded Multi Client Employees
@@ -1287,7 +1287,7 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     ...                Validates that CAPS EOR non-CA residents have cost state matching work state
     ...                Tax Rate: NY = 1.1% (for 2025: May 28 - Dec 15)
     ...                OPTIMIZED: Uses in-memory processing for fast validation
-    [Tags]    skip    example2    non_CA_resident    CAPS    NY    per_state_cap
+    [Tags]    skip    example2    non_CA_resident    CAPS    NY    per_state_cap retest
 
     # OPTIMIZED: Process records in single pass with minimal overhead
     # Index mapping: [2]=Cost_State, [13]=Work_State, [16]=Resident_State, [8]=Employee_Id, [3]=Amount_Calculated_On
@@ -1360,7 +1360,7 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     ...                Validates that PAI EOR calculates on resident state regardless of work state
     ...                Tax Rate: NY = 1.1% (for 2025: May 28 - Dec 15)
     ...                ULTRA-OPTIMIZED v2: Early exit, sampling, and batch limits for sub-minute performance
-    [Tags]    skip    example3    PAI    NY_resident    resident_state    home_state_cap
+    [Tags]    skip    example3    PAI    NY_resident    resident_state    home_state_cap retest
 
     # ULTRA-OPTIMIZED v2: Early exit + sampling + record limits
     # Index mapping: [2]=Cost_State, [13]=Work_State, [16]=Resident_State, [8]=Employee_Id, [3]=Amount_Calculated_On
@@ -1468,7 +1468,7 @@ TC021_Taxable_Gross_Continues_After_Cap
     ...                IMPORTANT: This test validates Taxable_Amount behavior (continues after cap)
     ...                Cap is checked using Amount_Calculated_On, NOT Taxable_Amount
     ...                OPTIMIZED: Uses preloaded data for much faster execution
-    [Tags]    skip    capping    taxable_gross    validation
+    [Tags]    skip    capping    taxable_gross    validation retest
 
     # Use preloaded data - NO DATABASE QUERY NEEDED!
     @{capped_with_multiple_records}=    Get Preloaded Capped Employees
@@ -1501,38 +1501,37 @@ TC022_Negative_Correction_Reversal_Test
     ...                Critical for ensuring data integrity when payments are reversed or corrected
     ...                Validates that reversed amounts can bring employee back under cap
     ...                NEW: Added per specification edge case requirements
-    [Tags]    skip    edge_case    reversal    correction    negative_amount    data_integrity
+    [Tags]    skip    edge_case    reversal    correction    negative_amount    data_integrity  retest
 
     Log To Console    ${\n}========================================
     Log To Console    TC022: Testing Negative Correction/Reversal Logic
     Log To Console    ========================================
 
     # Find cost records with negative amounts (reversals/corrections)
-    ${reversal_query}=    Catenate    SEPARATOR=${SPACE}
+    ${reversal_query}=    Catenate
     ...    SELECT TOP 50
-    ...        ps.Eor_Employee_Id,
-    ...        ig.Eor_Id,
-    ...        cost.State,
-    ...        cost.Amount_Calculated_On,
-    ...        cost.Taxable_Amount,
-    ...        cost.Amount,
-    ...        cost.Tax_Rate,
-    ...        cost.Timecard_Header_Void_Id,
-    ...        ig.Pay_Date
+    ...    ps.Eor_Employee_Id,
+    ...    ig.Eor_Id,
+    ...    cost.State,
+    ...    cost.Amount_Calculated_On,
+    ...    cost.Taxable_Amount,
+    ...    cost.Amount,
+    ...    cost.Tax_Rate,
+    ...    cost.Timecard_Header_Void_Id
     ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
-    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
-    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
     ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...        AND cost.State IN ('CA', 'CT', 'NY')
-    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
-    ...        AND ig.Eor_Id = ${EOR_ID}
-    ...        AND cost.Is_Deleted = 0
-    ...        AND (cost.Amount_Calculated_On < 0 OR cost.Taxable_Amount < 0)
-    ...        AND cost.Timecard_Header_Void_Id IS NOT NULL
+    ...    AND cost.State IN ('CA', 'CT', 'NY')
+    ...    AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...    AND ig.Eor_Id = ${EOR_ID}
+    ...    AND cost.Is_Deleted = 0
+    ...    AND (cost.Amount_Calculated_On < 0 OR cost.Taxable_Amount < 0)
+    ...    AND cost.Timecard_Header_Void_Id IS NOT NULL
     ...    ORDER BY ps.Eor_Employee_Id, cost.State, ig.Pay_Date
 
     @{reversal_records}=    Execute SQL Query And Return Results    ${reversal_query}
@@ -1769,7 +1768,7 @@ TC031_Zero_Dollar_Payment_Test
     ...                Ensures no cost records created for $0 payments (or if created, values are $0)
     ...                Validates system behavior with zero-value transactions
     ...                NEW: Added per specification edge case requirements
-    [Tags]    skip    edge_case    zero_dollar    data_quality
+    [Tags]    skip    edge_case    zero_dollar    data_quality  retest
 
     Log To Console    ${\n}========================================
     Log To Console    TC031: Testing Zero Dollar Payment Handling
@@ -1777,30 +1776,30 @@ TC031_Zero_Dollar_Payment_Test
 
     # Find cost records with $0 taxable or calculated amounts
     # Query cost records with $0 amounts - cost table only, no billing join
-    ${zero_payment_query}=    Catenate    SEPARATOR=${SPACE}
+    ${zero_payment_query}=    Catenate
     ...    SELECT TOP 50
-    ...        ps.Eor_Employee_Id,
-    ...        ig.Eor_Id,
-    ...        cost.State,
-    ...        cost.Amount_Calculated_On,
-    ...        cost.Taxable_Amount,
-    ...        cost.Amount,
-    ...        cost.Tax_Rate,
-    ...        cost.Pay_Year_Month,
-    ...        cost.Timecard_Header_Id
+    ...    ps.Eor_Employee_Id,
+    ...    ig.Eor_Id,
+    ...    cost.State,
+    ...    cost.Amount_Calculated_On,
+    ...    cost.Taxable_Amount,
+    ...    cost.Amount,
+    ...    cost.Tax_Rate,
+    ...    cost.Pay_Year_Month,
+    ...    cost.Timecard_Header_Id
     ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
-    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
-    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...        AND cost.State IN ('CA', 'CT', 'NY')
-    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
-    ...        AND ig.Eor_Id = ${EOR_ID}
-    ...        AND cost.Is_Deleted = 0
-    ...        AND (cost.Amount_Calculated_On = 0 OR cost.Taxable_Amount = 0)
+    ...    ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_ID = ${FUTA_BCR_TAX_TYPE_ID}
+    ...    AND cost.State IN ('CA', 'CT', 'NY')
+    ...    AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...    AND ig.Eor_Id = ${EOR_ID}
+    ...    AND cost.Is_Deleted = 0
+    ...    AND (cost.Amount_Calculated_On = 0 OR cost.Taxable_Amount = 0)
     ...    ORDER BY ps.Eor_Employee_Id, cost.State
 
     @{zero_payment_records}=    Execute SQL Query And Return Results    ${zero_payment_query}
@@ -1849,11 +1848,12 @@ TC031_Zero_Dollar_Payment_Test
 
         # Validation 2: If taxable_amount is $0 but calc > 0, this is valid (capped scenario)
         # But both being 0 while billing > 0 might indicate data issue
-        IF    ${cost_calc} == 0 and ${taxable} == 0 and ${billing_amt} > 0
-            # This is actually valid for post-cap scenarios - employee already capped
-            # Just log it for information, not a violation
-            Log    INFO: Employee ${employee_id}, State ${state} has $0 cost but $${billing_amt} billing (likely post-cap)    level=DEBUG
-        END
+        # NOTE: Billing amount validation commented out - billing_amt not in query
+        # IF    ${cost_calc} == 0 and ${taxable} == 0 and ${billing_amt} > 0
+        #     # This is actually valid for post-cap scenarios - employee already capped
+        #     # Just log it for information, not a violation
+        #     Log    INFO: Employee ${employee_id}, State ${state} has $0 cost but $${billing_amt} billing (likely post-cap)    level=DEBUG
+        # END
 
         # Validation 3: Tax calculation should be correct even for $0
         ${expected_tax}=    Evaluate    round(${cost_calc} * ${tax_rate}, 2)
@@ -2233,7 +2233,7 @@ TC031_Multi_EOR_Employee_Separate_Caps
     ...    Full cap structure: Employee + EOR + State = $7,000
     ...    IMPORTANT: Cap comparison uses Amount_Calculated_On, NOT Taxable_Amount
     ...    OPTIMIZED: Uses preloaded data for much faster execution
-    [Tags]    skip    multi_eor    cost_capping    critical
+    [Tags]    skip    multi_eor    cost_capping    critical retest
 
     Log    Testing multi-EOR employee separate caps using preloaded data...
 
@@ -2568,7 +2568,7 @@ TC035_Multiple_Records_Same_Day
 
 TC036_NULL_Employee_ID
         [Documentation]    Verify that billing records with NULL employee ID are handled gracefully
-        [Tags]    skip    edge_case    null_handling    data_quality
+        [Tags]    skip    edge_case    null_handling    data_quality    retest
 
         Log    Testing NULL employee ID handling...
 
@@ -2617,7 +2617,7 @@ TC037_Invalid_Tax_Type_ID
 TC038_Future_Dated_Transaction
         [Documentation]    Verify future-dated transactions are handled correctly
         ...                OPTIMIZED: Uses preloaded data for much faster execution
-        [Tags]    skip    edge_case    future_date    temporal
+        [Tags]    skip    edge_case    future_date    temporal  exteremelySlow
 
         Log    Testing future-dated transaction handling using preloaded data...
 
@@ -3351,7 +3351,7 @@ TC022_Verify_Tax_Rate_Application_By_Date
     ...                OPTIMIZED: Uses individual state queries for direct database access
     ...                IMPORTANT: Excludes reversal records (Timecard_Header_Void_Id IS NOT NULL and negative amounts)
     ...                Reversal records maintain original timecard rate, not reversal date rate
-    [Tags]    skip    tax_rates    date_based    validation
+    [Tags]    skip    tax_rates    date_based    validation retest
 
     Log    Validating tax rate application by date using individual state queries...
 
