@@ -206,14 +206,14 @@ Log Test End
 
     IF    ${execution_time} >= ${timeout_threshold}
         Log    ?? WARNING: Test execution time (${execution_time}s) is approaching the 1-minute timeout limit!    level=WARN
-        Log To Console    ${\n}?? WARNING: Test "${test_name}" took ${execution_time}s (approaching 60s timeout limit)
+        Log To Console    \n?? WARNING: Test "${test_name}" took ${execution_time}s (approaching 60s timeout limit)
     END
 
     Log    ========================================
     Log    Completed Test: ${test_name}
     Log    Execution Time: ${execution_time_formatted} (${execution_time} seconds)
     Log    ========================================
-    Log To Console    ${\n}Test "${test_name}" completed in ${execution_time_formatted} (${execution_time} seconds)
+    Log To Console    \nTest "${test_name}" completed in ${execution_time_formatted} (${execution_time} seconds)
 
 Rollback Transaction If Needed
     [Documentation]    Rollback any uncommitted transactions if test failed
@@ -361,7 +361,7 @@ Load Common Test Data
 
     # Start overall timing
     ${preload_start_time}=    Get Current Date    result_format=epoch
-    Log To Console    ${\n}========================================
+    Log To Console    \n========================================
     Log To Console    PRELOADING TEST DATA
     Log To Console    ========================================
     Log To Console    Year: ${PAY_YEAR}, EOR: ${EOR_ID}
@@ -371,7 +371,7 @@ Load Common Test Data
 
     # Single comprehensive query to get all cost records
     # IMPORTANT: Do NOT join billing table - query cost table only
-    Log To Console    ${\n}\\[1/3] Loading cost records...
+    Log To Console    \n\\[1/3] Loading cost records...
     ${query1_start}=    Get Current Date    result_format=epoch
 
     ${common_data_query}=    Catenate    SEPARATOR=${SPACE}
@@ -421,7 +421,7 @@ Load Common Test Data
     Log To Console    ? Query 1 completed: ${record_count} cost records loaded in ${query1_duration} seconds
 
     # Preload employee summary with additional aggregations
-    Log To Console    ${\n}\\[2/3] Loading employee summary data...
+    Log To Console    \n\\[2/3] Loading employee summary data...
     ${query2_start}=    Get Current Date    result_format=epoch
 
     ${summary_query}=    Catenate    SEPARATOR=${SPACE}
@@ -462,7 +462,7 @@ Load Common Test Data
     Log To Console    ? Query 2 completed: ${employee_count} employee summaries loaded in ${query2_duration} seconds
 
     # Preload billing totals by employee/state for comparison tests
-    Log To Console    ${\n}\\[3/3] Loading billing summary data...
+    Log To Console    \n\\[3/3] Loading billing summary data...
     ${query3_start}=    Get Current Date    result_format=epoch
 
     ${billing_summary_query}=    Catenate    SEPARATOR=${SPACE}
@@ -503,7 +503,7 @@ Load Common Test Data
     ${preload_end_time}=    Get Current Date    result_format=epoch
     ${total_duration}=    Evaluate    ${preload_end_time} - ${preload_start_time}
 
-    Log To Console    ${\n}========================================
+    Log To Console    \n========================================
     Log To Console    PRELOAD SUMMARY
     Log To Console    ========================================
     Log To Console    Cost Records: ${record_count} (${query1_duration}s)
@@ -520,7 +520,7 @@ Load Audit Trail Data For TC054
         ...                Separate optimized query for TC054 to avoid loading unnecessary data
         ...                This loads only records created by TEST_USER_ID for faster processing
 
-        Log To Console    ${\n}[TC054] Loading audit trail data for TEST_USER_ID (${TEST_USER_ID})...
+        Log To Console    \n[TC054] Loading audit trail data for TEST_USER_ID (${TEST_USER_ID})...
         ${audit_query_start}=    Get Current Date    result_format=epoch
 
         ${audit_query}=    Catenate    SEPARATOR=${SPACE}
@@ -1067,7 +1067,7 @@ TC008_Scenario1_YTD_Less_Than_Cap_Cost_Record_Creation
     # Report results
     IF    ${total_found} > 0
         Log    Found ${total_found} employee/state combinations with YTD < cap (validated ${validated_count} samples)
-        Log To Console    ${\n}? TC008: Found ${total_found} Scenario 1 records (validated ${validated_count} samples, YTD < $7,000 cap)
+        Log To Console    \n? TC008: Found ${total_found} Scenario 1 records (validated ${validated_count} samples, YTD < $7,000 cap)
         Log    ? Validated ${validated_count} employee/state combinations under cap
     ELSE
         Log    No Scenario 1 records found in test data (all employees may be at/over cap)
@@ -1295,7 +1295,7 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     # PRECONDITION: This test is ONLY for CAPS EOR (EOR_ID = 1)
     # Skip test if running for PAI (EOR_ID = 3) or any other EOR
     IF    ${EOR_ID} != ${EOR_CAPS}
-        Log To Console    ${\n}⊘ TC018 SKIPPED: This test is only applicable for CAPS EOR (EOR_ID=1)
+        Log To Console    \n⊘ TC018 SKIPPED: This test is only applicable for CAPS EOR (EOR_ID=1)
         Log To Console    Current EOR_ID: ${EOR_ID} (Expected: ${EOR_CAPS})
         Pass Execution    TC018 is only applicable for CAPS EOR - skipping for EOR_ID=${EOR_ID}
     END
@@ -1316,7 +1316,7 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     # - Employee_Id: ps.Eor_Employee_Id
     # - Eor_Id: ig.Eor_Id (1=CAPS, 3=PAI)
 
-    Log To Console    ${\n}========================================
+    Log To Console    \n========================================
     Log To Console    TC018: Non-CA Resident Address Validation (CAPS)
     Log To Console    Comparing Employee Address State vs Cost Record State
     Log To Console    ========================================
@@ -1369,7 +1369,7 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     ${violations_details}=    Create List
 
     IF    ${record_count} == 0
-        Log To Console    ${\n}⚠ No non-CA resident records found for CAPS EOR
+        Log To Console    \n⚠ No non-CA resident records found for CAPS EOR
         Pass Execution    No non-CA resident records found - test passed by default
     END
 
@@ -1425,13 +1425,13 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     ${affected_count}=    Get Length    ${affected_employees}
 
     # Report results
-    Log To Console    ${\n}Validation Results:
+    Log To Console    \nValidation Results:
     Log To Console    ${SPACE}${SPACE}Non-CA Resident Records (CAPS): ${total_records}
     Log To Console    ${SPACE}${SPACE}Invalid Cost States Found: ${violation_count}
 
 
     # Show employee residential address state distribution
-    Log To Console    ${\n}Employee Residential Address State Distribution (from Eo_Eor_Employee_Address):
+    Log To Console    \nEmployee Residential Address State Distribution (from Eo_Eor_Employee_Address):
     @{res_states}=    Get Dictionary Keys    ${resident_state_distribution}
     FOR    ${state}    IN    @{res_states}
         ${count}=    Get From Dictionary    ${resident_state_distribution}    ${state}
@@ -1439,7 +1439,7 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     END
 
     # Show cost record state distribution
-    Log To Console    ${\n}Cost Record State Distribution (from Ps_Eor_Tax):
+    Log To Console    \nCost Record State Distribution (from Ps_Eor_Tax):
     @{cost_states}=    Get Dictionary Keys    ${cost_state_distribution}
     FOR    ${state}    IN    @{cost_states}
         ${count}=    Get From Dictionary    ${cost_state_distribution}    ${state}
@@ -1448,11 +1448,11 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     END
 
     IF    ${violation_count} > 0
-        Log To Console    ${\n}❌ TC018 FAILED: Found ${violation_count} records with invalid cost states
+        Log To Console    \n❌ TC018 FAILED: Found ${violation_count} records with invalid cost states
         Log To Console    ${SPACE}${SPACE}Affected Employees: ${affected_count}
         Log To Console    ${SPACE}${SPACE}Total Amount: $${total_amount}
 
-        Log To Console    ${\n}Violation Details (Employee Address State → Cost State):
+        Log To Console    \nViolation Details (Employee Address State → Cost State):
         ${max_display}=    Evaluate    min(10, ${violation_count})
         FOR    ${i}    IN RANGE    ${max_display}
             ${violation}=    Set Variable    ${violations_details[${i}]}
@@ -1465,12 +1465,12 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
 
         Fail    CAPS EOR non-CA residents (from employee address table) must have cost states in CA, CT, or NY. Found ${violation_count} violations affecting ${affected_count} employees with total amount $${total_amount}
     ELSE
-        Log To Console    ${\n}✓ All ${total_records} non-CA resident records have valid cost states (CA, CT, NY)
+        Log To Console    \n✓ All ${total_records} non-CA resident records have valid cost states (CA, CT, NY)
         Log To Console    Employee addresses (non-CA) correctly matched to valid BCR cost states
     END
 
     Log    ✓ TC018: Validated ${total_records} non-CA resident records - Address state vs Cost state comparison
-    Log To Console    ${\n}✓ TC018: ${total_records} records validated - ${violation_count} violations
+    Log To Console    \n✓ TC018: ${total_records} records validated - ${violation_count} violations
 
 TC019_John_Smith_Example_PAI_EOR_Resident_State
     [Documentation]    Test Example 3: John Smith - NY resident working in different states for PAI
@@ -1486,7 +1486,7 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     # Skip test if running for CAPS (EOR_ID = 1) or any other EOR
     Log    Current EOR_ID is ${EOR_ID}
     IF    ${EOR_ID} != ${EOR_PAI}
-        Log To Console    ${\n}⊘ TC019 SKIPPED: This test is only applicable for PAI EOR (EOR_ID=3)
+        Log To Console    \n⊘ TC019 SKIPPED: This test is only applicable for PAI EOR (EOR_ID=3)
         Log To Console    Current EOR_ID: ${EOR_ID} (Expected: ${EOR_PAI})
         Pass Execution    TC019 is only applicable for PAI EOR - skipping for EOR_ID=${EOR_ID}
     END
@@ -1506,7 +1506,7 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     # - Employee_Id [8]: ps.Eor_Employee_Id
     # - Eor_Id [10]: ig.Eor_Id (1=CAPS, 3=PAI)
 
-    Log To Console    ${\n}========================================
+    Log To Console    \n========================================
     Log To Console    TC019: PAI Resident State Validation
     Log To Console    Comparing Employee Address State vs Cost Record State
     Log To Console    ========================================
@@ -1588,19 +1588,19 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     ${wrong_states_str}=    Evaluate    ', '.join([str(s) for s in ${wrong_states_list}]) if ${wrong_states_list} else 'N/A'
 
     # Report results
-    Log To Console    ${\n}Validation Results:
+    Log To Console    \nValidation Results:
     Log To Console    ${SPACE}${SPACE}Records Processed: ${records_processed}
     Log To Console    ${SPACE}${SPACE}PAI Records Validated: ${total_records}
     Log To Console    ${SPACE}${SPACE}Unique Employees: ${total_employees}
     Log To Console    ${SPACE}${SPACE}Violations Found: ${violation_count}
 
     IF    ${total_records} == 0
-        Log To Console    ${\n}⚠ No PAI EOR records with employee address state found
+        Log To Console    \n⚠ No PAI EOR records with employee address state found
         Pass Execution    No PAI records found - test passed by default
     END
 
     # Show employee residential address state distribution
-    Log To Console    ${\n}Employee Residential Address State Distribution (from Eo_Eor_Employee_Address):
+    Log To Console    \nEmployee Residential Address State Distribution (from Eo_Eor_Employee_Address):
     @{res_states}=    Get Dictionary Keys    ${resident_state_distribution}
     FOR    ${state}    IN    @{res_states}
         ${count}=    Get From Dictionary    ${resident_state_distribution}    ${state}
@@ -1608,12 +1608,12 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     END
 
     IF    ${violation_count} > 0
-        Log To Console    ${\n}❌ TC019 FAILED: PAI Resident State Rule Violation
+        Log To Console    \n❌ TC019 FAILED: PAI Resident State Rule Violation
         Log To Console    ${SPACE}${SPACE}Affected Employees: ${affected_count}
         Log To Console    ${SPACE}${SPACE}Total Affected Amount: $${total_amount}
         Log To Console    ${SPACE}${SPACE}Wrong Cost States: ${wrong_states_str}
 
-        Log To Console    ${\n}Violation Details (Employee Address State → Cost State):
+        Log To Console    \nViolation Details (Employee Address State → Cost State):
         ${max_violations_to_log}=    Evaluate    min(10, ${violation_count})
         FOR    ${i}    IN RANGE    ${max_violations_to_log}
             ${viol}=    Set Variable    ${violations_details[${i}]}
@@ -1630,12 +1630,12 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
 
         Fail    PAI EOR should calculate on employee residential address state (from employee address table). Found ${violation_count} violations affecting ${affected_count} employees with wrong cost states: ${wrong_states_str}
     ELSE
-        Log To Console    ${\n}✓ All ${total_records} PAI records have correct cost state matching employee address state
+        Log To Console    \n✓ All ${total_records} PAI records have correct cost state matching employee address state
         Log To Console    Employee addresses correctly matched to cost states (PAI home state rule)
     END
 
     Log    ✓ TC019: Validated ${total_records} PAI cost records - Address state vs Cost state comparison
-    Log To Console    ${\n}✓ TC019: ${total_records} records validated for ${total_employees} employees - ${violation_count} violations
+    Log To Console    \n✓ TC019: ${total_records} records validated for ${total_employees} employees - ${violation_count} violations
 
 
 TC021_Taxable_Gross_Continues_After_Cap
@@ -1678,7 +1678,7 @@ TC022_Negative_Correction_Reversal_Test
     ...                NEW: Added per specification edge case requirements
     [Tags]    skip    edge_case    reversal    correction    negative_amount    data_integrity  retestFail
 
-    Log To Console    ${\n}========================================
+    Log To Console    \n========================================
     Log To Console    TC022: Testing Negative Correction/Reversal Logic
     Log To Console    ========================================
 
@@ -1764,12 +1764,12 @@ TC022_Negative_Correction_Reversal_Test
     # Report results
     ${violation_count}=    Get Length    ${violations}
 
-    Log To Console    ${\n}Validation Results:
+    Log To Console    \nValidation Results:
     Log To Console    ${SPACE}${SPACE}Total Reversals Validated: ${validated_count}
     Log To Console    ${SPACE}${SPACE}Violations Found: ${violation_count}
 
     IF    ${violation_count} > 0
-        Log To Console    ${\n}? TC022 FAILED: Found ${violation_count} violations in reversal records
+        Log To Console    \n? TC022 FAILED: Found ${violation_count} violations in reversal records
 
         ${display_count}=    Set Variable    0
         FOR    ${violation}    IN    @{violations}
@@ -1872,7 +1872,7 @@ TC031_Multi_EOR_Employee_Separate_Caps
     END
 
     Log    ✓ Validated ${multi_eor_count} employees working for multiple EORs using preloaded data
-    Log To Console    ${\n}✓ TC031: ${multi_eor_count} multi-EOR employees validated - all have separate caps
+    Log To Console    \n✓ TC031: ${multi_eor_count} multi-EOR employees validated - all have separate caps
 
 TC032_Large_Payment_Boundary_Test
     [Documentation]    Verify that single payments exceeding $7,000 are properly capped
@@ -1882,7 +1882,7 @@ TC032_Large_Payment_Boundary_Test
     ...                NEW: Added per specification edge case requirements
     [Tags]    skip    edge_case    boundary    large_payment    capping     retestFail
 
-    Log To Console    ${\n}========================================
+    Log To Console    \n========================================
     Log To Console    TC032: Testing Large Payment Boundary Conditions
     Log To Console    ========================================
 
@@ -1995,12 +1995,12 @@ TC032_Large_Payment_Boundary_Test
     # Report results
     ${violation_count}=    Get Length    ${violations}
 
-    Log To Console    ${\n}Validation Results:
+    Log To Console    \nValidation Results:
     Log To Console    ${SPACE}${SPACE}Large Payments Validated: ${validated_count}
     Log To Console    ${SPACE}${SPACE}Violations Found: ${violation_count}
 
     IF    ${violation_count} > 0
-        Log To Console    ${\n}? TC032 FAILED: Found ${violation_count} violations in large payment records
+        Log To Console    \n? TC032 FAILED: Found ${violation_count} violations in large payment records
 
         ${display_count}=    Set Variable    0
         FOR    ${violation}    IN    @{violations}
@@ -2047,7 +2047,7 @@ TC033_Payment_Processing_Order
     ${previous_employee_id}=    Set Variable    ${0}
     ${previous_timecard_id}=    Set Variable    ${0}
 
-    Log To Console    ${\n}\\[1/3] Validating processing order for ${total_records} records...
+    Log To Console    \n\\[1/3] Validating processing order for ${total_records} records...
 
     # Validate processing order by checking consecutive records
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
@@ -2100,7 +2100,7 @@ TC033_Payment_Processing_Order
     END
 
     Log    ✓ Validated processing order - all records in correct order
-    Log To Console    ${\n}✓ TC033: ${total_records} records validated in processing order
+    Log To Console    \n✓ TC033: ${total_records} records validated in processing order
 
 TC034_Payment_Processing_Order_Variation
     [Documentation]    Verify processing order with variations in payment dates
@@ -2127,7 +2127,7 @@ TC034_Payment_Processing_Order_Variation
     ${previous_employee_id}=    Set Variable    ${0}
     ${previous_timecard_id}=    Set Variable    ${0}
 
-    Log To Console    ${\n}\\[1/3] Validating processing order for ${total_records} records...
+    Log To Console    \n\\[1/3] Validating processing order for ${total_records} records...
 
     # Validate processing order by checking consecutive records
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
@@ -2180,7 +2180,7 @@ TC034_Payment_Processing_Order_Variation
     END
 
     Log    ✓ Validated processing order - all records in correct order
-    Log To Console    ${\n}✓ TC034: ${total_records} records validated in processing order
+    Log To Console    \n✓ TC034: ${total_records} records validated in processing order
 
 TC035_Multiple_Records_Same_Day
     [Documentation]    Verify multiple payments on same day are processed in Created_On order
@@ -2191,7 +2191,7 @@ TC035_Multiple_Records_Same_Day
     [Tags]    skip    edge_case    chronological_order    same_day
 
     Log    Testing multiple records same day processing...
-    Log To Console    ${\n}${\n}=== TC035: Multiple Records Same Day Test ===${\n}
+    Log To Console    \n\n=== TC035: Multiple Records Same Day Test ===\n
 
     # ------------------------------------------------------------------------------------------
     # TEST SCENARIO 1: Find employees with multiple records on the same calendar day
@@ -2236,7 +2236,7 @@ TC035_Multiple_Records_Same_Day
         Log    Sample same-day scenarios:
 
         ${max_display}=    Set Variable    10
-        ${displayed}=    Set Variable    0
+        ${displayed}=    Convert To Integer    0
 
         FOR    ${record}    IN    @{same_day_results}
             ${employee_id}=    Set Variable    ${record[0]}
@@ -2440,7 +2440,7 @@ TC035_Multiple_Records_Same_Day
     # FINAL SUMMARY
     # ------------------------------------------------------------------------------------------
 
-    Log To Console    ${\n}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Log To Console    \n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     Log To Console    TC035 SUMMARY: Multiple Records Same Day
     Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     Log To Console    ✓ Same-day scenarios found: ${same_day_count}
@@ -2450,7 +2450,7 @@ TC035_Multiple_Records_Same_Day
     ELSE
         Log To Console    ℹ No same-day multiple record scenarios in test data
     END
-    Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${\n}
+    Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n
 
 TC035_Year_End_Crossing
     [Documentation]    Verify correct handling of records around year-end (Dec 31 - Jan 1)
@@ -2477,7 +2477,7 @@ TC035_Year_End_Crossing
     ${previous_employee_id}=    Set Variable    ${0}
     ${previous_timecard_id}=    Set Variable    ${0}
 
-    Log To Console    ${\n}\\[1/3] Validating processing order for ${total_records} records...
+    Log To Console    \n\\[1/3] Validating processing order for ${total_records} records...
 
     # Validate processing order by checking consecutive records
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
@@ -2530,7 +2530,7 @@ TC035_Year_End_Crossing
     END
 
     Log    ✓ Validated processing order - all records in correct order
-    Log To Console    ${\n}✓ TC035: ${total_records} records validated in processing order
+    Log To Console    \n✓ TC035: ${total_records} records validated in processing order
 
 TC039_Validate_Cross_Year_Capping
     [Documentation]    Validate that capping works correctly across year boundaries
@@ -2554,7 +2554,7 @@ TC039_Validate_Cross_Year_Capping
     # Track YTD by employee+EOR+state using dictionary
     ${ytd_tracker}=    Create Dictionary
 
-    Log To Console    ${\n}\\[1/3] Validating capping across year boundary for ${total_records} records...
+    Log To Console    \n\\[1/3] Validating capping across year boundary for ${total_records} records...
 
     # Validate capping by checking records across year boundary
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
@@ -2813,6 +2813,9 @@ TC046_Cross_Year_Tracking
             ${employee_id}=    Set Variable    ${summary[0]}
             ${total}=    Set Variable    ${summary[3]}    # Amount_Calculated_On - USED for cap check
 
+            # Handle None values from summary data
+            ${total}=    Evaluate    float(${total}) if ${total} not in [None, 'None', ''] else 0.0
+
             # Since data is filtered by PAY_YEAR, all records are for the same year
             ${key}=    Set Variable    ${employee_id}_${PAY_YEAR}
 
@@ -2839,15 +2842,18 @@ TC046_Cross_Year_Tracking
             ${employee_id}=    Set Variable    ${key_parts[0]}
             ${pay_year}=    Set Variable    ${key_parts[1]}
 
+            # Convert to float to ensure proper comparison
+            ${year_total_float}=    Evaluate    float(${year_total}) if ${year_total} not in [None, 'None', ''] else 0.0
+
             # Each year should have independent cap
             # IMPORTANT: Cap comparison uses Amount_Calculated_On
-            Should Be True    ${year_total} <= ${WAGE_CAP}
-            ...    Employee ${employee_id} year ${pay_year} should not exceed ${WAGE_CAP}. Found: ${year_total}
+            Should Be True    ${year_total_float} <= ${WAGE_CAP}
+            ...    Employee ${employee_id} year ${pay_year} should not exceed ${WAGE_CAP}. Found: ${year_total_float}
 
-            Log    Employee ${employee_id} year ${pay_year}: Total = ${year_total}
+            Log    Employee ${employee_id} year ${pay_year}: Total = ${year_total_float}
         END
 
-        Log To Console    ${\n}✓ TC046: ${cross_year_count} employee-year combinations validated - all within cap
+        Log To Console    \n✓ TC046: ${cross_year_count} employee-year combinations validated - all within cap
 
 TC047_Late_Posted_Prior_Year_Payment
     [Documentation]    Verify late-posted payments count against correct year
@@ -2857,7 +2863,7 @@ TC047_Late_Posted_Prior_Year_Payment
     [Tags]    skip    year_boundary    late_posting    attribution
 
     Log    Testing late-posted payment year attribution...
-    Log To Console    ${\n}${\n}=== TC047: Late Posted Prior Year Payment Test ===${\n}
+    Log To Console    \n\n=== TC047: Late Posted Prior Year Payment Test ===\n
 
     # ------------------------------------------------------------------------------------------
     # TEST SCENARIO 1: Find records where work year differs from posting year
@@ -2913,7 +2919,7 @@ TC047_Late_Posted_Prior_Year_Payment
 
         ${violation_count}=    Set Variable    0
         ${max_display}=    Set Variable    10
-        ${displayed}=    Set Variable    0
+        ${displayed}=    Convert To Integer    0
 
         FOR    ${record}    IN    @{late_post_results}
             ${cost_id}=    Set Variable    ${record[0]}
@@ -3089,7 +3095,7 @@ TC047_Late_Posted_Prior_Year_Payment
         Log    Sample cross-year boundary records:
 
         ${display_limit}=    Set Variable    5
-        ${displayed}=    Set Variable    0
+        ${displayed}=    Convert To Integer    0
 
         FOR    ${cy_record}    IN    @{cross_year_results}
             ${cy_cost_id}=    Set Variable    ${cy_record[0]}
@@ -3130,14 +3136,14 @@ TC047_Late_Posted_Prior_Year_Payment
     # FINAL SUMMARY
     # ------------------------------------------------------------------------------------------
 
-    Log To Console    ${\n}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Log To Console    \n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     Log To Console    TC047 SUMMARY: Late Posted Prior Year Payment
     Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     Log To Console    ✓ Late-posted records found: ${late_post_count}
     Log To Console    ✓ Cross-year (Dec→Jan) records: ${cross_year_count}
     Log To Console    ✓ All records properly attributed to work year (Pay_Year)
     Log To Console    ✓ Wage caps tracked by Pay_Year, not Created_On year
-    Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${\n}
+    Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n
 
 # TC048_Year_Parameter_Validation - REMOVED
 # [Reason] This test case is invalid for the performance_by_year test suite.
@@ -3153,7 +3159,7 @@ TC049_Leap_Year_Handling
     [Tags]    skip    year_boundary    leap_year    date_handling
 
     Log    Testing leap year date handling...
-    Log To Console    ${\n}${\n}=== TC049: Leap Year Handling Test ===${\n}
+    Log To Console    \n\n=== TC049: Leap Year Handling Test ===\n
 
     # Determine if the test year is a leap year
     ${is_leap_year}=    Evaluate    (${PAY_YEAR} % 4 == 0 and ${PAY_YEAR} % 100 != 0) or (${PAY_YEAR} % 400 == 0)
@@ -3218,7 +3224,7 @@ TC049_Leap_Year_Handling
         ${feb28_count}=    Set Variable    0
         ${feb29_count}=    Set Variable    0
         ${max_display}=    Set Variable    10
-        ${displayed}=    Set Variable    0
+        ${displayed}=    Convert To Integer    0
 
         FOR    ${record}    IN    @{late_feb_results}
             ${cost_id}=    Set Variable    ${record[0]}
@@ -3325,7 +3331,7 @@ TC049_Leap_Year_Handling
             Log    Sample Feb 29 records:
 
             ${display_limit}=    Set Variable    5
-            ${displayed}=    Set Variable    0
+            ${displayed}=    Convert To Integer    0
 
             FOR    ${feb29_rec}    IN    @{feb29_specific_results}
                 ${f29_cost_id}=    Set Variable    ${feb29_rec[0]}
@@ -3470,10 +3476,12 @@ TC049_Leap_Year_Handling
     # FINAL SUMMARY
     # ------------------------------------------------------------------------------------------
 
-    Log To Console    ${\n}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    ${leap_year_status}=    Set Variable If    ${is_leap_year}    LEAP YEAR    Non-Leap Year
+
+    Log To Console    \n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     Log To Console    TC049 SUMMARY: Leap Year Handling
     Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    Log To Console    ✓ Test Year: ${PAY_YEAR} (${is_leap_year and 'LEAP YEAR' or 'Non-Leap Year'})
+    Log To Console    ✓ Test Year: ${PAY_YEAR} (${leap_year_status})
     Log To Console    ✓ Late February records (28-29): ${late_feb_count}
     IF    ${is_leap_year}
         Log To Console    ✓ Feb 29 leap day records: ${feb29_specific_count}
@@ -3482,7 +3490,7 @@ TC049_Leap_Year_Handling
     END
     Log To Console    ✓ Total February records validated: ${all_feb_count}
     Log To Console    ✓ All February dates processed correctly
-    Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${\n}
+    Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n
 
 TC050_First_Day_Of_Year_Processing
     [Documentation]    Verify January 1 processing starts with fresh limit
@@ -3492,7 +3500,7 @@ TC050_First_Day_Of_Year_Processing
     [Tags]    skip    year_boundary    year_start    resetfail
 
     Log    Testing first day of year processing...
-    Log To Console    ${\n}${\n}=== TC050: First Day Of Year Processing Test ===${\n}
+    Log To Console    \n\n=== TC050: First Day Of Year Processing Test ===\n
 
     # ------------------------------------------------------------------------------------------
     # TEST SCENARIO 1: Find January 1 records
@@ -3544,7 +3552,7 @@ TC050_First_Day_Of_Year_Processing
         Log    Analyzing January 1 records for year-start processing...
 
         ${max_display}=    Set Variable    10
-        ${displayed}=    Set Variable    0
+        ${displayed}=    Convert To Integer    0
 
         FOR    ${record}    IN    @{jan1_results}
             ${cost_id}=    Set Variable    ${record[0]}
@@ -3718,7 +3726,7 @@ TC050_First_Day_Of_Year_Processing
         Log    Sample employees with year-end transition:
 
         ${display_limit}=    Set Variable    5
-        ${displayed}=    Set Variable    0
+        ${displayed}=    Convert To Integer    0
 
         FOR    ${trans_rec}    IN    @{transition_results}
             ${trans_employee_id}=    Set Variable    ${trans_rec[0]}
@@ -3756,14 +3764,14 @@ TC050_First_Day_Of_Year_Processing
     # FINAL SUMMARY
     # ------------------------------------------------------------------------------------------
 
-    Log To Console    ${\n}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Log To Console    \n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     Log To Console    TC050 SUMMARY: First Day Of Year Processing
     Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     Log To Console    ✓ January 1 records found: ${jan1_count}
     Log To Console    ✓ Year-end transition employees: ${transition_count}
     Log To Console    ✓ All January 1 records validated
     Log To Console    ✓ Fresh wage cap verified at year start
-    Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${\n}
+    Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n
 
 # ----------------------------------------------------------------------------
     # Category 6: Performance and Scalability (Tests TC051-TC053)
@@ -3949,20 +3957,20 @@ TC054_Audit_Trail_Validation
 
         # Report violations if any found
         IF    ${violation_count} > 0
-            Log    ${\n}+--------------------------------------------------------------------------------------+    level=ERROR
+            Log    \n+--------------------------------------------------------------------------------------+    level=ERROR
             Log    � TC054 AUDIT TRAIL VALIDATION FAILURES - ${violation_count} VIOLATION(S) DETECTED        level=ERROR
             Log    +--------------------------------------------------------------------------------------+    level=ERROR
-            Log To Console    ${\n}+--------------------------------------------------------------------------------------+
+            Log To Console    \n+--------------------------------------------------------------------------------------+
             Log To Console    � ? TC054 AUDIT TRAIL VALIDATION FAILURES - ${violation_count} VIOLATION(S) DETECTED
             Log To Console    +--------------------------------------------------------------------------------------+
-            Log To Console    ${\n}Failed Cost IDs:
+            Log To Console    \nFailed Cost IDs:
             FOR    ${violation}    IN    @{violations}
                 Log To Console    ${SPACE}${SPACE}${violation}
             END
             Fail    TC054: ${violation_count} audit trail violations found in ${validation_count} records. See detailed violations above.
         ELSE
             Log    ? Validated ${validation_count} audit records for TEST_USER_ID (${TEST_USER_ID}) - all audit fields correct
-            Log To Console    ${\n}? TC054: ${validation_count} records validated - all audit fields correct (no violations)
+            Log To Console    \n? TC054: ${validation_count} records validated - all audit fields correct (no violations)
         END
 
         # Ensure we found at least some records for the test user
@@ -4150,7 +4158,7 @@ TC029_Billing_Cost_Tax_Amount_Comparison
 
     ${total_comparisons}=    Get Length    ${keys}
     Log    ✓ Validated ${total_comparisons} employee/state combinations using preloaded data
-    Log To Console    ${\n}✓ TC029: ${total_comparisons} comparisons validated - all cost <= billing
+    Log To Console    \n✓ TC029: ${total_comparisons} comparisons validated - all cost <= billing
 
 TC030_Transaction_Rollback_On_Error
     [Documentation]    Verify transaction automatically rolls back on error
@@ -4416,15 +4424,15 @@ TC022_Verify_Tax_Rate_Application_By_Date
     # Report failures if any found
     ${failure_count}=    Get Length    ${failures}
     IF    ${failure_count} > 0
-        Log    ${\n}+------------------------------------------------------------------------------------------------------------------------------+    level=ERROR
+        Log    \n+------------------------------------------------------------------------------------------------------------------------------+    level=ERROR
         Log    � TC022 TAX RATE VALIDATION FAILURES - ${failure_count} ISSUE(S) DETECTED                                                            level=ERROR
         Log    +------------------------------------------------------------------------------------------------------------------------------+    level=ERROR
-        Log To Console    ${\n}+------------------------------------------------------------------------------------------------------------------------------+
+        Log To Console    \n+------------------------------------------------------------------------------------------------------------------------------+
         Log To Console    � ? TC022 TAX RATE VALIDATION FAILURES - ${failure_count} ISSUE(S) DETECTED
         Log To Console    +------------------------------------------------------------------------------------------------------------------------------+
-        Log To Console    ${\n}Total Records Checked: ${before_count} pre-elimination + ${after_count} post-elimination = ${before_count + after_count}
+        Log To Console    \nTotal Records Checked: ${before_count} pre-elimination + ${after_count} post-elimination = ${before_count + after_count}
         Log To Console    Failed Validations: ${failure_count}
-        Log To Console    ${\n}Detailed Failures:
+        Log To Console    \nDetailed Failures:
         Log To Console    --------------------------------------------------------------------------------------------------------------------------------
 
         ${max_display}=    Evaluate    min(${MAX_DISPLAY_FAILURES}, ${failure_count})
@@ -4435,7 +4443,7 @@ TC022_Verify_Tax_Rate_Application_By_Date
         END
 
         IF    ${failure_count} > ${MAX_DISPLAY_FAILURES}
-            Log To Console    ${\n}... and ${failure_count - ${MAX_DISPLAY_FAILURES}} more failures (check detailed log)
+            Log To Console    \n... and ${failure_count - ${MAX_DISPLAY_FAILURES}} more failures (check detailed log)
         END
 
         Fail    TC022 Tax Rate Validation Failed! ${failure_count} records have incorrect tax rates. See detailed report above.
@@ -4443,7 +4451,7 @@ TC022_Verify_Tax_Rate_Application_By_Date
         Log    ? Validated ${before_count} records before elimination date using individual state queries
         Log    ? Validated ${after_count} records after elimination date using individual state queries
         Log    ? Skipped ${reversal_skipped_count} reversal records (not used for rate validation)
-        Log To Console    ${\n}? TC022: ${before_count} pre-elimination + ${after_count} post-elimination records validated (${reversal_skipped_count} reversals skipped)
+        Log To Console    \n? TC022: ${before_count} pre-elimination + ${after_count} post-elimination records validated (${reversal_skipped_count} reversals skipped)
     END
 
 TC020_Cost_Record_After_Cap_Has_Zero_Values
@@ -4466,7 +4474,7 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
     ${samples_per_state}=    Create Dictionary    CA=${0}    CT=${0}    NY=${0}
     ${total_capped}=    Get Length    ${capped_employees}
 
-    Log To Console    ${\n}Found ${total_capped} employees at cap across all states
+    Log To Console    \nFound ${total_capped} employees at cap across all states
     Log To Console    Target: 30 samples per state (CA, CT, NY)
 
     # Stratified sampling: Sample employees from each state proportionally
@@ -4568,7 +4576,7 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
     # Report violations if any
     ${violation_count}=    Get Length    ${violations}
     IF    ${violation_count} > 0
-        Log To Console    ${\n}? TC020 FAILED: Found ${violation_count} post-cap records with non-zero values
+        Log To Console    \n? TC020 FAILED: Found ${violation_count} post-cap records with non-zero values
         ${display_count}=    Set Variable    0
         FOR    ${violation}    IN    @{violations}
             ${display_count}=    Evaluate    ${display_count} + 1
@@ -4586,7 +4594,7 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
 
     Log    ? Validated ${post_cap_count} post-cap $0 records from ${total_samples} employees
     Log    State Distribution - CA: ${ca_samples}, CT: ${ct_samples}, NY: ${ny_samples}
-    Log To Console    ${\n}? TC020: ${post_cap_count} post-cap records validated
+    Log To Console    \n? TC020: ${post_cap_count} post-cap records validated
     Log To Console    State Samples - CA: ${ca_samples}, CT: ${ct_samples}, NY: ${ny_samples} (Total: ${total_samples})
 
 TC011_Validate_No_Employee_Exceeds_Cap
@@ -4596,7 +4604,7 @@ TC011_Validate_No_Employee_Exceeds_Cap
     ...    OPTIMIZED: Uses preloaded summary data - NO DATABASE QUERY
     [Tags]    skip    validation    critical    data_integrity    per_state_cap
 
-    Log To Console    ${\n}========================================
+    Log To Console    \n========================================
     Log To Console    TC011: Validating wage caps for year ${PAY_YEAR} (using preloaded data)
     Log To Console    ========================================
 
@@ -4617,7 +4625,7 @@ TC011_Validate_No_Employee_Exceeds_Cap
     Log To Console    Found ${count} violations exceeding cap for year ${PAY_YEAR}
 
     IF    ${count} > 0
-        Log To Console    ${\n}VIOLATIONS FOUND - Details:
+        Log To Console    \nVIOLATIONS FOUND - Details:
         ${violation_index}=    Set Variable    ${1}
         FOR    ${violation}    IN    @{violations}
             ${employee_id}=    Set Variable    ${violation[0]}
@@ -4625,7 +4633,7 @@ TC011_Validate_No_Employee_Exceeds_Cap
             ${state}=    Set Variable    ${violation[2]}
             ${total_wages}=    Set Variable    ${violation[3]}
 
-            Log To Console    ${\n}Violation #${violation_index}:
+            Log To Console    \nViolation #${violation_index}:
             Log To Console    ${SPACE}${SPACE}Year: ${PAY_YEAR}
             Log To Console    ${SPACE}${SPACE}EOR ID: ${eor_id}
             Log To Console    ${SPACE}${SPACE}Employee ID: ${employee_id}
@@ -4654,12 +4662,12 @@ TC012_Validate_Cost_Billing_Alignment
     ...    Does NOT use SUITE_COMMON_COST_DATA - fully self-contained test
     [Tags]    skip    validation    data_integrity  extremelySlow
 
-    Log To Console    ${\n}========================================
+    Log To Console    \n========================================
     Log To Console    TC012: Validating Cost and Billing Alignment (Per Employee)
     Log To Console    ========================================
 
     # Step 1: Get distinct sample employee IDs from database query
-    Log To Console    ${\n}\\[1/3] Getting sample employee IDs via SQL query...
+    Log To Console    \n\\[1/3] Getting sample employee IDs via SQL query...
 
     ${employee_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT DISTINCT TOP 30
@@ -4701,12 +4709,12 @@ TC012_Validate_Cost_Billing_Alignment
     ${employees_with_issues}=    Create List
 
     # Step 3: Loop per employee and validate alignment
-    Log To Console    ${\n}\\[2/3] Validating alignment per employee...
+    Log To Console    \n\\[2/3] Validating alignment per employee...
     ${employee_counter}=    Set Variable    ${0}
 
     FOR    ${employee_id}    IN    @{sample_employee_ids}
         ${employee_counter}=    Evaluate    ${employee_counter} + 1
-        Log To Console    ${\n}Processing Employee ${employee_counter}/${max_sample}: ID=${employee_id}
+        Log To Console    \nProcessing Employee ${employee_counter}/${max_sample}: ID=${employee_id}
 
         # Get cost records for this employee via SQL query
         ${cost_query}=    Catenate    SEPARATOR=${SPACE}
@@ -4798,7 +4806,7 @@ TC012_Validate_Cost_Billing_Alignment
     # Step 4: Report final results
     ${employees_with_issues_count}=    Get Length    ${employees_with_issues}
 
-    Log To Console    ${\n}\\[3/3] Final Alignment Results:
+    Log To Console    \n\\[3/3] Final Alignment Results:
     Log To Console    ========================================
     Log To Console    Total Employees Tested: ${max_sample}
     Log To Console    Employees with Missing Cost Records: ${employees_with_issues_count}
@@ -4806,18 +4814,18 @@ TC012_Validate_Cost_Billing_Alignment
     Log To Console    ========================================
 
     IF    ${total_missing} > 0
-        Log To Console    ${\n}⚠ WARNING: Employees with alignment issues:
+        Log To Console    \n⚠ WARNING: Employees with alignment issues:
         FOR    ${emp_id}    IN    @{employees_with_issues}
             Log To Console    ${SPACE}${SPACE}- Employee ID: ${emp_id}
         END
     ELSE
-        Log To Console    ${\n}✓ All billing records have corresponding cost records for tested employees
+        Log To Console    \n✓ All billing records have corresponding cost records for tested employees
     END
 
     Should Be Equal As Numbers    ${total_missing}    0
     ...    All billing records should have corresponding cost records. Found ${total_missing} missing across ${employees_with_issues_count} employees.
 
-    Log To Console    ${\n}✓ TC012: Alignment validated per employee - ${total_missing} missing records
+    Log To Console    \n✓ TC012: Alignment validated per employee - ${total_missing} missing records
 
 TC056_Validate_All_Billing_Employees_Have_Cost_Records
     [Documentation]    Validate all employees from billing records have corresponding cost records
@@ -4879,18 +4887,18 @@ TC056_Validate_All_Billing_Employees_Have_Cost_Records
     Log    Missing Employees: ${missing_count}
 
     IF    ${missing_count} > 0
-        Log    ${\n}Missing Employees (without cost records):
+        Log    \nMissing Employees (without cost records):
 
         # Show first 10 missing employees
         ${max_display}=    Evaluate    min(10, ${missing_count})
         FOR    ${i}    IN RANGE    ${max_display}
             ${emp_id}=    Set Variable    ${missing_employees[${i}]}
             Log    Employee ID: ${emp_id}
-            Log To Console    ${\n}? Missing: Employee ID ${emp_id}
+            Log To Console    \n? Missing: Employee ID ${emp_id}
         END
 
         IF    ${missing_count} > 10
-            Log To Console    ${\n}... and ${missing_count - 10} more missing employees
+            Log To Console    \n... and ${missing_count - 10} more missing employees
         END
 
         # Fail with list of missing employee IDs (first 10)
@@ -4899,106 +4907,195 @@ TC056_Validate_All_Billing_Employees_Have_Cost_Records
         Fail    All billing employees should have cost records. Missing ${missing_count} employees. First 10: ${missing_ids}
     ELSE
         Log    ? All billing employees have corresponding cost records
-        Log To Console    ${\n}? TC056: All ${total_billing} billing employees validated - 0 missing
+        Log To Console    \n? TC056: All ${total_billing} billing employees validated - 0 missing
     END
 
-    Log To Console    ${\n}? TC056: Validated using direct SQL queries - ${total_billing} billing employees, ${missing_count} missing
+    Log To Console    \n? TC056: Validated using direct SQL queries - ${total_billing} billing employees, ${missing_count} missing
 
 TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     [Documentation]    Verify billing and cost totals match per FUTA BCR specifications
     ...                IMPORTANT FIELD MAPPING:
-    ...                � Billing Taxable_Amount ? Cost Taxable_Amount (should match)
-    ...                � This test validates Taxable_Amount synchronization between tables
-    ...                � Cap enforcement uses Amount_Calculated_On (different field, not tested here)
+    ...                • Billing Taxable_Amount = Cost Taxable_Amount (should match)
+    ...                • This test validates Taxable_Amount synchronization between tables
+    ...                • Cap enforcement uses Amount_Calculated_On (different field, not tested here)
     ...                Provides detailed employee-level report showing totals by employee
     ...                Reports: Employee ID, Billing Total, Cost Total, Variance
     ...                Pass: Totals match within acceptable rounding tolerance
     ...                Fail: Shows detailed variance report by employee
-    ...                OPTIMIZED: Uses preloaded summary data with efficient lookup structures
+    ...                OPTIMIZED: Individual queries with single-pass aggregation and efficient data structures
+    ...                INDEPENDENT: Does NOT use suite-level data - executes own queries for complete independence
     [Tags]    skip    validation    totals    billing_cost_comparison    reporting    optimized retestFail
 
     # ========================================================================
     # PERFORMANCE INSTRUMENTATION
     # ========================================================================
     ${test_start}=    Get Current Date    result_format=epoch
-    Log To Console    ${\n}========================================
+    Log To Console    \n========================================
     Log To Console    TC057 OPTIMIZED - Starting validation
     Log To Console    ========================================
 
-    Log    Comparing billing vs cost totals using preloaded data...
-
     # ========================================================================
-    # PHASE 1: BUILD EMPLOYEE DICTIONARIES (OPTIMIZED)
+    # PHASE 1: EXECUTE OPTIMIZED INDIVIDUAL QUERIES
     # ========================================================================
     ${phase1_start}=    Get Current Date    result_format=epoch
+    Log To Console    Phase 1: Executing optimized aggregation queries...
 
-    ${variances}=    Create List
-    ${grand_billing}=    Set Variable    ${0}
-    ${grand_cost}=    Set Variable    ${0}
-    ${grand_variance}=    Set Variable    ${0}
+    # Query 1: Get billing totals with state details in single aggregated query
+    ${billing_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...        ps.Eor_Employee_Id,
+    ...        btax.Work_State,
+    ...        SUM(btax.Taxable_Amount) AS Total_Billing_Taxable_Amount
+    ...    FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+    ...        ON btax.Timecard_Header_Id = tch.Timecard_Header_Id AND btax.Is_Deleted = 0
+    ...    WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND btax.Work_State IN ('CA', 'CT', 'NY')
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND ig.Is_Deleted = 0
+    ...    GROUP BY ps.Eor_Employee_Id, btax.Work_State
+    ...    ORDER BY ps.Eor_Employee_Id, btax.Work_State
+    ...    OPTION (MAXDOP 2)
 
-    # Build employee comparison map
+    ${q1_start}=    Get Current Date    result_format=epoch
+    @{billing_data}=    Execute SQL Query And Return Results    ${billing_query}
+    ${q1_end}=    Get Current Date    result_format=epoch
+    ${q1_duration}=    Evaluate    ${q1_end} - ${q1_start}
+    ${billing_rows}=    Get Length    ${billing_data}
+    Log To Console    ✓ Billing query: ${billing_rows} rows in ${q1_duration}s
+
+    # Query 2: Get cost totals aggregated by employee and state
+    ${cost_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...        ps.Eor_Employee_Id,
+    ...        cost.State,
+    ...        SUM(cost.Taxable_Amount) AS Total_Cost_Taxable_Amount
+    ...    FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...        ON cost.Timecard_Header_Id = tch.Timecard_Header_Id AND cost.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State IN ('CA', 'CT', 'NY')
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND ig.Is_Deleted = 0
+    ...    GROUP BY ps.Eor_Employee_Id, cost.State
+    ...    ORDER BY ps.Eor_Employee_Id, cost.State
+    ...    OPTION (MAXDOP 2)
+
+    ${q2_start}=    Get Current Date    result_format=epoch
+    @{cost_data}=    Execute SQL Query And Return Results    ${cost_query}
+    ${q2_end}=    Get Current Date    result_format=epoch
+    ${q2_duration}=    Evaluate    ${q2_end} - ${q2_start}
+    ${cost_rows}=    Get Length    ${cost_data}
+    Log To Console    ✓ Cost query: ${cost_rows} rows in ${q2_duration}s
+
+    ${phase1_end}=    Get Current Date    result_format=epoch
+    ${phase1_duration}=    Evaluate    ${phase1_end} - ${phase1_start}
+    Log To Console    ✓ Phase 1 (Data Loading): ${phase1_duration}s
+
+    # ========================================================================
+    # PHASE 2: BUILD EFFICIENT LOOKUP STRUCTURES
+    # ========================================================================
+    ${phase2_start}=    Get Current Date    result_format=epoch
+    Log To Console    Phase 2: Building comparison dictionaries...
+
     ${employee_billing}=    Create Dictionary
     ${employee_cost}=    Create Dictionary
-    ${employee_states_map}=    Create Dictionary  # ? NEW: Pre-built lookup for state details
+    ${employee_states_map}=    Create Dictionary
 
-    # OPTIMIZED: Collect billing totals AND state details in single pass
-    FOR    ${billing_summary}    IN    @{SUITE_BILLING_SUMMARY_DATA}
-        ${employee_id}=    Set Variable    ${billing_summary[0]}
-        ${billing_total}=    Set Variable    ${billing_summary[4]}    # Billing Taxable_Amount - matches cost.Taxable_Amount
-        ${state}=    Set Variable    ${billing_summary[2]}
+    # Build billing dictionary - single pass with state tracking
+    FOR    ${row}    IN    @{billing_data}
+        ${employee_id}=    Set Variable    ${row[0]}
+        ${state}=    Set Variable    ${row[1]}
+        ${billing_total}=    Set Variable    ${row[2]}
 
-        # OPTIMIZATION 1: Use default parameter instead of status check + conditional
-        # Sum billing totals across states for same employee
+        # Skip rows with None employee_id
+        ${employee_id_is_none}=    Evaluate    ${employee_id} is None
+        Continue For Loop If    ${employee_id_is_none}
+
+        # Handle None values from database
+        ${billing_total}=    Evaluate    float(${billing_total}) if ${billing_total} != None else 0.0
+
+        # Accumulate billing totals across all states for employee
         ${existing_billing}=    Get From Dictionary    ${employee_billing}    ${employee_id}    default=${0}
-        ${new_billing_total}=    Evaluate    ${existing_billing} + ${billing_total}
+        ${existing_billing}=    Evaluate    float(${existing_billing}) if ${existing_billing} not in [None, 'None'] else 0.0
+        ${new_billing_total}=    Evaluate    float(${existing_billing}) + float(${billing_total})
         Set To Dictionary    ${employee_billing}    ${employee_id}    ${new_billing_total}
 
-        # OPTIMIZATION 2: Build state lookup dictionary in same loop
-        # Build state detail string
+        # Track state details for reporting
         ${state_detail}=    Set Variable    ${state}:$${billing_total}
-
-        # Add to employee states map
         ${existing_states}=    Get From Dictionary    ${employee_states_map}    ${employee_id}    default=[]
+        # Ensure existing_states is a list (handle None)
+        ${existing_states}=    Evaluate    ${existing_states} if ${existing_states} not in [None, 'None'] else []
         ${new_states}=    Evaluate    ${existing_states} + ['${state_detail}']
         Set To Dictionary    ${employee_states_map}    ${employee_id}    ${new_states}
     END
 
-    # OPTIMIZED: Collect cost totals with single dictionary operation
-    FOR    ${cost_summary}    IN    @{SUITE_EMPLOYEE_SUMMARY_DATA}
-        ${employee_id}=    Set Variable    ${cost_summary[0]}
-        ${cost_taxable}=    Set Variable    ${cost_summary[3]}    # Cost Taxable_Amount - matches billing.Taxable_Amount (NOT for caps)
+    # Build cost dictionary - single pass
+    FOR    ${row}    IN    @{cost_data}
+        ${employee_id}=    Set Variable    ${row[0]}
+        ${cost_total}=    Set Variable    ${row[2]}
 
-        # OPTIMIZATION 1: Use default parameter - cleaner and faster
+        # Skip rows with None employee_id
+        ${employee_id_is_none}=    Evaluate    ${employee_id} is None
+        Continue For Loop If    ${employee_id_is_none}
+
+        # Handle None values from database
+        ${cost_total}=    Evaluate    float(${cost_total}) if ${cost_total} != None else 0.0
+
         ${existing_cost}=    Get From Dictionary    ${employee_cost}    ${employee_id}    default=${0}
-        ${new_cost_total}=    Evaluate    ${existing_cost} + ${cost_taxable}
+        ${existing_cost}=    Evaluate    float(${existing_cost}) if ${existing_cost} not in [None, 'None'] else 0.0
+        ${new_cost_total}=    Evaluate    float(${existing_cost}) + float(${cost_total})
         Set To Dictionary    ${employee_cost}    ${employee_id}    ${new_cost_total}
     END
 
-    ${phase1_end}=    Get Current Date    result_format=epoch
-    ${phase1_duration}=    Evaluate    ${phase1_end} - ${phase1_start}
-    Log    ? Phase 1 (Dictionary Building): ${phase1_duration} seconds    INFO
-    Log To Console    ? Phase 1 (Dictionary Building): ${phase1_duration} seconds
+    ${phase2_end}=    Get Current Date    result_format=epoch
+    ${phase2_duration}=    Evaluate    ${phase2_end} - ${phase2_start}
+    Log To Console    ✓ Phase 2 (Dictionary Building): ${phase2_duration}s
 
     # ========================================================================
-    # PHASE 2: COMPARE BILLING VS COST (OPTIMIZED)
+    # PHASE 3: COMPARE BILLING VS COST
     # ========================================================================
-    ${phase2_start}=    Get Current Date    result_format=epoch
+    ${phase3_start}=    Get Current Date    result_format=epoch
+    Log To Console    Phase 3: Comparing billing vs cost...
 
-    # Compare billing vs cost for each employee
-    @{all_employees}=    Get Dictionary Keys    ${employee_billing}
+    ${variances}=    Create List
+    ${grand_billing}=    Evaluate    0.0
+    ${grand_cost}=    Evaluate    0.0
+    ${grand_variance}=    Evaluate    0.0
 
+    # Get all unique employees from both billing and cost
+    @{billing_employees}=    Get Dictionary Keys    ${employee_billing}
+    @{cost_employees}=    Get Dictionary Keys    ${employee_cost}
+    ${all_employees_set}=    Evaluate    set(${billing_employees} + ${cost_employees})
+    @{all_employees}=    Evaluate    sorted([x for x in list(${all_employees_set}) if x is not None])
+
+    # Compare each employee
     FOR    ${employee_id}    IN    @{all_employees}
-        ${billing_total}=    Get From Dictionary    ${employee_billing}    ${employee_id}    ${0}
-        ${cost_total}=    Get From Dictionary    ${employee_cost}    ${employee_id}    ${0}
+        ${billing_total}=    Get From Dictionary    ${employee_billing}    ${employee_id}    default=${0}
+        ${cost_total}=    Get From Dictionary    ${employee_cost}    ${employee_id}    default=${0}
 
-        ${variance}=    Evaluate    abs(${billing_total} - ${cost_total})
+        # Ensure values are numeric (handle None/null from dictionary)
+        ${billing_total}=    Evaluate    float(${billing_total}) if ${billing_total} != None else 0.0
+        ${cost_total}=    Evaluate    float(${cost_total}) if ${cost_total} != None else 0.0
+
+        ${variance}=    Evaluate    abs(float(${billing_total}) - float(${cost_total}))
         ${grand_billing}=    Evaluate    ${grand_billing} + ${billing_total}
         ${grand_cost}=    Evaluate    ${grand_cost} + ${cost_total}
         ${grand_variance}=    Evaluate    ${grand_variance} + ${variance}
 
         # Record variance if > 0.01
-        IF    ${variance} > 0.01
+        ${variance_float}=    Evaluate    float(${variance})
+        IF    ${variance_float} > 0.01
             ${variance_record}=    Create List    ${employee_id}    ${billing_total}    ${cost_total}    ${variance}
             Append To List    ${variances}    ${variance_record}
         END
@@ -5010,6 +5107,8 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         ${in_billing}=    Run Keyword And Return Status    Dictionary Should Contain Key    ${employee_billing}    ${employee_id}
         IF    not ${in_billing}
             ${cost_total}=    Get From Dictionary    ${employee_cost}    ${employee_id}
+            # Ensure value is numeric (handle None/null)
+            ${cost_total}=    Evaluate    float(${cost_total}) if ${cost_total} != None else 0.0
             ${variance}=    Evaluate    abs(${cost_total})
             ${variance_record}=    Create List    ${employee_id}    ${0}    ${cost_total}    ${variance}
             Append To List    ${variances}    ${variance_record}
@@ -5021,15 +5120,14 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     ${variance_count}=    Get Length    ${variances}
     ${total_employees}=    Get Length    ${all_employees}
 
-    ${phase2_end}=    Get Current Date    result_format=epoch
-    ${phase2_duration}=    Evaluate    ${phase2_end} - ${phase2_start}
-    Log    ? Phase 2 (Comparison):    ${phase2_duration} seconds    INFO
-    Log To Console    ? Phase 2 (Comparison): ${phase2_duration} seconds
+    ${phase3_end}=    Get Current Date    result_format=epoch
+    ${phase3_duration}=    Evaluate    ${phase3_end} - ${phase3_start}
+    Log To Console    ✓ Phase 3 (Comparison): ${phase3_duration}s
 
     # ========================================================================
-    # PHASE 3: REPORTING (OPTIMIZED WITH DICTIONARY LOOKUP)
+    # PHASE 4: REPORTING (OPTIMIZED WITH DICTIONARY LOOKUP)
     # ========================================================================
-    ${phase3_start}=    Get Current Date    result_format=epoch
+    ${phase4_start}=    Get Current Date    result_format=epoch
 
     # Determine pass/fail and generate detailed report
     IF    ${variance_count} > 0
@@ -5047,13 +5145,13 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         ${variance_pct_overall_fmt}=    Evaluate    "{:.2f}".format(${variance_pct_overall})
         ${grand_variance_pct_fmt}=    Evaluate    "{:.2f}".format(${grand_variance_pct})
         Log    Variance Percentage: ${variance_pct_overall_fmt}% of employees, ${grand_variance_pct_fmt}% of billing total
-        Log    ${\n}Detailed Employee Variance Report:
+        Log    \nDetailed Employee Variance Report:
         Log    ================================================================
 
-        Log To Console    ${\n}================================================================
+        Log To Console    \n================================================================
         Log To Console    BILLING VS COST VARIANCE DETECTED - TC057 FAILED
         Log To Console    ================================================================
-        Log To Console    ${\n}Summary Statistics:
+        Log To Console    \nSummary Statistics:
         Log To Console    ${SPACE}${SPACE}Total Employees Analyzed: ${total_employees}
         ${variance_pct_overall_fmt1}=    Evaluate    "{:.1f}".format(${variance_pct_overall})
         Log To Console    ${SPACE}${SPACE}Employees with Variances: ${variance_count} (${variance_pct_overall_fmt1}%)
@@ -5061,7 +5159,7 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         Log To Console    ${SPACE}${SPACE}Grand Cost Total: $${grand_cost}
         ${grand_variance_pct_fmt2}=    Evaluate    "{:.2f}".format(${grand_variance_pct})
         Log To Console    ${SPACE}${SPACE}Grand Variance: $${grand_variance} (${grand_variance_pct_fmt2}%)
-        Log To Console    ${\n}Employees with Variances - Detailed Breakdown:
+        Log To Console    \nEmployees with Variances - Detailed Breakdown:
         Log To Console    ================================================================
 
         # CRITICAL OPTIMIZATION: Use pre-built lookup instead of nested loop
@@ -5092,7 +5190,7 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
             Log    ----------------------------------------------------------------
 
             # OPTIMIZATION 4: Reduced console output (still informative but less verbose)
-            Log To Console    ${\n}[${i + 1}] Emp ${emp_id}: Bill=$${billing} Cost=$${cost} Var=$${variance} (${variance_pct_fmt}%)
+            Log To Console    \n[${i + 1}] Emp ${emp_id}: Bill=$${billing} Cost=$${cost} Var=$${variance} (${variance_pct_fmt}%)
             IF    '${states_str}' != 'N/A'
                 Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}States: ${states_str}
             END
@@ -5101,12 +5199,12 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         IF    ${variance_count} > ${MAX_DISPLAY_VARIANCES}
             ${remaining}=    Evaluate    ${variance_count} - ${MAX_DISPLAY_VARIANCES}
             Log    ... and ${remaining} more employees with variances (check full log for details)
-            Log To Console    ${\n}... and ${remaining} more employees with variances (total: ${variance_count})
+            Log To Console    \n... and ${remaining} more employees with variances (total: ${variance_count})
         END
 
         Log To Console    ================================================================
-        Log To Console    ${\n}ACTION REQUIRED: Investigate billing/cost mismatches
-        Log To Console    ${\n}Possible Root Causes:
+        Log To Console    \nACTION REQUIRED: Investigate billing/cost mismatches
+        Log To Console    \nPossible Root Causes:
         Log To Console    ${SPACE}${SPACE}1. Wage cap calculation ($7,000 per state per year) - verify YTD totals
         Log To Console    ${SPACE}${SPACE}2. EOR-specific rules (CAPS vs PAI) - check resident vs work state logic
         Log To Console    ${SPACE}${SPACE}3. Multi-client billing pool aggregation - verify client grouping
@@ -5115,9 +5213,9 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         Log To Console    ${SPACE}${SPACE}6. State filtering (CA/CT/NY only for CAPS) - verify state assignment
         Log To Console    ================================================================
 
-        ${phase3_end}=    Get Current Date    result_format=epoch
-        ${phase3_duration}=    Evaluate    ${phase3_end} - ${phase3_start}
-        Log    ? Phase 3 (Reporting): ${phase3_duration} seconds    INFO
+        ${phase4_end}=    Get Current Date    result_format=epoch
+        ${phase4_duration}=    Evaluate    ${phase4_end} - ${phase4_start}
+        Log    ✓ Phase 4 (Reporting): ${phase4_duration}s    INFO
 
         # Fail with enhanced summary
         ${variance_pct_overall_fmt_fail}=    Evaluate    "{:.1f}".format(${variance_pct_overall})
@@ -5130,7 +5228,7 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         Log    Total Cost: $${grand_cost}    INFO
         Log    Variance: $0.00    INFO
 
-        Log To Console    ${\n}================================================================
+        Log To Console    \n================================================================
         Log To Console    SUCCESS: BILLING VS COST TOTALS MATCH
         Log To Console    ================================================================
         Log To Console    Total Employees: ${total_employees}
@@ -5139,9 +5237,9 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         Log To Console    Variance: $0.00
         Log To Console    ================================================================
 
-        ${phase3_end}=    Get Current Date    result_format=epoch
-        ${phase3_duration}=    Evaluate    ${phase3_end} - ${phase3_start}
-        Log    ? Phase 3 (Reporting): ${phase3_duration} seconds    INFO
+        ${phase4_end}=    Get Current Date    result_format=epoch
+        ${phase4_duration}=    Evaluate    ${phase4_end} - ${phase4_start}
+        Log    ✓ Phase 4 (Reporting): ${phase4_duration}s    INFO
     END
 
     # ========================================================================
@@ -5150,12 +5248,13 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     ${test_end}=    Get Current Date    result_format=epoch
     ${total_duration}=    Evaluate    ${test_end} - ${test_start}
 
-    Log To Console    ${\n}========================================
+    Log To Console    \n========================================
     Log To Console    TC057 OPTIMIZED - Performance Summary
     Log To Console    ========================================
-    Log To Console    Phase 1 (Dict Building): ${phase1_duration}s
-    Log To Console    Phase 2 (Comparison):    ${phase2_duration}s
-    Log To Console    Phase 3 (Reporting):     ${phase3_duration}s
+    Log To Console    Phase 1 (Data Loading):  ${phase1_duration}s
+    Log To Console    Phase 2 (Dict Building): ${phase2_duration}s
+    Log To Console    Phase 3 (Comparison):    ${phase3_duration}s
+    Log To Console    Phase 4 (Reporting):     ${phase4_duration}s
     Log To Console    ----------------------------------------
     Log To Console    TOTAL EXECUTION TIME:    ${total_duration}s
     Log To Console    ========================================
