@@ -5014,7 +5014,8 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     # - Original: FOR loops + Evaluate = ~600 seconds (10 minutes per test!)
     # - Optimized: Native Python = ~5 seconds (120x faster)
     # - Root cause: Each Robot FOR iteration + Evaluate has ~10ms overhead
-    ${phase2_result}=    Evaluate    (lambda bd,cd:(lambda eb,ec,esm:([(eb.__setitem__(r[0],eb.get(r[0],0.0)+(r[2] if r[2] is not None else 0.0)),esm.setdefault(r[0],[]).append(str(r[1])+":$"+str(r[2] if r[2] is not None else 0.0)))for r in bd if r[0] is not None],[ec.__setitem__(r[0],ec.get(r[0],0.0)+(r[2] if r[2] is not None else 0.0))for r in cd if r[0] is not None],{'billing':eb,'cost':ec,'states':esm})[-1])({},{},{}))(${billing_data},${cost_data})    modules=decimal
+    # Note: modules=decimal,Decimal required to evaluate Decimal('...') in data strings from Robot Framework
+    ${phase2_result}=    Evaluate    (lambda bd,cd,D:(lambda eb,ec,esm:([(eb.__setitem__(r[0],eb.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0)),esm.setdefault(r[0],[]).append(str(r[1])+":$"+str(float(r[2]) if r[2] is not None else 0.0)))for r in bd if r[0] is not None],[ec.__setitem__(r[0],ec.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0))for r in cd if r[0] is not None],{'billing':eb,'cost':ec,'states':esm})[-1])({},{},{}))(${billing_data},${cost_data},decimal.Decimal)    modules=decimal
 
     ${employee_billing}=    Set Variable    ${phase2_result['billing']}
     ${employee_cost}=    Set Variable    ${phase2_result['cost']}
