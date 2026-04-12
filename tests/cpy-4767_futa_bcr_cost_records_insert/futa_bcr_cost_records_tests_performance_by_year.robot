@@ -110,7 +110,7 @@ ${SAMPLES_PER_STATE}                30     # Sample 30 employees per state (CA, 
 ${MIN_RECORDS_FOR_CAPPING}          2      # Minimum records needed to validate capping logic
 
 # Environment Configuration - Set active environment below
-${ENVIRONMENT}      DEV
+${ENVIRONMENT}      TEST
 
 # Pay Year Parameter - Can be overridden via command line with --variable PAY_YEAR:2025 or --variable PAY_YEAR:2026
 ${PAY_YEAR}         2026
@@ -1159,7 +1159,7 @@ TC010_Scenario3_YTD_Caps_On_Current_Timecard
     END
 
     ${count}=    Get Length    ${capping_records}
-    Log    Processed ${records_processed} records, found ${count} capping scenarios
+#    Log    Processed ${records_processed} records, found ${count} capping scenarios
 
     Run Keyword If    ${count} > 0
     ...    Verify Capping Scenario Records Preloaded    ${capping_records}
@@ -2051,7 +2051,8 @@ TC033_Payment_Processing_Order
     # Validate processing order by checking consecutive records
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
         Exit For Loop If    ${records_processed} >= ${max_records_to_process}
-        Exit For Loop If    ${Get Length ${order_violations}} >= ${max_violations_to_find}
+        ${violations_count}=    Get Length    ${order_violations}
+        Exit For Loop If    ${violations_count} >= ${max_violations_to_find}
 
         ${records_processed}=    Evaluate    ${records_processed} + 1
 
@@ -2084,14 +2085,16 @@ TC033_Payment_Processing_Order
     END
 
     # Log violations if found (first 10 only)
-    IF    ${Get Length ${order_violations}} > 0
+    ${order_violations_count}=    Get Length    ${order_violations}
+    IF    ${order_violations_count} > 0
         Log    OUT OF ORDER VIOLATIONS FOUND:    level=WARN
-        ${max_to_log}=    Evaluate    min(10, ${Get Length ${order_violations}})
+        ${max_to_log}=    Evaluate    min(10, ${order_violations_count})
         FOR    ${i}    IN RANGE    ${max_to_log}
             Log    ${order_violations[${i}]}    level=WARN
         END
-        IF    ${Get Length ${order_violations}} > 10
-            Log    ... and ${Get Length ${order_violations}} - 10} more violations    level=WARN
+        ${order_violations_count}=    Get Length    ${order_violations}
+        IF    ${order_violations_count} > 10
+            Log    ... and ${order_violations_count - 10} more violations    level=WARN
         END
     END
 
@@ -2128,7 +2131,8 @@ TC034_Payment_Processing_Order_Variation
     # Validate processing order by checking consecutive records
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
         Exit For Loop If    ${records_processed} >= ${max_records_to_process}
-        Exit For Loop If    ${Get Length ${order_violations}} >= ${max_violations_to_find}
+        ${violations_count}=    Get Length    ${order_violations}
+        Exit For Loop If    ${violations_count} >= ${max_violations_to_find}
 
         ${records_processed}=    Evaluate    ${records_processed} + 1
 
@@ -2161,14 +2165,16 @@ TC034_Payment_Processing_Order_Variation
     END
 
     # Log violations if found (first 10 only)
-    IF    ${Get Length ${order_violations}} > 0
+    ${order_violations_count}=    Get Length    ${order_violations}
+    IF    ${order_violations_count} > 0
         Log    OUT OF ORDER VIOLATIONS FOUND:    level=WARN
-        ${max_to_log}=    Evaluate    min(10, ${Get Length ${order_violations}})
+        ${max_to_log}=    Evaluate    min(10, ${order_violations_count})
         FOR    ${i}    IN RANGE    ${max_to_log}
             Log    ${order_violations[${i}]}    level=WARN
         END
-        IF    ${Get Length ${order_violations}} > 10
-            Log    ... and ${Get Length ${order_violations}} - 10} more violations    level=WARN
+        ${order_violations_count}=    Get Length    ${order_violations}
+        IF    ${order_violations_count} > 10
+            Log    ... and ${order_violations_count - 10} more violations    level=WARN
         END
     END
 
@@ -2475,7 +2481,8 @@ TC035_Year_End_Crossing
     # Validate processing order by checking consecutive records
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
         Exit For Loop If    ${records_processed} >= ${max_records_to_process}
-        Exit For Loop If    ${Get Length ${order_violations}} >= ${max_violations_to_find}
+        ${violations_count}=    Get Length    ${order_violations}
+        Exit For Loop If    ${violations_count} >= ${max_violations_to_find}
 
         ${records_processed}=    Evaluate    ${records_processed} + 1
 
@@ -2508,14 +2515,16 @@ TC035_Year_End_Crossing
     END
 
     # Log violations if found (first 10 only)
-    IF    ${Get Length ${order_violations}} > 0
+    ${order_violations_count}=    Get Length    ${order_violations}
+    IF    ${order_violations_count} > 0
         Log    OUT OF ORDER VIOLATIONS FOUND:    level=WARN
-        ${max_to_log}=    Evaluate    min(10, ${Get Length ${order_violations}})
+        ${max_to_log}=    Evaluate    min(10, ${order_violations_count})
         FOR    ${i}    IN RANGE    ${max_to_log}
             Log    ${order_violations[${i}]}    level=WARN
         END
-        IF    ${Get Length ${order_violations}} > 10
-            Log    ... and ${Get Length ${order_violations}} - 10} more violations    level=WARN
+        ${order_violations_count}=    Get Length    ${order_violations}
+        IF    ${order_violations_count} > 10
+            Log    ... and ${order_violations_count - 10} more violations    level=WARN
         END
     END
 
@@ -2549,7 +2558,8 @@ TC039_Validate_Cross_Year_Capping
     # Validate capping by checking records across year boundary
     FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
         Exit For Loop If    ${records_processed} >= ${max_records_to_process}
-        Exit For Loop If    ${Get Length ${capping_violations}} >= ${max_violations_to_find}
+        ${violations_count}=    Get Length    ${capping_violations}
+        Exit For Loop If    ${violations_count} >= ${max_violations_to_find}
 
         ${records_processed}=    Evaluate    ${records_processed} + 1
 
@@ -4661,6 +4671,7 @@ TC012_Validate_Cost_Billing_Alignment
     ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...        AND ig.Eor_Id = ${EOR_ID}
     ...        AND cost.Is_Deleted = 0
+    ...        AND ps.Eor_Employee_Id IS NOT NULL
     ...    ORDER BY ps.Eor_Employee_Id
     ...    OPTION (MAXDOP 1)
 
@@ -4668,7 +4679,10 @@ TC012_Validate_Cost_Billing_Alignment
     ${sample_employee_ids}=    Create List
     FOR    ${emp_row}    IN    @{employee_results}
         ${employee_id}=    Set Variable    ${emp_row[0]}
-        Append To List    ${sample_employee_ids}    ${employee_id}
+        # Skip NULL employee IDs
+        IF    '${employee_id}' != 'None' and '${employee_id}' != '${None}'
+            Append To List    ${sample_employee_ids}    ${employee_id}
+        END
     END
 
     ${total_employees}=    Get Length    ${sample_employee_ids}
@@ -4777,10 +4791,12 @@ TC012_Validate_Cost_Billing_Alignment
     END
 
     # Step 4: Report final results
+    ${employees_with_issues_count}=    Get Length    ${employees_with_issues}
+
     Log To Console    ${\n}\\[3/3] Final Alignment Results:
     Log To Console    ========================================
     Log To Console    Total Employees Tested: ${max_sample}
-    Log To Console    Employees with Missing Cost Records: ${Get Length ${employees_with_issues}}
+    Log To Console    Employees with Missing Cost Records: ${employees_with_issues_count}
     Log To Console    Total Missing Cost Records: ${total_missing}
     Log To Console    ========================================
 
@@ -4794,7 +4810,7 @@ TC012_Validate_Cost_Billing_Alignment
     END
 
     Should Be Equal As Numbers    ${total_missing}    0
-    ...    All billing records should have corresponding cost records. Found ${total_missing} missing across ${Get Length ${employees_with_issues}} employees.
+    ...    All billing records should have corresponding cost records. Found ${total_missing} missing across ${employees_with_issues_count} employees.
 
     Log To Console    ${\n}✓ TC012: Alignment validated per employee - ${total_missing} missing records
 
