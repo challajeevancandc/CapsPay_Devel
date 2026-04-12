@@ -4641,7 +4641,8 @@ TC011_Validate_No_Employee_Exceeds_Cap
             Log To Console    ${SPACE}${SPACE}State: ${state}
             Log To Console    ${SPACE}${SPACE}Total Amount Calculated On: $${total_wages}
             Log To Console    ${SPACE}${SPACE}Wage Cap: $${WAGE_CAP}
-            Log To Console    ${SPACE}${SPACE}Excess: $${total_wages - ${WAGE_CAP}}
+            ${excess}=    Evaluate    float(${total_wages}) - float(${WAGE_CAP})
+            Log To Console    ${SPACE}${SPACE}Excess: $${excess}
 
             Log    VIOLATION: Year=${PAY_YEAR}, EOR_ID=${eor_id}, Employee_ID=${employee_id}, State=${state}, Total_Wages=$${total_wages}, Cap=$${WAGE_CAP}
 
