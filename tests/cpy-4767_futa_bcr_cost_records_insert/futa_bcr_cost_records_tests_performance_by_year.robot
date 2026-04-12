@@ -1484,6 +1484,7 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
 
     # PRECONDITION: This test is ONLY for PAI EOR (EOR_ID = 3)
     # Skip test if running for CAPS (EOR_ID = 1) or any other EOR
+    Log    Current EOR_ID is ${EOR_ID}
     IF    ${EOR_ID} != ${EOR_PAI}
         Log To Console    ${\n}⊘ TC019 SKIPPED: This test is only applicable for PAI EOR (EOR_ID=3)
         Log To Console    Current EOR_ID: ${EOR_ID} (Expected: ${EOR_PAI})
@@ -1537,7 +1538,7 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
         ${employee_id}=    Set Variable    ${record[8]}
         ${eor_id}=    Set Variable    ${record[10]}
         ${amount}=    Set Variable    ${record[4]}
-
+        Log    Current EOR is ${eor_id}
         # Only check PAI EOR (EOR_ID=3)
         IF    ${eor_id} == 3
             # Only check records with valid employee address state
@@ -4134,6 +4135,10 @@ TC029_Billing_Cost_Tax_Amount_Comparison
         ${key_parts}=    Split String    ${key}    _
         ${employee_id}=    Set Variable    ${key_parts[0]}
 
+        # Round values to 2 decimal places to avoid floating-point precision errors
+        ${total_cost_tax}=    Evaluate    round(float(${total_cost_tax}), 2)
+        ${total_billing_tax}=    Evaluate    round(float(${total_billing_tax}), 2)
+
         # Cost tax should be <= billing tax
         Should Be True    ${total_cost_tax} <= ${total_billing_tax}
         ...    Employee ${employee_id}: Cost tax (${total_cost_tax}) should not exceed billing tax (${total_billing_tax})
@@ -5062,7 +5067,7 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         # CRITICAL OPTIMIZATION: Use pre-built lookup instead of nested loop
         # OLD: O(N*M) - for each variance, loop through ALL billing records
         # NEW: O(N) - for each variance, single O(1) dictionary lookup
-        this is the KEY optimization that eliminates the performance bottleneck
+        # this is the KEY optimization that eliminates the performance bottleneck
         ${max_display}=    Evaluate    min(${MAX_DISPLAY_VARIANCES}, ${variance_count})
         FOR    ${i}    IN RANGE    ${max_display}
             ${variance_record}=    Set Variable    ${variances[${i}]}
