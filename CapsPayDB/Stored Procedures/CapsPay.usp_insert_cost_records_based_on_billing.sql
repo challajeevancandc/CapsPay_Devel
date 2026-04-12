@@ -348,7 +348,7 @@ BEGIN
              0 AS Is_Supplemental_Pay,
              0 AS Is_Pending,
              Country,
-             iif(Eor_Id=1,Work_State,resident_state) AS State,
+             iif(Eor_Id=1,Work_State,isnull(resident_state,work_state)) AS State,
              Cost_Amount AS Amount,
              Cost_Amount_Calculated_On AS Amount_Calculated_On,
              Taxable_Amount,
