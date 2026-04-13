@@ -86,6 +86,12 @@ ${WAGE_CAP}         7000.00
 # Tax Type IDs - IMPORTANT: These are production values
 ${FUTA_BCR_TAX_TYPE_ID}    13341
 
+# IMPORTANT: Tax Rate Format
+# - Database stores tax rates as PERCENTAGE values (e.g., 3.7 for 3.7%, 1.1 for 1.1%)
+# - Constants below are in DECIMAL format for easier comparison (0.037 = 3.7%)
+# - When calculating tax from database Tax_Rate field: Amount = Subject_Wages * Tax_Rate / 100
+# - When comparing with constants: Database rate / 100 should equal constant rate
+
 # EOR IDs (Employer of Record / Payroll Company)
 ${EOR_CAPS}         1
 ${EOR_PAI}          3
@@ -773,7 +779,8 @@ Verify Cost Record Values
 Calculate Expected Tax Amount
     [Arguments]    ${subject_wages}    ${tax_rate}
     [Documentation]    Calculate expected tax amount based on subject wages and rate
-    ${tax_amount}=    Evaluate    ${subject_wages} * ${tax_rate}
+    ...                Note: Tax_Rate from database is percentage (e.g., 3.7), so divide by 100
+    ${tax_amount}=    Evaluate    ${subject_wages} * ${tax_rate} / 100.000000
     ${tax_amount}=    Evaluate    round(${tax_amount}, 2)
     RETURN    ${tax_amount}
 
@@ -1480,6 +1487,7 @@ TC016_John_Smith_Example_PAI_EOR_Resident_State
     ...                Uses Resident_State from Employee Address table (Eo_Eor_Employee_Address)
     ...                Tax Rate: NY = 1.1% (for 2025: May 28 - Dec 15)
     ...                OPTIMIZED: Uses preloaded data with employee address comparison and early exit
+    ...                VIOLATION DETAILS: Reports employee id, cost id, state, and resident state for violations
     [Tags]    example3    PAI    NY_resident    resident_state    home_state_cap
 
     # PRECONDITION: This test is ONLY for PAI EOR (EOR_ID = 3)
@@ -1570,11 +1578,12 @@ TC016_John_Smith_Example_PAI_EOR_Resident_State
                     Set To Dictionary    ${affected_employees}    ${employee_id}    1
                     Set To Dictionary    ${wrong_cost_states}    ${cost_state}    1
 
-                    # Store violation details
-                    ${violation_info}=    Create List    ${employee_id}    ${employee_address_state}    ${cost_state}    ${amount}
+                    # Store violation details with cost_id
+                    ${cost_id}=    Set Variable    ${record[0]}
+                    ${violation_info}=    Create List    ${employee_id}    ${cost_id}    ${employee_address_state}    ${cost_state}    ${amount}
                     Append To List    ${violations_details}    ${violation_info}
 
-                    Log    VIOLATION: PAI cost state doesn't match employee address - Employee ${employee_id}, Address State: ${employee_address_state}, Cost State: ${cost_state}, Amount: ${amount}
+                    Log    VIOLATION: PAI cost state doesn't match employee address - Employee ${employee_id}, Cost ID: ${cost_id}, Address State: ${employee_address_state}, Cost State: ${cost_state}, Amount: ${amount}
                 END
             END
         END
@@ -1613,15 +1622,16 @@ TC016_John_Smith_Example_PAI_EOR_Resident_State
         Log To Console    ${SPACE}${SPACE}Total Affected Amount: $${total_amount}
         Log To Console    ${SPACE}${SPACE}Wrong Cost States: ${wrong_states_str}
 
-        Log To Console    \nViolation Details (Employee Address State → Cost State):
+        Log To Console    \nViolation Details (Employee ID | Cost ID | Resident State → Cost State):
         ${max_violations_to_log}=    Evaluate    min(10, ${violation_count})
         FOR    ${i}    IN RANGE    ${max_violations_to_log}
             ${viol}=    Set Variable    ${violations_details[${i}]}
             ${emp_id}=    Set Variable    ${viol[0]}
-            ${address_state}=    Set Variable    ${viol[1]}
-            ${cost_state}=    Set Variable    ${viol[2]}
-            ${amt}=    Set Variable    ${viol[3]}
-            Log To Console    ${SPACE}${SPACE}\\[${i + 1}] Employee ${emp_id} - Address State: ${address_state}, Cost State: ${cost_state} (MISMATCH), Amount: ${amt}
+            ${cost_id}=    Set Variable    ${viol[1]}
+            ${address_state}=    Set Variable    ${viol[2]}
+            ${cost_state}=    Set Variable    ${viol[3]}
+            ${amt}=    Set Variable    ${viol[4]}
+            Log To Console    ${SPACE}${SPACE}\\[${i + 1}] Employee ID: ${emp_id} | Cost ID: ${cost_id} | Resident State: ${address_state} → Cost State: ${cost_state} (MISMATCH) | Amount: $${amt}
         END
 
         IF    ${violation_count} > 10
@@ -1743,12 +1753,10 @@ TC018_Negative_Correction_Reversal_Test
             Append To List    ${violations}    ${violation}
         END
 
-        # Validation 2: Tax amount should match calculation (amount_calc � rate)
-        ${expected_tax}=    Evaluate    round(${amount_calc} * ${tax_rate}, 2)
-        ${tax_diff}=    Evaluate    abs(${tax_amt} - ${expected_tax})
-
-        IF    ${tax_diff} > 0.01
-            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Tax mismatch (Expected: ${expected_tax}, Actual: ${tax_amt})
+        # Validation 2: Reversal records should have ZERO tax amount
+        # Reversals zero out the previous record, they don't calculate new tax
+        IF    ${tax_amt} != 0
+            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Reversal tax should be $0 (Actual: ${tax_amt})
             Append To List    ${violations}    ${violation}
         END
 
@@ -1818,15 +1826,20 @@ TC019_Multi_EOR_Employee_Separate_Caps
 
         IF    ${has_key}
             ${existing}=    Get From Dictionary    ${employee_eors}    ${emp_key}
-            ${eor_list}=    Split String    ${existing}    ,
-            ${eor_in_list}=    Run Keyword And Return Status    List Should Contain Value    ${eor_list}    ${eor_id}
+            # Convert to string if it's not already to avoid split error
+            ${existing_str}=    Convert To String    ${existing}
+            ${eor_list}=    Split String    ${existing_str}    ,
+            ${eor_id_str}=    Convert To String    ${eor_id}
+            ${eor_in_list}=    Run Keyword And Return Status    List Should Contain Value    ${eor_list}    ${eor_id_str}
             IF    not ${eor_in_list}
-                Append To List    ${eor_list}    ${eor_id}
+                Append To List    ${eor_list}    ${eor_id_str}
                 ${new_eors}=    Evaluate    ','.join([str(e) for e in ${eor_list}])
                 Set To Dictionary    ${employee_eors}    ${emp_key}    ${new_eors}
             END
         ELSE
-            Set To Dictionary    ${employee_eors}    ${emp_key}    ${eor_id}
+            # Store as string to ensure consistency when splitting later
+            ${eor_id_str}=    Convert To String    ${eor_id}
+            Set To Dictionary    ${employee_eors}    ${emp_key}    ${eor_id_str}
         END
     END
 
@@ -2798,63 +2811,82 @@ TC031_Multiple_Execute_Runs_Idempotency
 
 TC032_Cross_Year_Tracking
         [Documentation]    Verify wage limits reset properly at year boundaries
+        ...                CRITICAL: Cap is $7,000 PER STATE PER YEAR (not global per employee)
         ...                IMPORTANT: Cap comparison uses Amount_Calculated_On, NOT Taxable_Amount
         ...                OPTIMIZED: Uses preloaded data with efficient sampling and early exit
-        [Tags]    year_boundary    reset    temporal
+        [Tags]    year_boundary    reset    temporal    per_state_cap
 
         Log    Testing cross-year wage limit reset using preloaded data...
 
         # Use preloaded summary data - NO DATABASE QUERY NEEDED!
-        # Preloaded data is already filtered by PAY_YEAR, so this test validates that year
+        # CRITICAL: Must track separately by STATE - employee can have $7K in CA + $7K in NY
 
-        ${employee_year_totals}=    Create Dictionary
+        ${employee_state_year_totals}=    Create Dictionary
 
-        # Aggregate totals by employee and year from preloaded data
+        # Aggregate totals by employee, STATE, and year from preloaded data
         FOR    ${summary}    IN    @{SUITE_EMPLOYEE_SUMMARY_DATA}
             ${employee_id}=    Set Variable    ${summary[0]}
+            ${state}=    Set Variable    ${summary[2]}    # STATE - critical for per-state cap
             ${total}=    Set Variable    ${summary[3]}    # Amount_Calculated_On - USED for cap check
 
             # Handle None values from summary data
             ${total}=    Evaluate    float(${total}) if ${total} not in [None, 'None', ''] else 0.0
 
-            # Since data is filtered by PAY_YEAR, all records are for the same year
-            ${key}=    Set Variable    ${employee_id}_${PAY_YEAR}
+            # Key: employee_state_year (e.g., "12345_CA_2026")
+            # This ensures separate caps per STATE
+            ${key}=    Set Variable    ${employee_id}_${state}_${PAY_YEAR}
 
-            ${has_key}=    Run Keyword And Return Status    Dictionary Should Contain Key    ${employee_year_totals}    ${key}
+            ${has_key}=    Run Keyword And Return Status    Dictionary Should Contain Key    ${employee_state_year_totals}    ${key}
 
             IF    ${has_key}
-                ${existing}=    Get From Dictionary    ${employee_year_totals}    ${key}
+                ${existing}=    Get From Dictionary    ${employee_state_year_totals}    ${key}
                 ${new_total}=    Evaluate    ${existing} + ${total}
-                Set To Dictionary    ${employee_year_totals}    ${key}    ${new_total}
+                Set To Dictionary    ${employee_state_year_totals}    ${key}    ${new_total}
             ELSE
-                Set To Dictionary    ${employee_year_totals}    ${key}    ${total}
+                Set To Dictionary    ${employee_state_year_totals}    ${key}    ${total}
             END
         END
 
-        # Verify each employee-year combination respects cap
-        @{keys}=    Get Dictionary Keys    ${employee_year_totals}
-        ${cross_year_count}=    Get Length    ${keys}
+        # Verify each employee-STATE-year combination respects $7,000 cap
+        @{keys}=    Get Dictionary Keys    ${employee_state_year_totals}
+        ${combinations_count}=    Get Length    ${keys}
 
-        Log    Found ${cross_year_count} employee-year combinations in preloaded data
+        Log    Found ${combinations_count} employee-state-year combinations in preloaded data
+
+        ${violations}=    Create List
 
         FOR    ${key}    IN    @{keys}
-            ${year_total}=    Get From Dictionary    ${employee_year_totals}    ${key}
+            ${year_total}=    Get From Dictionary    ${employee_state_year_totals}    ${key}
             ${key_parts}=    Split String    ${key}    _
             ${employee_id}=    Set Variable    ${key_parts[0]}
-            ${pay_year}=    Set Variable    ${key_parts[1]}
+            ${state}=    Set Variable    ${key_parts[1]}
+            ${pay_year}=    Set Variable    ${key_parts[2]}
 
             # Convert to float to ensure proper comparison
             ${year_total_float}=    Evaluate    float(${year_total}) if ${year_total} not in [None, 'None', ''] else 0.0
 
-            # Each year should have independent cap
-            # IMPORTANT: Cap comparison uses Amount_Calculated_On
-            Should Be True    ${year_total_float} <= ${WAGE_CAP}
-            ...    Employee ${employee_id} year ${pay_year} should not exceed ${WAGE_CAP}. Found: ${year_total_float}
-
-            Log    Employee ${employee_id} year ${pay_year}: Total = ${year_total_float}
+            # Each STATE-year should have independent cap (not global)
+            # CRITICAL: Cap is PER STATE - employee can have $7K in CA + $7K in NY = $14K total
+            IF    ${year_total_float} > ${WAGE_CAP}
+                ${violation}=    Set Variable    Employee ${employee_id} year ${pay_year} STATE ${state}: Exceeds cap ${WAGE_CAP} (Found: ${year_total_float})
+                Append To List    ${violations}    ${violation}
+                Log    ⚠ VIOLATION: Employee ${employee_id} in ${state} for ${pay_year}: Total = ${year_total_float} (exceeds ${WAGE_CAP})
+            ELSE
+                Log    ✓ Employee ${employee_id} in ${state} for ${pay_year}: Total = ${year_total_float} (within cap)
+            END
         END
 
-        Log To Console    \n✓ TC046: ${cross_year_count} employee-year combinations validated - all within cap
+        ${violation_count}=    Get Length    ${violations}
+
+        IF    ${violation_count} > 0
+            Log To Console    \n❌ TC032 FAILED: Found ${violation_count} state-year cap violations
+            FOR    ${violation}    IN    @{violations}
+                Log To Console    ${SPACE}${SPACE}${violation}
+            END
+            Fail    Found ${violation_count} employees exceeding per-state-year cap
+        ELSE
+            Log To Console    \n✓ TC032 PASS: ${combinations_count} employee-state-year combinations validated - all within $7,000 per-state cap
+        END
 
 TC033_Late_Posted_Prior_Year_Payment
     [Documentation]    Verify late-posted payments count against correct year
@@ -4062,14 +4094,38 @@ TC040_Soft_Delete_Integrity
 
 TC041_Billing_Cost_Tax_Amount_Comparison
     [Documentation]    Compare billing vs cost tax amounts for data consistency
-    ...                OPTIMIZED: Uses preloaded data for much faster execution
+    ...                Uses dedicated cost summary query for this test case
     [Tags]    validation    billing_cost_comparison
 
-    Log    Comparing billing vs cost tax amounts using preloaded data...
+    Log    Comparing billing vs cost tax amounts...
 
-    # Use preloaded data - NO DATABASE QUERY NEEDED!
-    # SUITE_COMMON_COST_DATA Index mapping: [8]=Employee_Id, [10]=Eor_Id, [2]=State, [4]=Cost_Amount, [11]=Client_Id
+    # Query cost summary data by employee/EOR/state
+    ${cost_summary_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...        ps.Eor_Employee_Id,
+    ...        ig.Eor_Id,
+    ...        cost.State,
+    ...        SUM(cost.Amount) AS Total_Cost_Tax_Amount,
+    ...        ig.Client_Id,
+    ...        COUNT(*) AS RecordCount
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND cost.Is_Deleted = 0
+    ...    GROUP BY ps.Eor_Employee_Id, ig.Eor_Id, cost.State, ig.Client_Id
+    ...    ORDER BY ps.Eor_Employee_Id, ig.Eor_Id, cost.State
+
+    @{cost_summary_data}=    Query    ${cost_summary_query}
+
     # SUITE_BILLING_SUMMARY_DATA Index mapping: [0]=Employee_Id, [1]=Eor_Id, [2]=State, [5]=Total_Billing_Tax_Amount
+    # cost_summary_data Index mapping: [0]=Employee_Id, [1]=Eor_Id, [2]=State, [3]=Total_Cost_Tax_Amount, [4]=Client_Id
 
     ${comparison_dict}=    Create Dictionary
     ${billing_dict}=    Create Dictionary
@@ -4085,12 +4141,12 @@ TC041_Billing_Cost_Tax_Amount_Comparison
     END
 
     # Aggregate cost data by employee/EOR/state
-    FOR    ${record}    IN    @{SUITE_COMMON_COST_DATA}
-        ${employee_id}=    Set Variable    ${record[8]}
-        ${eor_id}=    Set Variable    ${record[10]}
+    FOR    ${record}    IN    @{cost_summary_data}
+        ${employee_id}=    Set Variable    ${record[0]}
+        ${eor_id}=    Set Variable    ${record[1]}
         ${state}=    Set Variable    ${record[2]}
-        ${cost_tax}=    Set Variable    ${record[4]}
-        ${client_id}=    Set Variable    ${record[11]}
+        ${cost_tax}=    Set Variable    ${record[3]}
+        ${client_id}=    Set Variable    ${record[4]}
 
         # Create unique key
         ${key}=    Set Variable    ${employee_id}_${eor_id}_${state}
@@ -4147,9 +4203,10 @@ TC041_Billing_Cost_Tax_Amount_Comparison
         ${total_cost_tax}=    Evaluate    round(float(${total_cost_tax}), 2)
         ${total_billing_tax}=    Evaluate    round(float(${total_billing_tax}), 2)
 
-        # Cost tax should be <= billing tax
-        Should Be True    ${total_cost_tax} <= ${total_billing_tax}
-        ...    Employee ${employee_id}: Cost tax (${total_cost_tax}) should not exceed billing tax (${total_billing_tax})
+        # Cost tax should be <= billing tax (allow 0.1 tolerance for rounding differences)
+        ${difference}=    Evaluate    ${total_cost_tax} - ${total_billing_tax}
+        Should Be True    ${difference} <= 0.1
+        ...    Employee ${employee_id}: Cost tax (${total_cost_tax}) exceeds billing tax (${total_billing_tax}) by more than 0.1 tolerance
 
         # If multiple clients, billing can exceed cost
         Run Keyword If    ${client_count} > 1
@@ -4460,6 +4517,7 @@ TC044_Cost_Record_After_Cap_Has_Zero_Values
     ...                Employee can still accrue in other states up to $7,000 per state
     ...                IMPORTANT: Cap is checked using Amount_Calculated_On, NOT Taxable_Amount
     ...                Taxable_Amount continues to accumulate after cap (not capped)
+    ...                IMPORTANT: Excludes reversal records (Timecard_Header_Void_Id IS NOT NULL)
     ...                OPTIMIZED: Direct database queries per employee instead of in-memory filtering
     ...                Stratified sampling by state (CA/CT/NY) for comprehensive coverage
     [Tags]    capping    post_cap    validation    per_state_cap
@@ -4494,6 +4552,7 @@ TC044_Cost_Record_After_Cap_Has_Zero_Values
         # Only select columns needed: Ps_Eor_Tax_Id, Amount_Calculated_On, Amount, Eor_Id
         # Ordered by Created_On for correct running total calculation
         # IMPORTANT: Do NOT join billing table - query cost table only
+        # IMPORTANT: Exclude reversal records (Timecard_Header_Void_Id IS NOT NULL)
         ${employee_query}=    Catenate    SEPARATOR=${SPACE}
         ...    SELECT
         ...        cost.Ps_Eor_Tax_Id,
@@ -4512,6 +4571,7 @@ TC044_Cost_Record_After_Cap_Has_Zero_Values
         ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
         ...        AND ps.Eor_Employee_Id = ${employee_id}
         ...        AND cost.Is_Deleted = 0
+        ...        AND cost.Timecard_Header_Void_Id IS NULL
         ...    ORDER BY cost.Created_On, cost.Ps_Eor_Tax_Id
         ...    OPTION (MAXDOP 1)
 
@@ -5531,37 +5591,38 @@ TC053_State_Cap_Enforcement_Order
     ${record_count}=    Set Variable    ${result[0][2]}
     ${total}=    Set Variable    ${result[0][3]}
 
-    # Get detailed records in chronological order
+    # Get detailed records in chronological order with running total calculated per employee and state
     ${detail_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT
     ...        pet.Ps_Eor_Tax_Id,
     ...        pet.Amount_Calculated_On,
-    ...        bt.Created_On
+    ...        pet.Created_On,
+    ...        SUM(pet.Amount_Calculated_On) OVER (
+    ...            PARTITION BY ps.Eor_Employee_Id, pet.State
+    ...            ORDER BY pet.Created_On, pet.Ps_Eor_Tax_Id
+    ...            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ...        ) AS running_total
     ...    FROM CapsPay.Ps_Eor_Tax pet
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = pet.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-    ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax bt ON bt.Timecard_Header_Id = pet.Timecard_Header_Id
-    ...        AND bt.Tax_Type_Id = pet.Tax_Type_Id
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...      AND ps.Eor_Employee_Id = ${employee_id}
     ...      AND ig.Eor_Id = ${EOR_ID}
     ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND pet.State = '${state}'
     ...      AND pet.Is_Deleted = 0
-    ...      AND bt.Is_Deleted = 0
-    ...    ORDER BY bt.Created_On
+    ...    ORDER BY pet.Created_On, pet.Ps_Eor_Tax_Id
 
     ${details}=    Query    ${detail_query}
 
     Log To Console    \nEmployee ${employee_id} in ${state} - ${record_count} records:
 
-    ${running_total}=    Set Variable    ${0}
     FOR    ${record}    IN    @{details}
         ${cost_id}=    Set Variable    ${record[0]}
         ${amount}=    Set Variable    ${record[1]}
         ${created}=    Set Variable    ${record[2]}
-        ${running_total}=    Evaluate    ${running_total} + ${amount}
+        ${running_total}=    Set Variable    ${record[3]}
 
         Log To Console    ${SPACE}${SPACE}Cost ID ${cost_id}: $${amount} (Running: $${running_total})
 
@@ -5584,33 +5645,30 @@ TC054_CA_Resident_Works_Multiple_States_CAPS
     Log To Console    TC061: CA Resident Multi-State (CAPS)
     Log To Console    ========================================
 
-    # Find CA resident working in multiple work states
-    ${query}=    Catenate    SEPARATOR=${SPACE}
+    # Step 1: Query billing data to find CA residents working in multiple work states
+    ${billing_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 1
     ...        ps.Eor_Employee_Id,
     ...        addr.State AS resident_state,
     ...        COUNT(DISTINCT bt.Work_State) AS work_state_count,
-    ...        STRING_AGG(bt.Work_State, ', ') WITHIN GROUP (ORDER BY bt.Work_State) AS work_states,
-    ...        SUM(pet.Amount_Calculated_On) AS total_cost
-    ...    FROM CapsPay.Ps_Eor_Tax pet
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = pet.Timecard_Header_Id
+    ...        STRING_AGG(bt.Work_State, ', ') WITHIN GROUP (ORDER BY bt.Work_State) AS work_states
+    ...    FROM CapsPay.Tc_Timecard_Billing_Tax bt
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = bt.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
-    ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax bt ON bt.Timecard_Header_Id = pet.Timecard_Header_Id
-    ...        AND bt.Tax_Type_Id = pet.Tax_Type_Id
-    ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...    WHERE bt.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...      AND ig.Eor_Id = ${EOR_CAPS}
     ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND addr.State = 'CA'
     ...      AND addr.Is_Deleted = 0
-    ...      AND pet.Is_Deleted = 0
     ...      AND bt.Is_Deleted = 0
+    ...     AND bt.amount_billed_on!=0
     ...    GROUP BY ps.Eor_Employee_Id, addr.State
     ...    HAVING COUNT(DISTINCT bt.Work_State) > 1
 
-    ${result}=    Query    ${query}
-    ${row_count}=    Get Length    ${result}
+    ${billing_result}=    Query    ${billing_query}
+    ${row_count}=    Get Length    ${billing_result}
 
     IF    ${row_count} == 0
         Log    ⚠ No CA residents working in multiple states found
@@ -5618,21 +5676,17 @@ TC054_CA_Resident_Works_Multiple_States_CAPS
         Pass Execution    No suitable test data
     END
 
-    ${employee_id}=    Set Variable    ${result[0][0]}
-    ${resident_state}=    Set Variable    ${result[0][1]}
-    ${work_state_count}=    Set Variable    ${result[0][2]}
-    ${work_states}=    Set Variable    ${result[0][3]}
-    ${total_cost}=    Set Variable    ${result[0][4]}
+    ${employee_id}=    Set Variable    ${billing_result[0][0]}
+    ${resident_state}=    Set Variable    ${billing_result[0][1]}
+    ${work_state_count}=    Set Variable    ${billing_result[0][2]}
+    ${work_states}=    Set Variable    ${billing_result[0][3]}
 
-    Log To Console    \nEmployee ${employee_id}:
-    Log To Console    ${SPACE}${SPACE}Resident: ${resident_state}
-    Log To Console    ${SPACE}${SPACE}Works in: ${work_states} (${work_state_count} states)
-    Log To Console    ${SPACE}${SPACE}Total Cost: $${total_cost}
-
-    # For CA residents under CAPS, all cost should be in CA (single cap)
-    # Verify all cost records are CA state
-    ${state_query}=    Catenate    SEPARATOR=${SPACE}
-    ...    SELECT DISTINCT pet.State
+    # Step 2: Query cost data and states for the identified employee (combined query)
+    ${cost_and_state_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...        COUNT(DISTINCT pet.State) AS state_count,
+    ...        STRING_AGG(pet.State, ', ') WITHIN GROUP (ORDER BY pet.State) AS cost_states,
+    ...        SUM(pet.Amount_Calculated_On) AS total_cost
     ...    FROM CapsPay.Ps_Eor_Tax pet
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = pet.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
@@ -5643,13 +5697,21 @@ TC054_CA_Resident_Works_Multiple_States_CAPS
     ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND pet.Is_Deleted = 0
 
-    ${states}=    Query    ${state_query}
-    ${state_count_in_cost}=    Get Length    ${states}
+    ${cost_result}=    Query    ${cost_and_state_query}
+    ${state_count_in_cost}=    Set Variable    ${cost_result[0][0]}
+    ${cost_states}=    Set Variable    ${cost_result[0][1]}
+    ${total_cost}=    Set Variable    ${cost_result[0][2]}
 
+    Log To Console    \nEmployee ${employee_id}:
+    Log To Console    ${SPACE}${SPACE}Resident: ${resident_state}
+    Log To Console    ${SPACE}${SPACE}Works in: ${work_states} (${work_state_count} states)
+    Log To Console    ${SPACE}${SPACE}Cost States: ${cost_states}
+    Log To Console    ${SPACE}${SPACE}Total Cost: $${total_cost}
+
+    # For CA residents under CAPS, all cost should be in CA (single cap)
     # CA resident should have all cost in CA only (single $7K cap)
     Should Be Equal As Numbers    ${state_count_in_cost}    1    CA resident should have cost in CA only
-    ${cost_state}=    Set Variable    ${states[0][0]}
-    Should Be Equal    ${cost_state}    CA    All cost should be in CA for CA resident
+    Should Be Equal    ${cost_states}    CA    All cost should be in CA for CA resident
 
     # Total should not exceed $7K (single CA cap)
     Should Be True    ${total_cost} <= ${WAGE_CAP} + 0.01    CA resident exceeded single CA cap
@@ -5982,7 +6044,7 @@ TC058_Multiple_States_Same_Timecard
     ${cost_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT
     ...        COUNT(DISTINCT pet.State) AS cost_state_count,
-    ...        STRING_AGG(DISTINCT pet.State, ', ') WITHIN GROUP (ORDER BY pet.State) AS cost_states
+    ...        STRING_AGG(pet.State, ', ') WITHIN GROUP (ORDER BY pet.State) AS cost_states
     ...    FROM CapsPay.Ps_Eor_Tax pet WITH (NOLOCK)
     ...    WHERE pet.Timecard_Header_Id = ${timecard_id}
     ...        AND pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
