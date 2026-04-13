@@ -3,13 +3,16 @@
 **Project:** CPY-4767 - FUTA BCR Cost Records Insert  
 **Test Framework:** Robot Framework  
 **Test File:** `futa_bcr_cost_records_tests_performance_by_year.robot`  
-**Last Updated:** April 11, 2026
+**Last Updated:** April 13, 2026  
+**Version:** 2.2 (includes manual verification)
 
 ---
 
 ## Overview
 
 This test suite validates the FUTA BCR (Supplemental BCR) cost record generation stored procedure for CPY-4767. It ensures that cost records are correctly created, capped, and aligned with billing records for California (CA), Connecticut (CT), and New York (NY) supplemental taxes.
+
+**New in v2.2:** Manual verification query added for comprehensive billing vs cost analysis with 9 validation categories including wage cap compliance.
 
 ---
 
@@ -21,6 +24,34 @@ This test suite validates the FUTA BCR (Supplemental BCR) cost record generation
 |------|---------|------------|
 | `futa_bcr_cost_records_tests_performance_by_year.robot` | Main test suite | 35+ tests |
 | `sample_test_data_setup.sql` | Test data creation script | N/A |
+| **`CPY-4767-Manual Query Results Analysis.sql`** 🆕 | **Manual verification query** | **9 categories** |
+
+### Manual Verification Query 🆕
+
+**File:** `CPY-4767-Manual Query Results Analysis.sql`
+
+**Purpose:** Comprehensive analysis tool for validating billing vs cost records
+
+**Features:**
+- ✅ **9 Validation Categories** (missing records, amount discrepancies, wage cap compliance)
+- ✅ **Parameterized** (year, tax type, threshold, wage cap)
+- ✅ **Real-time Progress** (PRINT statements show execution status)
+- ✅ **Unified Results** (single categorized output with descriptions)
+- ✅ **Wage Cap Validation** ($7,000 FUTA cap enforcement check)
+
+**Quick Start:**
+```sql
+-- Open file and execute in SSMS
+-- Adjust parameters if needed:
+DECLARE @PayYear INT = 2026;
+DECLARE @WageCap DECIMAL(18,2) = 7000.00;
+```
+
+**Documentation:**
+- `QUERY_QUICK_REFERENCE.md` - Quick start and common use cases
+- `QUERY_IMPROVEMENTS_SUMMARY.md` - Complete feature documentation
+- `WAGE_CAP_FEATURE_SUMMARY.md` - Wage cap validation details
+- `CHANGELOG.md` - Version history
 
 ### Test Coverage
 
@@ -177,6 +208,77 @@ Start-Process results\log.html
 - ✅ **PASS** - Test passed successfully
 - ❌ **FAIL** - Test failed (check log for details)
 - ⚠️ **SKIP** - Test was skipped (may have Force Tags skip)
+
+---
+
+## Manual Verification Query 🆕
+
+### Purpose
+
+After running the automated test suite, use the manual verification query for additional validation and compliance checking.
+
+### When to Use
+
+1. **Post-Deployment Validation** - Verify stored procedure results in production
+2. **Periodic Audits** - Monthly/quarterly FUTA compliance checks
+3. **Troubleshooting** - Investigate specific billing/cost discrepancies
+4. **Data Quality** - Ongoing monitoring for data issues
+
+### Quick Start
+
+```powershell
+# Open SQL Server Management Studio (SSMS)
+# Load the file:
+# D:\newcaps\tests\cpy-4767_futa_bcr_cost_records_insert\CPY-4767-Manual Query Results Analysis.sql
+
+# Execute the entire script (F5)
+# Review Messages tab for progress
+# Review Results tab for categorized discrepancies
+```
+
+### 9 Validation Categories
+
+The manual query checks for:
+
+1. **MISSING_EMPLOYEE_IN_COST** - Employees with billing but no cost
+2. **MISSING_TIMECARD_IN_COST** - Timecards with billing but no cost
+3. **BILLING_AMOUNT_LESS_THAN_COST** - Amount discrepancies (timecard level)
+4. **BILLED_ON_LESS_THAN_CALCULATED_ON** - Base amount issues
+5. **BILLING_TAXABLE_LESS_THAN_COST** - Taxable amount discrepancies
+6. **BILLING_AMOUNT_LESS_THAN_COST_BY_STATE** - Category 3 by state
+7. **BILLED_ON_LESS_THAN_CALCULATED_ON_BY_STATE** - Category 4 by state
+8. **BILLING_TAXABLE_LESS_THAN_COST_BY_STATE** - Category 5 by state
+9. **COST_AMOUNT_EXCEEDS_WAGE_CAP** - $7,000 wage cap compliance check
+
+### Sample Output
+
+```
+Category: COST_AMOUNT_EXCEEDS_WAGE_CAP
+Eor_Employee_Id: 12345
+Amount_Calculated_On: $8450.75
+Description: Total Amount_Calculated_On ($8450.75) exceeds FUTA wage cap 
+             ($7000.00) by $1450.75 across 12 timecard(s)
+```
+
+### Common Filters
+
+```sql
+-- See only missing records
+WHERE Category LIKE 'MISSING%'
+
+-- See only wage cap violations
+WHERE Category = 'COST_AMOUNT_EXCEEDS_WAGE_CAP'
+
+-- See state-specific issues
+WHERE Category LIKE '%BY_STATE'
+```
+
+### Documentation
+
+- **Quick Start:** `QUERY_QUICK_REFERENCE.md`
+- **Full Documentation:** `QUERY_IMPROVEMENTS_SUMMARY.md`
+- **Wage Cap Details:** `WAGE_CAP_FEATURE_SUMMARY.md`
+- **Version History:** `CHANGELOG.md`
 
 ---
 
