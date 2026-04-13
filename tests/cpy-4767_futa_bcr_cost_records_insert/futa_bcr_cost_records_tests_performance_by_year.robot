@@ -56,7 +56,7 @@ Library          String
 Library          DateTime
 Library          OperatingSystem
 
-Force Tags       skip
+# Force Tags       skip
 
 Suite Setup      Run Keywords
 ...              Setup Database Connection
@@ -5257,7 +5257,7 @@ TC056_Employee_Works_Two_States_Both_Under_Cap
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...      AND ig.Eor_Id = ${EOR_CAPS}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND pet.Is_Deleted = 0
     ...    GROUP BY ps.Eor_Employee_Id
     ...    HAVING COUNT(DISTINCT pet.State) >= 2
@@ -5308,7 +5308,7 @@ TC057_Employee_Exceeds_Cap_In_One_State_Only
     Log To Console    ========================================
 
     # Find employee with one state at/near cap and another state under cap
-    ${query}=    Set Variable
+    ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 1
     ...        ps.Eor_Employee_Id,
     ...        SUM(CASE WHEN pet.State = 'CA' THEN pet.Amount_Calculated_On ELSE 0 END) AS ca_total,
@@ -5320,7 +5320,7 @@ TC057_Employee_Exceeds_Cap_In_One_State_Only
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...      AND ig.Eor_Id = ${EOR_CAPS}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND pet.Is_Deleted = 0
     ...    GROUP BY ps.Eor_Employee_Id
     ...    HAVING COUNT(DISTINCT pet.State) >= 2
@@ -5382,7 +5382,7 @@ TC058_Employee_Works_All_Three_States
     Log To Console    ========================================
 
     # Find employee working in all 3 states
-    ${query}=    Set Variable
+    ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 1
     ...        ps.Eor_Employee_Id,
     ...        SUM(CASE WHEN pet.State = 'CA' THEN pet.Amount_Calculated_On ELSE 0 END) AS ca_total,
@@ -5395,7 +5395,7 @@ TC058_Employee_Works_All_Three_States
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...      AND ig.Eor_Id = ${EOR_CAPS}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND pet.Is_Deleted = 0
     ...      AND pet.State IN ('CA', 'NY', 'CT')
     ...    GROUP BY ps.Eor_Employee_Id
@@ -5459,8 +5459,8 @@ TC059_Validate_Separate_Caps_Per_State
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...      AND ig.Eor_Id = ${PARAM_EOR_ID}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND ig.Eor_Id = ${EOR_ID}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND pet.Is_Deleted = 0
     ...    GROUP BY ps.Eor_Employee_Id, ig.Eor_Id, pet.State
     ...    HAVING SUM(pet.Amount_Calculated_On) > 7000.01
@@ -5500,7 +5500,7 @@ TC060_State_Cap_Enforcement_Order
     Log To Console    ========================================
 
     # Find employee with multiple cost records in same state
-    ${query}=    Set Variable
+    ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 1
     ...        ps.Eor_Employee_Id,
     ...        pet.State,
@@ -5511,8 +5511,8 @@ TC060_State_Cap_Enforcement_Order
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...      AND ig.Eor_Id = ${PARAM_EOR_ID}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND ig.Eor_Id = ${EOR_ID}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND pet.Is_Deleted = 0
     ...    GROUP BY ps.Eor_Employee_Id, pet.State
     ...    HAVING COUNT(*) >= 3
@@ -5546,8 +5546,8 @@ TC060_State_Cap_Enforcement_Order
     ...        AND bt.Tax_Type_Id = pet.Tax_Type_Id
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...      AND ps.Eor_Employee_Id = ${employee_id}
-    ...      AND ig.Eor_Id = ${PARAM_EOR_ID}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND ig.Eor_Id = ${EOR_ID}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND pet.State = '${state}'
     ...      AND pet.Is_Deleted = 0
     ...      AND bt.Is_Deleted = 0
@@ -5602,7 +5602,7 @@ TC061_CA_Resident_Works_Multiple_States_CAPS
     ...        AND bt.Tax_Type_Id = pet.Tax_Type_Id
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...      AND ig.Eor_Id = ${EOR_CAPS}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND addr.State = 'CA'
     ...      AND addr.Is_Deleted = 0
     ...      AND pet.Is_Deleted = 0
@@ -5641,7 +5641,7 @@ TC061_CA_Resident_Works_Multiple_States_CAPS
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...      AND ps.Eor_Employee_Id = ${employee_id}
     ...      AND ig.Eor_Id = ${EOR_CAPS}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND pet.Is_Deleted = 0
 
     ${states}=    Query    ${state_query}
@@ -5686,7 +5686,7 @@ TC062_Non_CA_Resident_Works_Multiple_States_CAPS
     ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...      AND ig.Eor_Id = ${EOR_CAPS}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND addr.State != 'CA'
     ...      AND addr.Is_Deleted = 0
     ...      AND pet.Is_Deleted = 0
@@ -5772,7 +5772,7 @@ TC063_PAI_Employee_Works_Multiple_States
     ...        AND bt.Tax_Type_Id = pet.Tax_Type_Id
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...      AND ig.Eor_Id = ${EOR_PAI}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND addr.Is_Deleted = 0
     ...      AND pet.Is_Deleted = 0
     ...      AND bt.Is_Deleted = 0
@@ -5844,8 +5844,8 @@ TC064_State_Change_Mid_Year
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...      AND ig.Eor_Id = ${PARAM_EOR_ID}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND ig.Eor_Id = ${EOR_ID}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND pet.Is_Deleted = 0
     ...    GROUP BY ps.Eor_Employee_Id
     ...    HAVING COUNT(DISTINCT pet.State) >= 2
@@ -5881,8 +5881,8 @@ TC064_State_Change_Mid_Year
     ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
     ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
     ...      AND ps.Eor_Employee_Id = ${employee_id}
-    ...      AND ig.Eor_Id = ${PARAM_EOR_ID}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND ig.Eor_Id = ${EOR_ID}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND pet.Is_Deleted = 0
     ...    GROUP BY pet.State
 
@@ -5930,8 +5930,8 @@ TC065_Multiple_States_Same_Timecard
     ...        AND pet.Tax_Type_Id = bt.Tax_Type_Id
     ...        AND pet.Is_Deleted = 0
     ...    WHERE bt.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...      AND ig.Eor_Id = ${PARAM_EOR_ID}
-    ...      AND YEAR(ig.Pay_Date) = ${PARAM_PAY_YEAR}
+    ...      AND ig.Eor_Id = ${EOR_ID}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...      AND bt.Is_Deleted = 0
     ...    GROUP BY tch.Timecard_Header_Id, ps.Eor_Employee_Id
     ...    HAVING COUNT(DISTINCT bt.Work_State) > 1
@@ -5962,6 +5962,8 @@ TC065_Multiple_States_Same_Timecard
 
     Log    ✓ Multiple states in same timecard handled correctly
     Log To Console    \n✓ TC065 PASS: Multi-state timecard validated
+
+
 
 
 

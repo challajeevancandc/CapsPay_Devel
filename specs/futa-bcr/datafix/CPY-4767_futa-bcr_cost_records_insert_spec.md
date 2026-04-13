@@ -1,5 +1,24 @@
 # FUTA BCR Cost Records - CPY-4767
 
+**Version:** 2.3  
+**Last Updated:** April 13, 2026  
+**Status:** ✅ Enhanced with State-Specific Cap Implementation
+
+## Version History
+- **v2.3 (April 13, 2026):** State-specific cap implementation guidance, Example 5 (multi-state), TC056-TC065, SQL samples, indexes
+- **v2.2 (April 13, 2026):** Stored procedure performance & accuracy improvements, manual verification query added
+- **v2.1 (April 7, 2026):** Business feedback updates (tax rates, wage cap clarity, Bill Bailey correction)
+- **v2.0 (April 6, 2026):** Extended specifications
+- **v1.0 (April 4, 2026):** Initial specification
+
+## Manual Verification Tool 🆕
+**File:** `CPY-4767-Manual Query Results Analysis.sql`  
+**Location:** `D:\newcaps\tests\cpy-4767_futa_bcr_cost_records_insert\`  
+**Purpose:** Comprehensive 9-category billing vs cost analysis with wage cap validation  
+**Documentation:** See QUERY_QUICK_REFERENCE.md for usage guide
+
+---
+
 ## Business Goal
 The payroll system should have a corresponding cost (liability) record for every billing record per tax.
 
@@ -221,7 +240,6 @@ The `usp_insert_cost_records_based_on_billing` stored procedure follows this pro
   - `@P_Eor_Id` (from `Pr_Invoice_Group.Eor_Id`)
   - `@P_Tax_Type_Id` (Tax Type 13341)
   - `@P_Pay_Year` (via `YEAR(ig.Pay_Date)` from `Pr_Invoice_Group.Pay_Date`)
-  - `Is_Sent_To_Accounting = 1` (only accounting-ready records - optional, may be commented out)
   - Excludes records with existing cost records (after soft delete in execute mode, this filter is redundant)
 
 **Step 2: Chronological Ordering**
@@ -232,14 +250,20 @@ The `usp_insert_cost_records_based_on_billing` stored procedure follows this pro
   4. `Created_On` (billing record timestamp from `Tc_Timecard_Billing_Tax`)
 
 **Step 3: Running Total Calculation**
-- Uses recursive CTE to calculate:
-  - **Running_Total_Capped:** YTD cost subject wages (capped at $7,000)
+- Uses recursive CTE or window function to calculate running totals **PER STATE**:
+  - **Running_Total_Capped:** YTD cost subject wages (capped at $7,000 **PER STATE**)
   - **Cost_Amount_Calculated_On:** Amount to add to cost (may be $0 if capped)
   - **Cost_Amount:** Tax amount (Cost_Amount_Calculated_On × Tax_Rate)
-- Applies cap logic:
-  - If `Running_Total_Capped >= $7,000` → Cost = $0
-  - If `Running_Total + Current Amount > $7,000` → Cost = remaining amount to cap
+- **CRITICAL:** Must partition by `Eor_Id`, `Eor_Employee_Id`, and `State` to enforce separate $7,000 caps per state
+- **State Value:** Populated from billing `Work_State` column
+- Applies cap logic **per state**:
+  - If `Running_Total_Capped >= $7,000` for this state → Cost = $0
+  - If `Running_Total + Current Amount > $7,000` for this state → Cost = remaining amount to cap
   - Otherwise → Cost = full billing amount
+- **Example:** Employee works CA and NY
+  - CA running total tracks separately (up to $7,000)
+  - NY running total tracks separately (up to $7,000)
+  - Total possible: $14,000 ($7K CA + $7K NY)
 
 **Step 4: Output/Insert**
 - **Preview Mode (@P_Execute_Insert = 0):** Returns data as SELECT with debug columns
@@ -438,6 +462,63 @@ John Smith then works $7000 in Washington for Client 2 and bills $7000 for FUTA,
 
 **NOTE:** Because John Smith is a NY resident under PAI EOR, the system bills based on **resident state** regardless of where the work is performed. PAI always uses resident state for tax calculations.
 
+### Example 5: Sarah Chen - Multi-State Employee, CAPS EOR 🆕
+Employee Sarah Chen is a Colorado resident paid in EOR (payroll company) of CAPS and works in multiple states (CA, NY, CT) for different clients during 2025.
+
+**Tax Rates Used:** CA = 3.7%, NY = 1.1%, CT = 0.8% (for 2025, effective 05/28/2025 to 12/15/2025)
+
+**Timecard 1 (Q1):**
+Sarah works $5,000 in CA for Client A.
+- Billing: $5,000 CA SUTA Supplemental BCR
+- Cost: $5,000 in CA (separate CA cap)
+- CA Supplemental BCR Tax Amount = $5,000 × 3.7% = $185.00
+- CA Running Total: $5,000
+
+**Timecard 2 (Q2):**
+Sarah works $4,000 in NY for Client B.
+- Billing: $4,000 NY SUTA Supplemental BCR
+- Cost: $4,000 in NY (separate NY cap)
+- NY Supplemental BCR Tax Amount = $4,000 × 1.1% = $44.00
+- NY Running Total: $4,000
+
+**Timecard 3 (Q3):**
+Sarah works $3,000 in CT for Client C.
+- Billing: $3,000 CT SUTA Supplemental BCR
+- Cost: $3,000 in CT (separate CT cap)
+- CT Supplemental BCR Tax Amount = $3,000 × 0.8% = $24.00
+- CT Running Total: $3,000
+
+**Timecard 4 (Q4):**
+Sarah works $4,000 in CA for Client A again.
+- Billing: $4,000 CA SUTA Supplemental BCR
+- Cost: $2,000 in CA (capped - only $2K remains of $7K CA cap)
+- CA Supplemental BCR Tax Amount = $2,000 × 3.7% = $74.00
+- CA Running Total: $7,000 (CAPPED)
+
+**Timecard 5 (Q4):**
+Sarah works $5,000 in NY for Client D.
+- Billing: $5,000 NY SUTA Supplemental BCR
+- Cost: $3,000 in NY (capped - only $3K remains of $7K NY cap)
+- NY Supplemental BCR Tax Amount = $3,000 × 1.1% = $33.00
+- NY Running Total: $7,000 (CAPPED)
+
+**Final Summary for Sarah Chen:**
+| State | Total Billing | Total Cost Calculated On | Total Cost Tax | Status |
+|-------|---------------|--------------------------|----------------|--------|
+| CA | $9,000 | $7,000 | $259.00 | Capped at $7K |
+| NY | $9,000 | $7,000 | $77.00 | Capped at $7K |
+| CT | $3,000 | $3,000 | $24.00 | Under cap |
+| **TOTAL** | **$21,000** | **$17,000** | **$360.00** | 3 separate state caps |
+
+**KEY POINTS:**
+- Sarah has **THREE separate $7,000 caps** (one per state: CA, NY, CT)
+- Total cost subject wages = $17,000 (not capped at $7,000 globally)
+- Each state's running total is tracked independently
+- CA capped at $7K, NY capped at $7K, CT still has $4K remaining
+- This demonstrates the **"$7,000 cap PER STATE"** business rule
+
+**NOTE:** Because Sarah is a Colorado resident under CAPS EOR, the system bills based on **work state** (only for CA, CT, NY). Each state where she works maintains its own separate $7,000 wage cap for cost calculations.
+
 ### Notes on Examples
 In these examples, the clients were not part of a billing pool and taxed per Client for the billing and calculated a cost amount up to $7000 per EOR (payroll company).
 
@@ -609,6 +690,180 @@ The screenshot above shows the client configuration screen where the **Billing P
 
 **Billing Pool Explanation:**
 The Billing Pool field (shown in the red box) indicates that this client "BRAND USHER, INC." is part of the "NAV FIVE LIVE INC" billing pool. This means that for certain taxes like FUTA, SUTA, and Supplemental taxes, multiple clients within the same billing pool will be treated as a single entity for tax calculation purposes. The system will only bill up to the $7,000 cap once per employee across all clients in the billing pool, rather than billing each client separately up to the cap.
+
+---
+
+## Implementation Guidance 🆕
+
+### Critical: State-Specific Cap Enforcement
+
+The stored procedure **MUST** partition running totals by STATE to enforce separate $7,000 caps per state.
+
+#### Running Total Calculation - CORRECT Implementation
+
+**Option 1: Window Function (Recommended for Performance)**
+```sql
+;WITH billing_with_state AS (
+    SELECT 
+        ps.Eor_Employee_Id,
+        ig.Eor_Id,
+        tch.Timecard_Header_Id,
+        bt.Work_State AS State,  -- ← Map to cost State column
+        bt.Amount_Billed_On,
+        bt.Taxable_Amount,
+        bt.Tax_Rate,
+        bt.Created_On,
+        ROW_NUMBER() OVER (
+            ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, bt.Work_State, 
+                     tch.Timecard_Header_Id, bt.Created_On
+        ) AS Row_Num
+    FROM CapsPay.Ps_Pay_Sheet ps
+    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax bt ON bt.Timecard_Header_Id = tch.Timecard_Header_Id
+    WHERE ig.Eor_Id = @P_Eor_Id
+      AND bt.Tax_Type_Id = @P_Tax_Type_Id
+      AND YEAR(ig.Pay_Date) = @P_Pay_Year
+      AND bt.Is_Deleted = 0
+),
+running_totals AS (
+    SELECT 
+        *,
+        -- CRITICAL: Partition by Eor_Id, Eor_Employee_Id, AND State
+        SUM(Amount_Billed_On) OVER (
+            PARTITION BY Eor_Id, Eor_Employee_Id, State  -- ← State partition
+            ORDER BY Row_Num
+            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+        ) AS Running_Total,
+        -- Previous running total (for cap calculation)
+        ISNULL(
+            SUM(Amount_Billed_On) OVER (
+                PARTITION BY Eor_Id, Eor_Employee_Id, State
+                ORDER BY Row_Num
+                ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+            ), 0
+        ) AS Previous_Running_Total
+    FROM billing_with_state
+),
+cost_calculations AS (
+    SELECT 
+        *,
+        -- Calculate cost amount to add (respecting per-state cap)
+        CASE 
+            WHEN Previous_Running_Total >= @P_Wage_Limit THEN 0
+            WHEN Running_Total > @P_Wage_Limit THEN @P_Wage_Limit - Previous_Running_Total
+            ELSE Amount_Billed_On
+        END AS Cost_Amount_Calculated_On
+    FROM running_totals
+)
+SELECT 
+    Timecard_Header_Id,
+    @P_Tax_Type_Id AS Tax_Type_Id,
+    State,  -- ← From billing Work_State
+    Cost_Amount_Calculated_On,
+    Cost_Amount_Calculated_On * Tax_Rate AS Cost_Amount,
+    Taxable_Amount,
+    Tax_Rate,
+    -- ... other columns
+FROM cost_calculations
+WHERE Cost_Amount_Calculated_On > 0  -- Only insert if cost > 0
+```
+
+#### INSERT Statement - State Column Population
+
+```sql
+INSERT INTO CapsPay.Ps_Eor_Tax (
+    Timecard_Header_Id,
+    Timecard_Header_Void_Id,
+    Tax_Type_Id,
+    State,  -- ← CRITICAL: Must populate from billing Work_State
+    Amount,
+    Amount_Calculated_On,
+    Taxable_Amount,
+    Tax_Rate,
+    Pay_Year_Month,
+    Is_Deleted,
+    Created_On,
+    Created_By,
+    Updated_On,
+    Updated_By,
+    Update_Count
+)
+SELECT
+    cc.Timecard_Header_Id,
+    NULL AS Timecard_Header_Void_Id,
+    cc.Tax_Type_Id,
+    cc.State,  -- ← Populated from billing Work_State
+    cc.Cost_Amount,
+    cc.Cost_Amount_Calculated_On,
+    cc.Taxable_Amount,
+    cc.Tax_Rate,
+    ps.Pay_Year_Month,
+    0 AS Is_Deleted,
+    GETDATE() AS Created_On,
+    @P_Updated_By AS Created_By,
+    GETDATE() AS Updated_On,
+    @P_Updated_By AS Updated_By,
+    0 AS Update_Count
+FROM cost_calculations cc
+INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = cc.Timecard_Header_Id
+INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+WHERE cc.Cost_Amount_Calculated_On > 0
+```
+
+#### Validation Query - Verify State-Specific Caps
+
+```sql
+-- After running stored procedure, validate per-state caps
+SELECT 
+    pet.State,
+    ps.Eor_Employee_Id,
+    ig.Eor_Id,
+    SUM(pet.Amount_Calculated_On) AS Total_Cost_By_State,
+    CASE 
+        WHEN SUM(pet.Amount_Calculated_On) > 7000.01 THEN 'EXCEEDED CAP'
+        WHEN SUM(pet.Amount_Calculated_On) = 7000 THEN 'AT CAP'
+        ELSE 'UNDER CAP'
+    END AS Cap_Status
+FROM CapsPay.Ps_Eor_Tax pet
+INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = pet.Timecard_Header_Id
+INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+WHERE pet.Tax_Type_Id = 13341
+  AND ig.Eor_Id = 1
+  AND YEAR(ig.Pay_Date) = 2025
+  AND pet.Is_Deleted = 0
+GROUP BY pet.State, ps.Eor_Employee_Id, ig.Eor_Id
+HAVING SUM(pet.Amount_Calculated_On) > 7000.01  -- Should be empty if working correctly
+ORDER BY Total_Cost_By_State DESC
+```
+
+### Performance Indexes (Recommended)
+
+```sql
+-- For soft delete performance
+CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Soft_Delete
+ON CapsPay.Ps_Eor_Tax (Tax_Type_Id, Is_Deleted, Updated_On)
+INCLUDE (Eor_Tax_Id, Timecard_Header_Id, State, Amount_Calculated_On)
+WHERE Is_Deleted = 0;
+
+-- For billing data collection
+CREATE NONCLUSTERED INDEX IX_Billing_Tax_Collection
+ON CapsPay.Tc_Timecard_Billing_Tax (Tax_Type_Id, Is_Deleted, Created_On)
+INCLUDE (Timecard_Header_Id, Work_State, Amount_Billed_On, Taxable_Amount, Tax_Rate);
+
+-- For existing cost record check
+CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Lookup
+ON CapsPay.Ps_Eor_Tax (Timecard_Header_Id, Tax_Type_Id, Is_Deleted)
+INCLUDE (Eor_Tax_Id, State)
+WHERE Is_Deleted = 0;
+
+-- For state-specific cap validation
+CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_State_Cap
+ON CapsPay.Ps_Eor_Tax (Tax_Type_Id, State, Is_Deleted)
+INCLUDE (Timecard_Header_Id, Amount_Calculated_On)
+WHERE Is_Deleted = 0;
+```
 
 ---
 
@@ -945,6 +1200,21 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
 | TC054 | Audit trail validation | All changes logged | User ID + timestamp |
 | TC055 | Soft delete integrity | Deleted records | Excluded from calcs, preserved in DB |
 
+### Category 8: Multi-State Scenarios (Tests 56-65) 🆕
+
+| Test ID | Scenario | Setup | Expected Result |
+|---------|----------|-------|-----------------|
+| TC056 | Employee works 2 states, both under cap | CA: $5K, NY: $5K | CA cap: $5K, NY cap: $5K (separate), Total: $10K |
+| TC057 | Employee exceeds cap in one state only | CA: $8K, NY: $3K | CA: $7K (capped), NY: $3K (full), Total: $10K |
+| TC058 | Employee works all 3 states | CA: $3K, NY: $3K, CT: $3K | All full, Total: $9K (3 separate caps) |
+| TC059 | Multi-state cap validation | CA: $7K, NY: $7K, CT: $7K | Total: $21K (not capped at $7K globally) |
+| TC060 | State cap enforcement order | Process CA $4K, NY $5K, CA $5K | CA: $7K total (2nd capped at $3K), NY: $5K |
+| TC061 | CA resident works in NY (CAPS) | CA resident, $8K in NY | All $8K → CA tax, capped at $7K CA |
+| TC062 | Non-CA resident works CA+NY (CAPS) | CO resident, CA $5K, NY $5K | CA: $5K, NY: $5K (separate) |
+| TC063 | PAI employee works multiple states | NY resident, works GA+WA | All wages → NY tax, single $7K NY cap |
+| TC064 | State change mid-year | Q1-Q2: CA $4K, Q3-Q4: NY $5K | CA: $4K, NY: $5K (separate caps) |
+| TC065 | Multiple states same timecard | Single TC with CA+NY work | Separate records, separate caps |
+
 ---
 
 ## Implementation Checklist
@@ -955,35 +1225,45 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
 - [x] Preview vs Execute mode support
 - [x] Basic wage limit capping logic
 - [x] Chronological processing order
+- [x] State-specific cap logic documented (v2.3)
+- [x] SQL code samples provided (v2.3)
 
-### Phase 2: Edge Case Handling
+### Phase 2: Edge Case Handling ⏳
 - [ ] Zero dollar payment handling
 - [ ] Negative correction support
 - [ ] Large payment validation
 - [ ] Penny rounding verification
 - [ ] NULL/invalid data rejection
 
-### Phase 3: Performance Optimization
-- [ ] Index optimization review
+### Phase 3: Performance Optimization ⏳
+- [x] Index recommendations documented (v2.3)
+- [ ] Indexes implemented in database
 - [ ] Query plan analysis
-- [ ] Large dataset testing
+- [ ] Large dataset testing (with state partitioning)
 - [ ] Memory usage profiling
 - [ ] Concurrent execution testing
 
-### Phase 4: Testing
+### Phase 4: Testing ⏳
 - [ ] Tests 1-20 (Basic + Edge Cases)
 - [ ] Tests 21-25 (Preview/Execute)
 - [ ] Tests 26-30 (Year Boundaries)
 - [ ] Tests 31-33 (Performance)
 - [ ] Tests 34-35 (Security/Audit)
+- [x] Tests 56-65 designed (Multi-State) - v2.3
+- [ ] Tests 56-65 implemented
 
-### Phase 5: Documentation
+### Phase 5: Documentation ✅
+- [x] Specification document (v2.3)
+- [x] Implementation guidance with SQL samples
+- [x] Developer quick reference created
+- [x] Code review report created
+- [x] Manual verification query documented
 - [ ] User guide for business users
 - [ ] Troubleshooting guide
 - [ ] Performance tuning guide
 - [ ] Runbook for production execution
 
-### Phase 6: Production Readiness
+### Phase 6: Production Readiness ⏳
 - [ ] Security review
 - [ ] Compliance review
 - [ ] Change control approval
@@ -1016,6 +1296,7 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
+| 2.3 | April 13, 2026 | Code Review Implementation | Added state-specific cap implementation guidance, Example 5 (multi-state employee), Category 8 test cases (TC056-TC065), SQL code samples for state partitioning, performance indexes |
 | 2.2 | April 11, 2026 | Technical Team | Clarified year filtering uses `YEAR(ig.Pay_Date)` from `Pr_Invoice_Group.Pay_Date` instead of `Pay_Year_Month` for both soft delete and data collection steps |
 | 2.1 | April 7, 2026 | Business Team Feedback | Updated tax rate emphasis, clarified $7,000 cap is per STATE, corrected Bill Bailey example (CO resident, removed CO work), added work state scope (CA/CT/NY only for CAPS) |
 | 2.0 | April 6, 2026 | Technical Team | Enhanced with Extended Specifications |
@@ -1023,7 +1304,7 @@ The Billing Pool field (shown in the red box) indicates that this client "BRAND 
 
 ---
 
-*Document Version: 2.2*  
-*Last Updated: April 11, 2026*  
-*Status: Updated - Year Filtering Clarification*
+*Document Version: 2.3*  
+*Last Updated: April 13, 2026*  
+*Status: Enhanced - State-Specific Cap Implementation Guidance Added*
 

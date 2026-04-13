@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_insert_cost_records_based_on_billing_WINDOW_FUNCTION_VERSION
+CREATE PROCEDURE CapsPay.usp_insert_cost_records_based_on_billing
     @P_Eor_Id TINYINT,
     @P_Tax_Type_Id INT,
     @P_Pay_Year INT,
@@ -235,7 +235,7 @@ BEGIN
         PRINT 'STEP 4: Calculating cost amounts with wage cap (WINDOW FUNCTION)';
         PRINT '========================================';
 
-        DROP TABLE IF EXISTS #FinalResults;
+        DROP TABLE IF EXISTS #RunningTotals;
 
         -- Calculate running totals using window functions
         SELECT
@@ -278,6 +278,7 @@ BEGIN
         INTO #RunningTotals
         FROM #BaseData;
 
+        drop table if exists #FinalResults;
         -- Now calculate the capped amounts based on running totals
         SELECT
             Timecard_Header_Id,
