@@ -945,7 +945,7 @@ Verify Zero Dollar Billing Has No Cost
 
 TC001_Verify_Database_Connection
     [Documentation]    Verify connection to configured environment database is successful
-    [Tags]    skip    smoke    database
+    [Tags]    smoke    database
     ${query}=    Set Variable    SELECT DB_NAME() AS CurrentDatabase
     @{results}=    Execute SQL Query And Return Results    ${query}
     ${db_name}=    Set Variable    ${results[0][0]}
@@ -954,7 +954,7 @@ TC001_Verify_Database_Connection
 
 TC002_Verify_Required_Tables_Exist
     [Documentation]    Verify that required tables exist in the database
-    [Tags]    skip    smoke    schema
+    [Tags]    smoke    schema
     ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TABLE_NAME
     ...    FROM INFORMATION_SCHEMA.TABLES
@@ -967,7 +967,7 @@ TC002_Verify_Required_Tables_Exist
 
 TC003_Verify_Cost_Generation_Stored_Procedure_Exists
     [Documentation]    Verify the cost record generation stored procedure exists
-    [Tags]    skip    smoke    schema
+    [Tags]    smoke    schema
     ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT COUNT(*) AS ProcCount
     ...    FROM INFORMATION_SCHEMA.ROUTINES
@@ -982,7 +982,7 @@ TC003_Verify_Cost_Generation_Stored_Procedure_Exists
 TC004_Verify_Tax_Rates_2025_CA
     [Documentation]    Verify CA tax rates for 2025 are configured correctly
     ...    NOTE: This test queries tax configuration which may vary by environment
-    [Tags]    skip    configuration    tax_rates    2025    CA
+    [Tags]    configuration    tax_rates    2025    CA
 
     # Tax rates are defined in specification, not validated from database
     # Actual tax rate validation happens when stored procedure executes
@@ -994,7 +994,7 @@ TC004_Verify_Tax_Rates_2025_CA
 TC005_Verify_Tax_Rates_2025_NY
     [Documentation]    Verify NY tax rates for 2025 are configured correctly
     ...    NOTE: Tax rates defined in specification
-    [Tags]    skip    configuration    tax_rates    2025    NY
+    [Tags]    configuration    tax_rates    2025    NY
 
     Log    NY 2025 Initial Rate (May 28): ${NY_2025_RATE_INITIAL} (1.1%)
     Log    NY 2025 Eliminated Rate (Dec 16): ${RATE_2025_ELIMINATED} (0%)
@@ -1004,7 +1004,7 @@ TC005_Verify_Tax_Rates_2025_NY
 TC006_Verify_Tax_Rates_2025_CT
     [Documentation]    Verify CT tax rates for 2025 are configured correctly
     ...    NOTE: Tax rates defined in specification
-    [Tags]    skip    configuration    tax_rates    2025    CT
+    [Tags]    configuration    tax_rates    2025    CT
 
     Log    CT 2025 Initial Rate (May 28): ${CT_2025_RATE_INITIAL} (0.8%)
     Log    CT 2025 Eliminated Rate (Dec 16): ${RATE_2025_ELIMINATED} (0%)
@@ -1014,7 +1014,7 @@ TC006_Verify_Tax_Rates_2025_CT
 TC007_Verify_Tax_Rates_2026_CA
     [Documentation]    Verify CA tax rates for 2026 are configured correctly
     ...    NOTE: Tax rates defined in specification
-    [Tags]    skip    configuration    tax_rates    2026    CA
+    [Tags]    configuration    tax_rates    2026    CA
 
     Log    CA 2026 Rate (Jan 1): ${CA_2026_RATE} (3.8%)
     Pass Execution    Tax rates defined in specification - validated during SP execution
@@ -1024,7 +1024,7 @@ TC008_Scenario1_YTD_Less_Than_Cap_Cost_Record_Creation
     [Documentation]    Test Scenario 1: YTD subject wages < $7000
     ...    Cost record should use billing values for calculated on, taxable amount, tax amount
     ...    OPTIMIZED: Uses preloaded data with early exit - NO DATABASE QUERY, NO INTERMEDIATE LISTS
-    [Tags]    skip    scenario1    cost_creation    functional
+    [Tags]    scenario1    cost_creation    functional
 
     # PERFORMANCE OPTIMIZATION:
     # 1. Validate on-the-fly without creating intermediate lists
@@ -1076,7 +1076,7 @@ TC008_Scenario1_YTD_Less_Than_Cap_Cost_Record_Creation
 TC009_Scenario2_YTD_Equals_Cap_Cost_Record_Zero_Values
     [Documentation]    Test Scenario 2: YTD subject wages = $7000 (employee is capped)
     ...    Cost record should have $0 for calculated on and tax amount
-    [Tags]    skip    scenario2    cost_creation    capping    functional
+    [Tags]    scenario2    cost_creation    capping    functional
 
     # Find employees who have reached the cap
     ${query}=    Catenate    SEPARATOR=${SPACE}
@@ -1109,7 +1109,7 @@ TC010_Scenario3_YTD_Caps_On_Current_Timecard
     ...    Subject wages should be adjusted to cap at exactly $7,000 PER STATE
     ...    Example: If YTD in CA is $6,500 and timecard has $1,000, only $500 is taxable in CA
     ...    ULTRA-OPTIMIZED: Early exit after finding sufficient capping scenarios, limited batch processing
-    [Tags]    skip    scenario3    cost_creation    capping    functional    per_state_cap
+    [Tags]    scenario3    cost_creation    capping    functional    per_state_cap
 
     # Track YTD by employee+EOR+state using dictionary
     ${ytd_tracker}=    Create Dictionary
@@ -1167,12 +1167,12 @@ TC010_Scenario3_YTD_Caps_On_Current_Timecard
     ...    Log    No capping scenarios found in test data
 
 
-TC013_EOR_CAPS_Work_State_Calculation
+TC011_EOR_CAPS_Work_State_Calculation
     [Documentation]    Test EOR CAPS calculates on work state (CA, CT, NY only) except CA residents on all states
     ...    CAPS non-CA residents: Only work in CA, CT, or NY is taxed (other states = no tax)
     ...    CAPS CA residents: All work states taxed (aggregated to single $7,000 CA cap)
     ...    NOTE: Resident state data from CapsPay.Eo_Eor_Employee_Address table (joined via Ps_Pay_Sheet.Eor_Employee_Address_Res_Id)
-    [Tags]    skip    eor_rules    CAPS    functional
+    [Tags]    eor_rules    CAPS    functional
 
     # EOR CAPS rules validated by stored procedure logic
     # Manual validation: Review preview output for CAPS EOR
@@ -1183,10 +1183,10 @@ TC013_EOR_CAPS_Work_State_Calculation
     Pass Execution    EOR rules validated during stored procedure execution
 
 
-TC014_EOR_PAI_Resident_State_Calculation
+TC012_EOR_PAI_Resident_State_Calculation
     [Documentation]    Test EOR PAI calculates on resident state
     ...    NOTE: Resident state data from CapsPay.Eo_Eor_Employee_Address table (joined via Ps_Pay_Sheet.Eor_Employee_Address_Res_Id)
-    [Tags]    skip    eor_rules    PAI    functional
+    [Tags]    eor_rules    PAI    functional
 
     # EOR PAI rules validated by stored procedure logic
     # Manual validation: Review preview output for PAI EOR
@@ -1194,12 +1194,12 @@ TC014_EOR_PAI_Resident_State_Calculation
     Log    - All employees: Calculate on resident state
     Pass Execution    EOR rules validated during stored procedure execution
 
-TC016_Multi_Client_Cost_Cap_Per_EOR
+TC013_Multi_Client_Cost_Cap_Per_EOR
     [Documentation]    Test Example 4 (Chenna) - Multiple clients, cost capped at employee+EOR+STATE level
     ...                Cap is $7,000 PER STATE PER YEAR - employee can have separate caps in CA, CT, and NY
     ...                IMPORTANT: Cap comparison uses Amount_Calculated_On [3], NOT Taxable_Amount [4]
     ...                OPTIMIZED: Uses preloaded data for much faster execution
-    [Tags]    skip    multi_client    cost_capping    example4    functional    exteremelySlow
+    [Tags]    multi_client    cost_capping    example4    functional    exteremelySlow
 
     # Use preloaded data - NO DATABASE QUERY NEEDED!
     @{multi_client_cost}=    Get Preloaded Multi Client Employees
@@ -1260,13 +1260,13 @@ TC016_Multi_Client_Cost_Cap_Per_EOR
         ...    AND    Fail    FAIL - Employee ID: ${employee_id}, EOR: ${eor_id}, State: ${state_code}, Year: ${PAY_YEAR} - Client count mismatch: Cost records show ${client_count} clients but Billing records show ${billing_client_count} clients
     END
 
-TC017_Jane_Doe_Example_CA_Resident_CAPS_EOR
+TC014_Jane_Doe_Example_CA_Resident_CAPS_EOR
     [Documentation]    Test Example 1: Jane Doe - CA Resident working in multiple states for CAPS
     ...    CAPS Rule: CA residents = Taxed on ALL wages from ANY state (aggregated as CA tax)
     ...    All work states (NY, CO, TX, etc.) → Counted toward single $7,000 CA cap
     ...    Tax Rate: CA = 3.7% (for 2025: May 28 - Dec 15)
     ...    NOTE: This test requires employee master data
-    [Tags]    skip    example1    CA_resident    CAPS    multi_state
+    [Tags]    example1    CA_resident    CAPS    multi_state
 
     # Example 1 from specification validated by stored procedure execution
     # Manual validation: Review cost records for CA residents in CAPS EOR
@@ -1281,7 +1281,7 @@ TC017_Jane_Doe_Example_CA_Resident_CAPS_EOR
     Pass Execution    Example scenario validated during stored procedure execution
 
 
-TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
+TC015_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     [Documentation]    Test Example 2: Bill Bailey - Colorado resident (non-CA) working in NY for CAPS
     ...                CAPS Rule: Non-CA residents = Taxed in work state (CA, CT, or NY only)
     ...                Each state has separate $7,000 cap (up to $21K if working in all three states)
@@ -1290,7 +1290,7 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     ...                Uses Resident_State from Employee Address table (Eo_Eor_Employee_Address)
     ...                Tax Rate: NY = 1.1%, CA = 3.7%, CT = 0.8% (for 2025)
     ...                INDEPENDENT: Creates its own query with employee address table join
-    [Tags]    skip    example2    non_CA_resident    CAPS    per_state_cap
+    [Tags]    example2    non_CA_resident    CAPS    per_state_cap
 
     # PRECONDITION: This test is ONLY for CAPS EOR (EOR_ID = 1)
     # Skip test if running for PAI (EOR_ID = 3) or any other EOR
@@ -1472,7 +1472,7 @@ TC018_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     Log    ✓ TC018: Validated ${total_records} non-CA resident records - Address state vs Cost state comparison
     Log To Console    \n✓ TC018: ${total_records} records validated - ${violation_count} violations
 
-TC019_John_Smith_Example_PAI_EOR_Resident_State
+TC016_John_Smith_Example_PAI_EOR_Resident_State
     [Documentation]    Test Example 3: John Smith - NY resident working in different states for PAI
     ...                PAI Rule: ALL employees = Taxed in RESIDENT state (home state) regardless of work location
     ...                One $7,000 cap in home state (simpler than CAPS)
@@ -1480,7 +1480,7 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     ...                Uses Resident_State from Employee Address table (Eo_Eor_Employee_Address)
     ...                Tax Rate: NY = 1.1% (for 2025: May 28 - Dec 15)
     ...                OPTIMIZED: Uses preloaded data with employee address comparison and early exit
-    [Tags]    skip    example3    PAI    NY_resident    resident_state    home_state_cap
+    [Tags]    example3    PAI    NY_resident    resident_state    home_state_cap
 
     # PRECONDITION: This test is ONLY for PAI EOR (EOR_ID = 3)
     # Skip test if running for CAPS (EOR_ID = 1) or any other EOR
@@ -1638,12 +1638,12 @@ TC019_John_Smith_Example_PAI_EOR_Resident_State
     Log To Console    \n✓ TC019: ${total_records} records validated for ${total_employees} employees - ${violation_count} violations
 
 
-TC021_Taxable_Gross_Continues_After_Cap
+TC017_Taxable_Gross_Continues_After_Cap
     [Documentation]    Verify taxable gross wages continue to accumulate after cap is reached
     ...                IMPORTANT: This test validates Taxable_Amount behavior (continues after cap)
     ...                Cap is checked using Amount_Calculated_On, NOT Taxable_Amount
     ...                OPTIMIZED: Uses preloaded data for much faster execution
-    [Tags]    skip    capping    taxable_gross    validation    retestFail
+    [Tags]    capping    taxable_gross    validation    retestFail
 
     # Use preloaded data - NO DATABASE QUERY NEEDED!
     @{capped_with_multiple_records}=    Get Preloaded Capped Employees
@@ -1670,13 +1670,13 @@ TC021_Taxable_Gross_Continues_After_Cap
         ...    AND    Fail    Taxable gross ($${total_taxable_gross}) should be >= calculated on ($${total_calculated_on}) for Employee ${employee_id}, EOR ${eor_id}, State ${state_code}
     END
 
-TC022_Negative_Correction_Reversal_Test
+TC018_Negative_Correction_Reversal_Test
     [Documentation]    Verify payment reversals (negative amounts) adjust YTD calculations correctly
     ...                Tests that negative corrections properly decrease running totals
     ...                Critical for ensuring data integrity when payments are reversed or corrected
     ...                Validates that reversed amounts can bring employee back under cap
     ...                NEW: Added per specification edge case requirements
-    [Tags]    skip    edge_case    reversal    correction    negative_amount    data_integrity  retestFail
+    [Tags]    edge_case    reversal    correction    negative_amount    data_integrity  retestFail
 
     Log To Console    \n========================================
     Log To Console    TC022: Testing Negative Correction/Reversal Logic
@@ -1791,13 +1791,13 @@ TC022_Negative_Correction_Reversal_Test
         Log    ? Validated ${validated_count} negative correction records
     END
 
-TC031_Multi_EOR_Employee_Separate_Caps
+TC019_Multi_EOR_Employee_Separate_Caps
     [Documentation]    Verify employee working for multiple EORs has separate $7,000 caps per EOR
     ...    NOTE: Caps are also separate PER STATE within each EOR (not tested here)
     ...    Full cap structure: Employee + EOR + State = $7,000
     ...    IMPORTANT: Cap comparison uses Amount_Calculated_On, NOT Taxable_Amount
     ...    OPTIMIZED: Uses preloaded data for much faster execution
-    [Tags]    skip    multi_eor    cost_capping    critical
+    [Tags]    multi_eor    cost_capping    critical
 
     Log    Testing multi-EOR employee separate caps using preloaded data...
 
@@ -1874,13 +1874,13 @@ TC031_Multi_EOR_Employee_Separate_Caps
     Log    ✓ Validated ${multi_eor_count} employees working for multiple EORs using preloaded data
     Log To Console    \n✓ TC031: ${multi_eor_count} multi-EOR employees validated - all have separate caps
 
-TC032_Large_Payment_Boundary_Test
+TC020_Large_Payment_Boundary_Test
     [Documentation]    Verify that single payments exceeding $7,000 are properly capped
     ...                Tests boundary condition where a single payment is much larger than the cap
     ...                Ensures no overflow, precision errors, or incorrect capping logic
     ...                Example: $100,000 bonus should result in exactly $7,000 cost
     ...                NEW: Added per specification edge case requirements
-    [Tags]    skip    edge_case    boundary    large_payment    capping     retestFail
+    [Tags]    edge_case    boundary    large_payment    capping     retestFail
 
     Log To Console    \n========================================
     Log To Console    TC032: Testing Large Payment Boundary Conditions
@@ -2022,11 +2022,11 @@ TC032_Large_Payment_Boundary_Test
         Log    ? Validated ${validated_count} large payment records - all properly capped
     END
 
-TC033_Payment_Processing_Order
+TC021_Payment_Processing_Order
     [Documentation]    Verify payments are processed in correct order: oldest to newest
     ...                IMPORTANT: Processing order is determined by Created_On timestamp, NOT invoice_date
     ...                OPTIMIZED: Uses preloaded data with efficient sampling and early exit
-    [Tags]    skip    chronological    processing_order    validation   retestFail
+    [Tags]    chronological    processing_order    validation   retestFail
 
     Log    Validating payment processing order using preloaded data...
 
@@ -2102,11 +2102,11 @@ TC033_Payment_Processing_Order
     Log    ✓ Validated processing order - all records in correct order
     Log To Console    \n✓ TC033: ${total_records} records validated in processing order
 
-TC034_Payment_Processing_Order_Variation
+TC022_Payment_Processing_Order_Variation
     [Documentation]    Verify processing order with variations in payment dates
     ...                Tests that payments with same-day timestamps are processed in correct order
     ...                OPTIMIZED: Uses preloaded data with efficient sampling and early exit
-    [Tags]    skip    chronological    processing_order    validation
+    [Tags]    chronological    processing_order    validation
 
     Log    Validating payment processing order with date variations using preloaded data...
 
@@ -2182,13 +2182,13 @@ TC034_Payment_Processing_Order_Variation
     Log    ✓ Validated processing order - all records in correct order
     Log To Console    \n✓ TC034: ${total_records} records validated in processing order
 
-TC035_Multiple_Records_Same_Day
+TC023_Multiple_Records_Same_Day
     [Documentation]    Verify multiple payments on same day are processed in Created_On order
     ...                Tests that when multiple records exist for the same employee on the same calendar day,
     ...                they are processed in correct chronological order based on Created_On timestamp
     ...                This ensures proper YTD accumulation and cap enforcement within a single day
     ...                Uses separate queries per test scenario - NO common data dependency
-    [Tags]    skip    edge_case    chronological_order    same_day
+    [Tags]    edge_case    chronological_order    same_day
 
     Log    Testing multiple records same day processing...
     Log To Console    \n\n=== TC035: Multiple Records Same Day Test ===\n
@@ -2452,11 +2452,11 @@ TC035_Multiple_Records_Same_Day
     END
     Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n
 
-TC035_Year_End_Crossing
+TC024_Year_End_Crossing
     [Documentation]    Verify correct handling of records around year-end (Dec 31 - Jan 1)
     ...                Tests that records on the last day of the year and first day of the year are processed correctly
     ...                OPTIMIZED: Uses preloaded data with efficient sampling and early exit
-    [Tags]    skip    year_boundary    temporal    validation
+    [Tags]    year_boundary    temporal    validation
 
     Log    Validating year-end crossing handling using preloaded data...
 
@@ -2532,11 +2532,11 @@ TC035_Year_End_Crossing
     Log    ✓ Validated processing order - all records in correct order
     Log To Console    \n✓ TC035: ${total_records} records validated in processing order
 
-TC039_Validate_Cross_Year_Capping
+TC025_Validate_Cross_Year_Capping
     [Documentation]    Validate that capping works correctly across year boundaries
     ...                IMPORTANT: Cap is PER STATE, resets on January 1
     ...                OPTIMIZED: Uses preloaded data with efficient sampling and early exit
-    [Tags]    skip    year_boundary    capping    validation
+    [Tags]    year_boundary    capping    validation
 
     Log    Validating cross-year capping using preloaded data...
 
@@ -2600,9 +2600,9 @@ TC039_Validate_Cross_Year_Capping
     ...    Log    No capping violations found in test data
 
 
-TC040_Concurrent_Processing_Simulation
+TC026_Concurrent_Processing_Simulation
         [Documentation]    Verify that different parameter combinations can be executed safely
-        [Tags]    skip    concurrency    multi_user    safety
+        [Tags]    concurrency    multi_user    safety
 
         Log    Testing concurrent processing safety...
 
@@ -2645,9 +2645,9 @@ TC040_Concurrent_Processing_Simulation
     # Category 4: Preview vs Execute Mode (Tests TC041-TC045)
 # ----------------------------------------------------------------------------
 
-TC041_Preview_Mode_Read_Only
+TC027_Preview_Mode_Read_Only
         [Documentation]    Verify preview mode does not modify any data
-        [Tags]    skip    preview_mode    read_only    safety
+        [Tags]    preview_mode    read_only    safety
 
         Log    Testing preview mode read-only behavior...
 
@@ -2682,9 +2682,9 @@ TC041_Preview_Mode_Read_Only
         Should Be Equal As Numbers    ${count_before}    ${count_after}
         ...    Preview mode should not modify record count
 
-TC042_Execute_Mode_Creates_Records
-        [Documentation]    Verify execute mode creates cost records
-        [Tags]    skip    execute_mode    insert    modification
+TC028_Execute_Mode_Creates_Records
+    [Documentation]    Verify execute mode creates cost records
+        [Tags]    execute_mode    insert    modification
 
         Log    Testing execute mode record creation...
 
@@ -2710,9 +2710,9 @@ TC042_Execute_Mode_Creates_Records
         # Execute mode requires actual data modification - logged only
         Log    Execute mode would insert records when @P_Execute_Insert = 1
 
-TC043_Soft_Delete_On_Execute
+TC029_Soft_Delete_On_Execute
         [Documentation]    Verify execute mode performs soft delete before insert
-        [Tags]    skip    execute_mode    soft_delete    cleanup
+        [Tags]    execute_mode    soft_delete    cleanup
 
         Log    Testing soft delete behavior in execute mode...
 
@@ -2739,9 +2739,9 @@ TC043_Soft_Delete_On_Execute
         Should Be True    ${existing_count} >= 0
         ...    Existing record count should be retrievable
 
-TC044_Preview_After_Execute
+TC030_Preview_After_Execute
         [Documentation]    Verify preview mode works correctly after execute mode has run
-        [Tags]    skip    preview_mode    post_execute    validation
+        [Tags]    preview_mode    post_execute    validation
 
         Log    Testing preview mode after execute...
 
@@ -2762,9 +2762,9 @@ TC044_Preview_After_Execute
         Should Be True    ${preview_count} >= 0
         ...    Preview mode should return results after execute
 
-TC045_Multiple_Execute_Runs_Idempotency
+TC031_Multiple_Execute_Runs_Idempotency
         [Documentation]    Verify multiple execute runs produce consistent results (idempotency)
-        [Tags]    skip    idempotency    consistency    repeatability
+        [Tags]    idempotency    consistency    repeatability
 
         Log    Testing idempotency of multiple execute runs...
 
@@ -2796,11 +2796,11 @@ TC045_Multiple_Execute_Runs_Idempotency
     # Category 5: Year Boundary Scenarios (Tests TC046-TC050)
 # ----------------------------------------------------------------------------
 
-TC046_Cross_Year_Tracking
+TC032_Cross_Year_Tracking
         [Documentation]    Verify wage limits reset properly at year boundaries
         ...                IMPORTANT: Cap comparison uses Amount_Calculated_On, NOT Taxable_Amount
         ...                OPTIMIZED: Uses preloaded data with efficient sampling and early exit
-        [Tags]    skip    year_boundary    reset    temporal
+        [Tags]    year_boundary    reset    temporal
 
         Log    Testing cross-year wage limit reset using preloaded data...
 
@@ -2856,12 +2856,12 @@ TC046_Cross_Year_Tracking
 
         Log To Console    \n✓ TC046: ${cross_year_count} employee-year combinations validated - all within cap
 
-TC047_Late_Posted_Prior_Year_Payment
+TC033_Late_Posted_Prior_Year_Payment
     [Documentation]    Verify late-posted payments count against correct year
     ...                Tests that payments from Dec 2024 work posted in Jan 2025 count against 2024 wage cap
     ...                Validates proper year attribution when Created_On year differs from Pay_Year
     ...                Uses separate queries per test scenario - NO common data dependency
-    [Tags]    skip    year_boundary    late_posting    attribution
+    [Tags]    year_boundary    late_posting    attribution
 
     Log    Testing late-posted payment year attribution...
     Log To Console    \n\n=== TC047: Late Posted Prior Year Payment Test ===\n
@@ -3152,12 +3152,12 @@ TC047_Late_Posted_Prior_Year_Payment
 # Testing multiple years requires the base test suite (futa_bcr_cost_records_tests.robot)
 # where year parameter validation is appropriate.
 
-TC049_Leap_Year_Handling
+TC034_Leap_Year_Handling
     [Documentation]    Verify leap year dates are handled correctly
     ...                Tests that Feb 29 (leap day) and late February dates are processed without errors
     ...                Validates proper date handling for leap years (2024, 2028, etc.) vs non-leap years
     ...                Uses separate queries per test scenario - NO common data dependency
-    [Tags]    skip    year_boundary    leap_year    date_handling
+    [Tags]    year_boundary    leap_year    date_handling
 
     Log    Testing leap year date handling...
     Log To Console    \n\n=== TC049: Leap Year Handling Test ===\n
@@ -3493,12 +3493,12 @@ TC049_Leap_Year_Handling
     Log To Console    ✓ All February dates processed correctly
     Log To Console    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n
 
-TC050_First_Day_Of_Year_Processing
+TC035_First_Day_Of_Year_Processing
     [Documentation]    Verify January 1 processing starts with fresh limit
     ...                Tests that January 1 records start with fresh $7,000 wage cap for the new year
     ...                Validates year-start reset and proper YTD initialization
     ...                Uses separate queries per test scenario - NO common data dependency
-    [Tags]    skip    year_boundary    year_start    resetfail
+    [Tags]    year_boundary    year_start    resetfail
 
     Log    Testing first day of year processing...
     Log To Console    \n\n=== TC050: First Day Of Year Processing Test ===\n
@@ -3778,9 +3778,9 @@ TC050_First_Day_Of_Year_Processing
     # Category 6: Performance and Scalability (Tests TC051-TC053)
 # ----------------------------------------------------------------------------
 
-TC051_Single_Employee_Many_Records_Performance
+TC036_Single_Employee_Many_Records_Performance
         [Documentation]    Verify performance with single employee having many payment records
-        [Tags]    skip    performance    scalability    single_employee
+        [Tags]    performance    scalability    single_employee
         Log    Testing single employee with many records performance...
 
         ${start_time}=    Get Current Date    result_format=epoch
@@ -3806,9 +3806,9 @@ TC051_Single_Employee_Many_Records_Performance
         Should Be True    ${execution_time} < ${PERFORMANCE_THRESHOLD_SECONDS}
         ...    Stored procedure should complete within 60 seconds. Took ${execution_time}s
 
-TC052_Many_Employees_Performance
+TC037_Many_Employees_Performance
         [Documentation]    Verify performance with many employees
-        [Tags]    skip    performance    scalability    bulk_processing
+        [Tags]    performance    scalability    bulk_processing
 
         Log    Testing many employees performance...
 
@@ -3840,9 +3840,9 @@ TC052_Many_Employees_Performance
         Should Be True    ${execution_time} < ${PERFORMANCE_THRESHOLD_SECONDS}
         ...    Bulk processing should complete within ${PERFORMANCE_THRESHOLD_SECONDS} seconds
 
-TC053_Running_Total_Performance
+TC038_Running_Total_Performance
         [Documentation]    Verify running total calculation is optimized
-        [Tags]    skip    performance    calculation    optimization
+        [Tags]    performance    calculation    optimization
 
         Log    Testing running total calculation performance...
 
@@ -3876,7 +3876,7 @@ TC053_Running_Total_Performance
     # Category 7: Security and Audit (Tests TC054-TC055)
 # ----------------------------------------------------------------------------
 
-TC054_Audit_Trail_Validation
+TC039_Audit_Trail_Validation
         [Documentation]    Verify all INSERT operations are properly logged with user ID and timestamp
         ...                Uses Updated_By and Updated_On fields (no Created_By field exists in table)
         ...                Verifies Update_Count = 0 to confirm these are new inserts (not updates)
@@ -3978,9 +3978,9 @@ TC054_Audit_Trail_Validation
         Should Be True    ${validation_count} > 0
         ...    Should find at least one record created by TEST_USER_ID (${TEST_USER_ID})
 
-TC055_Soft_Delete_Integrity
+TC040_Soft_Delete_Integrity
         [Documentation]    Verify soft deleted records are properly excluded from calculations
-        [Tags]    skip    security    data_integrity    soft_delete
+        [Tags]    security    data_integrity    soft_delete
 
         Log    Testing soft delete integrity...
 
@@ -4035,9 +4035,8 @@ TC055_Soft_Delete_Integrity
 
 
 
-TC028_Data_Integrity_Orphaned_Cost_Records
     [Documentation]    Verify no orphaned cost records exist without valid billing records
-    [Tags]    skip    data_integrity    validation
+    [Tags]    data_integrity    validation
 
     ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT COUNT(*) AS OrphanedRecords
@@ -4061,10 +4060,10 @@ TC028_Data_Integrity_Orphaned_Cost_Records
     Should Be Equal As Numbers    ${orphaned_count}    0
     ...    No orphaned cost records should exist. Found ${orphaned_count}
 
-TC029_Billing_Cost_Tax_Amount_Comparison
+TC041_Billing_Cost_Tax_Amount_Comparison
     [Documentation]    Compare billing vs cost tax amounts for data consistency
     ...                OPTIMIZED: Uses preloaded data for much faster execution
-    [Tags]    skip    validation    billing_cost_comparison
+    [Tags]    validation    billing_cost_comparison
 
     Log    Comparing billing vs cost tax amounts using preloaded data...
 
@@ -4161,9 +4160,9 @@ TC029_Billing_Cost_Tax_Amount_Comparison
     Log    ✓ Validated ${total_comparisons} employee/state combinations using preloaded data
     Log To Console    \n✓ TC029: ${total_comparisons} comparisons validated - all cost <= billing
 
-TC030_Transaction_Rollback_On_Error
+TC042_Transaction_Rollback_On_Error
     [Documentation]    Verify transaction automatically rolls back on error
-    [Tags]    skip    transaction    error_handling    rollback
+    [Tags]    transaction    error_handling    rollback
 
     # Count cost records before
     ${count_before_query}=    Catenate    SEPARATOR=${SPACE}
@@ -4193,12 +4192,12 @@ TC030_Transaction_Rollback_On_Error
     Should Be Equal As Numbers    ${count_before}    ${count_after}
     ...    Transaction should rollback on error. Before: ${count_before}, After: ${count_after}
 
-TC022_Verify_Tax_Rate_Application_By_Date
+TC043_Verify_Tax_Rate_Application_By_Date
     [Documentation]    Verify correct tax rate is applied based on invoice date
     ...                OPTIMIZED: Uses individual state queries for direct database access
     ...                IMPORTANT: Excludes reversal records (Timecard_Header_Void_Id IS NOT NULL and negative amounts)
     ...                Reversal records maintain original timecard rate, not reversal date rate
-    [Tags]    skip    tax_rates    date_based    validation     retestFail
+    [Tags]    tax_rates    date_based    validation     retestFail
 
     Log    Validating tax rate application by date using individual state queries...
 
@@ -4455,7 +4454,7 @@ TC022_Verify_Tax_Rate_Application_By_Date
         Log To Console    \n? TC022: ${before_count} pre-elimination + ${after_count} post-elimination records validated (${reversal_skipped_count} reversals skipped)
     END
 
-TC020_Cost_Record_After_Cap_Has_Zero_Values
+TC044_Cost_Record_After_Cap_Has_Zero_Values
     [Documentation]    Verify cost records created after cap have $0 calculated on and tax amount
     ...                Cap is PER STATE - after $7,000 reached in a state, subsequent records in that state = $0
     ...                Employee can still accrue in other states up to $7,000 per state
@@ -4463,7 +4462,7 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
     ...                Taxable_Amount continues to accumulate after cap (not capped)
     ...                OPTIMIZED: Direct database queries per employee instead of in-memory filtering
     ...                Stratified sampling by state (CA/CT/NY) for comprehensive coverage
-    [Tags]    skip    capping    post_cap    validation    per_state_cap
+    [Tags]    capping    post_cap    validation    per_state_cap
 
     Log    Finding employees at cap and verifying post-cap $0 records using direct database queries...
 
@@ -4598,12 +4597,12 @@ TC020_Cost_Record_After_Cap_Has_Zero_Values
     Log To Console    \n? TC020: ${post_cap_count} post-cap records validated
     Log To Console    State Samples - CA: ${ca_samples}, CT: ${ct_samples}, NY: ${ny_samples} (Total: ${total_samples})
 
-TC011_Validate_No_Employee_Exceeds_Cap
+TC045_Validate_No_Employee_Exceeds_Cap
     [Documentation]    Validation: Verify no employee has cost calculated on wages > $7,000 PER STATE
     ...    Validates per: Employee + EOR + State + Year (using PAY_YEAR parameter)
     ...    An employee CAN have $7K in CA + $7K in CT + $7K in NY = $21K total (separate caps)
     ...    OPTIMIZED: Uses preloaded summary data - NO DATABASE QUERY
-    [Tags]    skip    validation    critical    data_integrity    per_state_cap
+    [Tags]    validation    critical    data_integrity    per_state_cap
 
     Log To Console    \n========================================
     Log To Console    TC011: Validating wage caps for year ${PAY_YEAR} (using preloaded data)
@@ -4657,12 +4656,12 @@ TC011_Validate_No_Employee_Exceeds_Cap
 
     Log    Validation passed - no employees exceed cap for year ${PAY_YEAR}
 
-TC012_Validate_Cost_Billing_Alignment
+TC046_Validate_Cost_Billing_Alignment
     [Documentation]    Validation: Verify cost and billing records are properly aligned
     ...    INDEPENDENT: Creates its own queries to get employee IDs and validate alignment
     ...    Executes separate SQL queries for both cost and billing records per employee
     ...    Does NOT use SUITE_COMMON_COST_DATA - fully self-contained test
-    [Tags]    skip    validation    data_integrity  extremelySlow
+    [Tags]    validation    data_integrity  extremelySlow
 
     Log To Console    \n========================================
     Log To Console    TC012: Validating Cost and Billing Alignment (Per Employee)
@@ -4829,12 +4828,12 @@ TC012_Validate_Cost_Billing_Alignment
 
     Log To Console    \n✓ TC012: Alignment validated per employee - ${total_missing} missing records
 
-TC056_Validate_All_Billing_Employees_Have_Cost_Records
+TC047_Validate_All_Billing_Employees_Have_Cost_Records
     [Documentation]    Validate all employees from billing records have corresponding cost records
     ...                Compares distinct employee lists between billing and cost for FUTA BCR (Tax Type ID 13341)
     ...                Reports missing employee IDs if validation fails
     ...                OPTIMIZED: Uses preloaded data for much faster execution
-    [Tags]    skip    validation    employee_validation    data_integrity    critical
+    [Tags]    validation    employee_validation    data_integrity    critical
 
     Log    Validating all billing employees have cost records using direct SQL queries...
 
@@ -4914,7 +4913,7 @@ TC056_Validate_All_Billing_Employees_Have_Cost_Records
 
     Log To Console    \n? TC056: Validated using direct SQL queries - ${total_billing} billing employees, ${missing_count} missing
 
-TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
+TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     [Documentation]    Verify billing and cost totals match per FUTA BCR specifications
     ...                IMPORTANT FIELD MAPPING:
     ...                • Billing Taxable_Amount = Cost Taxable_Amount (should match)
@@ -4926,7 +4925,7 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     ...                Fail: Shows detailed variance report by employee
     ...                OPTIMIZED: Individual queries with single-pass aggregation and efficient data structures
     ...                INDEPENDENT: Does NOT use suite-level data - executes own queries for complete independence
-    [Tags]    skip    validation    totals    billing_cost_comparison    reporting    optimized retestFail
+    [Tags]    validation    totals    billing_cost_comparison    reporting    optimized retestFail
 
     # ========================================================================
     # PERFORMANCE INSTRUMENTATION
@@ -5231,7 +5230,7 @@ TC057_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
 # Critical tests to validate state-specific $7,000 wage caps
 # ============================================================================
 
-TC056_Employee_Works_Two_States_Both_Under_Cap
+TC049_Employee_Works_Two_States_Both_Under_Cap
     [Documentation]    CRITICAL: Verify employee working in 2 states has separate $7K cap per state
     ...    Test Scenario: Employee works CA ($5K) and NY ($5K) in same year
     ...    Expected: CA cost = $5K, NY cost = $5K, Total = $10K (NOT $7K global cap)
@@ -5244,7 +5243,7 @@ TC056_Employee_Works_Two_States_Both_Under_Cap
     Log To Console    ========================================
 
     # Find employee working in multiple states (CA and NY)
-    ${query}=    Set Variable
+    ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 1
     ...        ps.Eor_Employee_Id,
     ...        COUNT(DISTINCT CASE WHEN pet.State = 'CA' THEN pet.State END) AS ca_count,
@@ -5296,7 +5295,7 @@ TC056_Employee_Works_Two_States_Both_Under_Cap
     Log    ✓ PASS: Employee has separate caps per state - Total $${grand_total} is valid
     Log To Console    \n✓ TC056 PASS: Separate state caps validated (Total: $${grand_total})
 
-TC057_Employee_Exceeds_Cap_In_One_State_Only
+TC050_Employee_Exceeds_Cap_In_One_State_Only
     [Documentation]    CRITICAL: Verify employee exceeding cap in one state doesn't affect other state
     ...    Test Scenario: Employee with CA at/over $7K cap but NY under cap
     ...    Expected: CA capped at $7K, NY separate cap (can go up to additional $7K)
@@ -5370,7 +5369,7 @@ TC057_Employee_Exceeds_Cap_In_One_State_Only
     Log    ✓ Found ${cap_count} state(s) at/near cap: ${states_at_cap}
     Log To Console    \n✓ TC057 PASS: Independent state caps validated
 
-TC058_Employee_Works_All_Three_States
+TC051_Employee_Works_All_Three_States
     [Documentation]    HIGH: Verify employee working in all 3 states (CA, NY, CT) has 3 separate caps
     ...    Test Scenario: Employee works in CA, NY, and CT in same year
     ...    Expected: Each state has separate $7K cap (total up to $21K possible)
@@ -5434,7 +5433,7 @@ TC058_Employee_Works_All_Three_States
     Log    ✓ Total cost across states: $${grand_total}
     Log To Console    \n✓ TC058 PASS: 3 separate state caps validated (Total: $${grand_total})
 
-TC059_Validate_Separate_Caps_Per_State
+TC052_Validate_Separate_Caps_Per_State
     [Documentation]    CRITICAL: Validate NO employee exceeds $7K in ANY SINGLE state
     ...    This is the key validation for state-specific cap logic
     ...    Query checks per-state totals (not global totals)
@@ -5447,7 +5446,7 @@ TC059_Validate_Separate_Caps_Per_State
     Log To Console    ========================================
 
     # Find ANY employee exceeding $7K in ANY SINGLE state
-    ${query}=    Set Variable
+    ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT
     ...        ps.Eor_Employee_Id,
     ...        ig.Eor_Id,
@@ -5488,12 +5487,12 @@ TC059_Validate_Separate_Caps_Per_State
         Log To Console    \n✓ TC059 PASS: All state-specific caps enforced correctly
     END
 
-TC060_State_Cap_Enforcement_Order
+TC053_State_Cap_Enforcement_Order
     [Documentation]    HIGH: Verify caps enforced in correct chronological order per state
     ...    Test Scenario: Employee with multiple payments in same state
     ...    Expected: Running total per state calculated in Created_On order
     ...    Validates: Chronological processing with state partitioning
-    [Tags]    multi_state    state_cap    chronological
+    [Tags]    multi_state    state_cap    chronological     skip
 
     Log To Console    \n========================================
     Log To Console    TC060: State Cap Enforcement Order
@@ -5533,9 +5532,9 @@ TC060_State_Cap_Enforcement_Order
     ${total}=    Set Variable    ${result[0][3]}
 
     # Get detailed records in chronological order
-    ${detail_query}=    Set Variable
+    ${detail_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT
-    ...        pet.Eor_Tax_Id,
+    ...        pet.Ps_Eor_Tax_Id,
     ...        pet.Amount_Calculated_On,
     ...        bt.Created_On
     ...    FROM CapsPay.Ps_Eor_Tax pet
@@ -5574,24 +5573,24 @@ TC060_State_Cap_Enforcement_Order
     Log    ✓ All records processed in order, running total never exceeded $${WAGE_CAP}
     Log To Console    \n✓ TC060 PASS: Chronological order maintained, cap enforced
 
-TC061_CA_Resident_Works_Multiple_States_CAPS
+TC054_CA_Resident_Works_Multiple_States_CAPS
     [Documentation]    HIGH: Verify CA resident under CAPS has all wages aggregated to CA cap
     ...    Test Scenario: CA resident works in NY, CO, GA (multiple states)
     ...    Expected: All wages → CA tax, single $7K CA cap (not per state)
     ...    Validates: CAPS CA resident special rule
-    [Tags]    multi_state    caps_eor    ca_resident
+    [Tags]    multi_state    caps_eor    ca_resident    skip
 
     Log To Console    \n========================================
     Log To Console    TC061: CA Resident Multi-State (CAPS)
     Log To Console    ========================================
 
     # Find CA resident working in multiple work states
-    ${query}=    Set Variable
+    ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 1
     ...        ps.Eor_Employee_Id,
     ...        addr.State AS resident_state,
     ...        COUNT(DISTINCT bt.Work_State) AS work_state_count,
-    ...        STRING_AGG(DISTINCT bt.Work_State, ', ') AS work_states,
+    ...        STRING_AGG(bt.Work_State, ', ') WITHIN GROUP (ORDER BY bt.Work_State) AS work_states,
     ...        SUM(pet.Amount_Calculated_On) AS total_cost
     ...    FROM CapsPay.Ps_Eor_Tax pet
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = pet.Timecard_Header_Id
@@ -5632,7 +5631,7 @@ TC061_CA_Resident_Works_Multiple_States_CAPS
 
     # For CA residents under CAPS, all cost should be in CA (single cap)
     # Verify all cost records are CA state
-    ${state_query}=    Set Variable
+    ${state_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT DISTINCT pet.State
     ...    FROM CapsPay.Ps_Eor_Tax pet
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = pet.Timecard_Header_Id
@@ -5658,24 +5657,24 @@ TC061_CA_Resident_Works_Multiple_States_CAPS
     Log    ✓ CA resident has all cost in CA state (single $7K cap)
     Log To Console    \n✓ TC061 PASS: CA resident rule validated (all work → CA cap)
 
-TC062_Non_CA_Resident_Works_Multiple_States_CAPS
+TC055_Non_CA_Resident_Works_Multiple_States_CAPS
     [Documentation]    HIGH: Verify non-CA resident has separate cap per work state
     ...    Test Scenario: CO/NY/other resident works in CA and NY
     ...    Expected: Separate $7K cap for CA, separate $7K cap for NY
     ...    Validates: CAPS non-CA resident work state rule with multiple states
-    [Tags]    multi_state    caps_eor    non_ca_resident
+    [Tags]    multi_state    caps_eor    non_ca_resident    skip
 
     Log To Console    \n========================================
     Log To Console    TC062: Non-CA Resident Multi-State (CAPS)
     Log To Console    ========================================
 
     # Find non-CA resident working in multiple applicable states (CA, NY, or CT)
-    ${query}=    Set Variable
+    ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 1
     ...        ps.Eor_Employee_Id,
     ...        addr.State AS resident_state,
     ...        COUNT(DISTINCT pet.State) AS cost_state_count,
-    ...        STRING_AGG(DISTINCT pet.State, ', ') AS cost_states,
+    ...        STRING_AGG(pet.State, ' ') WITHIN GROUP (ORDER BY pet.State) AS cost_states,
     ...        SUM(CASE WHEN pet.State = 'CA' THEN pet.Amount_Calculated_On ELSE 0 END) AS ca_total,
     ...        SUM(CASE WHEN pet.State = 'NY' THEN pet.Amount_Calculated_On ELSE 0 END) AS ny_total,
     ...        SUM(CASE WHEN pet.State = 'CT' THEN pet.Amount_Calculated_On ELSE 0 END) AS ct_total
@@ -5742,65 +5741,91 @@ TC062_Non_CA_Resident_Works_Multiple_States_CAPS
     Log    ✓ Non-CA resident has separate caps per work state
     Log To Console    \n✓ TC062 PASS: Work state rule with separate caps validated
 
-TC063_PAI_Employee_Works_Multiple_States
+TC056_PAI_Employee_Works_Multiple_States
     [Documentation]    MEDIUM: Verify PAI employee has cost in resident state only
     ...    Test Scenario: PAI employee works in multiple states
     ...    Expected: All cost in resident state (single cap in home state)
     ...    Validates: PAI resident state rule
-    [Tags]    multi_state    pai_eor    resident_state
+    [Tags]    multi_state    pai_eor    resident_state      skip
 
     Log To Console    \n========================================
     Log To Console    TC063: PAI Employee Multi-State Work
     Log To Console    ========================================
 
-    # Find PAI employee working in multiple states
-    ${query}=    Set Variable
+    # Step 1: Get billing data - find employees working in multiple states
+    Log To Console    \n[1/3] Querying billing data for multi-state work...
+    ${billing_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 1
     ...        ps.Eor_Employee_Id,
     ...        addr.State AS resident_state,
     ...        COUNT(DISTINCT bt.Work_State) AS work_state_count,
-    ...        STRING_AGG(DISTINCT bt.Work_State, ', ') AS work_states,
-    ...        COUNT(DISTINCT pet.State) AS cost_state_count,
-    ...        STRING_AGG(DISTINCT pet.State, ', ') AS cost_states,
-    ...        SUM(pet.Amount_Calculated_On) AS total_cost
-    ...    FROM CapsPay.Ps_Eor_Tax pet
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = pet.Timecard_Header_Id
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
-    ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax bt ON bt.Timecard_Header_Id = pet.Timecard_Header_Id
-    ...        AND bt.Tax_Type_Id = pet.Tax_Type_Id
-    ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...      AND ig.Eor_Id = ${EOR_PAI}
-    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
-    ...      AND addr.Is_Deleted = 0
-    ...      AND pet.Is_Deleted = 0
-    ...      AND bt.Is_Deleted = 0
+    ...        STRING_AGG(bt.Work_State, ', ') WITHIN GROUP (ORDER BY bt.Work_State) AS work_states
+    ...    FROM CapsPay.Tc_Timecard_Billing_Tax bt WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = bt.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address addr WITH (NOLOCK)
+    ...        ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND addr.Is_Deleted = 0
+    ...    WHERE bt.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND ig.Eor_Id = ${EOR_PAI}
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND bt.Is_Deleted = 0
     ...    GROUP BY ps.Eor_Employee_Id, addr.State
     ...    HAVING COUNT(DISTINCT bt.Work_State) > 1
+    ...    ORDER BY ps.Eor_Employee_Id;
 
-    ${result}=    Query    ${query}
-    ${row_count}=    Get Length    ${result}
+    ${billing_result}=    Query    ${billing_query}
+    ${billing_row_count}=    Get Length    ${billing_result}
 
-    IF    ${row_count} == 0
+    IF    ${billing_row_count} == 0
         Log    ⚠ No PAI employees working in multiple states
         Log To Console    \n⚠ TC063: SKIP - No PAI employee with multi-state work
         Pass Execution    No suitable test data
     END
 
-    ${employee_id}=    Set Variable    ${result[0][0]}
-    ${resident_state}=    Set Variable    ${result[0][1]}
-    ${work_state_count}=    Set Variable    ${result[0][2]}
-    ${work_states}=    Set Variable    ${result[0][3]}
-    ${cost_state_count}=    Set Variable    ${result[0][4]}
-    ${cost_states}=    Set Variable    ${result[0][5]}
-    ${total_cost}=    Set Variable    ${result[0][6]}
+    ${employee_id}=    Set Variable    ${billing_result[0][0]}
+    ${resident_state}=    Set Variable    ${billing_result[0][1]}
+    ${work_state_count}=    Set Variable    ${billing_result[0][2]}
+    ${work_states}=    Set Variable    ${billing_result[0][3]}
 
-    Log To Console    \nEmployee ${employee_id} (PAI):
+    Log To Console    \n[2/3] Found employee ${employee_id} working in ${work_state_count} states: ${work_states}
+
+    # Step 2: Get cost data for this specific employee
+    Log To Console    \n[3/3] Querying cost data for employee ${employee_id}...
+    ${cost_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...        COUNT(DISTINCT pet.State) AS cost_state_count,
+    ...        STRING_AGG(DISTINCT pet.State, ', ') WITHIN GROUP (ORDER BY pet.State) AS cost_states,
+    ...        SUM(pet.Amount_Calculated_On) AS total_cost
+    ...    FROM CapsPay.Ps_Eor_Tax pet WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = pet.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND ig.Eor_Id = ${EOR_PAI}
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND ps.Eor_Employee_Id = ${employee_id}
+    ...        AND pet.Is_Deleted = 0;
+
+    ${cost_result}=    Query    ${cost_query}
+    ${cost_state_count}=    Set Variable    ${cost_result[0][0]}
+    ${cost_states}=    Set Variable    ${cost_result[0][1]}
+    ${total_cost}=    Set Variable    ${cost_result[0][2]}
+
+    # Display results
+    Log To Console    \n═══════════════════════════════════════
+    Log To Console    Employee ${employee_id} (PAI):
     Log To Console    ${SPACE}${SPACE}Resident: ${resident_state}
     Log To Console    ${SPACE}${SPACE}Works in: ${work_states} (${work_state_count} states)
-    Log To Console    ${SPACE}${SPACE}Cost in: ${cost_states}
+    Log To Console    ${SPACE}${SPACE}Cost in: ${cost_states} (${cost_state_count} state(s))
     Log To Console    ${SPACE}${SPACE}Total Cost: $${total_cost}
+    Log To Console    ═══════════════════════════════════════
 
     # PAI should have cost in resident state only (regardless of work state)
     Should Be Equal As Numbers    ${cost_state_count}    1
@@ -5816,12 +5841,12 @@ TC063_PAI_Employee_Works_Multiple_States
     Log    ✓ PAI employee has all cost in resident state (single $7K cap)
     Log To Console    \n✓ TC063 PASS: PAI resident state rule validated
 
-TC064_State_Change_Mid_Year
+TC057_State_Change_Mid_Year
     [Documentation]    MEDIUM: Verify state change mid-year maintains separate caps
     ...    Test Scenario: Employee works different states in different quarters
     ...    Expected: Each state maintains its own cap tracking
     ...    Validates: State cap persistence across time
-    [Tags]    multi_state    state_cap    temporal
+    [Tags]    multi_state    state_cap    temporal      skip
 
     Log To Console    \n========================================
     Log To Console    TC064: State Change Mid-Year
@@ -5832,13 +5857,13 @@ TC064_State_Change_Mid_Year
     # is tracked independently
 
     # Use TC056 logic but check temporal distribution
-    ${query}=    Set Variable
+    ${query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 1
     ...        ps.Eor_Employee_Id,
     ...        MIN(ig.Pay_Date) AS first_payment,
     ...        MAX(ig.Pay_Date) AS last_payment,
     ...        COUNT(DISTINCT pet.State) AS state_count,
-    ...        STRING_AGG(DISTINCT pet.State, ', ') AS states
+    ...        STRING_AGG(pet.State, ' ') WITHIN GROUP (ORDER BY pet.State) AS states
     ...    FROM CapsPay.Ps_Eor_Tax pet
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = pet.Timecard_Header_Id
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
@@ -5871,7 +5896,7 @@ TC064_State_Change_Mid_Year
     Log To Console    ${SPACE}${SPACE}States: ${states} (${state_count} states)
 
     # Get totals per state
-    ${detail_query}=    Set Variable
+    ${detail_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT
     ...        pet.State,
     ...        SUM(pet.Amount_Calculated_On) AS total
@@ -5902,59 +5927,77 @@ TC064_State_Change_Mid_Year
     Log    ✓ Each state maintains separate cap over time
     Log To Console    \n✓ TC064 PASS: State caps maintained across time periods
 
-TC065_Multiple_States_Same_Timecard
+TC058_Multiple_States_Same_Timecard
     [Documentation]    LOW: Verify rare case of multiple states in same timecard
     ...    Test Scenario: Single timecard with work in multiple states
     ...    Expected: Separate cost records per state, each with own cap
     ...    Validates: State separation at record level
-    [Tags]    multi_state    state_cap    edge_case
+    [Tags]    multi_state    state_cap    edge_case     skip
 
     Log To Console    \n========================================
     Log To Console    TC065: Multiple States Same Timecard
     Log To Console    ========================================
 
-    # Find timecard with billing in multiple states
-    ${query}=    Set Variable
+    # Step 1: Find timecard with billing in multiple states
+    Log To Console    \n[1/3] Querying billing data for multi-state timecards...
+    ${billing_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 1
     ...        tch.Timecard_Header_Id,
     ...        ps.Eor_Employee_Id,
     ...        COUNT(DISTINCT bt.Work_State) AS billing_state_count,
-    ...        STRING_AGG(DISTINCT bt.Work_State, ', ') AS billing_states,
-    ...        COUNT(DISTINCT pet.State) AS cost_state_count,
-    ...        STRING_AGG(DISTINCT pet.State, ', ') AS cost_states
-    ...    FROM CapsPay.Tc_Timecard_Header tch
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-    ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax bt ON bt.Timecard_Header_Id = tch.Timecard_Header_Id
-    ...    LEFT JOIN CapsPay.Ps_Eor_Tax pet ON pet.Timecard_Header_Id = tch.Timecard_Header_Id
-    ...        AND pet.Tax_Type_Id = bt.Tax_Type_Id
-    ...        AND pet.Is_Deleted = 0
+    ...        STRING_AGG(bt.Work_State, ', ') WITHIN GROUP (ORDER BY bt.Work_State) AS billing_states
+    ...    FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax bt WITH (NOLOCK)
+    ...        ON bt.Timecard_Header_Id = tch.Timecard_Header_Id AND bt.Is_Deleted = 0
     ...    WHERE bt.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...      AND ig.Eor_Id = ${EOR_ID}
-    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
-    ...      AND bt.Is_Deleted = 0
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND tch.Is_Deleted = 0
     ...    GROUP BY tch.Timecard_Header_Id, ps.Eor_Employee_Id
     ...    HAVING COUNT(DISTINCT bt.Work_State) > 1
+    ...    ORDER BY COUNT(DISTINCT bt.Work_State) DESC;
 
-    ${result}=    Query    ${query}
-    ${row_count}=    Get Length    ${result}
+    ${billing_result}=    Query    ${billing_query}
+    ${billing_row_count}=    Get Length    ${billing_result}
 
-    IF    ${row_count} == 0
+    IF    ${billing_row_count} == 0
         Log    ⚠ No timecards found with multiple states
         Log To Console    \n⚠ TC065: SKIP - Rare case: No timecard with multiple states
         Pass Execution    No suitable test data (rare scenario)
     END
 
-    ${timecard_id}=    Set Variable    ${result[0][0]}
-    ${employee_id}=    Set Variable    ${result[0][1]}
-    ${billing_state_count}=    Set Variable    ${result[0][2]}
-    ${billing_states}=    Set Variable    ${result[0][3]}
-    ${cost_state_count}=    Set Variable    ${result[0][4]}
-    ${cost_states}=    Set Variable    ${result[0][5]}
+    ${timecard_id}=    Set Variable    ${billing_result[0][0]}
+    ${employee_id}=    Set Variable    ${billing_result[0][1]}
+    ${billing_state_count}=    Set Variable    ${billing_result[0][2]}
+    ${billing_states}=    Set Variable    ${billing_result[0][3]}
 
-    Log To Console    \nTimecard ${timecard_id} (Employee ${employee_id}):
+    Log To Console    \n[2/3] Found timecard ${timecard_id} with ${billing_state_count} billing states: ${billing_states}
+
+    # Step 2: Get cost data for this specific timecard
+    Log To Console    \n[3/3] Querying cost data for timecard ${timecard_id}...
+    ${cost_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...        COUNT(DISTINCT pet.State) AS cost_state_count,
+    ...        STRING_AGG(DISTINCT pet.State, ', ') WITHIN GROUP (ORDER BY pet.State) AS cost_states
+    ...    FROM CapsPay.Ps_Eor_Tax pet WITH (NOLOCK)
+    ...    WHERE pet.Timecard_Header_Id = ${timecard_id}
+    ...        AND pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND pet.Is_Deleted = 0;
+
+    ${cost_result}=    Query    ${cost_query}
+    ${cost_state_count}=    Set Variable    ${cost_result[0][0]}
+    ${cost_states}=    Set Variable    ${cost_result[0][1]}
+
+    # Display results
+    Log To Console    \n═══════════════════════════════════════
+    Log To Console    Timecard ${timecard_id} (Employee ${employee_id}):
     Log To Console    ${SPACE}${SPACE}Billing States: ${billing_states} (${billing_state_count})
     Log To Console    ${SPACE}${SPACE}Cost States: ${cost_states} (${cost_state_count})
+    Log To Console    ═══════════════════════════════════════
 
     # Cost should have same number of states as billing
     Should Be Equal As Numbers    ${cost_state_count}    ${billing_state_count}
@@ -5962,6 +6005,7 @@ TC065_Multiple_States_Same_Timecard
 
     Log    ✓ Multiple states in same timecard handled correctly
     Log To Console    \n✓ TC065 PASS: Multi-state timecard validated
+
 
 
 

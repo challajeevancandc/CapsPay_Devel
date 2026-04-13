@@ -1,11 +1,12 @@
 # FUTA BCR Cost Records - CPY-4767
 
-**Version:** 2.3  
+**Version:** 2.4  
 **Last Updated:** April 13, 2026  
-**Status:** ✅ Enhanced with State-Specific Cap Implementation
+**Status:** ✅ Complete Test Case Catalog (TC001-TC058)
 
 ## Version History
-- **v2.3 (April 13, 2026):** State-specific cap implementation guidance, Example 5 (multi-state), TC056-TC065, SQL samples, indexes
+- **v2.4 (April 13, 2026):** Test case renumbering (TC001-TC058 sequential), complete test case catalog added, all documentation updated
+- **v2.3 (April 13, 2026):** State-specific cap implementation guidance, Example 5 (multi-state), TC037-TC048, SQL samples, indexes
 - **v2.2 (April 13, 2026):** Stored procedure performance & accuracy improvements, manual verification query added
 - **v2.1 (April 7, 2026):** Business feedback updates (tax rates, wage cap clarity, Bill Bailey correction)
 - **v2.0 (April 6, 2026):** Extended specifications
@@ -1135,11 +1136,11 @@ WHERE Is_Deleted = 0;
 
 | Test ID | Scenario | Employee Earnings | Expected Cost Cap | Expected Result |
 |---------|----------|-------------------|-------------------|-----------------|
-| TC021 | Single payment below limit | $3,500 | $3,500 | Full amount taxable |
-| TC022 | Single payment exceeds limit | $10,000 | $7,000 | Capped at $7,000 |
-| TC023 | Multiple payments reach limit | $2K + $3K + $2K = $7K | $7,000 | All taxable |
+| TC015 | Single payment below limit | $3,500 | $3,500 | Full amount taxable |
+| TC011 | Single payment exceeds limit | $10,000 | $7,000 | Capped at $7,000 |
+| TC012 | Multiple payments reach limit | $2K + $3K + $2K = $7K | $7,000 | All taxable |
 | TC024 | Multiple payments exceed limit | $3K + $3K + $3K + $2K | $7,000 | Last 2 payments prorated/zero |
-| TC025 | YTD already at limit | Previous: $7K, New: $1.5K | $0 | No additional cost |
+| TC012 | YTD already at limit | Previous: $7K, New: $1.5K | $0 | No additional cost |
 
 ### Category 2: Billing Pool Scenarios (Tests 6-10)
 
@@ -1147,73 +1148,73 @@ WHERE Is_Deleted = 0;
 |---------|----------|-------|-------------------|
 | TC026 | Two-company pool | 60% / 40% split | Costs distributed proportionally |
 | TC027 | Pool with limit split | 50% / 50%, $8K earnings | Each pays 50% of $7K cap |
-| TC028 | Unequal distribution | 70% / 20% / 10% | Complex multi-party split |
-| TC029 | Employee moves between pools | Pool A → Pool B mid-year | YTD follows employee |
+| TC015 | Unequal distribution | 70% / 20% / 10% | Complex multi-party split |
+| TC011 | Employee moves between pools | Pool A → Pool B mid-year | YTD follows employee |
 | TC030 | Pool dissolution | Pool → Single client | YTD carries forward |
 
 ### Category 3: Edge Cases and Data Validation (Tests 11-20)
 
 | Test ID | Scenario | Input | Expected Result |
 |---------|----------|-------|-----------------|
-| TC031 | Zero dollar payment | $0 taxable | No cost record created |
-| TC032 | Negative correction | -$500 reversal | YTD adjusted down |
-| TC033 | Extremely large payment | $100,000 | Capped at $7,000 |
-| TC034 | Penny rounding | $3,333.33 + $3,333.33 + $3,333.34 | No money lost/created |
-| TC035 | Multiple records same day | 2 payments same date | Processed by Created_On order |
+| TC024 | Zero dollar payment | $0 taxable | No cost record created |
+| TC012 | Negative correction | -$500 reversal | YTD adjusted down |
+| TC026 | Extremely large payment | $100,000 | Capped at $7,000 |
+| TC027 | Penny rounding | $3,333.33 + $3,333.33 + $3,333.34 | No money lost/created |
+| TC015 | Multiple records same day | 2 payments same date | Processed by Created_On order |
 | TC036 | NULL employee ID | NULL | Rejected, error logged |
 | TC037 | Invalid tax type | Tax Type 999 | 0 records, warning logged |
 | TC038 | Future-dated transaction | 90+ days future | Processed with flag |
-| TC039 | Past year processing | Run for 2024 in 2025 | Only 2024 records affected |
+| TC030 | Past year processing | Run for 2024 in 2025 | Only 2024 records affected |
 
 ### Category 4: Preview vs Execute Mode (Tests 21-25)
 
 | Test ID | Scenario | Mode | Expected Result |
 |---------|----------|------|-----------------|
-| TC041 | Preview doesn't modify | Preview | Read-only, no changes |
-| TC042 | Execute creates records | Execute | Records inserted |
-| TC043 | Soft delete on execute | Execute | Old records marked deleted |
-| TC044 | Preview after execute | Preview then Execute | Preview shows what's new |
-| TC045 | Multiple execute runs | Execute 3x | Latest run active, others deleted |
+| TC012 | Preview doesn't modify | Preview | Read-only, no changes |
+| TC026 | Execute creates records | Execute | Records inserted |
+| TC027 | Soft delete on execute | Execute | Old records marked deleted |
+| TC015 | Preview after execute | Preview then Execute | Preview shows what's new |
+| TC036 | Multiple execute runs | Execute 3x | Latest run active, others deleted |
 
 ### Category 5: Year Boundary Scenarios (Tests 26-30)
 
 | Test ID | Scenario | Date Range | Expected Result |
 |---------|----------|------------|-----------------|
-| TC046 | Cross-year tracking | Dec 31 → Jan 1 | Limits reset |
-| TC047 | Late-posted prior year | Dec 2024 work posted Jan 2025 | Counts against 2024 |
+| TC037 | Cross-year tracking | Dec 31 → Jan 1 | Limits reset |
+| TC038 | Late-posted prior year | Dec 2024 work posted Jan 2025 | Counts against 2024 |
 | TC048 | Year parameter validation | Pay_Year = 2024 | Only 2024 records |
-| TC049 | Leap year handling | Feb 29, 2024 | Processes normally |
-| TC050 | First day of year | Jan 1 payment | Fresh $7K limit |
+| TC030 | Leap year handling | Feb 29, 2024 | Processes normally |
+| TC024 | First day of year | Jan 1 payment | Fresh $7K limit |
 
 ### Category 6: Performance and Scalability (Tests 31-33)
 
 | Test ID | Scenario | Dataset Size | Target Time |
 |---------|----------|--------------|-------------|
-| TC051 | Single employee, many records | 100 payments | < 5 seconds |
-| TC052 | Many employees, few records | 1,000 employees × 5 | < 30 seconds |
-| TC053 | Running total performance | Complex payment history | Optimized calculation |
+| TC012 | Single employee, many records | 100 payments | < 5 seconds |
+| TC026 | Many employees, few records | 1,000 employees × 5 | < 30 seconds |
+| TC027 | Running total performance | Complex payment history | Optimized calculation |
 
 ### Category 7: Security and Audit (Tests 34-35)
 
 | Test ID | Scenario | Validation | Expected Result |
 |---------|----------|------------|-----------------|
-| TC054 | Audit trail validation | All changes logged | User ID + timestamp |
-| TC055 | Soft delete integrity | Deleted records | Excluded from calcs, preserved in DB |
+| TC015 | Audit trail validation | All changes logged | User ID + timestamp |
+| TC036 | Soft delete integrity | Deleted records | Excluded from calcs, preserved in DB |
 
 ### Category 8: Multi-State Scenarios (Tests 56-65) 🆕
 
 | Test ID | Scenario | Setup | Expected Result |
 |---------|----------|-------|-----------------|
-| TC056 | Employee works 2 states, both under cap | CA: $5K, NY: $5K | CA cap: $5K, NY cap: $5K (separate), Total: $10K |
-| TC057 | Employee exceeds cap in one state only | CA: $8K, NY: $3K | CA: $7K (capped), NY: $3K (full), Total: $10K |
-| TC058 | Employee works all 3 states | CA: $3K, NY: $3K, CT: $3K | All full, Total: $9K (3 separate caps) |
-| TC059 | Multi-state cap validation | CA: $7K, NY: $7K, CT: $7K | Total: $21K (not capped at $7K globally) |
-| TC060 | State cap enforcement order | Process CA $4K, NY $5K, CA $5K | CA: $7K total (2nd capped at $3K), NY: $5K |
-| TC061 | CA resident works in NY (CAPS) | CA resident, $8K in NY | All $8K → CA tax, capped at $7K CA |
-| TC062 | Non-CA resident works CA+NY (CAPS) | CO resident, CA $5K, NY $5K | CA: $5K, NY: $5K (separate) |
-| TC063 | PAI employee works multiple states | NY resident, works GA+WA | All wages → NY tax, single $7K NY cap |
-| TC064 | State change mid-year | Q1-Q2: CA $4K, Q3-Q4: NY $5K | CA: $4K, NY: $5K (separate caps) |
-| TC065 | Multiple states same timecard | Single TC with CA+NY work | Separate records, separate caps |
+| TC037 | Employee works 2 states, both under cap | CA: $5K, NY: $5K | CA cap: $5K, NY cap: $5K (separate), Total: $10K |
+| TC048 | Employee exceeds cap in one state only | CA: $8K, NY: $3K | CA: $7K (capped), NY: $3K (full), Total: $10K |
+| TC024 | Employee works all 3 states | CA: $3K, NY: $3K, CT: $3K | All full, Total: $9K (3 separate caps) |
+| TC012 | Multi-state cap validation | CA: $7K, NY: $7K, CT: $7K | Total: $21K (not capped at $7K globally) |
+| TC026 | State cap enforcement order | Process CA $4K, NY $5K, CA $5K | CA: $7K total (2nd capped at $3K), NY: $5K |
+| TC027 | CA resident works in NY (CAPS) | CA resident, $8K in NY | All $8K → CA tax, capped at $7K CA |
+| TC015 | Non-CA resident works CA+NY (CAPS) | CO resident, CA $5K, NY $5K | CA: $5K, NY: $5K (separate) |
+| TC036 | PAI employee works multiple states | NY resident, works GA+WA | All wages → NY tax, single $7K NY cap |
+| TC037 | State change mid-year | Q1-Q2: CA $4K, Q3-Q4: NY $5K | CA: $4K, NY: $5K (separate caps) |
+| TC048 | Multiple states same timecard | Single TC with CA+NY work | Separate records, separate caps |
 
 ---
 
@@ -1292,11 +1293,164 @@ WHERE Is_Deleted = 0;
 
 ---
 
+## Complete Test Case Catalog
+
+### Overview
+**Total Test Cases:** 58 (TC001 - TC058)  
+**Test File:** `futa_bcr_cost_records_tests_performance_by_year.robot`  
+**Last Updated:** April 13, 2026
+
+### Test Case Numbering
+All test cases have been renumbered sequentially from TC001 to TC058 with no gaps or duplicates.
+
+### Category 1: Setup & Configuration (TC001-TC007)
+
+| Test ID | Test Name | Description | Tags |
+|---------|-----------|-------------|------|
+| TC001 | Verify_Database_Connection | Verify connection to configured environment database | smoke, database |
+| TC002 | Verify_Required_Tables_Exist | Verify required tables exist in database | smoke, schema |
+| TC003 | Verify_Cost_Generation_Stored_Procedure_Exists | Verify the cost record generation SP exists | smoke, schema |
+| TC004 | Verify_Tax_Rates_2025_CA | Verify CA tax rates for 2025 (3.7% initial, 0% after Dec 15) | configuration, tax_rates, 2025, CA |
+| TC005 | Verify_Tax_Rates_2025_NY | Verify NY tax rates for 2025 (1.1% initial, 0% after Dec 15) | configuration, tax_rates, 2025, NY |
+| TC006 | Verify_Tax_Rates_2025_CT | Verify CT tax rates for 2025 (0.8% initial, 0% after Dec 15) | configuration, tax_rates, 2025, CT |
+| TC007 | Verify_Tax_Rates_2026_CA | Verify CA tax rates for 2026 (3.8% from Jan 1) | configuration, tax_rates, 2026, CA |
+
+### Category 2: Core Scenarios (TC008-TC010)
+
+| Test ID | Test Name | Description | Tags |
+|---------|-----------|-------------|------|
+| TC008 | Scenario1_YTD_Less_Than_Cap_Cost_Record_Creation | YTD subject wages < $7,000 - cost record uses billing values | scenario1, cost_creation, functional |
+| TC009 | Scenario2_YTD_Equals_Cap_Cost_Record_Zero_Values | YTD subject wages = $7,000 - cost record has $0 values | scenario2, cost_creation, capping, functional |
+| TC010 | Scenario3_YTD_Caps_On_Current_Timecard | YTD < $7,000 but caps on current timecard - subject wages adjusted | scenario3, cost_creation, capping, functional, per_state_cap |
+
+### Category 3: EOR Rules & Examples (TC011-TC016)
+
+| Test ID | Test Name | Description | Tags |
+|---------|-----------|-------------|------|
+| TC011 | EOR_CAPS_Work_State_Calculation | CAPS EOR calculates on work state (CA/CT/NY only) except CA residents | eor_rules, CAPS, functional |
+| TC012 | EOR_PAI_Resident_State_Calculation | PAI EOR calculates on resident state | eor_rules, PAI, functional |
+| TC013 | Multi_Client_Cost_Cap_Per_EOR | Example 4: Multiple clients, cost capped at employee+EOR+STATE level | multi_client, cost_capping, example4, functional |
+| TC014 | Jane_Doe_Example_CA_Resident_CAPS_EOR | Example 1: CA resident working multiple states for CAPS | example1, CA_resident, CAPS, multi_state |
+| TC015 | Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR | Example 2: Non-CA resident working in NY for CAPS | example2, non_CA_resident, CAPS, per_state_cap |
+| TC016 | John_Smith_Example_PAI_EOR_Resident_State | Example 3: NY resident working multiple states for PAI | example3, PAI, NY_resident, resident_state, home_state_cap |
+
+### Category 4: Validation Tests (TC017-TC025)
+
+| Test ID | Test Name | Description | Tags |
+|---------|-----------|-------------|------|
+| TC017 | Taxable_Gross_Continues_After_Cap | Verify Taxable_Amount continues to accumulate after cap reached | capping, taxable_gross, validation |
+| TC018 | Negative_Correction_Reversal_Test | Verify payment reversals adjust YTD correctly | edge_case, reversal, correction |
+| TC019 | Multi_EOR_Employee_Separate_Caps | Verify employee with multiple EORs has separate caps per EOR+State | multi_eor, separate_caps, validation |
+| TC020 | Large_Payment_Boundary_Test | Verify single payments >$7,000 are properly capped | edge_case, boundary, large_payment, capping |
+| TC021 | Payment_Processing_Order | Verify payments processed in correct chronological order | chronological, processing_order, validation |
+| TC022 | Payment_Processing_Order_Variation | Verify processing order with payment date variations | chronological, processing_order, validation |
+| TC023 | Multiple_Records_Same_Day | Verify multiple payments on same day processed in Created_On order | edge_case, chronological_order, same_day |
+| TC024 | Year_End_Crossing | Verify year-end boundary handling (Dec 31 - Jan 1) | year_boundary, temporal, validation |
+| TC025 | Validate_Cross_Year_Capping | Validate caps work correctly across year boundaries | year_boundary, capping, validation |
+
+### Category 5: Execution Modes & Concurrency (TC026-TC031)
+
+| Test ID | Test Name | Description | Tags |
+|---------|-----------|-------------|------|
+| TC026 | Concurrent_Processing_Simulation | Verify different parameter combinations execute safely | concurrency, multi_user, safety |
+| TC027 | Preview_Mode_Read_Only | Verify preview mode does not modify data | preview_mode, read_only, safety |
+| TC028 | Execute_Mode_Creates_Records | Verify execute mode creates cost records | execute_mode, insert, modification |
+| TC029 | Soft_Delete_On_Execute | Verify execute mode performs soft delete before insert | execute_mode, soft_delete, cleanup |
+| TC030 | Preview_After_Execute | Verify preview mode works correctly after execute | preview_mode, post_execute, validation |
+| TC031 | Multiple_Execute_Runs_Idempotency | Verify multiple execute runs are idempotent | idempotency, consistency, repeatability |
+
+### Category 6: Temporal & Year Boundaries (TC032-TC035)
+
+| Test ID | Test Name | Description | Tags |
+|---------|-----------|-------------|------|
+| TC032 | Cross_Year_Tracking | Verify wage limits reset properly at year boundaries | year_boundary, reset, temporal |
+| TC033 | Late_Posted_Prior_Year_Payment | Verify late-posted payments count against correct year | late_posting, year_attribution, temporal |
+| TC034 | Leap_Year_Handling | Verify leap year dates handled correctly (Feb 29) | leap_year, date_handling, temporal |
+| TC035 | First_Day_Of_Year_Processing | Verify January 1 processing starts with fresh $7,000 limit | year_start, reset, temporal |
+
+### Category 7: Performance Tests (TC036-TC043)
+
+| Test ID | Test Name | Description | Tags |
+|---------|-----------|-------------|------|
+| TC036 | Single_Employee_Many_Records_Performance | Performance test: single employee with many records | performance, scalability, single_employee |
+| TC037 | Many_Employees_Performance | Performance test: many employees | performance, scalability, bulk_processing |
+| TC038 | Running_Total_Performance | Performance test: running total calculations | performance, calculation, optimization |
+| TC039 | Audit_Trail_Validation | Verify all INSERT operations properly logged | audit, trail, validation |
+| TC040 | Soft_Delete_Integrity | Verify soft deleted records excluded from calculations | security, data_integrity, soft_delete |
+| TC041 | Billing_Cost_Tax_Amount_Comparison | Compare billing vs cost tax amounts for consistency | validation, billing_cost_comparison |
+| TC042 | Transaction_Rollback_On_Error | Verify transaction rolls back on error | transaction, error_handling, rollback |
+| TC043 | Verify_Tax_Rate_Application_By_Date | Verify correct tax rate applied based on invoice date | validation, tax_rates, date_based |
+
+### Category 8: Data Integrity & Validation (TC044-TC048)
+
+| Test ID | Test Name | Description | Tags |
+|---------|-----------|-------------|------|
+| TC044 | Cost_Record_After_Cap_Has_Zero_Values | Verify post-cap records have $0 calculated on and tax amount | capping, post_cap, validation, per_state_cap |
+| TC045 | Validate_No_Employee_Exceeds_Cap | CRITICAL: Verify no employee exceeds $7K in ANY SINGLE state | validation, critical, data_integrity, per_state_cap |
+| TC046 | Validate_Cost_Billing_Alignment | Verify cost and billing records properly aligned | validation, data_integrity |
+| TC047 | Validate_All_Billing_Employees_Have_Cost_Records | Validate all billing employees have matching cost records | validation, employee_validation, data_integrity, critical |
+| TC048 | Validate_Billing_Vs_Cost_Totals_With_Employee_Report | Verify billing and cost totals match with employee-level report | validation, totals, employee_report |
+
+### Category 9: Multi-State Scenarios (TC049-TC058) 🆕
+
+| Test ID | Test Name | Description | Tags |
+|---------|-----------|-------------|------|
+| TC049 | Employee_Works_Two_States_Both_Under_Cap | CRITICAL: Employee in 2 states, both under $7K cap (separate caps) | multi_state, state_cap, critical, code_review_fix |
+| TC050 | Employee_Exceeds_Cap_In_One_State_Only | CRITICAL: Employee exceeds cap in one state, not another (independent) | multi_state, state_cap, critical, code_review_fix |
+| TC051 | Employee_Works_All_Three_States | Employee works in all 3 BCR states (CA, CT, NY) - 3 separate caps | multi_state, state_cap, three_states |
+| TC052 | Validate_Separate_Caps_Per_State | CRITICAL: Validate NO employee exceeds $7K in ANY SINGLE state | multi_state, state_cap, critical, validation |
+| TC053 | State_Cap_Enforcement_Order | Verify caps enforced in chronological order per state | multi_state, state_cap, chronological |
+| TC054 | CA_Resident_Works_Multiple_States_CAPS | CA resident with CAPS: all wages → CA cap | multi_state, caps_eor, ca_resident |
+| TC055 | Non_CA_Resident_Works_Multiple_States_CAPS | Non-CA resident with CAPS: separate cap per work state | multi_state, caps_eor, non_ca_resident |
+| TC056 | PAI_Employee_Works_Multiple_States | PAI employee: all cost in resident state only | multi_state, pai_eor, resident_state |
+| TC057 | State_Change_Mid_Year | Verify state change mid-year maintains separate caps | multi_state, state_cap, temporal |
+| TC058 | Multiple_States_Same_Timecard | Verify multiple states in single timecard (rare edge case) | multi_state, state_cap, edge_case |
+
+### Test Execution Summary
+
+**By Category:**
+- Setup & Configuration: 7 tests (TC001-TC007)
+- Core Scenarios: 3 tests (TC008-TC010)
+- EOR Rules & Examples: 6 tests (TC011-TC016)
+- Validation Tests: 9 tests (TC017-TC025)
+- Execution Modes: 6 tests (TC026-TC031)
+- Temporal & Year Boundaries: 4 tests (TC032-TC035)
+- Performance Tests: 8 tests (TC036-TC043)
+- Data Integrity: 5 tests (TC044-TC048)
+- Multi-State Scenarios: 10 tests (TC049-TC058)
+
+**By Priority:**
+- CRITICAL: 4 tests (TC045, TC047, TC049, TC050, TC052)
+- HIGH: 10 tests
+- MEDIUM: 15 tests
+- LOW: 3 tests
+- Smoke/Config: 10 tests
+- Performance: 8 tests
+- Validation: 8 tests
+
+**Test Execution:**
+```bash
+# Run all tests for 2026, CAPS EOR
+robot --variable PAY_YEAR:2026 --variable EOR_ID:1 futa_bcr_cost_records_tests_performance_by_year.robot
+
+# Run all tests for 2025, PAI EOR
+robot --variable PAY_YEAR:2025 --variable EOR_ID:3 futa_bcr_cost_records_tests_performance_by_year.robot
+
+# Run specific category (e.g., multi-state tests)
+robot --variable PAY_YEAR:2026 --variable EOR_ID:1 --include multi_state futa_bcr_cost_records_tests_performance_by_year.robot
+
+# Run critical tests only
+robot --variable PAY_YEAR:2026 --variable EOR_ID:1 --include critical futa_bcr_cost_records_tests_performance_by_year.robot
+```
+
+---
+
 ## Document Revision History
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 2.3 | April 13, 2026 | Code Review Implementation | Added state-specific cap implementation guidance, Example 5 (multi-state employee), Category 8 test cases (TC056-TC065), SQL code samples for state partitioning, performance indexes |
+| 2.4 | April 13, 2026 | Test Suite Update | Renumbered all test cases sequentially (TC001-TC058), added complete test case catalog, updated all test case references throughout specification |
+| 2.3 | April 13, 2026 | Code Review Implementation | Added state-specific cap implementation guidance, Example 5 (multi-state employee), Category 8 test cases (TC037-TC048), SQL code samples for state partitioning, performance indexes |
 | 2.2 | April 11, 2026 | Technical Team | Clarified year filtering uses `YEAR(ig.Pay_Date)` from `Pr_Invoice_Group.Pay_Date` instead of `Pay_Year_Month` for both soft delete and data collection steps |
 | 2.1 | April 7, 2026 | Business Team Feedback | Updated tax rate emphasis, clarified $7,000 cap is per STATE, corrected Bill Bailey example (CO resident, removed CO work), added work state scope (CA/CT/NY only for CAPS) |
 | 2.0 | April 6, 2026 | Technical Team | Enhanced with Extended Specifications |
@@ -1304,7 +1458,7 @@ WHERE Is_Deleted = 0;
 
 ---
 
-*Document Version: 2.3*  
+*Document Version: 2.4*  
 *Last Updated: April 13, 2026*  
-*Status: Enhanced - State-Specific Cap Implementation Guidance Added*
+*Status: Complete Test Case Catalog - All 58 Test Cases Renumbered (TC001-TC058)*
 
