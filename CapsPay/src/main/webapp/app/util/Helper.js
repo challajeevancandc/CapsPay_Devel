@@ -1303,5 +1303,14 @@ checkTimeBefore5pm : function(dt) {
 			}
 		});
 		return record;
+	},
+	forceLogout: function() {
+		Ext.Ajax.request({
+			url : 'loginController/logout',
+			method : 'GET',
+			success : function() {
+				window.location.href = window.oktaLoginUrl + "?fromURI=" + window.currentHost;
+			}
+		});
 	}
 });
