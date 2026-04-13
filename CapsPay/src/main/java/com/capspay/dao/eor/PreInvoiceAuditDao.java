@@ -108,4 +108,6 @@ public interface PreInvoiceAuditDao {
 	void calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy);
 
 	void calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy);
+
+    void calculateSFSickTime(long invoiceGroupId, int updateBy);
 }

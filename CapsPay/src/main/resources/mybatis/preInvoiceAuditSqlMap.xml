@@ -345,4 +345,8 @@
 	<update id="calculateGeneralPoolSickTime" parameterType="java.util.Map">
 		EXEC capspay.usp_general_pool_sick_time #{invoiceGroupId}, #{userId}, 0
 	</update>
+
+	<update id="calculateSFSickTime" parameterType="java.util.Map">
+		EXEC capspay.usp_SF_sick_time #{invoiceGroupId}, #{userId}, 0
+	</update>
 </mapper>

@@ -156,4 +156,6 @@ public interface GtnService {
 	boolean calculateGeneralRegularSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails);
 
 	boolean calculateGeneralPoolSickTime(Long invoiceGroupId, Integer updateBy, PreInvoiceAuditDto invGrpDetails);
+
+	boolean calculateSFSickTime(long invoiceGroupId, int updateUser, PreInvoiceAuditDto invGrpDetails);
 }

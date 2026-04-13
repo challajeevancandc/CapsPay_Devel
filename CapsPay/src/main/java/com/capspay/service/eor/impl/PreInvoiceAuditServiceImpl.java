@@ -1067,6 +1067,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (!gtnService.calculateWestHollywoodSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails)) {
 				return ERRORED;
 			}
+
+			if (!gtnService.calculateSFSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails)) {
+				return ERRORED;
+			}
+
 			if (!gtnService.calculateChicagoSickTime(postGtnDto.getInvoiceGroupId(), (int) postGtnDto.getUpdateUser(), invGrpDetails)) {
 				return ERRORED;
 			}
