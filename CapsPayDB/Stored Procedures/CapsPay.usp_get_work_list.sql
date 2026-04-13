@@ -36,7 +36,7 @@ AS
 		AS ( SELECT DISTINCT ofc.Office_Id AS office
 			 FROM   CapsPay.Cl_Client_Coordinators ccl
 					JOIN CapsPay.Sys_Security_User sys ON sys.Security_User_Id = ccl.Coordinator_User_Id
-					JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = sys.Office_Id
+				 LEFT JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = sys.Office_Id
 												  AND ofc.Is_Deleted = 0
 			 WHERE  ccl.Coordinator_User_Id = @P_Coordinator_User_Id
 					AND ccl.Is_Deleted = 0
@@ -167,7 +167,7 @@ AS
                                                                      AND addcoor.Is_Deleted = 0
 																	 AND addcoor.Coordinator_Type = 'A'
 																	 AND @P_Is_To_Include_Additional = 1
-                   INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
+                   LEFT JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
                                                        AND ofc.Is_Deleted = 0
                    LEFT JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id=pb.Payroll_Soruce_Id
 
@@ -176,7 +176,7 @@ AS
                                                              AND inv.Is_Deleted = 0
                    LEFT OUTER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                                                                   AND ig.Is_Deleted = 0
-				   INNER JOIN CapsPay.Sys_Security_User usr ON usr.Office_Id = pb.Office_Id
+				   INNER JOIN CapsPay.Sys_Security_User usr ON (usr.Office_Id = pb.Office_Id OR pb.Office_Id IS NULL)
 				                                               AND (usr.Security_User_Id=coor.Coordinator_User_Id 
 				                                                    OR usr.Security_User_Id=addcoor.Coordinator_User_Id)
 
@@ -207,7 +207,8 @@ AS
                    AND (@P_Project_Type_Id IS NULL
                         OR proj.Contract_Type_Id = @P_Project_Type_Id )
 				   AND ((@P_Office_Id IS NULL AND @P_Coordinator_User_Id IS NULL)
-                        OR pb.Office_Id IN (SELECT * FROM officeIds) )
+                        OR (pb.Office_Id IN (SELECT * FROM officeIds)
+						 OR pb.Office_Id IS NULL))
                    AND (@P_Coordinator_User_Id IS NULL
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id
                         OR (@P_Is_To_Include_Additional = 1 AND addcoor.Coordinator_User_Id = @P_Coordinator_User_Id)
@@ -347,7 +348,7 @@ AS
                                                                      AND addcoor.Is_Deleted = 0 
 																	 AND addcoor.Coordinator_Type = 'A' 
 																	 AND @P_Is_To_Include_Additional = 1 
-                   INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
+                   LEFT JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
                                                        AND ofc.Is_Deleted = 0
                    LEFT JOIN CapsPay.Payroll_Source ps  ON ps.Payroll_Source_Id = pb.Payroll_Soruce_Id
                                                           AND ps.Is_Deleted = 0
@@ -356,7 +357,8 @@ AS
                    LEFT OUTER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                                                                   AND ig.Is_Deleted = 0
 				   INNER JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id=coor.Coordinator_User_Id
-															   AND usr.Office_Id = pb.Office_Id
+															   AND (usr.Office_Id = pb.Office_Id OR pb.Office_Id IS NULL)
+
             WHERE  pb.Is_Deleted = 0
 			AND cl.Client_Name = 'TEST SCREENING THE MOVIE, LLC'
                    AND cl.Eor_Id = @P_Eor_Id
@@ -381,7 +383,8 @@ AS
                    AND (@P_Project_Type_Id IS NULL
                         OR proj.Contract_Type_Id = @P_Project_Type_Id )
 				   AND ((@P_Office_Id IS NULL AND @P_Coordinator_User_Id IS NULL)
-                        OR pb.Office_Id IN (SELECT * FROM officeIds) )
+                        OR (pb.Office_Id IN (SELECT * FROM officeIds) 
+						    OR pb.Office_Id IS NULL ))
                    AND (@P_Coordinator_User_Id IS NULL
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id 
                         OR (@P_Is_To_Include_Additional = 1 AND addcoor.Coordinator_User_Id = @P_Coordinator_User_Id)
