@@ -1198,10 +1198,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 						EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto=this.eorEmployeeDao.getEmployeeEmergencyContactList(eorEmployeeIds.get(0));
 						if(eorEmployeeEmergencyContactDto != null) {
-						BeanUtils.copyProperties(eorEmployeeEmergencyContactDto,eorEmployeeEmergencyContact);
+						BeanUtils.copyProperties(eorEmployeeEmergencyContactDto,eorEmployeeEmergencyContact,"eorEmployeeEmergencyContactId");
 						for(Integer empIds:eorEmployeeIds) {
 							if(!empIds.equals(employeeId)) {
-						eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
+						//eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
 						eorEmployeeEmergencyContact.setEorEmployeeId(empIds);
 						eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);
 						eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
@@ -1218,10 +1218,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 					EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto=this.eorEmployeeDao.getEmployeeEmergencyContactList(eorEmployeeIds.get(0));
 					if(eorEmployeeEmergencyContactDto != null) {
-					BeanUtils.copyProperties(eorEmployeeEmergencyContactDto,eorEmployeeEmergencyContact);
+					BeanUtils.copyProperties(eorEmployeeEmergencyContactDto,eorEmployeeEmergencyContact,"eorEmployeeEmergencyContactId");
 					for(Integer empIds:eorEmployeeIds) {
 						if(!empIds.equals(employeeId)) {
-					eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
+					//eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
 					eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeData.getEorEmployeeId());
 					eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);
 					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
@@ -2172,8 +2172,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 				EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto=this.eorEmployeeDao.getEmployeeEmergencyContactList(eorEmployeeIds.get(0));
 				if(eorEmployeeEmergencyContactDto !=null)
-				{	BeanUtils.copyProperties(eorEmployeeEmergencyContactDto,eorEmployeeEmergencyContact);			
-					eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
+				{	BeanUtils.copyProperties(eorEmployeeEmergencyContactDto,eorEmployeeEmergencyContact,"eorEmployeeEmergencyContactId");			
+					//eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
 					eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					eorEmployeeEmergencyContact.setUpdateCount(CommonUtil.nullCheck(eorEmployeeEmergencyContactDto.getUpdateCount())+1);
 					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());	
@@ -3807,8 +3807,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 				EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto = this.eorEmployeeDao.getEmployeeEmergencyContactList(eorEmployeeIds.get(0));
 				if (eorEmployeeEmergencyContactDto != null) {
-					BeanUtils.copyProperties(eorEmployeeEmergencyContactDto, eorEmployeeEmergencyContact);
-					eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
+					BeanUtils.copyProperties(eorEmployeeEmergencyContactDto, eorEmployeeEmergencyContact,"eorEmployeeEmergencyContactId");
+					//eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
 					eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount() + 1);
 					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
