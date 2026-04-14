@@ -46,7 +46,7 @@ BEGIN
            GETDATE(),
            30819,
            Is_Crystal,
-           File_Name,
+           'InvoiceReport_ClientParent.jasper',
            Output_File_Name_Style,
            Is_Database_Connection,
            Report_Formats
