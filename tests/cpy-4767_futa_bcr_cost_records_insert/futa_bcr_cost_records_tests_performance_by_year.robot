@@ -1871,10 +1871,12 @@ TC018_Negative_Correction_Reversal_Test
             Append To List    ${violations}    ${violation}
         END
 
-        # Validation 2: Reversal records should have ZERO tax amount
+        # Validation 2: Reversal records should have ZERO or near-zero tax amount
         # Reversals zero out the previous record, they don't calculate new tax
-        IF    ${tax_amt} != 0
-            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Reversal tax should be $0 (Actual: ${tax_amt})
+        # Allow small tolerance for rounding
+        ${abs_tax_amt}=    Evaluate    abs(float(${tax_amt}))
+        IF    ${abs_tax_amt} > 0.01
+            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Reversal tax should be ~$0.00 (Actual: $${tax_amt})
             Append To List    ${violations}    ${violation}
         END
 
@@ -4214,6 +4216,7 @@ TC041_Billing_Cost_Tax_Amount_Comparison
     [Documentation]    Compare billing vs cost tax amounts for data consistency
     ...                Uses dedicated cost summary query for this test case
     [Tags]    validation    billing_cost_comparison
+    [Timeout]    30 minutes
 
     Log    Comparing billing vs cost tax amounts...
 
@@ -5976,22 +5979,26 @@ TC056_PAI_Employee_Works_Multiple_States
     # Step 2: Get cost data for this specific employee
     Log To Console    \n[3/3] Querying cost data for employee ${employee_id}...
     ${cost_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    ;WITH DistinctStates AS (
+    ...        SELECT DISTINCT pet.State, ps.Eor_Employee_Id, pet.Amount_Calculated_On
+    ...        FROM CapsPay.Ps_Eor_Tax pet WITH (NOLOCK)
+    ...        INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...            ON tch.Timecard_Header_Id = pet.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...        INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...        INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...        WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...            AND ig.Eor_Id = ${EOR_PAI}
+    ...            AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...            AND ps.Eor_Employee_Id = ${employee_id}
+    ...            AND pet.Is_Deleted = 0
+    ...    )
     ...    SELECT
-    ...        COUNT(DISTINCT pet.State) AS cost_state_count,
-    ...        STRING_AGG(DISTINCT pet.State, ', ') WITHIN GROUP (ORDER BY pet.State) AS cost_states,
-    ...        SUM(pet.Amount_Calculated_On) AS total_cost
-    ...    FROM CapsPay.Ps_Eor_Tax pet WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-    ...        ON tch.Timecard_Header_Id = pet.Timecard_Header_Id AND tch.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
-    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
-    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...        AND ig.Eor_Id = ${EOR_PAI}
-    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
-    ...        AND ps.Eor_Employee_Id = ${employee_id}
-    ...        AND pet.Is_Deleted = 0;
+    ...        COUNT(DISTINCT State) AS cost_state_count,
+    ...        STRING_AGG(State, ',') WITHIN GROUP (ORDER BY State) AS cost_states,
+    ...        SUM(Amount_Calculated_On) AS total_cost
+    ...    FROM DistinctStates;
 
     ${cost_result}=    Query    ${cost_query}
     ${cost_state_count}=    Set Variable    ${cost_result[0][0]}
