@@ -2104,6 +2104,7 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
 							WHERE wcstate.Is_Deleted = 0
 							  AND COALESCE(wcstate.Is_Employee_Workers_Comp, 0) = 0
 						)
+            
 						-- Perform optimized update with pre-computed values
 						UPDATE tcg
 						SET Is_Wc_Setup_Misssing = 0
