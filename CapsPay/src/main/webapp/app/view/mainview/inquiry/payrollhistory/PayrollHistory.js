@@ -393,11 +393,11 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
                     region : 'south',
                     flex : 1,
                     minHeight : 100,
-                    title : 'Canada Provinces',
+                    title : 'Canada Province',
                     margin : '10 0 0 0',
                     columns : [{
-                        text : 'Province',
-                        minWidth : 80,
+                        text : 'Provincial Tax Code',
+                        minWidth : 130,
                         dataIndex : 'province'
                     }, {
                         text : 'Provincial Taxable',

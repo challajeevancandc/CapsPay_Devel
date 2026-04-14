@@ -130,10 +130,10 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
                 },
                 items : [{
                     xtype : 'displayfield',
-                    fieldLabel : 'Canada Fed Taxable'
+                    fieldLabel : 'CAN Fed Taxable'
                 }, {
                     xtype : 'displayfield',
-                    fieldLabel : 'Canada Fed W/H'
+                    fieldLabel : 'CAN Fed W/H'
                 }]
             }, {
                 columnWidth : 0.3,
