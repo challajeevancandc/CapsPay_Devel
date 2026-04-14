@@ -251,6 +251,7 @@ Execute SQL Query And Return Results
     [Arguments]    ${query}    ${max_retries}=3
     [Documentation]    Execute SQL query and return results as list
     ...                Includes retry logic for transient connection errors
+    ...                OPTIMIZED: Minimal logging by default to reduce report size
 
     # Convert max_retries to integer to ensure proper arithmetic
     ${max_retries_int}=    Convert To Integer    ${max_retries}
@@ -260,6 +261,9 @@ Execute SQL Query And Return Results
         ${status}    ${results}=    Run Keyword And Ignore Error    Query    ${query}
 
         IF    '${status}' == 'PASS'
+            # OPTIMIZED: Log count only, not full query/results
+            ${count}=    Get Length    ${results}
+            Log    Query OK: ${count} rows    level=DEBUG    # Changed from INFO to DEBUG
             RETURN    @{results}
         END
 
@@ -346,6 +350,49 @@ Clear Query Cache
     Set Suite Variable    ${QUERY_CACHE_CLEARED}    ${TRUE}
 
     Log    Query cache cleared
+
+Log Query Results Conditionally
+    [Documentation]    Log query results only when debugging is enabled
+    ...                OPTIMIZATION: Reduces report size by not logging large result sets
+    [Arguments]    ${results}    ${operation_name}=Query
+
+    ${count}=    Get Length    ${results}
+    Log    ${operation_name} returned ${count} records    level=${LOG_LEVEL_DEFAULT}
+
+    # Only log full results if debugging is enabled
+    IF    ${LOG_QUERY_RESULTS}
+        Log    ${results}    level=DEBUG
+    ELSE
+        Log    (Full results suppressed - set LOG_QUERY_RESULTS=TRUE to see details)    level=DEBUG
+    END
+
+    RETURN    ${results}
+
+Log Violations With Limit
+    [Documentation]    Log violations with a maximum count to prevent log bloat
+    ...                OPTIMIZATION: Limits detailed logging while still reporting all issues
+    [Arguments]    ${violations}    ${test_name}
+
+    ${violation_count}=    Get Length    ${violations}
+
+    IF    ${violation_count} == 0
+        Log    ✓ ${test_name}: No violations found    level=INFO
+        RETURN
+    END
+
+    Log    ✗ ${test_name}: Found ${violation_count} violations    level=ERROR
+
+    ${display_count}=    Evaluate    min(${MAX_LOG_VIOLATIONS}, ${violation_count})
+
+    FOR    ${i}    IN RANGE    ${display_count}
+        ${violation}=    Set Variable    ${violations[${i}]}
+        Log    Violation ${i+1}: ${violation}    level=ERROR
+    END
+
+    IF    ${violation_count} > ${MAX_LOG_VIOLATIONS}
+        ${remaining}=    Evaluate    ${violation_count} - ${MAX_LOG_VIOLATIONS}
+        Log    ... and ${remaining} more violations (increase MAX_LOG_VIOLATIONS to see all)    level=WARN
+    END
 
 Load Common Test Data
     [Documentation]    Load all common test data at suite setup to improve performance
@@ -1030,19 +1077,19 @@ TC007_Verify_Tax_Rates_2026_CA
 TC008_Scenario1_YTD_Less_Than_Cap_Cost_Record_Creation
     [Documentation]    Test Scenario 1: YTD subject wages < $7000
     ...    Cost record should use billing values for calculated on, taxable amount, tax amount
-    ...    OPTIMIZED: Uses preloaded data with early exit - NO DATABASE QUERY, NO INTERMEDIATE LISTS
+    ...    OPTIMIZED: Uses preloaded data with early exit and violation collection
     [Tags]    scenario1    cost_creation    functional
 
     # PERFORMANCE OPTIMIZATION:
-    # 1. Validate on-the-fly without creating intermediate lists
+    # 1. Collect violations instead of failing immediately
     # 2. Early exit after validating sample size
-    # 3. Continue counting total found for reporting
+    # 3. Minimal logging for better report size
     ${sample_size}=    Set Variable    ${SAMPLE_SIZE_DEFAULT}
     ${validated_count}=    Set Variable    0
     ${total_found}=    Set Variable    0
-    ${validation_complete}=    Set Variable    ${FALSE}
+    ${violations}=    Create List    # OPTIMIZATION: Collect violations
 
-    # Direct validation loop - no intermediate data structures
+    # Direct validation loop with violation collection
     FOR    ${summary}    IN    @{SUITE_EMPLOYEE_SUMMARY_DATA}
         ${total_calculated}=    Set Variable    ${summary[3]}
 
@@ -1057,27 +1104,34 @@ TC008_Scenario1_YTD_Less_Than_Cap_Cost_Record_Creation
                 ${state}=    Set Variable    ${summary[2]}
                 ${ytd_total}=    Set Variable    ${summary[3]}
 
-                # Verify YTD is under cap
-                Should Be True    ${ytd_total} < ${WAGE_CAP}
-                ...    Employee ${employee_id} State ${state}: YTD ($${ytd_total}) should be < cap ($${WAGE_CAP})
+                # OPTIMIZATION: Validate without logging each record
+                ${is_valid}=    Evaluate    ${ytd_total} < ${WAGE_CAP}
+
+                IF    not ${is_valid}
+                    ${violation}=    Set Variable    Employee ${employee_id} State ${state}: YTD ($${ytd_total}) should be < cap ($${WAGE_CAP})
+                    Append To List    ${violations}    ${violation}
+                END
 
                 ${validated_count}=    Evaluate    ${validated_count} + 1
-
-                # Mark validation complete when sample size reached
-                IF    ${validated_count} == ${sample_size}
-                    ${validation_complete}=    Set Variable    ${TRUE}
-                END
             END
         END
     END
 
-    # Report results
+    # OPTIMIZATION: Use new logging keyword with violation limit
+    Log Violations With Limit    ${violations}    TC008
+
+    # Report results with optimized logging
     IF    ${total_found} > 0
-        Log    Found ${total_found} employee/state combinations with YTD < cap (validated ${validated_count} samples)
-        Log To Console    \n? TC008: Found ${total_found} Scenario 1 records (validated ${validated_count} samples, YTD < $7,000 cap)
-        Log    ? Validated ${validated_count} employee/state combinations under cap
+        Log To Console    \n✓ TC008: ${validated_count}/${total_found} samples validated (YTD < $7K cap)
+        Log    ✓ TC008 PASS: Validated ${validated_count} samples    level=INFO
     ELSE
-        Log    No Scenario 1 records found in test data (all employees may be at/over cap)
+        Log    ⚠ TC008 SKIP: No records found (acceptable for test data)    level=WARN
+    END
+
+    # Fail only if violations found
+    ${violation_count}=    Get Length    ${violations}
+    IF    ${violation_count} > 0
+        Fail    Found ${violation_count} validation violations in TC008
     END
 
 TC009_Scenario2_YTD_Equals_Cap_Cost_Record_Zero_Values
