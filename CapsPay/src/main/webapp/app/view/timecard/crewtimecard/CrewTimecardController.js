@@ -8588,6 +8588,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				"75","77","78","80","82","83","85","87","88","90","92","93","95","97","98"
 			];
 
+			// Validate 3-digit integers during typing (e.g. "831" -> last 2 digits "31" not in chart)
+			// Skip for Drive Time (maxValue >= 100) where "999" is a valid hour prefix of "99900"
+			var fieldMaxVal = field && (field.maxValue || (field.initialConfig && field.initialConfig.maxValue));
+			if (/^\d{3}$/.test(value) && (!fieldMaxVal || fieldMaxVal < 100)) {
+				var dp = value.slice(-2);
+				if (allowedMinuteDecimals.indexOf(dp) === -1) {
+					return "Invalid Time Format.";
+				}
+				return true;
+			}
+
 			// Validate 4-digit integers during typing (e.g. "1024" -> last 2 digits "24" not in chart)
 			if (/^\d{4}$/.test(value)) {
 				var dp2 = value.substr(2, 2);
@@ -8653,7 +8664,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (parseInt(m, 10) > 59) {
 				// Invalid minutes, don't format
 				field.markInvalid("Invalid Time Format.");
-				return false;
+				return "Invalid Time Format.";
 			}
 			// Military Minutes: add leading zero and colon
 			val = '0' + h + ':' + m;
@@ -8790,16 +8801,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 }
 			}
 
-			field.setValue(val);
-            // update record so renderer gets correct value
-            var editor = field.up('editor');
-            if (editor && editor.context && editor.context.record) {
-                editor.context.record.set(editor.context.field, val);
-            }
+			var editor = field.up('editor');
 			var parts = val.split('.');
 			var max = field && (field.maxValue || (field.initialConfig && field.initialConfig.maxValue));
 
-			// Always validate decimal part against conversion chart (regardless of maxValue)
+			// Validate decimal part against conversion chart BEFORE updating field/record
 			var allowedMinuteDecimals = [
 				"00", "02", "03", "05", "07", "08", "10", "12", "13", "15", "17", "18", "20", "22", "23",
 				"25", "27", "28", "30", "32", "33", "35", "37", "38", "40", "42", "43", "45", "47", "48",
@@ -8809,13 +8815,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			if (parts.length === 2) {
 				var minutePart = parts[1];
-				// Normalize single-digit decimals to 2 digits (e.g. "5" → "50")
+				// Normalize single-digit decimals to 2 digits (e.g. "5" -> "50")
 				if (minutePart.length === 1) minutePart += "0";
 				// Reject any decimal not in the time conversion chart
 				if (allowedMinuteDecimals.indexOf(minutePart) === -1) {
+					if (editor) editor.allowCommit = false;
 					field.markInvalid("Invalid Time Format.");
 					return "Invalid Time Format.";
 				}
+			}
+
+			// Decimal is valid -- update field and record
+			field.setValue(val);
+			if (editor && editor.context && editor.context.record) {
+				editor.context.record.set(editor.context.field, val);
 			}
 
 			if (max && parts.length >= 1) {
