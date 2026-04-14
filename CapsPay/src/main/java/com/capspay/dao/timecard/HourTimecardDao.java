@@ -118,5 +118,6 @@ public interface HourTimecardDao {
 
 	Integer resolveScheduleOccupationId(Long timecardDayId, Integer occupationId);
 
+    Integer getDistinctWarningTimecardCount(Long batchId);
 }
  

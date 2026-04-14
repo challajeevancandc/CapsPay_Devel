@@ -1,5 +1,6 @@
 package com.capspay.service.timecard.impl;
 
+import com.capspay.Kafka.service.EorEmployeeMappingAuditService;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
@@ -9,10 +10,7 @@ import com.capspay.dao.timecard.PayTypeDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.client.ClientProdJobNumberDto;
 import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.eor.EorEmployeeDataDto;
-import com.capspay.dto.eor.EorEmployeeDeductionDto;
-import com.capspay.dto.eor.EorEmployeeDto;
-import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.eor.*;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.setup.DeductionTypeDto;
 import com.capspay.dto.system.LocationDto;
@@ -122,7 +120,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             EorEmployeeService eorEmployeeService,
             DeductionService deductionService,
             BatchDeductionService batchDeductionService,
-            LocationService locationService
+            LocationService locationService, EorEmployeeMappingAuditService eorEmployeeMappingAuditService
     ) {
         this.hourTimecardMapper = hourTimecardMapper;
         this.hourTimecardService = hourTimecardService;
@@ -164,6 +162,7 @@ public class TimecardImportServiceImpl implements TimecardImportService {
             // field Validation
             fieldValidation(hourTimecardDto);
             hourTimecardDto.setExternalReferenceId(importTimecardDto.getExternalReferenceId());
+            hourTimecardDto.setTimeCardTrackingId(importTimecardDto.getExternalReferenceId());
             if(CommonUtil.nullCheck(hourTimecardDto.getEorEmployeeId())==0) {
                 hourTimecardDto.setTaxId(importTimecardDto.getTaxId());
             }

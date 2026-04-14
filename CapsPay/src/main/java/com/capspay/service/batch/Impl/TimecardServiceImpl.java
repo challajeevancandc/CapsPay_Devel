@@ -26,11 +26,9 @@ import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.combo.BatchComboDto;
-import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
-import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
@@ -47,7 +45,6 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.dto.timecard.GrossDto;
-import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.client.ClientEmployee;
@@ -298,8 +295,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDto.setImportFileReference(timecardHeaderDetailsDto.getImportFileReference());
                 timecardDto.setExpectedTimecardGross(timecardHeaderDetailsDto.getExpectedTimecardGross());
                 timecardDto.setExpectedTimecardCount(timecardHeaderDetailsDto.getExpectedTimecardCount());
-				List<Long> timecardHeaderIds = hourTimecardDao.getTimecardHeaderIdList(batchId);
-				Integer warningMessagesCount = 0;
+				Integer warningCount = hourTimecardDao.getDistinctWarningTimecardCount(batchId);
+
+
+				/*Integer warningMessagesCount = 0;
 				for (Long timecardHeaderId : timecardHeaderIds) {
 					Integer messagesCount = 0;
 					List<ImportTimecardMessageDto> importTimecardMessageDtos = hourTimecardDao.getHourTimecardIssues(timecardHeaderId);
@@ -314,8 +313,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						}
 					}
 					warningMessagesCount += messagesCount;
-				}
-				timecardDto.setBatchWarningCount(warningMessagesCount);
+				}*/
+				timecardDto.setBatchWarningCount(warningCount);
 			}
 			return timecardDto;
 		} catch (Exception e) {
@@ -1932,5 +1931,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public InheritMpApprovedStatusDto getInheritMpApprovedStatus(Integer batchId) throws Exception {
 		return timecardDao.getInheritMpApprovedStatus(batchId);
+	}
+
+	@Override
+	public String getExternalReferenceIdByTimecardHeaderId(Long timecardHeaderId)
+	{
+		return timecardDao.getExternalReferenceIdByTimecardHeaderId(timecardHeaderId);
 	}
 }
