@@ -1385,4 +1385,16 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		}
 		return true;
 	}
+
+	@Override
+	public boolean calculateSFSickTime(long invoiceGroupId, int updateBy, PreInvoiceAuditDto invGrpDetails) {
+		try {
+			saveInvoiceLog(invoiceGroupId, (int)updateBy, "calculateSFSickTime", invGrpDetails);
+			preInvoiceAuditDao.calculateSFSickTime(invoiceGroupId, (int)updateBy);
+		} catch (Exception e) {
+			commonDao.saveAPILog("calculateSFSickTime", "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateBy +"");
+			return false;
+		}
+		return true;
+	}
 }

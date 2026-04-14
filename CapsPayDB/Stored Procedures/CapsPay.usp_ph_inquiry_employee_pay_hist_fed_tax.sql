@@ -32,13 +32,18 @@ AS
                  + ISNULL(federalwhamount, 0) 
 				 + ISNULL(medi2WHAmount, 0) AS totalFederal
           FROM   (SELECT     ISNULL(SUM(CASE
-                                          WHEN tt.tax_type LIKE '%-FIT-%' AND em_type.Employee_Type !='NRACW' THEN
+                                          WHEN tt.tax_type LIKE '%-FIT-%' 
+											AND em_type.Employee_Type !='NRACW' 
+											AND (tt.country IS NULL OR tt.country != 'CA')
+											THEN
                                             eor_tax.amount_calculated_on
                                           ELSE
                                             0
                                         END), 0) AS federalTaxableAmount,
                              ISNULL(SUM(CASE
-                                          WHEN tt.tax_type LIKE '%-FIT-%' THEN
+                                          WHEN tt.tax_type LIKE '%-FIT-%' 
+											AND (tt.country IS NULL OR tt.country != 'CA')
+											THEN
                                             eor_tax.amount
                                           ELSE
                                             0

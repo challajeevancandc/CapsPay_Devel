@@ -107,7 +107,60 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}]
 		}]
-	}/*, {
+	},
+        // CPY-3934: Canada Federal Tax Section
+        {
+            xtype : 'fieldset',
+            title : 'Canada Federal',
+            border : false,
+            layout : {
+                type : 'column',
+                pack : 'start'
+            },
+            items : [{
+                columnWidth : 0.7,
+                xtype : 'container',
+                layout : {
+                    type : 'vbox',
+                    pack : 'start'
+                },
+                defaults : {
+                    labelSeparator : '',
+                    style : 'font-size:32px;'
+                },
+                items : [{
+                    xtype : 'displayfield',
+                    fieldLabel : 'CAN Fed Taxable'
+                }, {
+                    xtype : 'displayfield',
+                    fieldLabel : 'CAN Fed W/H'
+                }]
+            }, {
+                columnWidth : 0.3,
+                xtype : 'container',
+                layout : {
+                    type : 'vbox',
+                    pack : 'start'
+                },
+                defaults : {
+                    labelSeparator : '',
+                    value : '',
+                    style : 'font-size:32px;'
+                },
+                items : [{
+                    xtype : 'displayfield',
+                    name : 'canadaFederalTaxableAmount',
+                    reference : 'canadaFederalTaxableAmount',
+                    renderer : Ext.util.Format.numberRenderer('0.00')
+                }, {
+                    xtype : 'displayfield',
+                    name : 'canadaFederalWHAmount',
+                    reference : 'canadaFederalWHAmount',
+                    renderer : Ext.util.Format.numberRenderer('0.00')
+                }]
+            }]
+        }
+    /*, {
 		xtype : 'displayfield',
 		fieldLabel : 'Employer Contributions',
 		labelWidth : 200,

@@ -3,6 +3,7 @@ package com.capspay.service.inquiry.impl;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.capspay.dto.inquiry.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,15 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.inquiry.PayrollHistoryDao;
-import com.capspay.dto.inquiry.PayrollHistoryDeductionsDto;
-import com.capspay.dto.inquiry.PayrollHistoryDetailDto;
-import com.capspay.dto.inquiry.PayrollHistoryEarningsDto;
-import com.capspay.dto.inquiry.PayrollHistoryEftInformationDto;
-import com.capspay.dto.inquiry.PayrollHistoryEmployerContributionDto;
-import com.capspay.dto.inquiry.PayrollHistoryFedaralDto;
-import com.capspay.dto.inquiry.PayrollHistoryLocalDto;
-import com.capspay.dto.inquiry.PayrollHistoryStateDto;
-import com.capspay.dto.inquiry.PayrollHistoryW4InformationDto;
 import com.capspay.service.inquiry.PayrollHistoryService;
 
 @Transactional
@@ -60,6 +52,9 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 			payrollHistoryLocal = this.payrollHistoryDao.getPayrollHistoryLocalDetailList(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
 			payrollHistoryState = this.payrollHistoryDao.getPayrollHistoryStateDetailList(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
 
+            // CPY-3934: Get Canada tax data
+            PayrollHistoryCanadaFederalDto payrollHistoryCanadaFederal = this.payrollHistoryDao.getPayrollHistoryCanadaFederalDetails(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
+            List<PayrollHistoryCanadaProvinceDto> payrollHistoryCanadaProvince = this.payrollHistoryDao.getPayrollHistoryCanadaProvinceDetailList(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
 			payrollHistoryW4InformationList = this.payrollHistoryDao.getPayrollHistoryW4InformationDetail(eorEmployeeId, checkNumber);
 
 			if (payrollHistoryDeductionsList.size() > 0) {
@@ -79,6 +74,16 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 				payrollHistoryDetail.setStateTaxTotal(payrollHistoryStateDto.getStateTaxTotal());
 				payrollHistoryState.remove(0);
 			}
+            // CPY-3934: Set Canada tax totals
+            if (payrollHistoryCanadaProvince != null && payrollHistoryCanadaProvince.size() > 0) {
+                PayrollHistoryCanadaProvinceDto canadaProvinceDto = payrollHistoryCanadaProvince.get(0);
+                payrollHistoryDetail.setCanadaProvinceTaxTotal(canadaProvinceDto.getProvinceTaxTotal());
+                payrollHistoryCanadaProvince.remove(0);
+            }
+
+            if (payrollHistoryCanadaFederal != null) {
+                payrollHistoryDetail.setCanadaFederalTaxTotal(payrollHistoryCanadaFederal.getTotalCanadaFederal());
+            }
 			
 			/*if (payrollHistoryEarnings != null) {
 				payrollHistoryDetail.setWagesTotal(payrollHistoryEarnings.getTotalWages());
@@ -99,6 +104,9 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 			payrollHistoryDetail.setPayrollHistoryState(payrollHistoryState);
 			payrollHistoryDetail.setPayrollHistoryW4Information(payrollHistoryW4InformationList);
 			payrollHistoryDetail.setPayrollHistoryEmployerContribution(payrollHistoryEmployerContribution);
+            // CPY-3934: Set Canada tax data
+            payrollHistoryDetail.setPayrollHistoryCanadaFederal(payrollHistoryCanadaFederal);
+            payrollHistoryDetail.setPayrollHistoryCanadaProvince(payrollHistoryCanadaProvince);
 
 			return payrollHistoryDetail;
 		} catch (Exception e) {

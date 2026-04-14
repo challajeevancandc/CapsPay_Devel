@@ -571,4 +571,12 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		params.put("userId", updateBy);
 		sessionTemplate.update("preInvoiceAuditSqlMap.calculateGeneralPoolSickTime", params);
 	}
+
+	@Override
+	public void calculateSFSickTime(long invoiceGroupId, int updateBy) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("userId", updateBy);
+		sessionTemplate.update("preInvoiceAuditSqlMap.calculateSFSickTime", params);
+	}
 }

@@ -1,343 +1,613 @@
-# Test Execution Guide
-## FUTA BCR Cost Records - CPY-4767
+# FUTA BCR Cost Records - Test Execution Guide
 
-**Last Updated:** April 5, 2026  
-**Test Suite:** `futa_bcr_cost_records_tests.robot`  
-**Total Tests:** 38  
-**Stored Procedure:** `CapsPay.usp_insert_cost_records_based_on_billing`
-
----
-
-## Environment Configuration
-
-### Available Environments
-
-| Environment | Server | Database | Purpose |
-|-------------|--------|----------|---------|
-| **DEV** | cpas-db-dev1.dev.aws.castandcrew.com | Caps_Pay_Payroll_Dev_Redesign | Development & Initial Testing |
-| **TEST** | cpas-db-qa1.dev.aws.castandcrew.com | Caps_Pay_Payroll_Test | QA Testing & Validation |
-| **STAGE** | [To Be Configured] | [To Be Configured] | Pre-Production Validation |
-| **PRODUCTION** | [To Be Configured] | [To Be Configured] | Live System |
-
-### Switching Environments
-
-**Robot Framework:** Edit `${ENVIRONMENT}` in test file
-```robotframework
-${ENVIRONMENT}      DEV    # Change to 'TEST' for TEST environment
-```
-
-**Manual SQL Tests:** Edit `USE` statement
-```sql
-USE Caps_Pay_Payroll_Test;  -- For TEST environment
-```
+**Project:** CPY-4767 - FUTA BCR Cost Records Insert  
+**Version:** 1.0  
+**Last Updated:** April 11, 2026  
+**Status:** ✅ Production Ready
 
 ---
 
-## Important: Chronological Processing
+## Table of Contents
 
-**CRITICAL:** All tests and the stored procedure process records based on **`Tc_Timecard_Billing_Tax.Created_On`** timestamp, NOT invoice date or pay period.
-
-**Processing Order:**
-1. `eor_id` - Group by EOR (Payroll Company)
-2. `eor_employee_id` - Group by Employee within EOR
-3. `timecard_header_id` - Group by timecard
-4. `bill_record_created_on` (`Tc_Timecard_Billing_Tax.Created_On`) - Billing record creation timestamp
-
-**Why?** This ensures YTD calculations and cap enforcement happen in the exact sequence billing records were created, preventing timing-based errors.
-
-**Tax Type ID:** 13341 (Supplemental BCR / FUTA BCR for CA, CT, NY)
+1. [Quick Start](#quick-start)
+2. [Prerequisites](#prerequisites)
+3. [Environment Setup](#environment-setup)
+4. [Test Execution Phases](#test-execution-phases)
+5. [Critical Test Scenarios](#critical-test-scenarios)
+6. [Interpreting Results](#interpreting-results)
+7. [Troubleshooting](#troubleshooting)
+8. [CI/CD Integration](#cicd-integration)
 
 ---
 
 ## Quick Start
 
-### Step 1: Install Dependencies
+### Run Full Test Suite (Default: DEV, 2026, CAPS)
+
 ```powershell
-cd D:\newcaps\tests
-pip install -r requirements.txt
+cd D:\newcaps\tests\cpy-4767_futa_bcr_cost_records_insert
+
+robot --outputdir results futa_bcr_cost_records_tests_performance_by_year.robot
 ```
 
-### Step 2: Verify Setup
-```powershell
-.\verify_setup.ps1
-```
-
-### Step 3: Run Smoke Tests
-```powershell
-robot --include smoke futa_bcr_cost_records_tests.robot
-```
-**Expected:** All 3 tests should PASS ✅
-
----
-
-## Recommended Test Execution Order
-
-### Phase 1: Pre-Deployment Validation (Safe - No Data Changes)
-**Duration:** ~5 minutes
+### View Results
 
 ```powershell
-# 1. Smoke tests (connectivity, schema)
-robot --include smoke futa_bcr_cost_records_tests.robot
-
-# 2. Preview mode tests (verify SP works without inserting)
-robot --include preview_mode futa_bcr_cost_records_tests.robot
-
-# 3. Chronological processing verification
-robot --test TC027_Chronological_Processing_Verification futa_bcr_cost_records_tests.robot
-
-# 4. Parameter validation
-robot --include parameter_validation futa_bcr_cost_records_tests.robot
-```
-
-**All tests above are SAFE** - they don't modify data.
-
----
-
-### Phase 2: Critical Business Logic Validation
-**Duration:** ~10 minutes
-
-```powershell
-# 1. Wage cap enforcement
-robot --test TC011_Validate_No_Employee_Exceeds_Cap futa_bcr_cost_records_tests.robot
-
-# 2. Multi-EOR separate caps (CRITICAL!)
-robot --test TC031_Multi_EOR_Employee_Separate_Caps futa_bcr_cost_records_tests.robot
-
-# 3. Scenario validation
-robot --include scenario1 OR scenario2 OR scenario3 futa_bcr_cost_records_tests.robot
+Start-Process results\report.html
 ```
 
 ---
 
-### Phase 3: Data Modification Tests (Execute Mode)
-**Duration:** ~10 minutes  
-⚠️ **WARNING:** These tests INSERT data into the database
+## Prerequisites
+
+### Software Requirements
+
+| Software | Version | Purpose |
+|----------|---------|---------|
+| Python | 3.7+ | Test execution engine |
+| Robot Framework | 6.0+ | Test framework |
+| DatabaseLibrary | 1.2+ | Database connectivity |
+| pyodbc | 4.0+ | ODBC driver interface |
+| SQL Server ODBC Driver | 17 | Database connection |
+
+### Installation
 
 ```powershell
-# 1. Preview safety test (confirms preview doesn't insert)
-robot --test TC024_Preview_Mode_Does_Not_Insert_Records futa_bcr_cost_records_tests.robot
+# Install Python packages
+pip install robotframework
+pip install robotframework-databaselibrary
+pip install pyodbc
 
-# 2. Execute mode functionality
-robot --test TC025_Execute_Mode_Inserts_Records futa_bcr_cost_records_tests.robot
+# Verify installation
+robot --version
+python -c "import pyodbc; print('pyodbc installed')"
+```
 
-# 3. Idempotent execution (no duplicates)
-robot --test TC026_Idempotent_Execution_No_Duplicates futa_bcr_cost_records_tests.robot
+### Database Access
 
-# 4. Transaction rollback on error
-robot --test TC030_Transaction_Rollback_On_Error futa_bcr_cost_records_tests.robot
+- ✅ VPN connection to development/test network
+- ✅ Windows Authentication credentials
+- ✅ Read access to database tables
+- ✅ Execute permission on stored procedures
+
+### Network Requirements
+
+- Access to: `cpas-db-dev1.dev.aws.castandcrew.com` (DEV)
+- Access to: `cpas-db-qa1.dev.aws.castandcrew.com` (TEST)
+- Port: 1433 (SQL Server default)
+
+---
+
+## Environment Setup
+
+### Environment Variables
+
+The test suite supports two environments:
+
+| Variable | DEV (Default) | TEST |
+|----------|---------------|------|
+| Database | Caps_Pay_Payroll_Dev_Redesign | Caps_Pay_Payroll_Test |
+| Server | cpas-db-dev1.dev.aws.castandcrew.com | cpas-db-qa1.dev.aws.castandcrew.com |
+
+### Selecting Environment
+
+```powershell
+# Run in DEV (default)
+robot --outputdir results futa_bcr_cost_records_tests_performance_by_year.robot
+
+# Run in TEST
+robot --variable ENVIRONMENT:TEST --outputdir results_test futa_bcr_cost_records_tests_performance_by_year.robot
 ```
 
 ---
 
-### Phase 4: Full Regression Suite
-**Duration:** ~20-30 minutes
+## Test Execution Phases
+
+### Phase 1: Smoke Tests (1-2 minutes)
+
+**Purpose:** Verify basic connectivity and schema
+
+**Tests:**
+- TC001: Database Connection
+- TC002: Required Tables Exist
+- TC003: Stored Procedure Exists
+
+**Command:**
+```powershell
+robot --include smoke --outputdir results_smoke futa_bcr_cost_records_tests_performance_by_year.robot
+```
+
+**Success Criteria:**
+- ✅ All 3 tests pass
+- ✅ Database connection established
+- ✅ All required tables present
+
+**If Fails:** Check database connectivity and permissions
+
+---
+
+### Phase 2: Configuration Tests (1-2 minutes)
+
+**Purpose:** Validate tax rate configuration
+
+**Tests:**
+- TC004-TC007: Tax rates for CA, NY, CT (2025-2026)
+
+**Command:**
+```powershell
+robot --include configuration --outputdir results_config futa_bcr_cost_records_tests_performance_by_year.robot
+```
+
+**Success Criteria:**
+- ✅ Tax rates match specification
+- ✅ CA 2025: 3.7%, NY 2025: 1.1%, CT 2025: 0.8%
+- ✅ CA 2026: 3.8%
+
+**If Fails:** Verify tax configuration in database
+
+---
+
+### Phase 3: Functional Tests (10-20 minutes)
+
+**Purpose:** Validate core business logic and three scenarios
+
+**Tests:**
+- TC008: Scenario 1 (YTD < $7,000)
+- TC009: Scenario 2 (YTD = $7,000)
+- TC010: Scenario 3 (YTD caps on current timecard)
+- TC011: Validate no employee exceeds cap ⭐ CRITICAL
+- TC012: Cost/Billing alignment
+- TC013-TC014: EOR rules (CAPS vs PAI)
+- TC016-TC019: Example scenarios
+
+**Command:**
+```powershell
+robot --include functional --outputdir results_functional futa_bcr_cost_records_tests_performance_by_year.robot
+```
+
+**Success Criteria:**
+- ✅ All scenarios work correctly
+- ✅ $7,000 cap enforced PER STATE
+- ✅ EOR rules applied correctly (CAPS work state, PAI resident state)
+
+**If Fails:** Review stored procedure logic and specification
+
+---
+
+### Phase 4: Stored Procedure Tests (5-10 minutes)
+
+**Purpose:** Validate preview/execute modes and SP behavior
+
+**Tests:**
+- TC024: Preview mode doesn't insert
+- TC025: Execute mode inserts
+- TC026: Idempotent execution (no duplicates)
+- TC027: Chronological processing
+
+**Command:**
+```powershell
+robot --include stored_procedure --outputdir results_sp futa_bcr_cost_records_tests_performance_by_year.robot
+```
+
+**Success Criteria:**
+- ✅ Preview mode is read-only
+- ✅ Execute mode inserts correctly
+- ✅ Running twice produces same results
+- ✅ Records processed in correct order
+
+**If Fails:** Check stored procedure transaction control
+
+---
+
+### Phase 5: Edge Cases and Performance (15-30 minutes)
+
+**Purpose:** Test edge cases and performance benchmarks
+
+**Tests:**
+- TC022: Negative corrections/reversals
+- TC031: Zero dollar payments
+- TC032: Large payment boundaries
+- TC023: Performance benchmarks
+
+**Command:**
+```powershell
+robot --include edge_case,performance --outputdir results_edge futa_bcr_cost_records_tests_performance_by_year.robot
+```
+
+**Success Criteria:**
+- ✅ Edge cases handled gracefully
+- ✅ Performance within acceptable limits (<200 seconds)
+- ✅ No data integrity issues
+
+**If Fails:** Review edge case handling in stored procedure
+
+---
+
+## Critical Test Scenarios
+
+### 8 Critical Tests (Must Pass for Production)
+
+These tests must pass 100% before production deployment:
+
+#### 1. TC001 - Database Connection ⭐
+```powershell
+robot --test "TC001_Verify_Database_Connection" --outputdir results futa_bcr_cost_records_tests_performance_by_year.robot
+```
+**Why Critical:** Without database connectivity, nothing works
+
+---
+
+#### 2. TC003 - Stored Procedure Exists ⭐
+```powershell
+robot --test "TC003_Verify_Cost_Generation_Stored_Procedure_Exists" --outputdir results futa_bcr_cost_records_tests_performance_by_year.robot
+```
+**Why Critical:** Core functionality depends on this SP
+
+---
+
+#### 3. TC008 - Scenario 1 (Under Cap) ⭐
+```powershell
+robot --test "TC008_Scenario1_YTD_Less_Than_Cap_Cost_Record_Creation" --outputdir results futa_bcr_cost_records_tests_performance_by_year.robot
+```
+**Why Critical:** Most common scenario, must work correctly
+
+---
+
+#### 4. TC010 - Scenario 3 (Capping) ⭐
+```powershell
+robot --test "TC010_Scenario3_YTD_Caps_On_Current_Timecard" --outputdir results futa_bcr_cost_records_tests_performance_by_year.robot
+```
+**Why Critical:** Complex capping logic, per-state enforcement
+
+---
+
+#### 5. TC011 - No Employee Exceeds Cap ⭐⭐⭐
+```powershell
+robot --test "TC011_Validate_No_Employee_Exceeds_Cap" --outputdir results futa_bcr_cost_records_tests_performance_by_year.robot
+```
+**Why Critical:** Regulatory compliance - $7,000 cap PER STATE must be enforced
+
+---
+
+#### 6. TC024 - Preview Mode Safety ⭐
+```powershell
+robot --test "TC024_Preview_Mode_Does_Not_Insert_Records" --outputdir results futa_bcr_cost_records_tests_performance_by_year.robot
+```
+**Why Critical:** Preview mode must be read-only (safety feature)
+
+---
+
+#### 7. TC026 - Idempotency ⭐
+```powershell
+robot --test "TC026_Idempotent_Execution_No_Duplicates" --outputdir results futa_bcr_cost_records_tests_performance_by_year.robot
+```
+**Why Critical:** Must be safe to run multiple times
+
+---
+
+#### 8. TC031 - Multi-EOR Separate Caps ⭐⭐
+```powershell
+robot --test "TC031_Multi_EOR_Employee_Separate_Caps" --outputdir results futa_bcr_cost_records_tests_performance_by_year.robot
+```
+**Why Critical:** Employees working for multiple EORs must have separate caps
+
+---
+
+### Running All Critical Tests
 
 ```powershell
-# Run all 33 tests with detailed reporting
-robot --outputdir test_results --loglevel DEBUG futa_bcr_cost_records_tests.robot
+robot --include critical --outputdir results_critical futa_bcr_cost_records_tests_performance_by_year.robot
+```
 
-# View results
-Start-Process .\test_results\report.html
+**Production Deployment Requirement:** All 8 critical tests must show **PASS**
+
+---
+
+## Parameterized Test Execution
+
+### Test Different Years
+
+```powershell
+# Test year 2025
+robot --variable PAY_YEAR:2025 --outputdir results_2025 futa_bcr_cost_records_tests_performance_by_year.robot
+
+# Test year 2026 (default)
+robot --variable PAY_YEAR:2026 --outputdir results_2026 futa_bcr_cost_records_tests_performance_by_year.robot
+```
+
+### Test Different EORs
+
+```powershell
+# Test CAPS EOR (EOR_ID = 1, default)
+robot --variable EOR_ID:1 --outputdir results_caps futa_bcr_cost_records_tests_performance_by_year.robot
+
+# Test PAI EOR (EOR_ID = 3)
+robot --variable EOR_ID:3 --outputdir results_pai futa_bcr_cost_records_tests_performance_by_year.robot
+```
+
+### Combined Parameters
+
+```powershell
+# Test PAI for year 2025 in TEST environment
+robot --variable PAY_YEAR:2025 --variable EOR_ID:3 --variable ENVIRONMENT:TEST --outputdir results_pai_2025_test futa_bcr_cost_records_tests_performance_by_year.robot
 ```
 
 ---
 
-## Test Categories by Tag
+## Interpreting Results
 
-### Safety Level
+### Test Report Structure
 
-#### 🟢 **SAFE** (Read-Only - No Data Changes)
-```powershell
-# All these tests are read-only
-robot --include smoke OR configuration OR validation OR chronological futa_bcr_cost_records_tests.robot
+After test execution, three files are created:
+
+1. **`report.html`** - Executive summary
+2. **`log.html`** - Detailed execution log
+3. **`output.xml`** - Machine-readable results
+
+### Understanding Report Metrics
+
+**Example Report:**
+```
+Total Tests: 35
+Passed: 33
+Failed: 2
+Pass Rate: 94.3%
 ```
 
-#### 🟡 **PREVIEW ONLY** (SP Execution but No Inserts)
-```powershell
-robot --include preview_mode futa_bcr_cost_records_tests.robot
+**Acceptable Results:**
+- ✅ **100% pass rate** - Ready for production
+- ⚠️ **95-99% pass rate** - Investigate failures
+- ❌ **<95% pass rate** - Not ready for production
+
+### Investigating Failures
+
+1. **Open log.html** in browser
+2. **Find failed test** (marked in red)
+3. **Expand test details** to see error message
+4. **Review SQL queries** and database state
+5. **Check specification** for expected behavior
+
+### Common Pass/Fail Patterns
+
+#### All Tests Pass ✅
+```
+✅ Smoke: 3/3
+✅ Configuration: 4/4
+✅ Functional: 15/15
+✅ Stored Procedure: 7/7
+✅ Edge Cases: 6/6
+```
+**Action:** Proceed with deployment
+
+#### Smoke Tests Fail ❌
+```
+❌ TC001: Database Connection - FAIL
+```
+**Action:** Fix database connectivity before proceeding
+
+#### Critical Test Fails ❌
+```
+❌ TC011: Validate No Employee Exceeds Cap - FAIL
+```
+**Action:** **DO NOT DEPLOY** - Fix stored procedure capping logic
+
+---
+
+## Troubleshooting
+
+### Issue: Database Connection Timeout
+
+**Symptom:**
+```
+DatabaseError: Timeout expired
 ```
 
-#### 🔴 **MODIFIES DATA** (Inserts Records)
-```powershell
-# CAUTION: These tests insert data
-robot --include execute_mode futa_bcr_cost_records_tests.robot
+**Solutions:**
+1. Check VPN connection
+2. Verify server is accessible: `Test-NetConnection cpas-db-dev1.dev.aws.castandcrew.com -Port 1433`
+3. Increase connection timeout in test file
+
+---
+
+### Issue: ODBC Driver Not Found
+
+**Symptom:**
+```
+pyodbc.Error: ('01000', "[01000] [Microsoft][ODBC Driver Manager] Data source name not found...")
+```
+
+**Solutions:**
+1. Install ODBC Driver 17: [Download Link](https://docs.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server)
+2. Verify installation: `odbcad32.exe`
+3. Ensure driver name matches: "ODBC Driver 17 for SQL Server"
+
+---
+
+### Issue: Tests Run Too Slowly
+
+**Symptom:**
+```
+Test execution taking >60 minutes
+```
+
+**Solutions:**
+1. Run specific EOR only: `--variable EOR_ID:1`
+2. Run specific year only: `--variable PAY_YEAR:2026`
+3. Run critical tests only: `--include critical`
+4. Check database performance
+
+---
+
+### Issue: Permission Denied
+
+**Symptom:**
+```
+DatabaseError: The SELECT permission was denied on the object 'Ps_Eor_Tax'
+```
+
+**Solutions:**
+1. Verify database user has SELECT permissions
+2. Verify database user has EXECUTE permission on stored procedure
+3. Contact DBA for access
+
+---
+
+## CI/CD Integration
+
+### GitLab CI Example
+
+```yaml
+# .gitlab-ci.yml
+stages:
+  - test
+
+futa_bcr_tests:
+  stage: test
+  image: python:3.9
+  before_script:
+    - pip install robotframework robotframework-databaselibrary pyodbc
+    - apt-get update && apt-get install -y unixodbc-dev
+  script:
+    - cd tests/cpy-4767_futa_bcr_cost_records_insert
+    - robot --variable ENVIRONMENT:TEST --outputdir ../../test-results futa_bcr_cost_records_tests_performance_by_year.robot
+  artifacts:
+    when: always
+    paths:
+      - test-results/
+    reports:
+      junit: test-results/output.xml
+  only:
+    - merge_requests
+    - main
+```
+
+### Jenkins Pipeline Example
+
+```groovy
+pipeline {
+    agent any
+    
+    stages {
+        stage('Setup') {
+            steps {
+                bat 'pip install robotframework robotframework-databaselibrary pyodbc'
+            }
+        }
+        
+        stage('Run Critical Tests') {
+            steps {
+                bat '''
+                    cd tests\\cpy-4767_futa_bcr_cost_records_insert
+                    robot --include critical --variable ENVIRONMENT:TEST --outputdir ..\\..\\test-results futa_bcr_cost_records_tests_performance_by_year.robot
+                '''
+            }
+        }
+        
+        stage('Publish Results') {
+            steps {
+                robot outputPath: 'test-results'
+            }
+        }
+    }
+    
+    post {
+        always {
+            archiveArtifacts artifacts: 'test-results/**', allowEmptyArchive: true
+        }
+    }
+}
+```
+
+### Azure DevOps Pipeline Example
+
+```yaml
+# azure-pipelines.yml
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+pool:
+  vmImage: 'windows-latest'
+
+steps:
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '3.9'
+    
+- script: |
+    pip install robotframework robotframework-databaselibrary pyodbc
+  displayName: 'Install Dependencies'
+
+- script: |
+    cd tests\cpy-4767_futa_bcr_cost_records_insert
+    robot --include critical --variable ENVIRONMENT:TEST --outputdir $(Build.ArtifactStagingDirectory)\test-results futa_bcr_cost_records_tests_performance_by_year.robot
+  displayName: 'Run Critical Tests'
+
+- task: PublishTestResults@2
+  inputs:
+    testResultsFormat: 'JUnit'
+    testResultsFiles: '$(Build.ArtifactStagingDirectory)/test-results/output.xml'
+  condition: always()
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    pathToPublish: '$(Build.ArtifactStagingDirectory)/test-results'
+    artifactName: 'TestResults'
+  condition: always()
 ```
 
 ---
 
-## Test by Feature
+## Best Practices
 
-### Stored Procedure Features
+### Before Running Tests
 
-#### Preview Mode (Default)
-```powershell
-# TC024: Preview doesn't insert
-# TC032: Preview debug columns
-# TC023: Performance in preview
-robot --include preview_mode futa_bcr_cost_records_tests.robot
-```
+1. ✅ Ensure database is accessible
+2. ✅ Verify you're in correct environment (DEV/TEST)
+3. ✅ Check for any scheduled maintenance windows
+4. ✅ Review recent database changes
 
-#### Execute Mode
-```powershell
-# TC025: Execute inserts records
-# TC026: Idempotent execution
-# TC030: Transaction rollback
-robot --include execute_mode OR transaction futa_bcr_cost_records_tests.robot
-```
+### During Test Execution
 
-#### Chronological Processing
-```powershell
-# TC027: Verify processing order
-robot --include chronological futa_bcr_cost_records_tests.robot
-```
+1. ✅ Monitor test progress in console output
+2. ✅ Watch for timeout warnings
+3. ✅ Note any database performance issues
+4. ✅ Don't interrupt test execution
 
-#### Multi-EOR Support ⭐ CRITICAL
-```powershell
-# TC031: Separate caps per EOR
-# TC033: EOR filtering
-robot --include multi_eor OR eor_filter futa_bcr_cost_records_tests.robot
-```
+### After Test Execution
+
+1. ✅ Review report.html for summary
+2. ✅ Investigate all failures in log.html
+3. ✅ Archive test results with date/environment
+4. ✅ Document any issues found
+5. ✅ Update test data if needed
 
 ---
 
-## Test by Business Rule
+## Test Data Management
 
-### Wage Cap Enforcement ($7,000)
+### Test Data Requirements
+
+The tests require existing data in the database:
+- Cost records (Ps_Eor_Tax)
+- Billing records (Tc_Timecard_Billing_Tax)
+- Employee records
+- Invoice groups
+
+### Creating Test Data
+
+If test data doesn't exist, use the sample setup script:
+
 ```powershell
-robot --include capping futa_bcr_cost_records_tests.robot
-```
-**Tests:** TC009, TC010, TC020, TC031
-
-### EOR Business Rules
-```powershell
-robot --include CAPS OR PAI futa_bcr_cost_records_tests.robot
-```
-**Tests:** TC013, TC014, TC017-TC019
-
-### Three Scenarios
-```powershell
-# Scenario 1: YTD < $7000
-robot --include scenario1 futa_bcr_cost_records_tests.robot
-
-# Scenario 2: YTD = $7000
-robot --include scenario2 futa_bcr_cost_records_tests.robot
-
-# Scenario 3: Caps on timecard
-robot --include scenario3 futa_bcr_cost_records_tests.robot
+# Run sample data setup (if needed)
+sqlcmd -S cpas-db-dev1.dev.aws.castandcrew.com -d Caps_Pay_Payroll_Dev_Redesign -i sample_test_data_setup.sql -E
 ```
 
-### Multi-Client Scenarios
-```powershell
-robot --include multi_client futa_bcr_cost_records_tests.robot
-```
-**Tests:** TC015, TC016
+### Test Data Cleanup
 
----
-
-## Interpreting Test Results
-
-### Success Output
-```
-TC024_Preview_Mode_Does_Not_Insert_Records          | PASS |
-```
-✅ Test passed - feature working as expected
-
-### Failure Output
-```
-TC011_Validate_No_Employee_Exceeds_Cap              | FAIL |
-No employee should exceed 7000.00 cap in year 2025. Found 3 violations.
-```
-❌ Test failed - data integrity issue found
-
-### View Detailed Results
-```powershell
-# Open HTML report
-Start-Process .\report.html
-
-# Open detailed log
-Start-Process .\log.html
-```
-
----
-
-## Critical Tests for Production
-
-These tests **MUST PASS** before deploying to production:
-
-### ✅ Must Pass Tests
-```powershell
-robot --test TC003_Verify_Cost_Generation_Stored_Procedure_Exists futa_bcr_cost_records_tests.robot
-robot --test TC011_Validate_No_Employee_Exceeds_Cap futa_bcr_cost_records_tests.robot
-robot --test TC024_Preview_Mode_Does_Not_Insert_Records futa_bcr_cost_records_tests.robot
-robot --test TC025_Execute_Mode_Inserts_Records futa_bcr_cost_records_tests.robot
-robot --test TC026_Idempotent_Execution_No_Duplicates futa_bcr_cost_records_tests.robot
-robot --test TC027_Chronological_Processing_Verification futa_bcr_cost_records_tests.robot
-robot --test TC030_Transaction_Rollback_On_Error futa_bcr_cost_records_tests.robot
-robot --test TC031_Multi_EOR_Employee_Separate_Caps futa_bcr_cost_records_tests.robot
-```
-
----
-
-## Troubleshooting Common Issues
-
-### Issue 1: "Connection failed"
-**Solution:**
-```powershell
-# Test database connection
-sqlcmd -S cpas-db-dev1.dev.aws.castandcrew.com -d Caps_Pay_Payroll_Dev_Redesign -E -Q "SELECT @@VERSION"
-```
-
-### Issue 2: "Stored procedure not found"
-**Solution:**
-```sql
--- Verify SP exists
-SELECT * FROM INFORMATION_SCHEMA.ROUTINES 
-WHERE ROUTINE_NAME = 'usp_insert_cost_records_based_on_billing'
-AND ROUTINE_SCHEMA = 'CapsPay'
-```
-
-### Issue 3: "No test data found"
-**Solution:**
-```powershell
-# Run test data setup script
-sqlcmd -S cpas-db-dev1.dev.aws.castandcrew.com -d Caps_Pay_Payroll_Dev_Redesign -E -i sample_test_data_setup.sql
-```
-
-### Issue 4: "Module not found: DatabaseLibrary"
-**Solution:**
-```powershell
-pip install --upgrade robotframework-databaselibrary
-pip install --upgrade pyodbc
-```
-
----
-
-## Test Data Setup
-
-### Using Sample Data
-```powershell
-# Execute test data setup script
-sqlcmd -S cpas-db-dev1.dev.aws.castandcrew.com `
-       -d Caps_Pay_Payroll_Dev_Redesign `
-       -E `
-       -i sample_test_data_setup.sql
-```
-
-### Verify Test Data
-```sql
--- Check billing records
-SELECT COUNT(*) FROM CapsPay.Tc_Timecard_Billing_Tax
-WHERE Tax_Type LIKE '%Supplemental BCR%'
-AND Work_State IN ('CA', 'CT', 'NY')
-AND YEAR(Created_On) IN (2025, 2026);
-
--- Check cost records
-SELECT COUNT(*) FROM CapsPay.Ps_Eor_Tax
-WHERE Tax_Type_Id IN (
-    SELECT Tax_Type_Id FROM CapsPay.Pr_Tax_Type
-    WHERE Tax_Type LIKE '%Supplemental BCR%'
-);
-```
+Tests are **read-only** by default (they query data, don't modify it). No cleanup needed unless running execute mode tests.
 
 ---
 
@@ -345,198 +615,88 @@ WHERE Tax_Type_Id IN (
 
 ### Expected Execution Times
 
-| Test | Expected Duration | Threshold |
-|------|------------------|-----------|
-| TC001-TC003 (Smoke) | < 10 seconds | N/A |
-| TC004-TC007 (Config) | < 30 seconds | N/A |
-| TC023 (Performance) | < 30 seconds | < 60 seconds |
-| TC024-TC027 (SP Tests) | < 2 minutes | N/A |
-| Full Suite | < 20 minutes | < 30 minutes |
+| Test Phase | Test Count | Expected Time |
+|------------|------------|---------------|
+| Smoke | 3 | 1-2 min |
+| Configuration | 4 | 1-2 min |
+| Functional | 15 | 10-20 min |
+| Stored Procedure | 7 | 5-10 min |
+| Edge Cases | 6 | 5-15 min |
+| **Full Suite** | **35+** | **20-45 min** |
 
-### Performance Issues
-If TC023 exceeds 60 seconds:
-1. Check database server load
-2. Review query execution plans
-3. Verify indexes on temp tables
-4. Check MAXRECURSION setting
+### Optimization Tips
 
----
+1. **Run only what you need:**
+   ```powershell
+   # Instead of full suite
+   robot --include critical --outputdir results futa_bcr_cost_records_tests_performance_by_year.robot
+   ```
 
-## CI/CD Integration
+2. **Run single EOR:**
+   ```powershell
+   robot --variable EOR_ID:1 --outputdir results_caps futa_bcr_cost_records_tests_performance_by_year.robot
+   ```
 
-### Jenkins Example
-```groovy
-stage('FUTA BCR Tests') {
-    steps {
-        bat 'robot --outputdir test-results --xunit junit.xml tests/futa_bcr_cost_records_tests.robot'
-    }
-    post {
-        always {
-            junit 'test-results/junit.xml'
-            publishHTML([
-                reportDir: 'test-results',
-                reportFiles: 'report.html',
-                reportName: 'Robot Framework Report'
-            ])
-        }
-    }
-}
-```
-
-### Azure DevOps Example
-```yaml
-- task: PowerShell@2
-  displayName: 'Run FUTA BCR Tests'
-  inputs:
-    targetType: 'inline'
-    script: |
-      cd tests
-      robot --outputdir $(Build.ArtifactStagingDirectory)/test-results futa_bcr_cost_records_tests.robot
-
-- task: PublishTestResults@2
-  inputs:
-    testResultsFormat: 'JUnit'
-    testResultsFiles: '**/output.xml'
-```
+3. **Run specific tests:**
+   ```powershell
+   robot --test "TC011*" --outputdir results futa_bcr_cost_records_tests_performance_by_year.robot
+   ```
 
 ---
 
-## Test Reports
+## Compliance Verification
 
-### HTML Reports Location
-```
-D:\newcaps\tests\
-├── report.html       # Summary report
-├── log.html          # Detailed log
-└── output.xml        # Machine-readable results
-```
+### Pre-Production Checklist
 
-### Custom Output Directory
-```powershell
-robot --outputdir custom_results futa_bcr_cost_records_tests.robot
+Before deploying to production, verify:
+
+- [ ] All 35+ tests executed
+- [ ] 8 critical tests all PASS
+- [ ] Test coverage: 100% of specification scenarios
+- [ ] Both EORs tested (CAPS and PAI)
+- [ ] Both years tested (2025 and 2026)
+- [ ] Edge cases validated
+- [ ] Performance within limits
+- [ ] Test results documented and archived
+
+### Production Deployment Sign-Off
+
+Required test results for production approval:
+
+```
+✅ Test Environment: TEST
+✅ Test Date: [Date]
+✅ Total Tests: 35+
+✅ Pass Rate: 100%
+✅ Critical Tests: 8/8 PASS
+✅ Performance: < 200 seconds
+✅ Compliance: 100%
 ```
 
 ---
 
-## Debugging Failed Tests
+## Support and Contact
 
-### Enable Debug Logging
-```powershell
-robot --loglevel DEBUG --include failed_tag futa_bcr_cost_records_tests.robot
-```
+### Getting Help
 
-### Run Single Failed Test
-```powershell
-robot --test "TC031_Multi_EOR_Employee_Separate_Caps" --loglevel DEBUG futa_bcr_cost_records_tests.robot
-```
+- **Test Failures:** Review log.html, check specification
+- **Environment Issues:** Contact DevOps team
+- **Database Issues:** Contact DBA team
+- **Specification Questions:** Review CPY-4767_futa-bcr_cost_records_insert_spec.md
 
-### Check Test Log
-1. Open `log.html` in browser
-2. Navigate to failed test
-3. Expand SQL query results
-4. Review assertion details
+### Reporting Issues
 
----
-
-## Best Practices
-
-### Before Running Tests
-1. ✅ Verify database connection
-2. ✅ Confirm test data exists
-3. ✅ Run smoke tests first
-4. ✅ Use preview mode tests before execute mode
-
-### After Running Tests
-1. ✅ Review test report
-2. ✅ Investigate any failures
-3. ✅ Document test results
-4. ✅ Archive test artifacts
-
-### For Production Deployment
-1. ✅ Run full regression suite
-2. ✅ All critical tests must pass
-3. ✅ Document test results in deployment checklist
-4. ✅ Keep test artifacts for audit
+Include in your report:
+- Test name and ID (TC###)
+- Environment (DEV/TEST)
+- Parameters used (PAY_YEAR, EOR_ID)
+- Error message from log.html
+- Screenshots if applicable
 
 ---
 
-## Contact & Support
-
-- **Test Suite Owner:** QA Team
-- **Specification Owner:** Business Analyst Team
-- **Database Issues:** DBA Team
-- **CI/CD Issues:** DevOps Team
-
----
-
-## Appendix: All Test Cases Quick Reference
-
-| Test | Description | Tags | Safe? |
-|------|-------------|------|-------|
-| TC001 | Database connection | smoke | ✅ |
-| TC002 | Tables exist | smoke, schema | ✅ |
-| TC003 | SP exists | smoke, schema | ✅ |
-| TC004 | CA 2025 rates | configuration, CA | ✅ |
-| TC005 | NY 2025 rates | configuration, NY | ✅ |
-| TC006 | CT 2025 rates | configuration, CT | ✅ |
-| TC007 | CA 2026 rates | configuration, CA | ✅ |
-| TC008 | Scenario 1 | scenario1, functional | ✅ |
-| TC009 | Scenario 2 | scenario2, capping | ✅ |
-| TC010 | Scenario 3 | scenario3, capping | ✅ |
-| TC011 | No cap exceeded | validation, critical | ✅ |
-| TC012 | Cost-billing aligned | validation | ✅ |
-| TC013 | CAPS work state | eor_rules, CAPS | ✅ |
-| TC014 | PAI resident state | eor_rules, PAI | ✅ |
-| TC015 | Billing pool | billing_pool | ✅ |
-| TC016 | Multi-client cost cap | multi_client, example4 | ✅ |
-| TC017 | Jane Doe example | example1, CA_resident | ✅ |
-| TC018 | Bill Bailey example | example2, CAPS | ✅ |
-| TC019 | John Smith example | example3, PAI | ✅ |
-| TC020 | Post-cap zero values | capping, post_cap | ✅ |
-| TC021 | Taxable gross continues | capping, taxable_gross | ✅ |
-| TC022 | Rate by date | tax_rates, date_based | ✅ |
-| TC023 | Performance (preview) | performance, preview | ✅ |
-| TC024 | Preview no insert | preview_mode, safety | ✅ |
-| TC025 | Execute inserts | execute_mode, insert | ⚠️ |
-| TC026 | Idempotent | idempotent, data_integrity | ⚠️ |
-| TC027 | Chronological order | chronological, validation | ✅ |
-| TC028 | No orphaned records | data_integrity | ✅ |
-| TC029 | Billing-cost comparison | validation | ✅ |
-| TC030 | Transaction rollback | transaction, error_handling | ⚠️ |
-| TC031 | Multi-EOR caps | multi_eor, critical | ✅ |
-| TC032 | Preview debug columns | preview_mode, debugging | ✅ |
-| TC033 | EOR filtering | parameter_validation | ✅ |
-
-**Legend:**
-- ✅ Safe (Read-only)
-- ⚠️ Modifies data (Execute mode or error testing)
-
----
-
-## Success Criteria
-
-### For Development Environment
-- All 33 tests should PASS
-- No data integrity violations
-- Performance within thresholds
-
-### For Production Deployment
-**Minimum Requirements:**
-- ✅ All smoke tests pass (TC001-TC003)
-- ✅ All critical tests pass (TC011, TC031)
-- ✅ All preview mode tests pass (TC023-TC024, TC032)
-- ✅ All execute mode tests pass (TC025-TC026, TC030)
-- ✅ Chronological processing verified (TC027)
-- ✅ EOR parameter filtering works (TC033)
-
-**Optional but Recommended:**
-- All scenario tests pass (TC008-TC010)
-- All EOR rule tests pass (TC013-TC014)
-- All example scenarios pass (TC017-TC019)
-
----
-
-**End of Guide**  
-For detailed test descriptions, see: [README.md](./README.md)  
-For test updates summary, see: [CPY-4767_Test_Updates_Summary.md](./CPY-4767_Test_Updates_Summary.md)
+**Guide Version:** 1.0  
+**Last Updated:** April 11, 2026  
+**Maintained By:** QA Team  
+**Status:** ✅ Production Ready
 

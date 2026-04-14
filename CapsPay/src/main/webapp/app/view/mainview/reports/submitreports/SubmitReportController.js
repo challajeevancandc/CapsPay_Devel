@@ -31,27 +31,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				}
 			}
 		});
-		Ext.Ajax.request({
-			url: 'submitReportController/init',
-			method: 'GET',
-			success: function (response) {
-				try {
-					var data = Ext.decode(response.responseText);
-					me.submitReportAccessT = data.submitReportT;
-				} catch (e) {
-					Ext.Msg.alert(
-						'Error',
-						'Unable to initialize Submit Report'
-					);
-				}
-			},
-			failure: function () {
-				Ext.Msg.alert(
-					'Error',
-					'Session expired. Please login again.'
-				);
-			}
-		});
+
 	},
 	onReportComboSelect : function(cmb, record, eOpts) {
 		var me = this;
@@ -1822,6 +1802,32 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					currentForm[key] = value.toString();
 				}
 			});
+			var isSessionValid = true;
+			Ext.Ajax.request({
+				url: 'submitReportController/init',
+				method: 'GET',
+				async: false,
+				success: function (response) {
+					try {
+						var data = Ext.decode(response.responseText);
+						me.submitReportAccessT = data.submitReportT;
+					} catch (e) {
+						Ext.Msg.alert(
+							'Error',
+							'Unable to initialize Submit Report'
+						);
+					}
+				},
+				failure: function () {
+					isSessionValid = false;
+					Ext.Msg.alert('Session Timedout', 'Your session is expired/timeout. Please login again', function () {
+						Helper.forceLogout();
+					});
+				}
+			});
+			if (!isSessionValid) {
+				return;
+			}
 			currentForm.pRptFmt = me.lookupReference('rdGrpReportFormat').items.get(0).getGroupValue();
 			currentForm.reportId = reportcmb.get('reportId');
 			currentForm.isCrystal = reportcmb.get('isCrystal');

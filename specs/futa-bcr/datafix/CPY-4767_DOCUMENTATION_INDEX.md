@@ -1,8 +1,50 @@
-# CPY-4767 Documentation Index - Post Business Feedback
+# CPY-4767 Documentation Index - Post Code Review Fixes
 
-**Last Updated:** April 7, 2026  
-**Version:** 2.1  
-**Status:** ✅ All Business Feedback Incorporated
+**Last Updated:** April 13, 2026  
+**Version:** 2.3  
+**Status:** ✅ Code Review Fixes Applied - Implementation Ready
+
+---
+
+## 🆕 What's New in v2.3 (April 13, 2026)
+
+### Code Review Fixes Applied
+- **State-Specific Cap Implementation** - Complete SQL code samples added to specification
+- **Multi-State Test Cases** - TC056-TC065 added to Robot Framework test suite (10 new tests)
+- **Multi-State Example** - Sarah Chen example demonstrates 3 separate state caps
+- **Performance Indexes** - 4 optimized indexes documented with DDL
+- **Implementation Guidance** - New section with ready-to-use SQL code
+- **Manual Query Category 10** - State-specific wage cap validation added
+
+### Critical Improvements
+✅ Running total calculation now explicitly requires state partitioning  
+✅ INSERT statement shows State column population from Work_State  
+✅ Validation query provided to verify per-state caps  
+✅ Window function implementation sample (recommended approach)  
+✅ Test suite expanded from 34 to 44 tests (+29%)  
+✅ Manual query expanded from 9 to 10 categories  
+
+### New Documentation Files
+- **📄 CPY-4767_CODE_REVIEW_REPORT_V2.md** - Comprehensive code review (rating: 8.5/10)
+- **📄 CPY-4767_CODE_REVIEW_FIXES_APPLIED.md** - Summary of all fixes applied
+- **📄 CPY-4767_DEVELOPER_QUICK_REF.md** - Quick reference for critical fixes
+- **📄 CPY-4767_TEST_CASES_REVIEW_UPDATE.md** - Test case review and update summary
+
+---
+
+## What's New in v2.2 (April 13, 2026 - Earlier)
+
+### Performance & Accuracy Enhancements
+- **Stored Procedure Optimized** for improved performance and accuracy
+- **Manual Verification Query Added** for validation and compliance checking
+- **Wage Cap Validation** included in analysis (Category 9)
+
+### New Files
+- **📄 CPY-4767-Manual Query Results Analysis.sql** - Comprehensive manual verification tool
+- **📄 QUERY_QUICK_REFERENCE.md** - Quick guide for manual query
+- **📄 QUERY_IMPROVEMENTS_SUMMARY.md** - Detailed query documentation
+- **📄 WAGE_CAP_FEATURE_SUMMARY.md** - Wage cap validation documentation
+- **📄 CHANGELOG.md** - Version history for manual query
 
 ---
 
@@ -122,6 +164,22 @@ If you're new or need a quick overview:
 **Stored Procedure:**
 - **📄 CapsPay.usp_insert_cost_records_based_on_billing.sql**
 - Location: `D:\newcaps\CapsPayDB\Stored Procedures\`
+- **Status:** ✅ Updated for performance and accuracy (April 13, 2026)
+
+**Manual Verification Query:** 🆕
+- **📄 CPY-4767-Manual Query Results Analysis.sql**
+- Location: `D:\newcaps\tests\cpy-4767_futa_bcr_cost_records_insert\`
+- **Purpose:** Comprehensive billing vs cost analysis with 9 validation categories
+- **Features:**
+  - Parameterized for flexibility
+  - Real-time progress tracking
+  - Categorized results with descriptions
+  - Wage cap validation ($7,000 FUTA cap)
+- **Documentation:**
+  - QUERY_QUICK_REFERENCE.md - Quick start guide
+  - QUERY_IMPROVEMENTS_SUMMARY.md - Detailed documentation
+  - WAGE_CAP_FEATURE_SUMMARY.md - Wage cap feature details
+  - CHANGELOG.md - Version history
 
 **Data Fix Scripts:**
 - **📄 CPY-4767_DataFix_With_Comparison.sql**
@@ -130,6 +188,32 @@ If you're new or need a quick overview:
 ---
 
 ### 📖 Supporting Documentation
+
+#### Manual Verification Query 🆕
+**Location:** `D:\newcaps\tests\cpy-4767_futa_bcr_cost_records_insert\`
+
+**📄 [QUERY_QUICK_REFERENCE.md](../../../tests/cpy-4767_futa_bcr_cost_records_insert/QUERY_QUICK_REFERENCE.md)**
+- Quick start guide
+- All 9 categories explained
+- Common use cases and filters
+- Troubleshooting tips
+
+**📄 [QUERY_IMPROVEMENTS_SUMMARY.md](../../../tests/cpy-4767_futa_bcr_cost_records_insert/QUERY_IMPROVEMENTS_SUMMARY.md)**
+- Complete feature documentation
+- Parameterization details
+- Usage instructions
+- Benefits analysis
+
+**📄 [WAGE_CAP_FEATURE_SUMMARY.md](../../../tests/cpy-4767_futa_bcr_cost_records_insert/WAGE_CAP_FEATURE_SUMMARY.md)**
+- FUTA wage cap background ($7,000)
+- Category 9 implementation details
+- Analysis scenarios and interpretation
+- Compliance guidelines
+
+**📄 [CHANGELOG.md](../../../tests/cpy-4767_futa_bcr_cost_records_insert/CHANGELOG.md)**
+- Version history (v2.0 → v2.1)
+- Feature additions
+- Technical change log
 
 #### Project Structure
 **📄 [CPY-4767_PROJECT_STRUCTURE.md](./CPY-4767_PROJECT_STRUCTURE.md)**
@@ -216,9 +300,18 @@ Follow this path to understand implementation:
 
 ---
 
-## 📊 What Changed in v2.1
+## 📊 What Changed in v2.2
 
-### Summary of Updates
+### Summary of Updates (April 13, 2026)
+
+| Category | Changes | Impact |
+|----------|---------|--------|
+| **Stored Procedure** | Performance optimization and accuracy improvements | High - Better execution |
+| **Manual Verification** | New comprehensive query with 9 validation categories | High - Enhanced QA |
+| **Wage Cap Validation** | Added Category 9 for $7,000 FUTA cap compliance | Medium - Compliance check |
+| **Documentation** | 5 new files added for manual query | Medium - Better guidance |
+
+### Previous Updates (v2.1 - April 7, 2026)
 
 | Category | Changes | Impact |
 |----------|---------|--------|
@@ -260,7 +353,7 @@ Follow this path to understand implementation:
 
 Before considering documentation complete, verify:
 
-### Content Accuracy
+### Content Accuracy (v2.1)
 - [ ] Bill Bailey shows Colorado resident (not NY)
 - [ ] No Colorado FUTA BCR tax references
 - [ ] All examples show specific tax rates
@@ -268,9 +361,17 @@ Before considering documentation complete, verify:
 - [ ] $7,000 cap described as "per STATE"
 - [ ] CAPS work state limited to CA/CT/NY
 
+### Manual Verification (v2.2) 🆕
+- [ ] Manual query is parameterized and documented
+- [ ] All 9 categories are functional
+- [ ] Wage cap validation (Category 9) works correctly
+- [ ] Progress tracking displays properly
+- [ ] Results include category and description columns
+- [ ] Documentation links are accurate
+
 ### Document Quality
 - [ ] All cross-references work
-- [ ] Version numbers updated (v2.1)
+- [ ] Version numbers updated (v2.2)
 - [ ] Revision history added
 - [ ] No broken links
 - [ ] Consistent terminology
@@ -280,6 +381,7 @@ Before considering documentation complete, verify:
 - [ ] TC018 reflects corrected Bill Bailey scenario
 - [ ] Tax rate tests include all states
 - [ ] Multi-state cap tests exist
+- [ ] Manual query can validate test results
 
 ---
 
@@ -304,7 +406,8 @@ Before considering documentation complete, verify:
 - **April 4, 2026:** Initial specification (v1.0)
 - **April 5, 2026:** Test suite created
 - **April 6, 2026:** Extended specifications added (v2.0)
-- **April 7, 2026:** Business feedback incorporated (v2.1) ✅ **CURRENT**
+- **April 7, 2026:** Business feedback incorporated (v2.1)
+- **April 13, 2026:** Performance updates & manual verification added (v2.2) ✅ **CURRENT**
 
 ---
 
@@ -312,8 +415,11 @@ Before considering documentation complete, verify:
 
 | Item | Status | Notes |
 |------|--------|-------|
+| **Stored Procedure** | ✅ Enhanced | Performance & accuracy improved |
+| **Manual Verification** | ✅ Complete | 9-category analysis query ready |
+| **Wage Cap Validation** | ✅ Implemented | Category 9 validates $7K cap |
 | **Business Feedback** | ✅ Complete | All 4 points addressed |
-| **Documentation** | ✅ Updated | 7 files modified, 3 new |
+| **Documentation** | ✅ Updated | v2.2 with manual query docs |
 | **Specification** | ✅ v2.1 | Ready for review |
 | **Test Docs** | ✅ Updated | Aligned with spec changes |
 | **Code Review** | ⏳ Pending | Recommend SP validation |
@@ -323,7 +429,7 @@ Before considering documentation complete, verify:
 ---
 
 **Document Maintained By:** Technical Writing Team  
-**Last Review:** April 7, 2026  
+**Last Review:** April 13, 2026  
 **Next Review:** After business sign-off
 
 ---

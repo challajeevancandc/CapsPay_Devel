@@ -16,6 +16,8 @@ public class PayrollHistoryDetailDto implements Serializable {
 	private List<PayrollHistoryStateDto> payrollHistoryState;
 	private List<PayrollHistoryW4InformationDto> payrollHistoryW4Information;
 	private PayrollHistoryEmployerContributionDto payrollHistoryEmployerContribution;
+    private PayrollHistoryCanadaFederalDto payrollHistoryCanadaFederal;
+    private List<PayrollHistoryCanadaProvinceDto> payrollHistoryCanadaProvince;
 	
 	private BigDecimal deductionsTotal;
 	private BigDecimal wagesTotal;
@@ -25,6 +27,8 @@ public class PayrollHistoryDetailDto implements Serializable {
 	private BigDecimal stateTaxTotal;
 	private BigDecimal localTaxTotal;
 	private BigDecimal netAmount;
+    private BigDecimal canadaFederalTaxTotal;
+    private BigDecimal canadaProvinceTaxTotal;
 	
 	public List<PayrollHistoryDeductionsDto> getPayrollHistoryDeductions() {
 		return payrollHistoryDeductions;
@@ -154,5 +158,37 @@ public class PayrollHistoryDetailDto implements Serializable {
 	public void setEarningWages(BigDecimal earningWages) {
 		this.earningWages = earningWages;
 	}
-	
+
+    public PayrollHistoryCanadaFederalDto getPayrollHistoryCanadaFederal() {
+        return payrollHistoryCanadaFederal;
+    }
+
+    public void setPayrollHistoryCanadaFederal(PayrollHistoryCanadaFederalDto payrollHistoryCanadaFederal) {
+        this.payrollHistoryCanadaFederal = payrollHistoryCanadaFederal;
+    }
+
+    public List<PayrollHistoryCanadaProvinceDto> getPayrollHistoryCanadaProvince() {
+        return payrollHistoryCanadaProvince;
+    }
+
+    public void setPayrollHistoryCanadaProvince(List<PayrollHistoryCanadaProvinceDto> payrollHistoryCanadaProvince) {
+        this.payrollHistoryCanadaProvince = payrollHistoryCanadaProvince;
+    }
+
+    public BigDecimal getCanadaFederalTaxTotal() {
+        return canadaFederalTaxTotal;
+    }
+
+    public void setCanadaFederalTaxTotal(BigDecimal canadaFederalTaxTotal) {
+        this.canadaFederalTaxTotal = canadaFederalTaxTotal;
+    }
+
+    public BigDecimal getCanadaProvinceTaxTotal() {
+        return canadaProvinceTaxTotal;
+    }
+
+    public void setCanadaProvinceTaxTotal(BigDecimal canadaProvinceTaxTotal) {
+        this.canadaProvinceTaxTotal = canadaProvinceTaxTotal;
+    }
+
 }
