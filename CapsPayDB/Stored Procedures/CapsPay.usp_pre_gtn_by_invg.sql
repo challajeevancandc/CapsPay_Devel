@@ -2033,89 +2033,105 @@ INSERT INTO CapsPay.Pr_Invoice_Messages
                                                                     AND max_w4fed.w4fed_effective_date = w4fed.effective_date;     
 
 
-		       UPDATE
-							tcg
-						SET
-							tcg.Is_Wc_Setup_Misssing = 0
-						FROM
-							#tmp_gross_lines tcg
-						WHERE
-							(ISNULL(tcg.wc_group_id, 0) = 0 OR ISNULL(is_compable,0)=0 )
+		       -- OPTIMIZED: Update 1 - Reset WC missing flag for invalid records
+						-- Split OR condition for better index usage
+						UPDATE tcg
+						SET Is_Wc_Setup_Misssing = 0
+						FROM #tmp_gross_lines tcg
+						WHERE COALESCE(tcg.wc_group_id, 0) = 0
+						   OR COALESCE(tcg.is_compable, 0) = 0;
 
-						UPDATE
-								tcg
-						SET
-								tcg.Is_Wc_Setup_Misssing = 0
-						FROM
-								#tmp_gross_lines                tcg
-							INNER JOIN
-								CapsPay.Eo_Eor_Employee_Address emp_addr
-									ON tcg.eor_employee_id = emp_addr.Eor_Employee_Id
-									   AND emp_addr.Eor_Employee_Address_Id = tcg.Eor_Employee_Address_Res_Id
-									   AND emp_addr.Is_Deleted = 0
-							INNER JOIN
-								CapsPay.Cf_Wc_Group             wcg
-									ON wcg.Wc_Group_Id = tcg.wc_group_id
-									   AND wcg.Is_Exclude_Corp = 0
-									   AND wcg.Is_Active = 1
-									   AND wcg.Is_Deleted = 0
-							INNER JOIN
-								CapsPay.Cf_Wc_State             wcstate
-									ON wcg.Wc_Group_Id = wcstate.Wc_Group_Id
-									   --AND tcg.Work_State = wcstate.State
-									   AND wcstate.Is_Deleted = 0
-									   AND COALESCE(wcstate.Is_Employee_Workers_Comp, 0) = 0
-							INNER JOIN
-								CapsPay.Cf_Wc_Code              wccode
-									ON wccode.Wc_Code_Id = wcstate.Wc_Code_Id
-									   AND wccode.Is_Deleted = 0
-							INNER JOIN
-								CapsPay.Ax_Work_Comp_Def        wcdef
-									ON tcg.Contract_Type_Id = wcdef.Contract_Type_Id
-									   AND tcg.Wcomp_Type_Code = wcdef.Work_Comp_Type
-									   AND wcdef.Is_Deleted = 0
-							INNER JOIN
-								CapsPay.Ax_Work_Comp_Mapping    wcmap
-									ON wcmap.Am_Wcomp_Code = CONCAT(wccode.Wc_Code, ISNULL(wcstate.sub_wc_code, ''))
-									   AND wcdef.Ax_Work_Comp_Def_Id = wcmap.Ax_Work_Comp_Def_Id
-									   --AND tcg.Work_State = wcmap.State
-									   AND wcmap.Is_Deleted = 0
-							LEFT JOIN
-								#tmp_Wc_sui_state               sui_state
-									ON sui_state.eor_employee_id = tcg.eor_employee_id
-						WHERE
-								tcg.is_compable = 1
-								--AND tcg.Employee_Type_Id != 2
-								AND tcg.Is_Wc_Setup_Misssing = 1
-								AND wcstate.State =CASE
-                                                                          WHEN tcg.work_state = 'WA' THEN
-                                                                            'WA' -- Can't opt out or in of WA
-                                                                          WHEN tcg.is_force_wc_on_res = 1
-                                                                               AND COALESCE(sui_state.Is_Specify_Sui_State, 0) = 1
-                                                                               AND sui_state.sui_state != 'WA' THEN
-                                                                            sui_state.sui_state
-                                                                          WHEN tcg.is_force_wc_on_res = 1
-                                                                               AND emp_addr.country = 'US'
-                                                                               AND emp_addr.State != 'WA' THEN
-                                                                            emp_addr.State
-                                                                          WHEN COALESCE(tcg.geocode, '') <= ' '
-                                                                               AND COALESCE(sui_state.Is_Specify_Sui_State, 0) = 1
-                                                                               AND sui_state.sui_state!= 'WA' THEN
-                                                                            sui_state.sui_state
-                                                                          WHEN COALESCE(tcg.geocode, '') <= ' '
-                                                                               AND emp_addr.country = 'US'
-                                                                               AND emp_addr.State != 'WA' THEN
-                                                                           emp_addr.State
-                                                                          WHEN COALESCE(tcg.geocode, '') <= ' '
-                                                                               AND emp_addr.country != 'US' THEN
-                                                                            'XX'
-                                                                          /*if work state doesn't exist in tax states, check with resident state*/
-                                                                          WHEN not exists(Select 1 From CapsPay.Pr_Tax_States
-                                      where state_code=tcg.work_state) THEN
-                                                                            emp_addr.State
-                                                                          ELSE
-                                                                            tcg.work_state
-                                                                        END							
+						-- OPTIMIZED: Update 2 - Complex WC validation with pre-computed state mapping
+						-- Create filtered index for better performance on qualifying rows only
+						CREATE NONCLUSTERED INDEX IX_tmp_gross_wc_update
+						ON #tmp_gross_lines(eor_employee_id, is_compable, Is_Wc_Setup_Misssing)
+						INCLUDE (wc_group_id, Eor_Employee_Address_Res_Id, work_state, Contract_Type_Id,
+						         Wcomp_Type_Code, geocode, is_force_wc_on_res)
+						WHERE Is_Wc_Setup_Misssing = 1 AND is_compable = 1;
+
+						-- Use CTE to pre-compute state determination and WC code concatenation
+						;WITH StateMapping AS (
+							SELECT
+								tcg.timecard_header_id,
+								tcg.eor_employee_id,
+								tcg.wc_group_id,
+								tcg.Contract_Type_Id,
+								tcg.Wcomp_Type_Code,
+								-- Determine target state based on business rules (evaluated once per row)
+								CASE
+									WHEN tcg.work_state = 'WA' THEN 'WA'
+									WHEN tcg.is_force_wc_on_res = 1
+										 AND COALESCE(sui_state.Is_Specify_Sui_State, 0) = 1
+										 AND sui_state.sui_state != 'WA' THEN sui_state.sui_state
+									WHEN tcg.is_force_wc_on_res = 1
+										 AND emp_addr.country = 'US'
+										 AND emp_addr.State != 'WA' THEN emp_addr.State
+									WHEN COALESCE(tcg.geocode, '') <= ' '
+										 AND COALESCE(sui_state.Is_Specify_Sui_State, 0) = 1
+										 AND sui_state.sui_state != 'WA' THEN sui_state.sui_state
+									WHEN COALESCE(tcg.geocode, '') <= ' '
+										 AND emp_addr.country = 'US'
+										 AND emp_addr.State != 'WA' THEN emp_addr.State
+									WHEN COALESCE(tcg.geocode, '') <= ' '
+										 AND emp_addr.country != 'US' THEN 'XX'
+									WHEN NOT EXISTS (
+										SELECT 1 FROM CapsPay.Pr_Tax_States WITH (NOLOCK)
+										WHERE state_code = tcg.work_state
+									) THEN emp_addr.State
+									ELSE tcg.work_state
+								END AS target_state
+							FROM #tmp_gross_lines tcg
+							INNER JOIN CapsPay.Eo_Eor_Employee_Address emp_addr WITH (NOLOCK)
+								ON tcg.eor_employee_id = emp_addr.Eor_Employee_Id
+								AND emp_addr.Eor_Employee_Address_Id = tcg.Eor_Employee_Address_Res_Id
+								AND emp_addr.Is_Deleted = 0
+							LEFT JOIN #tmp_Wc_sui_state sui_state
+								ON sui_state.eor_employee_id = tcg.eor_employee_id
+							WHERE tcg.is_compable = 1
+							  AND tcg.Is_Wc_Setup_Misssing = 1
+						),
+						WcCodeMapping AS (
+							-- Pre-compute WC code concatenation to avoid CONCAT in JOIN
+							SELECT
+								wcstate.Wc_Group_Id,
+								wcstate.State,
+								CONCAT(wccode.Wc_Code, ISNULL(wcstate.sub_wc_code, '')) AS Am_Wcomp_Code,
+								wcstate.Wc_Code_Id
+							FROM CapsPay.Cf_Wc_State wcstate WITH (NOLOCK)
+							INNER JOIN CapsPay.Cf_Wc_Code wccode WITH (NOLOCK)
+								ON wccode.Wc_Code_Id = wcstate.Wc_Code_Id
+								AND wccode.Is_Deleted = 0
+							WHERE wcstate.Is_Deleted = 0
+							  AND COALESCE(wcstate.Is_Employee_Workers_Comp, 0) = 0
+						)
+						-- Perform optimized update with pre-computed values
+						UPDATE tcg
+						SET Is_Wc_Setup_Misssing = 0
+						FROM #tmp_gross_lines tcg
+						INNER JOIN StateMapping sm
+							ON tcg.eor_employee_id = sm.eor_employee_id
+							AND tcg.timecard_header_id = sm.timecard_header_id
+						INNER JOIN CapsPay.Cf_Wc_Group wcg WITH (NOLOCK)
+							ON wcg.Wc_Group_Id = sm.wc_group_id
+							AND wcg.Is_Exclude_Corp = 0
+							AND wcg.Is_Active = 1
+							AND wcg.Is_Deleted = 0
+						INNER JOIN WcCodeMapping wcm
+							ON wcg.Wc_Group_Id = wcm.Wc_Group_Id
+							AND sm.target_state = wcm.State
+						INNER JOIN CapsPay.Ax_Work_Comp_Def wcdef WITH (NOLOCK)
+							ON sm.Contract_Type_Id = wcdef.Contract_Type_Id
+							AND sm.Wcomp_Type_Code = wcdef.Work_Comp_Type
+							AND wcdef.Is_Deleted = 0
+						INNER JOIN CapsPay.Ax_Work_Comp_Mapping wcmap WITH (NOLOCK)
+							ON wcmap.Am_Wcomp_Code = wcm.Am_Wcomp_Code
+							AND wcdef.Ax_Work_Comp_Def_Id = wcmap.Ax_Work_Comp_Def_Id
+							AND wcmap.Is_Deleted = 0
+						WHERE tcg.is_compable = 1
+						  AND tcg.Is_Wc_Setup_Misssing = 1;
+
+						-- Clean up index (optional - dropped automatically with temp table)
+						DROP INDEX IF EXISTS IX_tmp_gross_wc_update ON #tmp_gross_lines
 
 						INSERT INTO @tmp_invalid_timecards
 							(
