@@ -8588,9 +8588,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				"75","77","78","80","82","83","85","87","88","90","92","93","95","97","98"
 			];
 
+			// Validate 4-digit integers during typing (e.g. "1024" -> last 2 digits "24" not in chart)
+			if (/^\d{4}$/.test(value)) {
+				var dp2 = value.substr(2, 2);
+				if (allowedMinuteDecimals.indexOf(dp2) === -1) {
+					return "Invalid Time Format.";
+				}
+				return true;
+			}
+
 			var parts = value.split('.');
 
-			// ✅ Only validate minutes if decimal part exists
+			// Only validate minutes if decimal part exists
 			if (parts.length === 2) {
 				var decimalPart = parts[1];
 
@@ -8804,11 +8813,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				if (minutePart.length === 1) minutePart += "0";
 				// Reject any decimal not in the time conversion chart
 				if (allowedMinuteDecimals.indexOf(minutePart) === -1) {
-					field.setValue('');
-					if (editor && editor.context && editor.context.record) {
-						editor.context.record.set(editor.context.field, '');
-					}
-					this.showTimeConversionPopup("Invalid time entry, Please refer to the Time conversion chart");
+					field.markInvalid("Invalid Time Format.");
 					return "Invalid Time Format.";
 				}
 			}
