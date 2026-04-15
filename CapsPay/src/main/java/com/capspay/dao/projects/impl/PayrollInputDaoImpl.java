@@ -149,4 +149,11 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		Integer count = sessionTemplate.selectOne("batchSqlMap.getIngestedTimecardCountByBatchId", batchId);
 		return count != null ? count : 0;
 	}
+
+	@Override
+	public Integer getDistinctIngestedTimecardCountByBatchId(Long batchId) {
+		logger.info("PayrollInputDaoImpl -> getDistinctIngestedTimecardCountByBatchId: " + batchId);
+		Integer count = sessionTemplate.selectOne("batchSqlMap.getDistinctIngestedTimecardCountByBatchId", batchId);
+		return count != null ? count : 0;
+	}
 }

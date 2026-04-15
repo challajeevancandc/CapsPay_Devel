@@ -29,5 +29,6 @@ public interface PayrollInputDao {
 
 	Integer getIngestedTimecardCountByBatchId(Long batchId);
 
+	Integer getDistinctIngestedTimecardCountByBatchId(Long batchId);
 }
 

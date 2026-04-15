@@ -24,7 +24,8 @@ CREATE TABLE [CapsPay].[Payroll_Input]
         Batch_Id                    BIGINT         NULL,
         SSN                         VARCHAR(10),
         Eor_Employee_Master_Id      INT,
-        Eor_Employee_Id             INT
+        Eor_Employee_Id             INT,
+        External_Reference_Id       VARCHAR(200)   NULL
     ) ON [PRIMARY];
 GO
 ALTER TABLE [CapsPay].[Payroll_Input]
@@ -79,6 +80,16 @@ CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Package_Tracking_Id]
      [Updated_On],
      [Updated_By]
     )
+    WITH (SORT_IN_TEMPDB = ON, ONLINE = OFF)
+    ON [PRIMARY];
+GO
+CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Batch_Type_Source_Deleted]
+    ON [CapsPay].[Payroll_Input] ([Batch_Id], [Payroll_Input_Type], [Payroll_Input_Source], [Is_Deleted])
+    WITH (SORT_IN_TEMPDB = ON, ONLINE = OFF)
+    ON [PRIMARY];
+GO
+CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Batch_Type_Source_Deleted_ExtRef]
+    ON [CapsPay].[Payroll_Input] ([Batch_Id], [Payroll_Input_Type], [Payroll_Input_Source], [Is_Deleted], [External_Reference_Id])
     WITH (SORT_IN_TEMPDB = ON, ONLINE = OFF)
     ON [PRIMARY];
 GO

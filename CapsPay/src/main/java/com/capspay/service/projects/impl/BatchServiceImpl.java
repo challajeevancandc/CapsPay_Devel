@@ -1,5 +1,6 @@
 package com.capspay.service.projects.impl;
 
+import com.capspay.Kafka.mapper.utils.MappingUtils;
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.controller.common.CommonController;
@@ -1589,9 +1590,20 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		Map<String,Object> batchDetailsMap = batchDetailsList.get(0);
 		batchDetailsMap.put("batchDefaultDetails", (batchDefaultDetailsList == null || batchDefaultDetailsList.isEmpty()) ? null : batchDefaultDetailsList);
 
-		// Add ingested timecard count from Payroll_Input table
-		Integer ingestedTimecardCount = payrollInputDao.getIngestedTimecardCountByBatchId(batchId);
-		batchDetailsMap.put("ingestedTimecardCount", ingestedTimecardCount);
+		Integer ingestedCount = MappingUtils.safeInteger(
+				payrollInputDao.getIngestedTimecardCountByBatchId(batchId));
+
+		Integer distinctCount = MappingUtils.safeInteger(
+				payrollInputDao.getDistinctIngestedTimecardCountByBatchId(batchId));
+
+		if (distinctCount > 0 && distinctCount != ingestedCount) {
+			logger.warn("Duplicate timecards detected for batchId={}. ingestedCount={}, distinctCount={}",
+					batchId, ingestedCount, distinctCount);
+		}
+
+		int finalCount = (distinctCount > 0) ? distinctCount : ingestedCount;
+
+		batchDetailsMap.put("ingestedTimecardCount", finalCount);
 
 		return batchDetailsMap;
 	}

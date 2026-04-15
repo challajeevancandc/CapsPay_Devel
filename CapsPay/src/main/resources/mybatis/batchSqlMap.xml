@@ -69,7 +69,16 @@
 			   Is_Exclude_Weekends       AS isExcludeWeekends,
 			   Is_Combine_To_One_Line    AS isCombineToOneLine,
 			   Is_Pay_Sheet_Per_Timecard AS isPaySheetPerTimecard,
-			   Is_Standard_Time AS isStandardTime
+			   Arrival_Method_Id	     AS arrivalMethodId,
+			   Check_Print_Date	         AS checkPrintDate,
+			   Direct_Deposit_Date 	     AS directDepositDate,
+			   Tax_Frequency 		     AS taxFrequency,
+	    Client_Requested_CheckPrint_Date AS clientReqCheckPrintedDate,
+			   Is_Standard_Time          AS isStandardTime,
+			   Estimated_Gross           AS estimatedGross,
+			   Expected_Timecard_Count   AS expectedTimecardCount,
+		Is_111_Line_Producer_OT_Approved AS is111LineProducerOtApproved,
+			   Is_111_MP_Approved        AS is111MpApproved
 		FROM capspay.Pa_Batch WITH (NOLOCK)
 		WHERE Batch_Id = #{id};
 	</select>
@@ -469,6 +478,15 @@
 
 	<select id="getIngestedTimecardCountByBatchId" parameterType="java.lang.Long" resultType="java.lang.Integer">
 		SELECT COUNT(1)
+		FROM CapsPay.Payroll_Input WITH (NOLOCK)
+		WHERE Is_Deleted = 0
+		  AND Payroll_Input_Type = 'ImportHourTimecard'
+		  AND Payroll_Input_Source = 'EXCELIMPORTS'
+		  AND Batch_Id = #{batchId}
+	</select>
+
+	<select id="getDistinctIngestedTimecardCountByBatchId" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		SELECT COUNT(DISTINCT External_Reference_Id)
 		FROM CapsPay.Payroll_Input WITH (NOLOCK)
 		WHERE Is_Deleted = 0
 		  AND Payroll_Input_Type = 'ImportHourTimecard'

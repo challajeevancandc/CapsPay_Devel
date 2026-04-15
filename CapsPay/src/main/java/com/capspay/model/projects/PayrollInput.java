@@ -80,7 +80,10 @@ public class PayrollInput implements Serializable {
 
 	@Column(name = "Eor_Employee_Id")
 	private Integer eorEmployeeId;
-	
+
+	@Column(name = "External_Reference_Id")
+	private String externalReferenceId;
+
 	public Long getPayrollInputId() {
 		return payrollInputId;
 	}
@@ -247,5 +250,13 @@ public class PayrollInput implements Serializable {
 
 	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
+	}
+
+    public String getExternalReferenceId() {
+		return externalReferenceId;
+	}
+
+	public void setExternalReferenceId(String externalReferenceId) {
+		this.externalReferenceId = externalReferenceId;
 	}
 }
