@@ -115,8 +115,14 @@ ${QUERY_TIMEOUT_SECONDS}            5
 ${SAMPLES_PER_STATE}                30     # Sample 30 employees per state (CA, CT, NY)
 ${MIN_RECORDS_FOR_CAPPING}          2      # Minimum records needed to validate capping logic
 
+# Logging and Performance Configuration - OPTIMIZATION: Reduce report size
+${LOG_QUERY_RESULTS}        FALSE    # Set to TRUE for debugging only (increases report size)
+${MAX_LOG_VIOLATIONS}       10       # Maximum violations to log in detail
+${ENABLE_PROGRESS_LOGS}     TRUE     # Show progress during long operations
+${LOG_LEVEL_DEFAULT}        INFO     # Default logging level (WARN for production)
+
 # Environment Configuration - Set active environment below
-${ENVIRONMENT}      TEST
+${ENVIRONMENT}      DEV
 
 # Pay Year Parameter - Can be overridden via command line with --variable PAY_YEAR:2025 or --variable PAY_YEAR:2026
 ${PAY_YEAR}         2026
@@ -676,6 +682,41 @@ Get Preloaded Billing Summary
     END
 
     RETURN    ${None}
+
+Get Detailed Cost Records For Employee State
+    [Documentation]    Get detailed cost records for a specific employee/EOR/state combination
+    ...                Returns list of records with: [0]=Ps_Eor_Tax_Id, [1]=Amount_Calculated_On,
+    ...                [2]=Amount (tax), [3]=Client_Id, [4]=Pay_Date, [5]=Timecard_Header_Id
+    ...                Used for detailed violation reporting with cost IDs and amounts
+    [Arguments]    ${employee_id}    ${eor_id}    ${state_code}
+
+    # Query to get all cost records for this employee/state combination
+    ${detail_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...        cost.Ps_Eor_Tax_Id,
+    ...        cost.Amount_Calculated_On,
+    ...        cost.Amount AS Tax_Amount,
+    ...        ig.Client_Id,
+    ...        ig.Pay_Date,
+    ...        cost.Timecard_Header_Id
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State = '${state_code}'
+    ...        AND ps.Eor_Employee_Id = ${employee_id}
+    ...        AND ig.Eor_Id = ${eor_id}
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND cost.Is_Deleted = 0
+    ...    ORDER BY cost.Created_On, cost.Ps_Eor_Tax_Id
+
+    @{detail_records}=    Execute SQL Query And Return Results    ${detail_query}
+
+    RETURN    ${detail_records}
 
 Build Common Table Joins
     [Documentation]    Build common JOIN clauses used across multiple queries
@@ -1259,66 +1300,187 @@ TC013_Multi_Client_Cost_Cap_Per_EOR
     [Documentation]    Test Example 4 (Chenna) - Multiple clients, cost capped at employee+EOR+STATE level
     ...                Cap is $7,000 PER STATE PER YEAR - employee can have separate caps in CA, CT, and NY
     ...                IMPORTANT: Cap comparison uses Amount_Calculated_On [3], NOT Taxable_Amount [4]
-    ...                OPTIMIZED: Uses preloaded data for much faster execution
-    [Tags]    multi_client    cost_capping    example4    functional    exteremelySlow
+    ...                OPTIMIZED: Uses preloaded data with batch queries - NO PER-EMPLOYEE QUERIES
+    [Tags]    multi_client    cost_capping    example4    functional
 
-    # Use preloaded data - NO DATABASE QUERY NEEDED!
+    # PERFORMANCE OPTIMIZATION: Get billing data in ONE query, then match with cost data
+    Log    Testing multi-client cost capping using optimized batch queries...
+
+    # Use preloaded cost data - NO DATABASE QUERY NEEDED for cost!
     @{multi_client_cost}=    Get Preloaded Multi Client Employees
 
-    Log    Found ${multi_client_cost.__len__()} employees with multiple clients in cost records
+    ${employee_count}=    Get Length    ${multi_client_cost}
+    Log To Console    \nTC013: Found ${employee_count} multi-client employees in preloaded cost data
 
-    # Process each employee found in preloaded data
+    IF    ${employee_count} == 0
+        Log To Console    ⚠ TC013: No multi-client employees found - test passes by default
+        Pass Execution    No multi-client employees found in test data
+    END
+
+    # OPTIMIZATION: Get ALL billing data in ONE query instead of per-employee queries
+    Log    Fetching billing data for all multi-client employees in single query...
+
+    # Build list of employee IDs to query
+    ${employee_ids}=    Create List
+    FOR    ${cost_record}    IN    @{multi_client_cost}
+        ${emp_id}=    Set Variable    ${cost_record[0]}
+        Append To List    ${employee_ids}    ${emp_id}
+    END
+
+    # Create comma-separated list for SQL IN clause
+    ${emp_ids_str}=    Catenate    SEPARATOR=,    @{employee_ids}
+
+    # Single batch query for ALL billing data
+    ${batch_billing_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...        ps.Eor_Employee_Id,
+    ...        ig.Eor_Id,
+    ...        btax.Work_State,
+    ...        SUM(btax.Amount_Billed_On) AS Total_Billing,
+    ...        COUNT(DISTINCT ig.Client_Id) AS Client_Count
+    ...    FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = btax.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND ps.Eor_Employee_Id IN (${emp_ids_str})
+    ...        AND btax.Is_Deleted = 0
+    ...    GROUP BY ps.Eor_Employee_Id, ig.Eor_Id, btax.Work_State
+
+    @{batch_billing_results}=    Execute SQL Query And Return Results    ${batch_billing_query}
+
+    # Build billing lookup dictionary for fast access
+    ${billing_lookup}=    Create Dictionary
+    FOR    ${billing_rec}    IN    @{batch_billing_results}
+        ${emp_id}=    Set Variable    ${billing_rec[0]}
+        ${eor}=    Set Variable    ${billing_rec[1]}
+        ${state}=    Set Variable    ${billing_rec[2]}
+        ${total_bill}=    Set Variable    ${billing_rec[3]}
+        ${client_cnt}=    Set Variable    ${billing_rec[4]}
+        ${key}=    Set Variable    ${emp_id}_${eor}_${state}
+        Set To Dictionary    ${billing_lookup}    ${key}    ${total_bill}|${client_cnt}
+    END
+
+    Log    Billing data loaded for ${batch_billing_results.__len__()} employee-state combinations
+
+    # Now validate cost vs billing using in-memory lookup
+    ${violations}=    Create List
+    ${validated_count}=    Set Variable    0
+
     FOR    ${cost_record}    IN    @{multi_client_cost}
         ${employee_id}=    Set Variable    ${cost_record[0]}
         ${eor_id}=    Set Variable    ${cost_record[1]}
         ${state_code}=    Set Variable    ${cost_record[2]}
-        ${total_cost}=    Set Variable    ${cost_record[3]}    # Amount_Calculated_On - USED for cap check
+        ${total_cost}=    Set Variable    ${cost_record[3]}
         ${client_count}=    Set Variable    ${cost_record[6]}
 
-        # STEP 2: Get billing totals for this specific employee (separate query to avoid many-to-many)
-        ${billing_query}=    Catenate    SEPARATOR=${SPACE}
-        ...    SELECT
-        ...    SUM(btax.Amount_Billed_On) AS Total_Billing_Subject_Wages,
-        ...    COUNT(DISTINCT ig.Client_Id) AS Billing_Client_Count
-        ...    FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
-        ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = btax.Timecard_Header_Id AND tch.Is_Deleted = 0
-        ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
-        ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-        ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
-        ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-        ...    WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-        ...    AND btax.Work_State = '${state_code}'
-        ...    AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
-        ...    AND ps.Eor_Employee_Id = ${employee_id}
-        ...    AND ig.Eor_Id = ${eor_id}
-        ...    AND btax.Is_Deleted = 0
+        ${lookup_key}=    Set Variable    ${employee_id}_${eor_id}_${state_code}
 
-        @{billing_results}=    Execute SQL Query And Return Results    ${billing_query}
-        ${total_billing}=    Set Variable    ${billing_results[0][0]}
-        ${billing_client_count}=    Set Variable    ${billing_results[0][1]}
+        # VALIDATION 1: Cost should not exceed cap PER STATE
+        IF    ${total_cost} > ${WAGE_CAP}
+            # Get detailed cost records for this employee/state combination
+            ${detail_records}=    Get Detailed Cost Records For Employee State    ${employee_id}    ${eor_id}    ${state_code}
+            ${detail_count}=    Get Length    ${detail_records}
 
-        # VALIDATION 1: Cost should not exceed cap PER STATE at employee+EOR+STATE level
-        # IMPORTANT: Cap comparison uses Amount_Calculated_On, NOT Taxable_Amount
-        ${validation1_status}=    Run Keyword And Return Status
-        ...    Should Be True    ${total_cost} <= ${WAGE_CAP}
+            # Build detailed violation message with cost IDs and amounts
+            ${violation}=    Set Variable    Employee ${employee_id}, EOR ${eor_id}, State ${state_code}: Total Cost ($${total_cost}) exceeds cap ($${WAGE_CAP}) - ${detail_count} cost records:
+            Append To List    ${violations}    ${violation}
 
-        Run Keyword If    not ${validation1_status}
-        ...    Run Keywords
-        ...    Log    Employee ${employee_id} EOR ${eor_id} State ${state_code} Year ${PAY_YEAR}:
-        ...    AND    Log    ${SPACE}${SPACE}Cost Total: $${total_cost} (from ${client_count} clients)
-        ...    AND    Log    ${SPACE}${SPACE}Billing Total: $${total_billing} (from ${billing_client_count} clients)
-        ...    AND    Fail    FAIL - Employee ID: ${employee_id}, EOR: ${eor_id}, State: ${state_code}, Year: ${PAY_YEAR} - Cost ($${total_cost}) exceeds cap ($${WAGE_CAP}) per state. Expected: <= $7,000
+            # Add individual cost record details
+            FOR    ${detail}    IN    @{detail_records}
+                ${cost_id}=    Set Variable    ${detail[0]}
+                ${amount_calc_on}=    Set Variable    ${detail[1]}
+                ${tax_amount}=    Set Variable    ${detail[2]}
+                ${client_id}=    Set Variable    ${detail[3]}
+                ${detail_line}=    Set Variable    → Cost ID: ${cost_id}, Employee: ${employee_id}, Amount_Calculated_On: $${amount_calc_on}, Tax_Amount: $${tax_amount}, Client: ${client_id}
+                Append To List    ${violations}    ${detail_line}
+            END
+        END
 
-        # VALIDATION 3: Verify client counts match between cost and billing
-        ${validation3_status}=    Run Keyword And Return Status
-        ...    Should Be Equal As Numbers    ${client_count}    ${billing_client_count}
+        # VALIDATION 2: Verify billing data exists
+        ${has_billing}=    Run Keyword And Return Status    Dictionary Should Contain Key    ${billing_lookup}    ${lookup_key}
 
-        Run Keyword If    not ${validation3_status}
-        ...    Run Keywords
-        ...    Log    Employee ${employee_id} EOR ${eor_id} State ${state_code} Year ${PAY_YEAR}:
-        ...    AND    Log    ${SPACE}${SPACE}Cost Total: $${total_cost} (from ${client_count} clients)
-        ...    AND    Log    ${SPACE}${SPACE}Billing Total: $${total_billing} (from ${billing_client_count} clients)
-        ...    AND    Fail    FAIL - Employee ID: ${employee_id}, EOR: ${eor_id}, State: ${state_code}, Year: ${PAY_YEAR} - Client count mismatch: Cost records show ${client_count} clients but Billing records show ${billing_client_count} clients
+        IF    ${has_billing}
+            ${billing_data}=    Get From Dictionary    ${billing_lookup}    ${lookup_key}
+            @{billing_parts}=    Split String    ${billing_data}    |
+            ${total_billing}=    Set Variable    ${billing_parts[0]}
+            ${billing_client_count}=    Set Variable    ${billing_parts[1]}
+
+            # VALIDATION 3: Verify client counts match
+            IF    '${client_count}' != '${billing_client_count}'
+                # Get detailed cost records for client count mismatch
+                ${detail_records}=    Get Detailed Cost Records For Employee State    ${employee_id}    ${eor_id}    ${state_code}
+                ${detail_count}=    Get Length    ${detail_records}
+
+                ${violation}=    Set Variable    Employee ${employee_id}, EOR ${eor_id}, State ${state_code}: Client count mismatch (Cost: ${client_count}, Billing: ${billing_client_count}) - ${detail_count} cost records:
+                Append To List    ${violations}    ${violation}
+
+                # Add individual cost record details
+                FOR    ${detail}    IN    @{detail_records}
+                    ${cost_id}=    Set Variable    ${detail[0]}
+                    ${amount_calc_on}=    Set Variable    ${detail[1]}
+                    ${tax_amount}=    Set Variable    ${detail[2]}
+                    ${client_id}=    Set Variable    ${detail[3]}
+                    ${detail_line}=    Set Variable    → Cost ID: ${cost_id}, Employee: ${employee_id}, Amount_Calculated_On: $${amount_calc_on}, Tax_Amount: $${tax_amount}, Client: ${client_id}
+                    Append To List    ${violations}    ${detail_line}
+                END
+            END
+        ELSE
+            Log    Warning: No billing data for Employee ${employee_id}, EOR ${eor_id}, State ${state_code}    level=WARN
+        END
+
+        ${validated_count}=    Evaluate    ${validated_count} + 1
+    END
+
+    # Report results
+    Log Violations With Limit    ${violations}    TC013
+
+    Log To Console    \n✓ TC013: ${validated_count} multi-client employees validated
+    Log    ✓ TC013: Validated ${validated_count} employees with multiple clients
+
+    # Fail if violations found
+    ${violation_count}=    Get Length    ${violations}
+    IF    ${violation_count} > 0
+        # Print detailed information for up to 5 employee violations
+        Log To Console    \n========================================
+        Log To Console    DETAILED VIOLATION REPORT (Up to 5 Employees)
+        Log To Console    ========================================
+
+        ${printed_employees}=    Set Variable    0
+        ${max_employees}=    Set Variable    5
+
+        FOR    ${violation_line}    IN    @{violations}
+            # Check if this is a summary line (starts with "Employee" and not with "→")
+            ${is_summary}=    Evaluate    "${violation_line}".startswith("Employee")
+            ${is_detail}=    Evaluate    "${violation_line}".startswith("→")
+
+            IF    ${is_summary}
+                # New employee violation - check if we should print it
+                IF    ${printed_employees} < ${max_employees}
+                    Log To Console    \n${violation_line}
+                    ${printed_employees}=    Evaluate    ${printed_employees} + 1
+                ELSE
+                    # We've printed enough, stop
+                    BREAK
+                END
+            ELSE IF    ${is_detail} and ${printed_employees} <= ${max_employees}
+                # Print detail lines for current employee (if we haven't exceeded limit)
+                Log To Console    ${violation_line}
+            END
+        END
+
+        IF    ${printed_employees} >= ${max_employees}
+            Log To Console    \n... additional violations not shown (increase max_employees to see more)
+        END
+
+        Log To Console    ========================================
+
+        Fail    Found ${violation_count} total violation entries in TC013 (${printed_employees} employee groups shown)
     END
 
 TC014_Jane_Doe_Example_CA_Resident_CAPS_EOR
@@ -1743,7 +1905,7 @@ TC018_Negative_Correction_Reversal_Test
     [Tags]    edge_case    reversal    correction    negative_amount    data_integrity  retestFail
 
     Log To Console    \n========================================
-    Log To Console    TC022: Testing Negative Correction/Reversal Logic
+    Log To Console    TC018: Testing Negative Correction/Reversal Logic
     Log To Console    ========================================
 
     # Find billing records with negative amounts (reversals/corrections)
@@ -1756,7 +1918,8 @@ TC018_Negative_Correction_Reversal_Test
     ...    cost.Taxable_Amount,
     ...    cost.Amount,
     ...    cost.Tax_Rate,
-    ...    cost.Timecard_Header_Void_Id
+    ...    cost.Timecard_Header_Void_Id,
+    ...    cost.Ps_Eor_Tax_Id
     ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
     ...    ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
@@ -1800,23 +1963,26 @@ TC018_Negative_Correction_Reversal_Test
         ${tax_amt}=    Set Variable    ${record[5]}
         ${tax_rate}=    Set Variable    ${record[6]}
         ${void_id}=    Set Variable    ${record[7]}
+        ${cost_id}=    Set Variable    ${record[8]}
 
         # Validation 1: Negative amounts should have corresponding void ID
         IF    '${void_id}' == 'None' or '${void_id}' == ''
-            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Negative amount without Void ID (Amount: ${amount_calc})
+            ${violation}=    Set Variable    [Cost ID: ${cost_id}] Employee ${employee_id}, State ${state}: Negative amount without Void ID (Amount: ${amount_calc})
             Append To List    ${violations}    ${violation}
         END
 
-        # Validation 2: Reversal records should have ZERO tax amount
+        # Validation 2: Reversal records should have ZERO or near-zero tax amount
         # Reversals zero out the previous record, they don't calculate new tax
-        IF    ${tax_amt} != 0
-            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Reversal tax should be $0 (Actual: ${tax_amt})
+        # Allow small tolerance for rounding
+        ${abs_tax_amt}=    Evaluate    abs(float(${tax_amt}))
+        IF    ${abs_tax_amt} > 0.01
+            ${violation}=    Set Variable    [Cost ID: ${cost_id}] Employee ${employee_id}, State ${state}: Reversal tax should be ~$0.00 (Actual: $${tax_amt})
             Append To List    ${violations}    ${violation}
         END
 
         # Validation 3: Negative values should be properly signed
         IF    ${amount_calc} >= 0 and ${taxable} < 0
-            ${violation}=    Set Variable    Employee ${employee_id}, State ${state}: Inconsistent signs (Calc: ${amount_calc}, Taxable: ${taxable})
+            ${violation}=    Set Variable    [Cost ID: ${cost_id}] Employee ${employee_id}, State ${state}: Inconsistent signs (Calc: ${amount_calc}, Taxable: ${taxable})
             Append To List    ${violations}    ${violation}
         END
 
@@ -1831,7 +1997,7 @@ TC018_Negative_Correction_Reversal_Test
     Log To Console    ${SPACE}${SPACE}Violations Found: ${violation_count}
 
     IF    ${violation_count} > 0
-        Log To Console    \n? TC022 FAILED: Found ${violation_count} violations in reversal records
+        Log To Console    \n? TC018 FAILED: Found ${violation_count} violations in reversal records
 
         ${display_count}=    Set Variable    0
         FOR    ${violation}    IN    @{violations}
@@ -1939,7 +2105,7 @@ TC019_Multi_EOR_Employee_Separate_Caps
     END
 
     Log    ✓ Validated ${multi_eor_count} employees working for multiple EORs using preloaded data
-    Log To Console    \n✓ TC031: ${multi_eor_count} multi-EOR employees validated - all have separate caps
+    Log To Console    \n✓ TC019: ${multi_eor_count} multi-EOR employees validated - all have separate caps
 
 TC020_Large_Payment_Boundary_Test
     [Documentation]    Verify that single payments exceeding $7,000 are properly capped
@@ -1950,7 +2116,7 @@ TC020_Large_Payment_Boundary_Test
     [Tags]    edge_case    boundary    large_payment    capping     retestFail
 
     Log To Console    \n========================================
-    Log To Console    TC032: Testing Large Payment Boundary Conditions
+    Log To Console    TC020: Testing Large Payment Boundary Conditions
     Log To Console    ========================================
 
     # Find employees with very large single payments (>$10,000 in a single record)
@@ -2067,7 +2233,7 @@ TC020_Large_Payment_Boundary_Test
     Log To Console    ${SPACE}${SPACE}Violations Found: ${violation_count}
 
     IF    ${violation_count} > 0
-        Log To Console    \n? TC032 FAILED: Found ${violation_count} violations in large payment records
+        Log To Console    \n? TC020 FAILED: Found ${violation_count} violations in large payment records
 
         ${display_count}=    Set Variable    0
         FOR    ${violation}    IN    @{violations}
@@ -2167,7 +2333,7 @@ TC021_Payment_Processing_Order
     END
 
     Log    ✓ Validated processing order - all records in correct order
-    Log To Console    \n✓ TC033: ${total_records} records validated in processing order
+    Log To Console    \n✓ TC021: ${total_records} records validated in processing order
 
 TC022_Payment_Processing_Order_Variation
     [Documentation]    Verify processing order with variations in payment dates
@@ -2247,7 +2413,7 @@ TC022_Payment_Processing_Order_Variation
     END
 
     Log    ✓ Validated processing order - all records in correct order
-    Log To Console    \n✓ TC034: ${total_records} records validated in processing order
+    Log To Console    \n✓ TC022: ${total_records} records validated in processing order
 
 TC023_Multiple_Records_Same_Day
     [Documentation]    Verify multiple payments on same day are processed in Created_On order
@@ -2258,7 +2424,7 @@ TC023_Multiple_Records_Same_Day
     [Tags]    edge_case    chronological_order    same_day
 
     Log    Testing multiple records same day processing...
-    Log To Console    \n\n=== TC035: Multiple Records Same Day Test ===\n
+    Log To Console    \n\n=== TC023: Multiple Records Same Day Test ===\n
 
     # ------------------------------------------------------------------------------------------
     # TEST SCENARIO 1: Find employees with multiple records on the same calendar day
@@ -2597,7 +2763,7 @@ TC024_Year_End_Crossing
     END
 
     Log    ✓ Validated processing order - all records in correct order
-    Log To Console    \n✓ TC035: ${total_records} records validated in processing order
+    Log To Console    \n✓ TC023: ${total_records} records validated in processing order
 
 TC025_Validate_Cross_Year_Capping
     [Documentation]    Validate that capping works correctly across year boundaries
@@ -2707,10 +2873,6 @@ TC026_Concurrent_Processing_Simulation
         ...    First concurrent query should succeed
         Should Be True    ${count2} >= 0
         ...    Second concurrent query should succeed
-
-# ----------------------------------------------------------------------------
-    # Category 4: Preview vs Execute Mode (Tests TC041-TC045)
-# ----------------------------------------------------------------------------
 
 TC027_Preview_Mode_Read_Only
         [Documentation]    Verify preview mode does not modify any data
@@ -2950,7 +3112,7 @@ TC033_Late_Posted_Prior_Year_Payment
     [Tags]    year_boundary    late_posting    attribution
 
     Log    Testing late-posted payment year attribution...
-    Log To Console    \n\n=== TC047: Late Posted Prior Year Payment Test ===\n
+    Log To Console    \n\n=== TC033: Late Posted Prior Year Payment Test ===\n
 
     # ------------------------------------------------------------------------------------------
     # TEST SCENARIO 1: Find records where work year differs from posting year
@@ -3246,7 +3408,7 @@ TC034_Leap_Year_Handling
     [Tags]    year_boundary    leap_year    date_handling
 
     Log    Testing leap year date handling...
-    Log To Console    \n\n=== TC049: Leap Year Handling Test ===\n
+    Log To Console    \n\n=== TC034: Leap Year Handling Test ===\n
 
     # Determine if the test year is a leap year
     ${is_leap_year}=    Evaluate    (${PAY_YEAR} % 4 == 0 and ${PAY_YEAR} % 100 != 0) or (${PAY_YEAR} % 400 == 0)
@@ -3587,7 +3749,7 @@ TC035_First_Day_Of_Year_Processing
     [Tags]    year_boundary    year_start    resetfail
 
     Log    Testing first day of year processing...
-    Log To Console    \n\n=== TC050: First Day Of Year Processing Test ===\n
+    Log To Console    \n\n=== TC035: First Day Of Year Processing Test ===\n
 
     # ------------------------------------------------------------------------------------------
     # TEST SCENARIO 1: Find January 1 records
@@ -3967,11 +4129,11 @@ TC039_Audit_Trail_Validation
         ...                Uses Updated_By and Updated_On fields (no Created_By field exists in table)
         ...                Verifies Update_Count = 0 to confirm these are new inserts (not updates)
         ...                OPTIMIZED: Uses separate query with only required audit fields
-        [Tags]    TC054    security    audit    compliance
+        [Tags]    TC039    security    audit    compliance
 
         Log    Testing audit trail validation for INSERT operations using optimized query...
 
-        # Execute separate optimized query for TC054 - only select required audit fields
+        # Execute separate optimized query for TC039 - only select required audit fields
         ${audit_query}=    Catenate    SEPARATOR=${SPACE}
         ...    SELECT DISTINCT
         ...        Updated_By,
@@ -4045,19 +4207,19 @@ TC039_Audit_Trail_Validation
         # Report violations if any found
         IF    ${violation_count} > 0
             Log    \n+--------------------------------------------------------------------------------------+    level=ERROR
-            Log    � TC054 AUDIT TRAIL VALIDATION FAILURES - ${violation_count} VIOLATION(S) DETECTED        level=ERROR
+            Log    � TC039 AUDIT TRAIL VALIDATION FAILURES - ${violation_count} VIOLATION(S) DETECTED        level=ERROR
             Log    +--------------------------------------------------------------------------------------+    level=ERROR
             Log To Console    \n+--------------------------------------------------------------------------------------+
-            Log To Console    � ? TC054 AUDIT TRAIL VALIDATION FAILURES - ${violation_count} VIOLATION(S) DETECTED
+            Log To Console    │ ✗ TC039 AUDIT TRAIL VALIDATION FAILURES - ${violation_count} VIOLATION(S) DETECTED
             Log To Console    +--------------------------------------------------------------------------------------+
             Log To Console    \nFailed Cost IDs:
             FOR    ${violation}    IN    @{violations}
                 Log To Console    ${SPACE}${SPACE}${violation}
             END
-            Fail    TC054: ${violation_count} audit trail violations found in ${validation_count} records. See detailed violations above.
+            Fail    TC039: ${violation_count} audit trail violations found in ${validation_count} records. See detailed violations above.
         ELSE
-            Log    ? Validated ${validation_count} audit records for TEST_USER_ID (${TEST_USER_ID}) - all audit fields correct
-            Log To Console    \n? TC054: ${validation_count} records validated - all audit fields correct (no violations)
+            Log    ✓ Validated ${validation_count} audit records for TEST_USER_ID (${TEST_USER_ID}) - all audit fields correct
+            Log To Console    \n✓ TC039: ${validation_count} records validated - all audit fields correct (no violations)
         END
 
         # Ensure we found at least some records for the test user
@@ -4119,12 +4281,10 @@ TC040_Soft_Delete_Integrity
     Should Be True    ${active_count} >= 0
     ...    Active record count should be retrievable
 
+    # Also verify no orphaned cost records exist without valid billing records
+    Log    Checking for orphaned cost records...
 
-
-    [Documentation]    Verify no orphaned cost records exist without valid billing records
-    [Tags]    data_integrity    validation
-
-    ${query}=    Catenate    SEPARATOR=${SPACE}
+    ${orphaned_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT COUNT(*) AS OrphanedRecords
     ...    FROM CapsPay.Ps_Eor_Tax c WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Tc_Timecard_Header tch on c.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -4140,16 +4300,19 @@ TC040_Soft_Delete_Integrity
     ...    AND b.Is_Deleted = 0
     ...    )
 
-    @{results}=    Execute SQL Query And Return Results    ${query}
-    ${orphaned_count}=    Set Variable    ${results[0][0]}
+    @{orphaned_results}=    Execute SQL Query And Return Results    ${orphaned_query}
+    ${orphaned_count}=    Set Variable    ${orphaned_results[0][0]}
 
     Should Be Equal As Numbers    ${orphaned_count}    0
     ...    No orphaned cost records should exist. Found ${orphaned_count}
+
+    Log    ✓ TC040: No orphaned cost records found
 
 TC041_Billing_Cost_Tax_Amount_Comparison
     [Documentation]    Compare billing vs cost tax amounts for data consistency
     ...                Uses dedicated cost summary query for this test case
     [Tags]    validation    billing_cost_comparison
+    [Timeout]    30 minutes
 
     Log    Comparing billing vs cost tax amounts...
 
@@ -4269,7 +4432,7 @@ TC041_Billing_Cost_Tax_Amount_Comparison
 
     ${total_comparisons}=    Get Length    ${keys}
     Log    ✓ Validated ${total_comparisons} employee/state combinations using preloaded data
-    Log To Console    \n✓ TC029: ${total_comparisons} comparisons validated - all cost <= billing
+    Log To Console    \n✓ TC041: ${total_comparisons} comparisons validated - all cost <= billing
 
 TC042_Transaction_Rollback_On_Error
     [Documentation]    Verify transaction automatically rolls back on error
@@ -4422,20 +4585,20 @@ TC043_Verify_Tax_Rate_Application_By_Date
     ...    ORDER BY ig.Eor_Id, ps.Eor_Employee_Id, cost.Created_On, cost.Ps_Eor_Tax_Id
 
     # Execute queries to get state-specific data
-    Log    [TC022] Fetching CA state data from database...
+    Log    [TC043] Fetching CA state data from database...
     @{CA_COST_DATA}=    Execute SQL Query And Return Results    ${ca_query}
     ${ca_count}=    Get Length    ${CA_COST_DATA}
-    Log    [TC022] Fetched ${ca_count} CA records
+    Log    [TC043] Fetched ${ca_count} CA records
 
-    Log    [TC022] Fetching CT state data from database...
+    Log    [TC043] Fetching CT state data from database...
     @{CT_COST_DATA}=    Execute SQL Query And Return Results    ${ct_query}
     ${ct_count}=    Get Length    ${CT_COST_DATA}
-    Log    [TC022] Fetched ${ct_count} CT records
+    Log    [TC043] Fetched ${ct_count} CT records
 
-    Log    [TC022] Fetching NY state data from database...
+    Log    [TC043] Fetching NY state data from database...
     @{NY_COST_DATA}=    Execute SQL Query And Return Results    ${ny_query}
     ${ny_count}=    Get Length    ${NY_COST_DATA}
-    Log    [TC022] Fetched ${ny_count} NY records
+    Log    [TC043] Fetched ${ny_count} NY records
 
     # Use individual state query results - direct database access per state
     # Index mapping (after removing billing columns):
@@ -4452,7 +4615,7 @@ TC043_Verify_Tax_Rate_Application_By_Date
     # Process each state's data
     @{states}=    Create List    CA    CT    NY
     FOR    ${state}    IN    @{states}
-        Log    [TC022] Processing state: ${state}
+        Log    [TC043] Processing state: ${state}
         # Select the query result list for this state
         IF    '${state}' == 'CA'
             ${state_records}=    Set Variable    ${CA_COST_DATA}
@@ -4557,12 +4720,12 @@ TC043_Verify_Tax_Rate_Application_By_Date
             Log To Console    \n... and ${failure_count - ${MAX_DISPLAY_FAILURES}} more failures (check detailed log)
         END
 
-        Fail    TC022 Tax Rate Validation Failed! ${failure_count} records have incorrect tax rates. See detailed report above.
+        Fail    TC043 Tax Rate Validation Failed! ${failure_count} records have incorrect tax rates. See detailed report above.
     ELSE
-        Log    ? Validated ${before_count} records before elimination date using individual state queries
-        Log    ? Validated ${after_count} records after elimination date using individual state queries
-        Log    ? Skipped ${reversal_skipped_count} reversal records (not used for rate validation)
-        Log To Console    \n? TC022: ${before_count} pre-elimination + ${after_count} post-elimination records validated (${reversal_skipped_count} reversals skipped)
+        Log    ✓ Validated ${before_count} records before elimination date using individual state queries
+        Log    ✓ Validated ${after_count} records after elimination date using individual state queries
+        Log    ✓ Skipped ${reversal_skipped_count} reversal records (not used for rate validation)
+        Log To Console    \n✓ TC043: ${before_count} pre-elimination + ${after_count} post-elimination records validated (${reversal_skipped_count} reversals skipped)
     END
 
 TC044_Cost_Record_After_Cap_Has_Zero_Values
@@ -4690,7 +4853,7 @@ TC044_Cost_Record_After_Cap_Has_Zero_Values
     # Report violations if any
     ${violation_count}=    Get Length    ${violations}
     IF    ${violation_count} > 0
-        Log To Console    \n? TC020 FAILED: Found ${violation_count} post-cap records with non-zero values
+        Log To Console    \n✗ TC044 FAILED: Found ${violation_count} post-cap records with non-zero values
         ${display_count}=    Set Variable    0
         FOR    ${violation}    IN    @{violations}
             ${display_count}=    Evaluate    ${display_count} + 1
@@ -4706,42 +4869,70 @@ TC044_Cost_Record_After_Cap_Has_Zero_Values
         Fail    Found ${violation_count} post-cap records with non-zero values (should be $0)
     END
 
-    Log    ? Validated ${post_cap_count} post-cap $0 records from ${total_samples} employees
+    Log    ✓ Validated ${post_cap_count} post-cap $0 records from ${total_samples} employees
     Log    State Distribution - CA: ${ca_samples}, CT: ${ct_samples}, NY: ${ny_samples}
-    Log To Console    \n? TC020: ${post_cap_count} post-cap records validated
+    Log To Console    \n✓ TC044: ${post_cap_count} post-cap records validated
     Log To Console    State Samples - CA: ${ca_samples}, CT: ${ct_samples}, NY: ${ny_samples} (Total: ${total_samples})
 
 TC045_Validate_No_Employee_Exceeds_Cap
     [Documentation]    Validation: Verify no employee has cost calculated on wages > $7,000 PER STATE
     ...    Validates per: Employee + EOR + State + Year (using PAY_YEAR parameter)
     ...    An employee CAN have $7K in CA + $7K in CT + $7K in NY = $21K total (separate caps)
-    ...    OPTIMIZED: Uses preloaded summary data - NO DATABASE QUERY
+    ...    INDEPENDENT: Creates its own SQL query specific to cap validation
+    ...    Does NOT use SUITE_EMPLOYEE_SUMMARY_DATA - fully self-contained test
     [Tags]    validation    critical    data_integrity    per_state_cap
 
     Log To Console    \n========================================
-    Log To Console    TC011: Validating wage caps for year ${PAY_YEAR} (using preloaded data)
+    Log To Console    TC045: Validating wage caps for year ${PAY_YEAR} (individual query)
     Log To Console    ========================================
 
-    # Use preloaded summary data - NO DATABASE QUERY NEEDED!
-    @{violations}=    Create List
+    # Execute dedicated query for cap validation
+    Log To Console    \n\\[1/2] Querying employee wage caps per state...
+    ${query_start}=    Get Current Date    result_format=epoch
 
-    FOR    ${record}    IN    @{SUITE_EMPLOYEE_SUMMARY_DATA}
-        ${total_calculated}=    Set Variable    ${record[3]}    # Amount_Calculated_On - USED for cap comparison
+    ${cap_validation_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...        ps.Eor_Employee_Id,
+    ...        ig.Eor_Id,
+    ...        cost.State,
+    ...        SUM(cost.Amount_Calculated_On) AS Total_Calculated_On
+    ...    FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...        ON cost.Timecard_Header_Id = tch.Timecard_Header_Id AND cost.Is_Deleted = 0
+    ...    WHERE ig.Eor_Id = ${EOR_ID}
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND ig.Is_Deleted = 0
+    ...        AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State IN ('CA', 'CT', 'NY')
+    ...    GROUP BY ps.Eor_Employee_Id, ig.Eor_Id, cost.State
+    ...    HAVING SUM(cost.Amount_Calculated_On) > ${WAGE_CAP}
+    ...    ORDER BY ps.Eor_Employee_Id, cost.State
+    ...    OPTION (MAXDOP 1, RECOMPILE)
 
-        IF    ${total_calculated} > ${WAGE_CAP}
-            Append To List    ${violations}    ${record}
-        END
-    END
+    @{cap_results}=    Execute SQL Query And Return Results    ${cap_validation_query}
 
-    ${count}=    Get Length    ${violations}
+    ${query_end}=    Get Current Date    result_format=epoch
+    ${query_duration}=    Evaluate    ${query_end} - ${query_start}
+
+    ${count}=    Get Length    ${cap_results}
+    Log To Console    ✓ Query completed in ${query_duration}s - Found ${count} cap violations
 
     # Print troubleshooting data
+    Log To Console    \n\\[2/2] Analyzing results...
     Log To Console    Found ${count} violations exceeding cap for year ${PAY_YEAR}
 
     IF    ${count} > 0
-        Log To Console    \nVIOLATIONS FOUND - Details:
+        Log To Console    \nVIOLATIONS FOUND - Details (Top 10 for reference):
+        ${max_to_display}=    Evaluate    min(10, ${count})
         ${violation_index}=    Set Variable    ${1}
-        FOR    ${violation}    IN    @{violations}
+        FOR    ${violation}    IN    @{cap_results}
+            # Only display first 10 violations
+            Exit For Loop If    ${violation_index} > ${max_to_display}
+
             ${employee_id}=    Set Variable    ${violation[0]}
             ${eor_id}=    Set Variable    ${violation[1]}
             ${state}=    Set Variable    ${violation[2]}
@@ -4760,6 +4951,11 @@ TC045_Validate_No_Employee_Exceeds_Cap
             Log    VIOLATION: Year=${PAY_YEAR}, EOR_ID=${eor_id}, Employee_ID=${employee_id}, State=${state}, Total_Wages=$${total_wages}, Cap=$${WAGE_CAP}
 
             ${violation_index}=    Evaluate    ${violation_index} + 1
+        END
+
+        # Show summary if more than 10 violations found
+        IF    ${count} > 10
+            Log To Console    \n... and ${count - 10} more violations (only top 10 displayed for reference)
         END
     ELSE
         Log To Console    ✓ No violations found for year ${PAY_YEAR}
@@ -5046,7 +5242,7 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     # ========================================================================
     ${test_start}=    Get Current Date    result_format=epoch
     Log To Console    \n========================================
-    Log To Console    TC057 OPTIMIZED - Starting validation
+    Log To Console    TC048 OPTIMIZED - Starting validation
     Log To Console    ========================================
 
     # ========================================================================
@@ -5127,8 +5323,8 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     # - Original: FOR loops + Evaluate = ~600 seconds (10 minutes per test!)
     # - Optimized: Native Python = ~5 seconds (120x faster)
     # - Root cause: Each Robot FOR iteration + Evaluate has ~10ms overhead
-    # Note: modules=decimal,Decimal required to evaluate Decimal('...') in data strings from Robot Framework
-    ${phase2_result}=    Evaluate    (lambda bd,cd,D:(lambda eb,ec,esm:([(eb.__setitem__(r[0],eb.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0)),esm.setdefault(r[0],[]).append(str(r[1])+":$"+str(float(r[2]) if r[2] is not None else 0.0)))for r in bd if r[0] is not None],[ec.__setitem__(r[0],ec.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0))for r in cd if r[0] is not None],{'billing':eb,'cost':ec,'states':esm})[-1])({},{},{}))(${billing_data},${cost_data},decimal.Decimal)    modules=decimal
+    # Note: Import Decimal class from decimal module to handle Decimal objects from database
+    ${phase2_result}=    Evaluate    (lambda bd,cd:(lambda eb,ec,esm:([(eb.__setitem__(r[0],eb.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0)),esm.setdefault(r[0],[]).append(str(r[1])+":$"+str(float(r[2]) if r[2] is not None else 0.0)))for r in bd if r[0] is not None],[ec.__setitem__(r[0],ec.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0))for r in cd if r[0] is not None],{'billing':eb,'cost':ec,'states':esm})[-1])({},{},{}))(${billing_data},${cost_data})    modules=decimal.Decimal
 
     ${employee_billing}=    Set Variable    ${phase2_result['billing']}
     ${employee_cost}=    Set Variable    ${phase2_result['cost']}
@@ -5296,7 +5492,7 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         # Fail with enhanced summary
         ${variance_pct_overall_fmt_fail}=    Evaluate    "{:.1f}".format(${variance_pct_overall})
         ${grand_variance_pct_fmt_fail}=    Evaluate    "{:.2f}".format(${grand_variance_pct})
-        Fail    TC057 FAILED: Billing vs Cost totals mismatch! Found ${variance_count} of ${total_employees} employees (${variance_pct_overall_fmt_fail}%) with variances totaling $${grand_variance} (${grand_variance_pct_fmt_fail}% of billing). See detailed report above.
+        Fail    TC048 FAILED: Billing vs Cost totals mismatch! Found ${variance_count} of ${total_employees} employees (${variance_pct_overall_fmt_fail}%) with variances totaling $${grand_variance} (${grand_variance_pct_fmt_fail}% of billing). See detailed report above.
     ELSE
         Log    BILLING VS COST TOTALS MATCH - ALL VALIDATIONS PASSED    INFO
         Log    Total Employees: ${total_employees}    INFO
@@ -5556,7 +5752,7 @@ TC052_Validate_Separate_Caps_Per_State
     [Tags]    multi_state    state_cap    critical    validation    code_review_fix
 
     Log To Console    \n========================================
-    Log To Console    TC059: Validate $7K Cap PER STATE
+    Log To Console    TC052: Validate $7K Cap PER STATE
     Log To Console    ========================================
 
     # Find ANY employee exceeding $7K in ANY SINGLE state
@@ -5598,7 +5794,7 @@ TC052_Validate_Separate_Caps_Per_State
         Fail    ❌ STATE CAP VIOLATION: ${violation_count} employee(s) exceed $7,000 in a single state. State-specific cap logic is NOT working!
     ELSE
         Log    ✓ No employees exceed $7K in any single state
-        Log To Console    \n✓ TC059 PASS: All state-specific caps enforced correctly
+        Log To Console    \n✓ TC052 PASS: All state-specific caps enforced correctly
     END
 
 TC053_State_Cap_Enforcement_Order
@@ -5609,7 +5805,7 @@ TC053_State_Cap_Enforcement_Order
     [Tags]    multi_state    state_cap    chronological     skip
 
     Log To Console    \n========================================
-    Log To Console    TC060: State Cap Enforcement Order
+    Log To Console    TC053: State Cap Enforcement Order
     Log To Console    ========================================
 
     # Find employee with multiple cost records in same state
@@ -5636,7 +5832,7 @@ TC053_State_Cap_Enforcement_Order
 
     IF    ${row_count} == 0
         Log    ⚠ No employees with 3+ records in same state
-        Log To Console    \n⚠ TC060: SKIP - Need employee with 3+ payments in same state
+        Log To Console    \n⚠ TC053: SKIP - Need employee with 3+ payments in same state
         Pass Execution    No suitable test data
     END
 
@@ -5686,7 +5882,7 @@ TC053_State_Cap_Enforcement_Order
     END
 
     Log    ✓ All records processed in order, running total never exceeded $${WAGE_CAP}
-    Log To Console    \n✓ TC060 PASS: Chronological order maintained, cap enforced
+    Log To Console    \n✓ TC053 PASS: Chronological order maintained, cap enforced
 
 TC054_CA_Resident_Works_Multiple_States_CAPS
     [Documentation]    HIGH: Verify CA resident under CAPS has all wages aggregated to CA cap
@@ -5696,44 +5892,51 @@ TC054_CA_Resident_Works_Multiple_States_CAPS
     [Tags]    multi_state    caps_eor    ca_resident    skip
 
     Log To Console    \n========================================
-    Log To Console    TC061: CA Resident Multi-State (CAPS)
+    Log To Console    TC054: CA Resident Multi-State (CAPS)
     Log To Console    ========================================
 
     # Step 1: Query billing data to find CA residents working in multiple work states
     ${billing_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 1
     ...        ps.Eor_Employee_Id,
-    ...        addr.State AS resident_state,
-    ...        COUNT(DISTINCT bt.Work_State) AS work_state_count,
-    ...        STRING_AGG(bt.Work_State, ', ') WITHIN GROUP (ORDER BY bt.Work_State) AS work_states
-    ...    FROM CapsPay.Tc_Timecard_Billing_Tax bt
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = bt.Timecard_Header_Id
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-    ...    INNER JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
+    ...        COUNT(DISTINCT tax_states.State_Code) AS work_state_count,
+    ...        STRING_AGG(tax_states.State_Code, ', ') WITHIN GROUP(ORDER BY tax_states.State_Code) AS work_states
+    ...    FROM CapsPay.Pr_Invoice_Group ig
+    ...        INNER JOIN CapsPay.Ps_Pay_Sheet ps
+    ...            ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+    ...               AND ps.Is_Deleted = 0
+    ...        JOIN CapsPay.Tc_Timecard_Header tch
+    ...            ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+    ...               AND tch.Is_Deleted = 0
+    ...        JOIN CapsPay.Tc_Timecard_Billing_Tax bt
+    ...            ON tch.Timecard_Header_Id = bt.Timecard_Header_Id
+    ...               AND bt.Is_Deleted = 0
+    ...        INNER JOIN CapsPay.Eo_Eor_Employee_Address addr
+    ...            ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
+    ...        INNER JOIN CapsPay.Pr_Tax_States tax_states ON tax_states.State_Num=REPLACE(bt.Description,'SUPPLEMENTAL FUTA BCR - ','')
     ...    WHERE bt.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...      AND ig.Eor_Id = ${EOR_CAPS}
-    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
-    ...      AND addr.State = 'CA'
-    ...      AND addr.Is_Deleted = 0
-    ...      AND bt.Is_Deleted = 0
-    ...     AND bt.amount_billed_on!=0
-    ...    GROUP BY ps.Eor_Employee_Id, addr.State
-    ...    HAVING COUNT(DISTINCT bt.Work_State) > 1
+    ...          AND ig.Eor_Id = ${EOR_CAPS}
+    ...          AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...          AND addr.State = 'CA'
+    ...          AND addr.Is_Deleted = 0
+    ...          AND bt.Is_Deleted = 0
+    ...          AND tax_states.State_Code!='CA'
+    ...    GROUP BY ps.Eor_Employee_Id
+    ...    HAVING COUNT(DISTINCT tax_states.State_Code) > 1
+    ...           AND SUM(bt.Amount_Billed_On) != 0
 
     ${billing_result}=    Query    ${billing_query}
     ${row_count}=    Get Length    ${billing_result}
 
     IF    ${row_count} == 0
         Log    ⚠ No CA residents working in multiple states found
-        Log To Console    \n⚠ TC061: SKIP - No CA resident with multi-state work
+        Log To Console    \n⚠ TC054: SKIP - No CA resident with multi-state work
         Pass Execution    No suitable test data
     END
 
     ${employee_id}=    Set Variable    ${billing_result[0][0]}
-    ${resident_state}=    Set Variable    ${billing_result[0][1]}
-    ${work_state_count}=    Set Variable    ${billing_result[0][2]}
-    ${work_states}=    Set Variable    ${billing_result[0][3]}
+    ${work_state_count}=    Set Variable    ${billing_result[0][1]}
+    ${work_states}=    Set Variable    ${billing_result[0][2]}
 
     # Step 2: Query cost data and states for the identified employee (combined query)
     ${cost_and_state_query}=    Catenate    SEPARATOR=${SPACE}
@@ -5757,21 +5960,126 @@ TC054_CA_Resident_Works_Multiple_States_CAPS
     ${total_cost}=    Set Variable    ${cost_result[0][2]}
 
     Log To Console    \nEmployee ${employee_id}:
-    Log To Console    ${SPACE}${SPACE}Resident: ${resident_state}
+    Log To Console    ${SPACE}${SPACE}Resident: CA
     Log To Console    ${SPACE}${SPACE}Works in: ${work_states} (${work_state_count} states)
     Log To Console    ${SPACE}${SPACE}Cost States: ${cost_states}
     Log To Console    ${SPACE}${SPACE}Total Cost: $${total_cost}
 
+    # Query detailed cost records for violation logging
+    ${detail_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...        pet.Ps_Eor_Tax_Id,
+    ...        ps.Eor_Employee_Id,
+    ...        pet.State,
+    ...        pet.Amount_Calculated_On,
+    ...        ig.Pay_Date
+    ...    FROM CapsPay.Ps_Eor_Tax pet
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = pet.Timecard_Header_Id
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+    ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...      AND ps.Eor_Employee_Id = ${employee_id}
+    ...      AND ig.Eor_Id = ${EOR_CAPS}
+    ...      AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...      AND pet.Is_Deleted = 0
+    ...    ORDER BY ig.Pay_Date, pet.Ps_Eor_Tax_Id
+
+    ${detail_result}=    Query    ${detail_query}
+
     # For CA residents under CAPS, all cost should be in CA (single cap)
     # CA resident should have all cost in CA only (single $7K cap)
-    Should Be Equal As Numbers    ${state_count_in_cost}    1    CA resident should have cost in CA only
-    Should Be Equal    ${cost_states}    CA    All cost should be in CA for CA resident
+    ${state_validation_status}=    Run Keyword And Return Status
+    ...    Should Be Equal As Numbers    ${state_count_in_cost}    1
+    ${cost_state_validation_status}=    Run Keyword And Return Status
+    ...    Should Be Equal    ${cost_states}    CA
+    ${cap_validation_status}=    Run Keyword And Return Status
+    ...    Should Be True    ${total_cost} <= ${WAGE_CAP} + 0.01
 
-    # Total should not exceed $7K (single CA cap)
-    Should Be True    ${total_cost} <= ${WAGE_CAP} + 0.01    CA resident exceeded single CA cap
+    # Check for violations and log detailed information
+    ${has_violations}=    Evaluate    not (${state_validation_status} and ${cost_state_validation_status} and ${cap_validation_status})
 
-    Log    ✓ CA resident has all cost in CA state (single $7K cap)
-    Log To Console    \n✓ TC061 PASS: CA resident rule validated (all work → CA cap)
+    IF    ${has_violations}
+        Log To Console    \n❌ VIOLATIONS DETECTED FOR TC054
+        Log To Console    ========================================
+
+        # Log violation type
+        IF    not ${state_validation_status}
+            Log To Console    \n⚠ VIOLATION: CA resident has cost in ${state_count_in_cost} states (expected: 1)
+            Log    VIOLATION: CA resident should have cost in 1 state only, but found ${state_count_in_cost} states
+        END
+        IF    not ${cost_state_validation_status}
+            Log To Console    \n⚠ VIOLATION: Cost states are '${cost_states}' (expected: CA)
+            Log    VIOLATION: CA resident cost should be in CA only, but found states: ${cost_states}
+        END
+        IF    not ${cap_validation_status}
+            ${excess}=    Evaluate    float(${total_cost}) - float(${WAGE_CAP})
+            Log To Console    \n⚠ VIOLATION: Total cost $${total_cost} exceeds $${WAGE_CAP} cap by $${excess}
+            Log    VIOLATION: CA resident exceeded single CA cap - Total: $${total_cost}, Cap: $${WAGE_CAP}, Excess: $${excess}
+        END
+
+        # Log detailed cost records
+        ${separator}=    Evaluate    '─' * 100
+        Log To Console    \nDETAILED COST RECORDS (for troubleshooting):
+        Log To Console    ${separator}
+        Log To Console    Cost ID${SPACE}${SPACE}${SPACE}${SPACE}${SPACE}Employee ID${SPACE}${SPACE}${SPACE}${SPACE}${SPACE}State${SPACE}${SPACE}${SPACE}Amount${SPACE}${SPACE}${SPACE}${SPACE}${SPACE}${SPACE}${SPACE}${SPACE}${SPACE}${SPACE}Pay Date
+        Log To Console    ${separator}
+
+        ${record_count}=    Get Length    ${detail_result}
+        FOR    ${record}    IN    @{detail_result}
+            ${cost_id}=    Set Variable    ${record[0]}
+            ${emp_id}=    Set Variable    ${record[1]}
+            ${state}=    Set Variable    ${record[2]}
+            ${amount}=    Set Variable    ${record[3]}
+            ${pay_date}=    Set Variable    ${record[4]}
+
+            # Highlight non-CA states
+            ${state_marker}=    Set Variable If    '${state}' != 'CA'    ⚠    ${SPACE}
+
+            Log To Console    ${cost_id}\t${emp_id}\t${state_marker}${state}\t$${amount}\t${pay_date}
+            Log    COST RECORD: Cost_ID=${cost_id}, Employee_ID=${emp_id}, State=${state}, Amount=${amount}, Pay_Date=${pay_date}
+        END
+
+        Log To Console    ${separator}
+        Log To Console    Total Records: ${record_count}${SPACE}${SPACE}${SPACE}${SPACE}${SPACE}Total Amount: $${total_cost}
+        Log To Console    ${separator}
+
+        # Calculate state-wise breakdown
+        ${state_totals}=    Create Dictionary
+        FOR    ${record}    IN    @{detail_result}
+            ${state}=    Set Variable    ${record[2]}
+            ${amount}=    Set Variable    ${record[3]}
+            ${current_total}=    Get From Dictionary    ${state_totals}    ${state}    default=0
+            ${new_total}=    Evaluate    float(${current_total}) + float(${amount})
+            Set To Dictionary    ${state_totals}    ${state}    ${new_total}
+        END
+
+        Log To Console    \nSTATE-WISE BREAKDOWN:
+        @{states}=    Get Dictionary Keys    ${state_totals}
+        FOR    ${state}    IN    @{states}
+            ${state_total}=    Get From Dictionary    ${state_totals}    ${state}
+            ${marker}=    Set Variable If    '${state}' != 'CA'    ⚠    ✓
+            Log To Console    ${SPACE}${SPACE}${marker} ${state}: $${state_total}
+            Log    STATE TOTAL: State=${state}, Total_Amount=${state_total}
+        END
+        Log To Console    ========================================
+
+        # Now fail with the assertion
+        IF    not ${state_validation_status}
+            Fail    CA resident should have cost in CA only (1 state). Found ${state_count_in_cost} states: ${cost_states}
+        END
+        IF    not ${cost_state_validation_status}
+            Fail    All cost should be in CA for CA resident. Found states: ${cost_states}
+        END
+        IF    not ${cap_validation_status}
+            Fail    CA resident exceeded single CA cap. Total: $${total_cost}, Cap: $${WAGE_CAP}
+        END
+    ELSE
+        Log    ✓ CA resident has all cost in CA state (single $7K cap)
+        Log To Console    \n✓ TC054 PASS: CA resident rule validated (all work → CA cap)
+        Log To Console    ${SPACE}${SPACE}✓ State Count: ${state_count_in_cost} (expected: 1)
+        Log To Console    ${SPACE}${SPACE}✓ Cost States: ${cost_states} (expected: CA)
+        Log To Console    ${SPACE}${SPACE}✓ Total Cost: $${total_cost} (within cap: $${WAGE_CAP})
+    END
 
 TC055_Non_CA_Resident_Works_Multiple_States_CAPS
     [Documentation]    HIGH: Verify non-CA resident has separate cap per work state
@@ -5781,7 +6089,7 @@ TC055_Non_CA_Resident_Works_Multiple_States_CAPS
     [Tags]    multi_state    caps_eor    non_ca_resident    skip
 
     Log To Console    \n========================================
-    Log To Console    TC062: Non-CA Resident Multi-State (CAPS)
+    Log To Console    TC055: Non-CA Resident Multi-State (CAPS)
     Log To Console    ========================================
 
     # Find non-CA resident working in multiple applicable states (CA, NY, or CT)
@@ -5813,7 +6121,7 @@ TC055_Non_CA_Resident_Works_Multiple_States_CAPS
 
     IF    ${row_count} == 0
         Log    ⚠ No non-CA residents working in multiple states
-        Log To Console    \n⚠ TC062: SKIP - No non-CA resident with multi-state work
+        Log To Console    \n⚠ TC055: SKIP - No non-CA resident with multi-state work
         Pass Execution    No suitable test data
     END
 
@@ -5855,7 +6163,7 @@ TC055_Non_CA_Resident_Works_Multiple_States_CAPS
     Should Be True    ${cost_state_count} >= 2    Should have cost in 2+ states
 
     Log    ✓ Non-CA resident has separate caps per work state
-    Log To Console    \n✓ TC062 PASS: Work state rule with separate caps validated
+    Log To Console    \n✓ TC055 PASS: Work state rule with separate caps validated
 
 TC056_PAI_Employee_Works_Multiple_States
     [Documentation]    MEDIUM: Verify PAI employee has cost in resident state only
@@ -5865,7 +6173,7 @@ TC056_PAI_Employee_Works_Multiple_States
     [Tags]    multi_state    pai_eor    resident_state      skip
 
     Log To Console    \n========================================
-    Log To Console    TC063: PAI Employee Multi-State Work
+    Log To Console    TC056: PAI Employee Multi-State Work
     Log To Console    ========================================
 
     # Step 1: Get billing data - find employees working in multiple states
@@ -5891,6 +6199,7 @@ TC056_PAI_Employee_Works_Multiple_States
     ...        AND bt.Is_Deleted = 0
     ...    GROUP BY ps.Eor_Employee_Id, addr.State
     ...    HAVING COUNT(DISTINCT bt.Work_State) > 1
+    ...     AND SUM(bt.Amount_Billed_On)!=0
     ...    ORDER BY ps.Eor_Employee_Id;
 
     ${billing_result}=    Query    ${billing_query}
@@ -5898,7 +6207,7 @@ TC056_PAI_Employee_Works_Multiple_States
 
     IF    ${billing_row_count} == 0
         Log    ⚠ No PAI employees working in multiple states
-        Log To Console    \n⚠ TC063: SKIP - No PAI employee with multi-state work
+        Log To Console    \n⚠ TC056: SKIP - No PAI employee with multi-state work
         Pass Execution    No suitable test data
     END
 
@@ -5912,22 +6221,26 @@ TC056_PAI_Employee_Works_Multiple_States
     # Step 2: Get cost data for this specific employee
     Log To Console    \n[3/3] Querying cost data for employee ${employee_id}...
     ${cost_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    ;WITH DistinctStates AS (
+    ...        SELECT DISTINCT pet.State, ps.Eor_Employee_Id, pet.Amount_Calculated_On
+    ...        FROM CapsPay.Ps_Eor_Tax pet WITH (NOLOCK)
+    ...        INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...            ON tch.Timecard_Header_Id = pet.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...        INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...        INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...        WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...            AND ig.Eor_Id = ${EOR_PAI}
+    ...            AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...            AND ps.Eor_Employee_Id = ${employee_id}
+    ...            AND pet.Is_Deleted = 0
+    ...    )
     ...    SELECT
-    ...        COUNT(DISTINCT pet.State) AS cost_state_count,
-    ...        STRING_AGG(DISTINCT pet.State, ', ') WITHIN GROUP (ORDER BY pet.State) AS cost_states,
-    ...        SUM(pet.Amount_Calculated_On) AS total_cost
-    ...    FROM CapsPay.Ps_Eor_Tax pet WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-    ...        ON tch.Timecard_Header_Id = pet.Timecard_Header_Id AND tch.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
-    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
-    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    ...    WHERE pet.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...        AND ig.Eor_Id = ${EOR_PAI}
-    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
-    ...        AND ps.Eor_Employee_Id = ${employee_id}
-    ...        AND pet.Is_Deleted = 0;
+    ...        COUNT(DISTINCT State) AS cost_state_count,
+    ...        STRING_AGG(State, ',') WITHIN GROUP (ORDER BY State) AS cost_states,
+    ...        SUM(Amount_Calculated_On) AS total_cost
+    ...    FROM DistinctStates;
 
     ${cost_result}=    Query    ${cost_query}
     ${cost_state_count}=    Set Variable    ${cost_result[0][0]}
@@ -5955,7 +6268,7 @@ TC056_PAI_Employee_Works_Multiple_States
     ...    PAI resident state cap exceeded
 
     Log    ✓ PAI employee has all cost in resident state (single $7K cap)
-    Log To Console    \n✓ TC063 PASS: PAI resident state rule validated
+    Log To Console    \n✓ TC056 PASS: PAI resident state rule validated
 
 TC057_State_Change_Mid_Year
     [Documentation]    MEDIUM: Verify state change mid-year maintains separate caps
@@ -5965,7 +6278,7 @@ TC057_State_Change_Mid_Year
     [Tags]    multi_state    state_cap    temporal      skip
 
     Log To Console    \n========================================
-    Log To Console    TC064: State Change Mid-Year
+    Log To Console    TC057: State Change Mid-Year
     Log To Console    ========================================
 
     # This test verifies that when an employee works in different states
@@ -5997,7 +6310,7 @@ TC057_State_Change_Mid_Year
 
     IF    ${row_count} == 0
         Log    ⚠ No employees with state changes over 3+ months
-        Log To Console    \n⚠ TC064: SKIP - No employee with state changes over time
+        Log To Console    \n⚠ TC057: SKIP - No employee with state changes over time
         Pass Execution    No suitable test data
     END
 
@@ -6041,7 +6354,7 @@ TC057_State_Change_Mid_Year
     END
 
     Log    ✓ Each state maintains separate cap over time
-    Log To Console    \n✓ TC064 PASS: State caps maintained across time periods
+    Log To Console    \n✓ TC057 PASS: State caps maintained across time periods
 
 TC058_Multiple_States_Same_Timecard
     [Documentation]    LOW: Verify rare case of multiple states in same timecard
@@ -6051,7 +6364,7 @@ TC058_Multiple_States_Same_Timecard
     [Tags]    multi_state    state_cap    edge_case     skip
 
     Log To Console    \n========================================
-    Log To Console    TC065: Multiple States Same Timecard
+    Log To Console    TC058: Multiple States Same Timecard
     Log To Console    ========================================
 
     # Step 1: Find timecard with billing in multiple states
@@ -6082,7 +6395,7 @@ TC058_Multiple_States_Same_Timecard
 
     IF    ${billing_row_count} == 0
         Log    ⚠ No timecards found with multiple states
-        Log To Console    \n⚠ TC065: SKIP - Rare case: No timecard with multiple states
+        Log To Console    \n⚠ TC058: SKIP - Rare case: No timecard with multiple states
         Pass Execution    No suitable test data (rare scenario)
     END
 
@@ -6120,7 +6433,7 @@ TC058_Multiple_States_Same_Timecard
     ...    Cost states should match billing states
 
     Log    ✓ Multiple states in same timecard handled correctly
-    Log To Console    \n✓ TC065 PASS: Multi-state timecard validated
+    Log To Console    \n✓ TC058 PASS: Multi-state timecard validated
 
 
 

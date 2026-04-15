@@ -105,6 +105,7 @@ BEGIN
                                         AND pet.Tax_Type_Id = @P_Tax_Type_Id
                                         AND pet.Is_Deleted = 0
                 WHERE ps.Is_Deleted = 0
+                  AND ig.Eor_Id = @P_Eor_Id
                   AND YEAR(ig.Pay_Date) = @P_Pay_Year;
 
                 CREATE CLUSTERED INDEX IX_taxids_ps_eor_tax_id ON #taxids (ps_eor_tax_id);
@@ -133,7 +134,7 @@ BEGIN
                tch.Timecard_Header_Id,
                ps.Pay_Year_Month,
                ps.Eor_Employee_Id,
-               ig.Client_Id,
+               ig.Client_Id,ig.pay_date,
                tch.Timecard_Header_Adjusted_From_Id AS Timecard_Header_Void_Id,
                ea.State AS Employee_Resident_State
         INTO #tch_keys
@@ -191,7 +192,7 @@ BEGIN
                tax.Work_State,
                CASE
                    WHEN tch.Eor_Id = 1 THEN tax.state  -- CAPS: use billing tax state
-                   ELSE COALESCE(tax.state, tch.Employee_Resident_State)  -- PAI: fallback to employee address
+                   ELSE COALESCE(tax.state, tch.Employee_Resident_State,tax.work_state)  -- PAI: fallback to employee address
                    END AS resident_state,
                ISNULL(tax.Amount, 0.00) AS Bill_Amount,
                ISNULL(tax.Amount_Billed_On, 0.00) AS Amount_Billed_On,
@@ -205,12 +206,10 @@ BEGIN
                tch.Timecard_Header_Void_Id,
                CONCAT(ISNULL(tax_states.State_Num, '00'), @DEFAULT_GEOCODE_SUFFIX) AS Geocode,
                -- FIX #1: Added STATE dimension to PARTITION BY for per-state wage caps ($7K per state)
+               -- CPY-4767: Order by EOR → Employee → State → Invoice Date → Billing Tax ID
                ROW_NUMBER() OVER (
-                   PARTITION BY tch.Eor_Id, tch.Eor_Employee_Id, tax.Tax_Type_Id,
-                   iif(tch.eor_id=1, tax.Work_State, COALESCE(tax.state, tch.Employee_Resident_State,tax.Work_State))
-                   ORDER BY tch.Eor_Id, tch.Eor_Employee_Id,
-                       iif(tch.eor_id=1, tax.Work_State, COALESCE(tax.state, tch.Employee_Resident_State,tax.Work_State)),
-                       tax.Created_On, tch.Timecard_Header_Id
+                   PARTITION BY tch.Eor_Id, tch.Eor_Employee_Id, tax.Tax_Type_Id
+                   ORDER BY tch.pay_date, tax.Timecard_Billing_Tax_Id
                    ) AS Row_Sequence
         FROM #tch_keys tch
                  INNER JOIN CapsPay.Tc_Timecard_Billing_Tax tax
@@ -238,6 +237,7 @@ BEGIN
         DROP TABLE IF EXISTS #RunningTotals;
 
         -- Calculate running totals using window functions
+        -- Partition by state to maintain per-state $7K wage caps
         SELECT
             Eor_Id,
             Timecard_Header_Id,
@@ -259,6 +259,7 @@ BEGIN
             Geocode,
             Row_Sequence,
             -- Calculate running total BEFORE current record (excludes current row)
+            -- Partition by state for per-state wage caps
             ISNULL(
                     SUM(Amount_Billed_On) OVER (
                         PARTITION BY Eor_Id, Eor_Employee_Id, Tax_Type_Id,
@@ -269,6 +270,7 @@ BEGIN
                     0
             ) AS Running_Total_Before_Current,
             -- Calculate cumulative total INCLUDING current record
+            -- This continues to accumulate even above the wage cap to handle reversals properly
             SUM(Amount_Billed_On) OVER (
                 PARTITION BY Eor_Id, Eor_Employee_Id, Tax_Type_Id,
                 iif(Eor_Id=1, Work_State, resident_state)
@@ -280,6 +282,7 @@ BEGIN
 
         drop table if exists #FinalResults;
         -- Now calculate the capped amounts based on running totals
+        -- CPY-4767: Handle reversals properly - always process negative amounts
         SELECT
             Timecard_Header_Id,
             Tax_Type_Id,
@@ -290,29 +293,29 @@ BEGIN
             Country,
             iif(Eor_Id=1, Work_State, isnull(resident_state, Work_State)) AS State,
             -- Calculate Cost_Amount_Calculated_On (amount to apply tax rate to)
-            CASE WHEN Amount_Billed_On<0 THEN Amount_Billed_On
-                -- If we've already hit the wage cap before this record, cost = 0
-                 WHEN Cumulative_Amount_Billed_On >= @P_Wage_Limit THEN
-                     CASE WHEN Running_Total_Before_Current<@P_Wage_Limit THEN @P_Wage_Limit-Running_Total_Before_Current
-                          ELSE 0 END
-                -- If this record would push us over the wage cap, only use partial amount
-                 WHEN Running_Total_Before_Current + Amount_Billed_On > @P_Wage_Limit
-                     THEN @P_Wage_Limit - Cumulative_Amount_Billed_On
-                -- Otherwise use full amount
-                 ELSE Amount_Billed_On
+            CASE
+                -- Always process reversals (negative amounts) in full
+                WHEN Amount_Billed_On < 0 THEN Amount_Billed_On
+                -- For positive amounts, check if running total before current is already at or over cap
+                WHEN Running_Total_Before_Current >= @P_Wage_Limit THEN 0
+                -- If this positive amount would push us over the cap, only use the portion up to the cap
+                WHEN Running_Total_Before_Current + Amount_Billed_On > @P_Wage_Limit
+                    THEN @P_Wage_Limit - Running_Total_Before_Current
+                -- Otherwise use full positive amount
+                ELSE Amount_Billed_On
                 END AS Cost_Amount_Calculated_On,
             -- Calculate the actual Cost_Amount (tax to charge)
-            ROUND(CASE WHEN Bill_Amount<0 THEN Bill_Amount
-                      -- If we've already hit the wage cap before this record, cost = 0
-                       WHEN Cumulative_Amount_Billed_On >= @P_Wage_Limit THEN
-                           CASE WHEN Running_Total_Before_Current<@P_Wage_Limit THEN (@P_Wage_Limit-Running_Total_Before_Current) * (Tax_Rate / @PERCENTAGE_DIVISOR)
-                                ELSE 0 END
-                      -- If this record would push us over the wage cap, calculate tax on partial amount
-                       WHEN Running_Total_Before_Current + Amount_Billed_On > @P_Wage_Limit
-                           THEN (Cumulative_Amount_Billed_On - @P_Wage_Limit) * (Tax_Rate / @PERCENTAGE_DIVISOR)
+            ROUND(CASE
+                      -- Always process reversals (negative amounts) in full
+                      WHEN Bill_Amount < 0 THEN Bill_Amount
+                      -- For positive amounts, check if running total before current is already at or over cap
+                      WHEN Running_Total_Before_Current >= @P_Wage_Limit THEN 0
+                      -- If this positive amount would push us over the cap, calculate tax on partial amount
+                      WHEN Running_Total_Before_Current + Amount_Billed_On > @P_Wage_Limit
+                          THEN (@P_Wage_Limit - Running_Total_Before_Current) * (Tax_Rate / @PERCENTAGE_DIVISOR)
                       -- Otherwise use the full bill amount
-                       ELSE Bill_Amount
-                      END,2) AS Amount,
+                      ELSE Bill_Amount
+                      END, 2) AS Amount,
             Taxable_Amount,
             Tax_Rate,
             Geocode,
@@ -333,7 +336,7 @@ BEGIN
             Client_Id,
             Bill_Record_Created_On,
             Row_Sequence,
-            -- Running total capped at wage limit
+            -- Running total capped at wage limit (for positive amounts only)
             CASE
                 WHEN Cumulative_Amount_Billed_On > @P_Wage_Limit THEN @P_Wage_Limit
                 ELSE Cumulative_Amount_Billed_On
@@ -342,7 +345,8 @@ BEGIN
             Running_Total_Before_Current,
             Amount_Billed_On AS Current_Amount_Billed_On
         INTO #FinalResults
-        FROM #RunningTotals;
+        FROM #RunningTotals
+        ORDER BY Row_Sequence;
 
         SET @RowsPreview = @@ROWCOUNT;
 
@@ -462,7 +466,8 @@ BEGIN
                     Timecard_Header_Void_Id,
                     Is_Courtesy_Tax,
                     Is_Tax_Relief
-                FROM #FinalResults;
+                FROM #FinalResults
+                ORDER BY Row_Sequence;
 
                 SET @RowsInserted = @@ROWCOUNT;
 
