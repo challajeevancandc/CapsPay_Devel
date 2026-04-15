@@ -206,29 +206,13 @@ AS
 	  DROP TABLE IF EXISTS #tmpkeysps;
 	  DROP TABLE IF EXISTS #tmpchk;
 	  DROP TABLE IF EXISTS #tmptax;
-	  DROP TABLE IF EXISTS #tmpkeys2;
 	  DROP TABLE IF EXISTS #tmppstax;
 	  DROP TABLE IF EXISTS #tmptaxagg;
 	  DROP TABLE IF EXISTS #tmp_client_id;
 	  DROP TABLE IF EXISTS #tmp_project_id;
-	  DROP TABLE IF EXISTS #Zzz_Tmpkeys;
-	  DROP TABLE IF EXISTS #Zzz_Tmpkeysps;
-	  DROP TABLE IF EXISTS #Zzz_Tmpchk;
-	  DROP TABLE IF EXISTS #Zzz_Tmppstax;
-	  DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error;
-	  DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmpkeys;
-	  DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmppstax;
-	  DROP TABLE IF EXISTS #Zzz_Tmptax;
-	  DROP TABLE IF EXISTS #Zzz_Tmptaxagg;
-	  DROP TABLE IF EXISTS #Zzz_Treport0;
-	  DROP TABLE IF EXISTS #Zzz_Tmpqtr;
 	  DROP TABLE IF EXISTS #tmpsum;
-	  DROP TABLE IF EXISTS #Zzz_02_Paydtl;
-	  DROP TABLE IF EXISTS #Zzz_Tmpsum;
 	  DROP TABLE IF EXISTS #tmpdtl;
 	  DROP TABLE IF EXISTS #tmp_liabilities;
-	  DROP TABLE IF EXISTS #Zzz_rp_fed_tax_deposit;
-	  DROP TABLE IF EXISTS #Zzz_Treport77;
 	  DROP TABLE IF EXISTS #tmpqtr;
 
         CREATE TABLE #tmp_client_id
@@ -395,7 +379,21 @@ AS
             SET @Pay_Period_Q = concat(CAST(@pYear AS CHAR(4)), [CapsPay].lpad(CAST(@pQuarter AS CHAR(2)), 2, '0'));
         END;
 
-	   PRINT @Pay_Period_Q 
+	   PRINT @Pay_Period_Q
+
+      -- SARGable year/month range for pay_year_month filtering
+      DECLARE @YearMonthStart INT = CAST(@pYear AS INT) * 100 + 1;
+      DECLARE @YearMonthEnd   INT = CAST(@pYear AS INT) * 100 + 12;
+
+      -- SARGable quarter range for pay_year_month filtering
+      DECLARE @QuarterMonthStart INT = NULL;
+      DECLARE @QuarterMonthEnd   INT = NULL;
+      IF @pQuarter IS NOT NULL
+      BEGIN
+          SET @QuarterMonthStart = CAST(@pYear AS INT) * 100 + (CAST(@pQuarter AS INT) - 1) * 3 + 1;
+          SET @QuarterMonthEnd   = CAST(@pYear AS INT) * 100 + CAST(@pQuarter AS INT) * 3;
+      END
+
       IF @pAggregateBy IS NULL
         BEGIN
             SET @pAggregateBy = 'Check';
@@ -590,6 +588,9 @@ AS
       CREATE INDEX Ix_idpay_card
         ON #tmpkeys (idpay_card);
 
+      CREATE NONCLUSTERED INDEX IX_tmpkeys_ps_neg
+        ON #tmpkeys (idpay_sheet, is_negative);
+
       CREATE TABLE #tmpkeysps
         (
            idpay_sheet  BIGINT,
@@ -693,7 +694,7 @@ AS
                                               AND proj.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Tax_Type taxType ON eor_tax.tax_type_id = taxType.tax_type_id
                                                   AND taxType.is_deleted = 0
-      WHERE      inv_grp.eor_id = isnull(@pCorp, inv_grp.eor_id)
+      WHERE      (@pCorp IS NULL OR inv_grp.eor_id = @pCorp)
                  AND (@pClient_from IS NULL
                        OR cli.client_id IN (SELECT client_id
                                              FROM   #tmp_client_id))
@@ -706,9 +707,9 @@ AS
                  AND (@pCheckDate_From IS NULL OR @pCheckDate_From = ''
                        OR (sheet.pay_date >= @pCheckDate_From
                            AND sheet.pay_date <= @pCheckDate_To))
-                 AND (@Pay_Period_Q IS NULL
-                       OR (concat(CAST(LEFT(eor_tax.pay_year_month, 4) AS CHAR(4)), [CapsPay].lpad(CAST(FLOOR(((RIGHT(eor_tax.pay_year_month, 2) - 1) / 3) + 1) AS CHAR(2)), 2, '0')) = @Pay_Period_Q))
-                 AND LEFT(eor_tax.pay_year_month, 4) = @pYear
+                 AND (@QuarterMonthStart IS NULL
+                       OR eor_tax.pay_year_month BETWEEN @QuarterMonthStart AND @QuarterMonthEnd)
+                 AND eor_tax.pay_year_month BETWEEN @YearMonthStart AND @YearMonthEnd
                  AND eor_tax.country = @pCountry
                  AND ((@Is_1042 = 0
                        AND NOT(taxType.tax_type LIKE '%FIT-CORP%'))
@@ -739,12 +740,6 @@ AS
         sheet.pay_sheet_reprint_id,-- eor_tax.pay_year_month, 
         emp_type.employee_type;
       
-        DROP TABLE IF EXISTS #Zzz_Tmpkeys;
-
-      SELECT *
-      INTO   #Zzz_Tmpkeys
-      FROM   #tmpkeys;
-
       --
       --	pay sheet keys table
       --
@@ -766,12 +761,6 @@ AS
       ;
 
 
-        DROP TABLE IF EXISTS #Zzz_Tmpkeysps;
-
-      SELECT *
-      INTO   #Zzz_Tmpkeysps
-      FROM   #tmpkeysps;
-
       --
       --	checks
       --
@@ -780,7 +769,7 @@ AS
                  MAX(payment_status) payment_status,
                  -- isnull([CapsPay].greatest(tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative,
 				CASE WHEN  CONVERT(SMALLINT, isnull(tcha.is_void_check, 0)) + CONVERT(SMALLINT, isnull(tcha.is_negative_adjustment, 0)) >= 1 THEN 1 ELSE 0 END AS is_negative,
-                 MIN(COALESCE(payment.check_number, 'N/A')) AS check_number
+                 MIN(COALESCE(CAST(payment.check_number AS VARCHAR(20)), 'N/A')) AS check_number
       FROM       #tmpkeysps
       LEFT JOIN  [CapsPay].Ps_Pay_Sheet sheetReissue ON #tmpkeysps.idpay_sheet = sheetReissue.pay_sheet_reprint_id
                                                         AND sheetReissue.is_deleted = 0
@@ -799,12 +788,6 @@ AS
       -- ORDER BY NULL
       ;
 
-
-        DROP TABLE IF EXISTS #Zzz_Tmpchk;
-
-      SELECT *
-      INTO   #Zzz_Tmpchk
-      FROM   #tmpchk;
 
       --  -----------------------------------
       --  Gross wages
@@ -835,13 +818,6 @@ AS
                         -- ORDER BY NULL
                         ) tg ON #tmpkeys.idpay_sheet = tg.idpay_sheet
                                 AND #tmpkeys.is_negative = tg.is_negative
-
-      --
-      --	duplicate keys table
-      --
-      SELECT *
-      INTO   #tmpkeys2
-      FROM   #tmpkeys;
 
       --  -----------------------------------
       --  EOR tax (EE and ER)
@@ -917,6 +893,7 @@ AS
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcHeader.timecard_header_id = tcha.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      eor_tax.country = @pCountry
+                 AND eor_tax.pay_year_month BETWEEN @YearMonthStart AND @YearMonthEnd
                  AND ((@Is_1042 = 0
                        AND NOT(taxType.tax_type LIKE '%FIT-CORP%'))
                        OR (@Is_1042 = 1
@@ -937,15 +914,11 @@ AS
       -- ORDER BY NULL
       ;
 
-
-        DROP TABLE IF EXISTS #Zzz_Tmppstax;
-
-      SELECT *
-      INTO   #Zzz_Tmppstax
-      FROM   #tmppstax;
+      CREATE NONCLUSTERED INDEX IX_tmppstax
+        ON #tmppstax (idpay_sheet, is_negative);
 
       --
-      --	aggregate			
+      --	aggregate
       --
       BEGIN Try
           INSERT INTO #tmptax
@@ -988,17 +961,8 @@ AS
                      #tmpkeys.pay_date,
                      -- CONVERT(INT, CONCAT(CONVERT(CHAR(4), DATEPART(yyyy, CONVERT(datetime, concat(convert(char(6), taxes.pay_year_month), '01')))),  RIGHT(CONCAT('00', CONVERT(varchar, DATEPART(q, CONVERT(datetime, concat(convert(char(6), taxes.pay_year_month), '01'))) * 3)), 2))) AS pay_year_quarter
                      -- 	CONCAT(SUBSTRING(CONVERT(VARCHAR(6), taxes.pay_year_month), 1, 4), RIGHT(CONCAT('00', RTRIM(LTRIM(SUBSTRING(CONVERT(VARCHAR(6), taxes.pay_year_month), 5, 2)))), 2), '01') as pay_year_quarter
-                     CONVERT(INT, concat(SUBSTRING(CONVERT(CHAR(6), taxes.pay_year_month), 1, 4), RIGHT(concat('00', CONVERT(VARCHAR(2), DATEPART(Q, concat(SUBSTRING(CONVERT(VARCHAR(6),
-                                                                                                                                                                      taxes.pay_year_month), 1
-                                                                                                                                                            , 4), RIGHT
-                                                                                                                                                     (
-                                                                                                                                                                  concat('00', RTRIM(LTRIM(
-                                                                                                                                                                               SUBSTRING(CONVERT (
-                                                                                                                                                                               VARCHAR(6 ),
-                                                                                                  taxes.pay_year_month), 5
-                                                                                                  ,
-                                                                                                  2)))), 2),
-                                                                                                  '01'))) * 3), 2))) AS pay_year_quarter
+                     -- pay_year_quarter: year * 100 + (quarter_end_month), e.g. 202504 → 202506 (Q2 ends month 6)
+                     (taxes.pay_year_month / 100) * 100 + ((((taxes.pay_year_month % 100) - 1) / 3) + 1) * 3 AS pay_year_quarter
           FROM       #tmpkeys
           INNER JOIN #tmppstax taxes ON #tmpkeys.idpay_sheet = taxes.idpay_sheet
                                         AND #tmpkeys.is_negative = taxes.is_negative
@@ -1124,10 +1088,6 @@ AS
           SELECT *
           FROM   #tmppstax;
       END Catch
-
-      SELECT *
-      INTO   #Zzz_Tmptax
-      FROM   #tmptax;
 
       --
       --	aggregate taxes
@@ -1280,15 +1240,9 @@ AS
 
       -- ORDER BY NULL;
 
-        DROP TABLE IF EXISTS #Zzz_Tmptaxagg;
+      CREATE NONCLUSTERED INDEX IX_tmptaxagg
+        ON #tmptaxagg (idpay_sheet, is_negative);
 
-
-      SELECT *
-      INTO   #Zzz_Tmptaxagg
-      FROM   #tmptaxagg;
-
-      -- ALTER TABLE tmpTaxAgg
-      -- ADD INDEX ix_idpay_sheet(idpay_sheet);
       --  -----------------------------------
       --  Aggregated results ('01-chkdtl', '04-adjdtl')
       --  -----------------------------------
@@ -1439,155 +1393,6 @@ AS
         BEGIN
             IF @pAggregateBy = 'Employee'
               BEGIN
-                  IF EXISTS(SELECT *
-                            FROM   Information_schema.Tables
-                            WHERE  table_name = 'zzz_tReport77'
-                                   AND table_type = 'BASE TYPE')
-                    --			DROP TABLE zzz_tReport77;
-                    -- SELECT * FROM zzz_tReport77;
-                    SELECT     eor.eor_id,
-                               CASE
-                                 WHEN @pShowAdjustment = 2 THEN
-                                   '04-adjdtl'
-                                 ELSE
-                                   '01-chkdtl'
-                               END AS crectype,
-                               LEFT(MAX(#tmpkeys.employee_type), 5) AS employee_type,
-                               MAX(#tmpkeys.idpay_sheet) AS idpay_sheet,
-                               LEFT(isnull(taxes.country, 'US'), 20) AS country,
-                               MAX(#tmpkeys.pay_year_month) AS pay_year_month,
-                               LEFT(MAX(cli.client_name), 100) AS client_name,
-                               LEFT(MAX(proj.proj_name), 75) AS project_name,
-                               LEFT(MAX(CASE
-                                          WHEN LEN(isnull(ee_mast.Ssn, '')) > 8 THEN
-                                            SUBSTRING(ee_mast.Ssn, 1, 3) + '-'
-                                            + SUBSTRING(ee_mast.Ssn, 4, 2) + '-'
-                                            + SUBSTRING(ee_mast.Ssn, 6, 4)
-                                          ELSE
-                                            ee_mast.Ssn
-                                        END), 20) AS SSN,
-                               LEFT(MAX(concat('xxx-xx-', SUBSTRING(ee_mast.Ssn, 6, 4))), 20) AS SSN_masked,
-                               LEFT(MAX(concat((isnull(concat(ee_mast.Last_name, ', '), '')), isnull(ee_mast.First_name, ''), (isnull(concat(' ', ee_mast.Middle_initial), '')))), 75) AS payee,
-                               LEFT(MAX(loan_out.fed_id), 20) AS fed_id,
-                               LEFT(MAX(loan_out.corp_name), 150) AS corp_name,
-                               LEFT(MAX(COALESCE(CASE
-                                                   WHEN @pShowAdjustment = 3 THEN
-                                                     payment.check_number
-                                                   ELSE
-                                                     #tmpkeys.check_number
-                                                 END, #tmpkeys.check_number)), 20) AS cchkno,
-                               MAX(#tmpkeys.is_void) AS is_void,
-                               MAX(#tmpkeys.is_negative) AS is_negative,
-                               MAX(#tmpkeys.is_adjustment) AS is_adjustment,
-                               SUM(isnull(fwt_gross, 0)) AS nfwtgross,
-                               SUM(isnull(fwt_taxable, 0)) AS nfwttaxable,
-                               SUM(isnull(fwt, 0)) AS nfwt,
-                               SUM(isnull(fica_gross, 0)) AS nficagross,
-                               SUM(isnull(fica_er_taxable, 0)) AS nficaERtaxable,
-                               SUM(isnull(er_fica, 0)) AS nficaER,
-                               SUM(isnull(fica_ee_taxable, 0)) AS nficaEEtaxable,
-                               SUM(isnull(ee_fica, 0)) AS nficaEE,
-                               SUM(isnull(medi_gross, 0)) AS nmedigross,
-                               SUM(isnull(medi_ee_taxable, 0)) AS nmediEEtaxable,
-                               SUM(isnull(ee_medi, 0)) AS nmediEE,
-                               SUM(isnull(medi2_gross, 0)) AS nmedi2gross,
-                               SUM(isnull(medi2_ee_taxable, 0)) AS nmedi2EEtaxable,
-                               SUM(isnull(ee_medi2, 0)) AS nmedi2EE,
-                               SUM(isnull(medi_er_taxable, 0)) AS nmediERtaxable,
-                               SUM(isnull(er_medi, 0)) AS nmediER,
-                               SUM(isnull(futa_gross, 0)) AS nfutagross,
-                               SUM(isnull(futa_taxable, 0)) AS nfutataxable,
-                               SUM(isnull(futa, 0)) AS nfuta,
-                               LEFT(MAX(tax_code_heading), 100) AS other_heading,
-                               SUM(isnull(other_gross, 0)) AS nothergross,
-                               SUM(isnull(other_taxable, 0)) AS nothertaxable,
-                               SUM(isnull(other, 0)) AS nother,
-                               MAX(sheet.pay_date) AS dcheck,
-                               LEFT(MAX(payment.payment_status), 1) AS check_status,
-                               LEFT(@Username, 50) AS AM_cReportUser,
-                               LEFT(MAX(eor.corp_name), 100) AS AM_cCompany,
-                               LEFT(@Reporttitle, 50) AS AM_cTitle,
-                               CASE
-                                 WHEN @pPrintParams = 1 THEN
-                                   LEFT(@Paramstr, 255)
-                                 ELSE
-                                   ''
-                               END AS parameters
-                    INTO       #Zzz_Treport77
-                    FROM       #tmpkeys
-                    INNER JOIN [CapsPay].Ps_Pay_Sheet sheet ON #tmpkeys.idpay_sheet = sheet.pay_sheet_id
-                                                               AND sheet.is_deleted = 0
-                    INNER JOIN [CapsPay].Pr_Invoice_Group inv_grp ON sheet.invoice_group_id = inv_grp.invoice_group_id
-                                                                     AND 0 = inv_grp.is_deleted
-                    INNER JOIN [CapsPay].Aa_Eor eor ON inv_grp.eor_id = eor.eor_id
-                                                       AND eor.is_deleted = 0
-                    INNER JOIN [CapsPay].Cl_Client cli ON inv_grp.client_id = cli.client_id
-                                                          AND cli.is_deleted = 0
-                    INNER JOIN [CapsPay].Cl_Project proj ON inv_grp.project_id = proj.project_id
-                                                            AND proj.is_deleted = 0
-                    INNER JOIN [CapsPay].Eo_Eor_Employee eor_emp ON sheet.eor_employee_id = eor_emp.eor_employee_id
-				INNER JOIN CapsPay.Eo_Eor_Employee_Master ee_mast ON ee_mast.Eor_Employee_Master_Id = eor_emp.Eor_Employee_Master_Id AND ee_mast.Is_Deleted = 0 
-                    LEFT JOIN  #tmptaxagg taxes ON #tmpkeys.idpay_sheet = taxes.idpay_sheet
-                                                   AND #tmpkeys.is_negative = taxes.is_negative
-                    LEFT JOIN  [CapsPay].Eo_Eor_Loan_Out_Corp loan_out ON sheet.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
-                                                                          AND loan_out.is_deleted = 0
-                    LEFT JOIN  #tmpchk payment ON #tmpkeys.idpay_sheet = payment.idpay_sheet
-                                                  AND #tmpkeys.is_negative = payment.is_negative
-                    GROUP      BY
-                      eor.eor_id,
-                      taxes.country,
-                      CASE
-                        WHEN @pAggregateBy = 'Corp' THEN
-                          eor.corp_code
-                        ELSE
-                          #tmpkeys.employee_type
-                      END,
-                      -- CASE WHEN @pShowAdjustment = 2 THEN '04-adjdtl' ELSE '01-chkdtl' END,
-                      CASE
-                        WHEN @pAggregateBy = 'Check' THEN
-                          (COALESCE(CASE
-                                      WHEN @pShowAdjustment = 3 THEN
-                                        CONVERT(VARCHAR(50), payment.check_number)
-                                      ELSE
-                                        CONVERT(VARCHAR(50), #tmpkeys.check_number)
-                                    END, CONVERT(VARCHAR(50), #tmpkeys.check_number)))
-                        WHEN @pAggregateBy = 'Employee' THEN
-                          ee_mast.Ssn
-                        WHEN @pAggregateBy = 'Employee with Check' THEN
-                          ee_mast.Ssn
-                        WHEN @pAggregateBy = 'Corp' THEN
-                          eor.corp_name
-                        WHEN @pAggregateBy = 'Employee Type' THEN
-                          #tmpkeys.employee_type
-                        ELSE
-                          (COALESCE(CASE
-                                      WHEN @pShowAdjustment = 3 THEN
-                                        CONVERT(VARCHAR(50), payment.check_number)
-                                      ELSE
-                                        CONVERT(VARCHAR(50), #tmpkeys.check_number)
-                                    END, CONVERT(VARCHAR(50), #tmpkeys.check_number)))
-                      END,
-                      CASE
-                        WHEN @pAggregateBy = 'Check'
-                              OR @pAggregateBy = 'Employee with Check' THEN
-                          (COALESCE(CASE
-                                      WHEN @pShowAdjustment = 3 THEN
-                                        CONVERT(VARCHAR(20), payment.check_number)
-                                      ELSE
-                                        CONVERT(VARCHAR(20), #tmpkeys.check_number)
-                                    END, CONVERT(VARCHAR(20), #tmpkeys.check_number)))
-                        ELSE
-                          eor.dba_name
-                      END,
-                      CASE
-                        WHEN @pAggregateBy = 'Check'
-                              OR @pAggregateBy = 'Employee with Check'
-                                 AND @pShowAdjustment = 3 THEN
-                          CONVERT(VARCHAR(20), #tmpkeys.is_negative)
-                        ELSE
-                          eor.accountmate_db
-                      END
-
                   INSERT #treport
                          (ideor,
                           crectype,
@@ -2141,12 +1946,6 @@ AS
       -- 2015-05-15 : need to insert mssql aggregation functions instead of relying on mysql default
       -- select * from eo_eor_employee where ssn = '549810985';
 
-        DROP TABLE IF EXISTS #Zzz_Treport0;
-
-      SELECT *
-      INTO   #Zzz_Treport0
-      FROM   #treport;
-
       --  -----------------------------------
       --  add in payments	(02-941dtl and 03-940dtl)
       --  -----------------------------------
@@ -2210,12 +2009,6 @@ AS
       UPDATE #tmpqtr
       SET    pmt_year_month = CONVERT(INT, concat(CONVERT(CHAR(4), payment_year), RIGHT(concat('00', CONVERT(VARCHAR(2), payment_quarter)), 2)));
 
-
-        DROP TABLE IF EXISTS #Zzz_Tmpqtr;
-
-      SELECT *
-      INTO   #Zzz_Tmpqtr
-      FROM   #tmpqtr;
 
       -- select * from #Zzz_Tmpqtr;
       -- SELECT * FROM #Zzz_Tmpqtr;
@@ -2383,112 +2176,6 @@ AS
         taxPaid.pmt_year_month,
         taxPaid.liability_date;
 
-
-        DROP TABLE IF EXISTS #Zzz_02_Paydtl;
-
-        DROP TABLE IF EXISTS #Zzz_Tmpsum;
-
-      SELECT *
-      INTO   #Zzz_Tmpsum
-      FROM   #tmpsum;
-
-      SELECT     #tmpsum.ideor,
-                 #tmpsum.country,
-                 'ZZ' AS employee_type,
-                 '02-paydtl' AS crectype,
-                 -- CASE WHEN ISNULL(taxType.tax_type,'') LIKE '%-ER_FUTA%'  BEGIN '03-940dtl' else '02-941dtl' end AS crectype,
-                 taxPaid.tax_year_month,
-                 taxPaid.pmt_year_month,
-                 taxPaid.liability_date,
-                 MAX(CASE
-                       WHEN @Includecomments = 1 THEN
-                         LEFT(isnull(taxPaid.payment_comment, ''), 255)
-                       ELSE
-                         SPACE(255)
-                     END) AS payment_comment,
-                 LEFT(taxPaid.check_number, 20) AS cchkno,
-                 SUM(CASE
-                       WHEN isnull(taxType.tax_type, '') LIKE '%FIT%' THEN
-                         isnull(taxPaid.amount, 0)
-                       ELSE
-                         0
-                     END) AS FWT,
-                 SUM(CASE
-                       WHEN isnull(taxType.tax_type, '') LIKE '%-ER_FICA%' THEN
-                         isnull(taxPaid.amount, 0)
-                       ELSE
-                         0
-                     END) AS ER_FICA,
-                 SUM(CASE
-                       WHEN isnull(taxType.tax_type, '') LIKE '%-FICA%' THEN
-                         isnull(taxPaid.amount, 0)
-                       ELSE
-                         0
-                     END) AS EE_FICA,
-                 SUM(CASE
-                       WHEN isnull(taxType.tax_type, '') LIKE '%-MEDI-%' THEN
-                         isnull(taxPaid.amount, 0)
-                       ELSE
-                         0
-                     END) AS EE_MEDI,
-                 SUM(CASE
-                       WHEN isnull(taxType.tax_type, '') LIKE '%-MEDI2%' THEN
-                         isnull(taxPaid.amount, 0)
-                       ELSE
-                         0
-                     END) AS EE_MEDI2,
-                 SUM(CASE
-                       WHEN isnull(taxType.tax_type, '') LIKE '%-ER_MEDI%' THEN
-                         isnull(taxPaid.amount, 0)
-                       ELSE
-                         0
-                     END) AS ER_MEDI,
-                 SUM(CASE
-                       WHEN isnull(taxType.tax_type, '') LIKE '%-ER_FUTA%' THEN
-                         isnull(taxPaid.amount, 0)
-                       ELSE
-                         0
-                     END) AS FUTA,
-                 SUM(CASE
-                       WHEN (isnull(taxType.tax_type, '') NOT LIKE '%FIT%'
-                             AND isnull(taxType.tax_type, '') NOT LIKE '%-ER_FICA%'
-                             AND isnull(taxType.tax_type, '') NOT LIKE '%-FICA%'
-                             AND isnull(taxType.tax_type, '') NOT LIKE '%-MEDI-%'
-                             AND isnull(taxType.tax_type, '') NOT LIKE '%-MEDI2%'
-                             AND isnull(taxType.tax_type, '') NOT LIKE '%-ER_MEDI%'
-                             AND isnull(taxType.tax_type, '') NOT LIKE '%-ER_FUTA%') THEN
-                         isnull(taxPaid.amount, 0)
-                       ELSE
-                         0
-                     END) AS OTHER,
-                 MAX(taxPaid.check_date) AS dcheck,
-                 LEFT(@Username, 50) AS AM_cReportUser,
-                 LEFT(MAX(eor.corp_name), 100) AS AM_cCompany,
-                 LEFT(@Reporttitle, 50) AS AM_cTitle,
-                 CASE
-                   WHEN @pPrintParams = 1 THEN
-                     LEFT(@Paramstr, 255)
-                   ELSE
-                     SPACE(255)
-                 END AS parameters
-      INTO       #Zzz_02_Paydtl
-      FROM       #tmpsum
-      INNER JOIN [CapsPay].Aa_Eor eor ON #tmpsum.ideor = eor.eor_id
-                                         AND eor.is_deleted = 0
-      INNER JOIN [CapsPay].Pr_Tax_Payment taxPaid ON #tmpsum.ideor = taxPaid.eor_id
-                                                     AND #tmpsum.idtax_type = taxPaid.tax_type_id
-                                                     AND #tmpsum.pmt_year_month = taxPaid.pmt_year_month
-                                                     AND taxPaid.is_deleted = 0
-      INNER JOIN [CapsPay].Pr_Tax_Type taxType ON taxPaid.tax_type_id = taxType.tax_type_id
-                                                  AND taxType.is_fed = 1
-      GROUP      BY
-        #tmpsum.ideor,
-        #tmpsum.country,
-        -- crectype,
-        taxPaid.check_number,
-        taxPaid.tax_year_month,
-        taxPaid.pmt_year_month,
-        taxPaid.liability_date;
 
       SELECT *
       INTO   #tmpdtl
@@ -2699,10 +2386,6 @@ AS
       SET    aggregate_by = @pAggregateBy;
 
       SELECT *
-      INTO   #Zzz_rp_fed_tax_deposit
-      FROM   #treport;
-
-      SELECT *
       FROM   #treport
       ORDER  BY
         ideor,
@@ -2746,29 +2429,13 @@ AS
 	  DROP TABLE IF EXISTS #tmpkeysps;
 	  DROP TABLE IF EXISTS #tmpchk;
 	  DROP TABLE IF EXISTS #tmptax;
-	  DROP TABLE IF EXISTS #tmpkeys2;
 	  DROP TABLE IF EXISTS #tmppstax;
 	  DROP TABLE IF EXISTS #tmptaxagg;
 	  DROP TABLE IF EXISTS #tmp_client_id;
 	  DROP TABLE IF EXISTS #tmp_project_id;
-	  DROP TABLE IF EXISTS #Zzz_Tmpkeys;
-	  DROP TABLE IF EXISTS #Zzz_Tmpkeysps;
-	  DROP TABLE IF EXISTS #Zzz_Tmpchk;
-	  DROP TABLE IF EXISTS #Zzz_Tmppstax;
-	  DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error;
-	  DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmpkeys;
-	  DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmppstax;
-	  DROP TABLE IF EXISTS #Zzz_Tmptax;
-	  DROP TABLE IF EXISTS #Zzz_Tmptaxagg;
-	  DROP TABLE IF EXISTS #Zzz_Treport0;
-	  DROP TABLE IF EXISTS #Zzz_Tmpqtr;
 	  DROP TABLE IF EXISTS #tmpsum;
-	  DROP TABLE IF EXISTS #Zzz_02_Paydtl;
-	  DROP TABLE IF EXISTS #Zzz_Tmpsum;
 	  DROP TABLE IF EXISTS #tmpdtl;
 	  DROP TABLE IF EXISTS #tmp_liabilities;
-	  DROP TABLE IF EXISTS #Zzz_rp_fed_tax_deposit;
-	  DROP TABLE IF EXISTS #Zzz_Treport77;
 	  DROP TABLE IF EXISTS #tmpqtr;
 
   END 
