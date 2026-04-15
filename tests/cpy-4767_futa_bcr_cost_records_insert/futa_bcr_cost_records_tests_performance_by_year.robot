@@ -2874,10 +2874,6 @@ TC026_Concurrent_Processing_Simulation
         Should Be True    ${count2} >= 0
         ...    Second concurrent query should succeed
 
-# ----------------------------------------------------------------------------
-    # Category 4: Preview vs Execute Mode (Tests TC041-TC045)
-# ----------------------------------------------------------------------------
-
 TC027_Preview_Mode_Read_Only
         [Documentation]    Verify preview mode does not modify any data
         [Tags]    preview_mode    read_only    safety
@@ -4882,33 +4878,61 @@ TC045_Validate_No_Employee_Exceeds_Cap
     [Documentation]    Validation: Verify no employee has cost calculated on wages > $7,000 PER STATE
     ...    Validates per: Employee + EOR + State + Year (using PAY_YEAR parameter)
     ...    An employee CAN have $7K in CA + $7K in CT + $7K in NY = $21K total (separate caps)
-    ...    OPTIMIZED: Uses preloaded summary data - NO DATABASE QUERY
+    ...    INDEPENDENT: Creates its own SQL query specific to cap validation
+    ...    Does NOT use SUITE_EMPLOYEE_SUMMARY_DATA - fully self-contained test
     [Tags]    validation    critical    data_integrity    per_state_cap
 
     Log To Console    \n========================================
-    Log To Console    TC011: Validating wage caps for year ${PAY_YEAR} (using preloaded data)
+    Log To Console    TC045: Validating wage caps for year ${PAY_YEAR} (individual query)
     Log To Console    ========================================
 
-    # Use preloaded summary data - NO DATABASE QUERY NEEDED!
-    @{violations}=    Create List
+    # Execute dedicated query for cap validation
+    Log To Console    \n\\[1/2] Querying employee wage caps per state...
+    ${query_start}=    Get Current Date    result_format=epoch
 
-    FOR    ${record}    IN    @{SUITE_EMPLOYEE_SUMMARY_DATA}
-        ${total_calculated}=    Set Variable    ${record[3]}    # Amount_Calculated_On - USED for cap comparison
+    ${cap_validation_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT
+    ...        ps.Eor_Employee_Id,
+    ...        ig.Eor_Id,
+    ...        cost.State,
+    ...        SUM(cost.Amount_Calculated_On) AS Total_Calculated_On
+    ...    FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...        ON cost.Timecard_Header_Id = tch.Timecard_Header_Id AND cost.Is_Deleted = 0
+    ...    WHERE ig.Eor_Id = ${EOR_ID}
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND ig.Is_Deleted = 0
+    ...        AND cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State IN ('CA', 'CT', 'NY')
+    ...    GROUP BY ps.Eor_Employee_Id, ig.Eor_Id, cost.State
+    ...    HAVING SUM(cost.Amount_Calculated_On) > ${WAGE_CAP}
+    ...    ORDER BY ps.Eor_Employee_Id, cost.State
+    ...    OPTION (MAXDOP 1, RECOMPILE)
 
-        IF    ${total_calculated} > ${WAGE_CAP}
-            Append To List    ${violations}    ${record}
-        END
-    END
+    @{cap_results}=    Execute SQL Query And Return Results    ${cap_validation_query}
 
-    ${count}=    Get Length    ${violations}
+    ${query_end}=    Get Current Date    result_format=epoch
+    ${query_duration}=    Evaluate    ${query_end} - ${query_start}
+
+    ${count}=    Get Length    ${cap_results}
+    Log To Console    ✓ Query completed in ${query_duration}s - Found ${count} cap violations
 
     # Print troubleshooting data
+    Log To Console    \n\\[2/2] Analyzing results...
     Log To Console    Found ${count} violations exceeding cap for year ${PAY_YEAR}
 
     IF    ${count} > 0
-        Log To Console    \nVIOLATIONS FOUND - Details:
+        Log To Console    \nVIOLATIONS FOUND - Details (Top 10 for reference):
+        ${max_to_display}=    Evaluate    min(10, ${count})
         ${violation_index}=    Set Variable    ${1}
-        FOR    ${violation}    IN    @{violations}
+        FOR    ${violation}    IN    @{cap_results}
+            # Only display first 10 violations
+            Exit For Loop If    ${violation_index} > ${max_to_display}
+
             ${employee_id}=    Set Variable    ${violation[0]}
             ${eor_id}=    Set Variable    ${violation[1]}
             ${state}=    Set Variable    ${violation[2]}
@@ -4927,6 +4951,11 @@ TC045_Validate_No_Employee_Exceeds_Cap
             Log    VIOLATION: Year=${PAY_YEAR}, EOR_ID=${eor_id}, Employee_ID=${employee_id}, State=${state}, Total_Wages=$${total_wages}, Cap=$${WAGE_CAP}
 
             ${violation_index}=    Evaluate    ${violation_index} + 1
+        END
+
+        # Show summary if more than 10 violations found
+        IF    ${count} > 10
+            Log To Console    \n... and ${count - 10} more violations (only top 10 displayed for reference)
         END
     ELSE
         Log To Console    ✓ No violations found for year ${PAY_YEAR}
@@ -5213,7 +5242,7 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     # ========================================================================
     ${test_start}=    Get Current Date    result_format=epoch
     Log To Console    \n========================================
-    Log To Console    TC057 OPTIMIZED - Starting validation
+    Log To Console    TC048 OPTIMIZED - Starting validation
     Log To Console    ========================================
 
     # ========================================================================
@@ -5294,8 +5323,8 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     # - Original: FOR loops + Evaluate = ~600 seconds (10 minutes per test!)
     # - Optimized: Native Python = ~5 seconds (120x faster)
     # - Root cause: Each Robot FOR iteration + Evaluate has ~10ms overhead
-    # Note: modules=decimal,Decimal required to evaluate Decimal('...') in data strings from Robot Framework
-    ${phase2_result}=    Evaluate    (lambda bd,cd,D:(lambda eb,ec,esm:([(eb.__setitem__(r[0],eb.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0)),esm.setdefault(r[0],[]).append(str(r[1])+":$"+str(float(r[2]) if r[2] is not None else 0.0)))for r in bd if r[0] is not None],[ec.__setitem__(r[0],ec.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0))for r in cd if r[0] is not None],{'billing':eb,'cost':ec,'states':esm})[-1])({},{},{}))(${billing_data},${cost_data},decimal.Decimal)    modules=decimal
+    # Note: Import Decimal class from decimal module to handle Decimal objects from database
+    ${phase2_result}=    Evaluate    (lambda bd,cd:(lambda eb,ec,esm:([(eb.__setitem__(r[0],eb.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0)),esm.setdefault(r[0],[]).append(str(r[1])+":$"+str(float(r[2]) if r[2] is not None else 0.0)))for r in bd if r[0] is not None],[ec.__setitem__(r[0],ec.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0))for r in cd if r[0] is not None],{'billing':eb,'cost':ec,'states':esm})[-1])({},{},{}))(${billing_data},${cost_data})    modules=decimal.Decimal
 
     ${employee_billing}=    Set Variable    ${phase2_result['billing']}
     ${employee_cost}=    Set Variable    ${phase2_result['cost']}
@@ -5463,7 +5492,7 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         # Fail with enhanced summary
         ${variance_pct_overall_fmt_fail}=    Evaluate    "{:.1f}".format(${variance_pct_overall})
         ${grand_variance_pct_fmt_fail}=    Evaluate    "{:.2f}".format(${grand_variance_pct})
-        Fail    TC057 FAILED: Billing vs Cost totals mismatch! Found ${variance_count} of ${total_employees} employees (${variance_pct_overall_fmt_fail}%) with variances totaling $${grand_variance} (${grand_variance_pct_fmt_fail}% of billing). See detailed report above.
+        Fail    TC048 FAILED: Billing vs Cost totals mismatch! Found ${variance_count} of ${total_employees} employees (${variance_pct_overall_fmt_fail}%) with variances totaling $${grand_variance} (${grand_variance_pct_fmt_fail}% of billing). See detailed report above.
     ELSE
         Log    BILLING VS COST TOTALS MATCH - ALL VALIDATIONS PASSED    INFO
         Log    Total Employees: ${total_employees}    INFO
@@ -5723,7 +5752,7 @@ TC052_Validate_Separate_Caps_Per_State
     [Tags]    multi_state    state_cap    critical    validation    code_review_fix
 
     Log To Console    \n========================================
-    Log To Console    TC059: Validate $7K Cap PER STATE
+    Log To Console    TC052: Validate $7K Cap PER STATE
     Log To Console    ========================================
 
     # Find ANY employee exceeding $7K in ANY SINGLE state
@@ -5765,7 +5794,7 @@ TC052_Validate_Separate_Caps_Per_State
         Fail    ❌ STATE CAP VIOLATION: ${violation_count} employee(s) exceed $7,000 in a single state. State-specific cap logic is NOT working!
     ELSE
         Log    ✓ No employees exceed $7K in any single state
-        Log To Console    \n✓ TC059 PASS: All state-specific caps enforced correctly
+        Log To Console    \n✓ TC052 PASS: All state-specific caps enforced correctly
     END
 
 TC053_State_Cap_Enforcement_Order
