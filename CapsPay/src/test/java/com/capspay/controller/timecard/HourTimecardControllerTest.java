@@ -1,6 +1,7 @@
 package com.capspay.controller.timecard;
 
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.timecard.HourTimecardService;
 import org.junit.jupiter.api.Test;
@@ -235,5 +236,42 @@ class HourTimecardControllerTest {
                 .thenThrow(new RuntimeException("Database error"));
 
         assertThrows(Exception.class, () -> controller.saveOrUpdateHourTimecard(dto));
+    }
+
+    @Test
+    void resolveHourtimecardErrors_withErrorDtos_callsService() throws Exception {
+        List<ImportTimecardMessageDto> errorDtos = new ArrayList<>();
+        ImportTimecardMessageDto dto = new ImportTimecardMessageDto();
+        dto.setMessage("Home state required");
+        dto.setIsResolved(1);
+        dto.setSourceId(100L);
+        dto.setImportErrorId(200L);
+        dto.setIsImportError(1);
+        dto.setSeverity("E");
+        dto.setUpdateUser(999);
+        dto.setIsCapsValidation(0);
+        errorDtos.add(dto);
+
+        doNothing().when(hourTimecardService).resolveHourtimecardErrors(anyList());
+
+        assertDoesNotThrow(() -> controller.resolveHourtimecardErrors(errorDtos));
+
+        verify(hourTimecardService, times(1)).resolveHourtimecardErrors(errorDtos);
+    }
+
+    @Test
+    void resolveHourtimecardErrors_withEmptyList_doesNotCallService() throws Exception {
+        List<ImportTimecardMessageDto> emptyList = new ArrayList<>();
+
+        assertDoesNotThrow(() -> controller.resolveHourtimecardErrors(emptyList));
+
+        verify(hourTimecardService, never()).resolveHourtimecardErrors(anyList());
+    }
+
+    @Test
+    void resolveHourtimecardErrors_withNullList_doesNotCallService() throws Exception {
+        assertDoesNotThrow(() -> controller.resolveHourtimecardErrors(null));
+
+        verify(hourTimecardService, never()).resolveHourtimecardErrors(anyList());
     }
 }

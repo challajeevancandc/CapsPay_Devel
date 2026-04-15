@@ -2458,6 +2458,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 	}
 
+	@Override
+	public void resolveHourtimecardErrors(List<ImportTimecardMessageDto> errorMessageDto) throws Exception {
+		resolveHourtimecardErrorsAndWarnings(errorMessageDto);
+	}
+
 	private List<ImportTimecardMessageDto> validateHourTimecard(HourTimecardDto hourTimecardDto) {
 		List<ImportTimecardMessageDto> errorMsgList = new ArrayList<>();
 		List<ImportTimecardMessageDto> timecardMsgList = new ArrayList<>();

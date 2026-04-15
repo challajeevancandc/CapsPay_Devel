@@ -46,6 +46,8 @@ public interface HourTimecardService {
 
 	void resolveHourtimecardErrorsAndWarnings (List<ImportTimecardMessageDto> warningMessageDto) throws Exception;
 
+	void resolveHourtimecardErrors(List<ImportTimecardMessageDto> errorMessageDto) throws Exception;
+
 	 List<ImportTimecardMessageDto> getHourTimecardIssues (Long timecardHeaderId);
 
 	 TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) ;

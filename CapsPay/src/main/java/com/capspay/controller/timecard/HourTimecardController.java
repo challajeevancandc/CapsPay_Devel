@@ -394,6 +394,18 @@ public class HourTimecardController extends ErrorHandlingController {
 		}
 	}
 
+	@RequestMapping(value = "/hourTimecardController/resolveHourtimecardErrors", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	void resolveHourtimecardErrors(@RequestBody List<ImportTimecardMessageDto> errorMessageDto) throws Exception {
+		try {
+			if (errorMessageDto != null && !errorMessageDto.isEmpty()) {
+				hourTimecardService.resolveHourtimecardErrors(errorMessageDto);
+			}
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
 	private void resolveCalcError(Long timecardHeaderId) {
 		if (timecardHeaderId != null) {
 			TimecardHeader timecardHeader = commonDao.getEntityById(TimecardHeader.class, timecardHeaderId);

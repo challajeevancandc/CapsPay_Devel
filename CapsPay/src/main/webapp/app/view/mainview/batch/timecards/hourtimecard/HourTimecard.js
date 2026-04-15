@@ -1092,6 +1092,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										iconCls: 'x-fa fa-check',
 										reference: 'resolveWarningsButton',
 										handler: 'onResolveWarningsClick'
+									}, {
+										xtype: 'button',
+										text: 'Resolve All Errors',
+										iconCls: 'x-fa fa-check',
+										reference: 'resolveErrorsButton',
+										handler: 'onResolveErrorsClick'
 									}]
 								}
 							]

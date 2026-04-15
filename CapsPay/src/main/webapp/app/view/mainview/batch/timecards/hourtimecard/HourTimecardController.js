@@ -4090,6 +4090,53 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			});
 		}
 	},
+	onResolveErrorsClick: function () {
+		var me = this;
+		var grid = me.lookupReference('messagesListGrid');
+		var store = grid.getStore();
+		var errorMessages = [];
+
+		store.each(function (record) {
+			if (record.get('severity') === 'E' && record.get('isResolved') === 0) {
+				record.set('isResolved', 1);
+				record.set('selected', true);
+				errorMessages.push({
+					message: record.get('message'),
+					isResolved: 1,
+					sourceId: record.get('sourceId'),
+					importErrorId: record.get('importErrorId'),
+					isImportError: record.get('isImportError'),
+					severity: record.get('severity'),
+					updateUser: Helper.getLoginUserId(),
+					isCapsValidation: record.get('isCapsValidation') == null ? 0 : record.get('isCapsValidation')
+				});
+			}
+		});
+		if (errorMessages.length === 0) {
+			Ext.Msg.alert('Info', 'No errors to resolve.');
+			return;
+		} else {
+			Ext.Ajax.request({
+				url: 'hourTimecardController/resolveHourtimecardErrors',
+				method: 'POST',
+				jsonData: errorMessages,
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				success: function (response) {
+					if (response.status === 200) {
+						me.lookupReference('resolveErrorsButton').disable();
+						grid.getView().refresh();
+					} else {
+						Ext.Msg.alert('Error', response.responseText || 'Failed to resolve errors.');
+					}
+				},
+				failure: function (response) {
+					Ext.Msg.alert('Error', response.responseText || 'Failed to resolve errors.');
+				}
+			});
+		}
+	},
 	setMessageListValues: function (msg,severity){
 		var me = this;
 		var msgList = [{
