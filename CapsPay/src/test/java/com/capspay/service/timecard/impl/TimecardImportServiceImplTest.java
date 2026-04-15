@@ -171,29 +171,6 @@ class TimecardImportServiceImplTest {
         return dto;
     }
 
-    private void setupNonEorMocks(List<DeductionTypeDto> allowedList, DeductionType... deductionTypes) throws Exception {
-        when(batchDeductionService.getDeductionTypeComboList(isNull(), eq(0), isNull(), isNull(), isNull()))
-                .thenReturn(allowedList);
-        for (DeductionType dt : deductionTypes) {
-            when(commonDao.getEntityById(DeductionType.class, dt.getDeductionTypeId()))
-                    .thenReturn(dt);
-        }
-    }
-
-    private void setupEorMocks(Integer eorEmployeeId,
-                                List<EorEmployeeDeductionDto> eorDeductions,
-                                List<DeductionTypeDto> allowedList,
-                                DeductionType... deductionTypes) throws Exception {
-        when(eorEmployeeService.getEorEmployeeDeductionByEorEmployeeId(eorEmployeeId))
-                .thenReturn(eorDeductions);
-        when(batchDeductionService.getDeductionTypeComboList(isNull(), eq(0), isNull(), isNull(), isNull()))
-                .thenReturn(allowedList);
-        for (DeductionType dt : deductionTypes) {
-            when(commonDao.getEntityById(DeductionType.class, dt.getDeductionTypeId()))
-                    .thenReturn(dt);
-        }
-    }
-
     // ==================== Non-EOR Path Tests ====================
 
     @Test
@@ -203,7 +180,10 @@ class TimecardImportServiceImplTest {
         HourTimecardDto hourTimecardDto = createBaseHourTimecardDto(0);
         ImportTimecardDeductionDto deduction = createImportDeduction(DEDUCTION_TYPE_ID_ADV, "ADV", new BigDecimal("-500.00"));
         hourTimecardDto.setImportTimecardDeduction(Collections.singletonList(deduction));
-        setupNonEorMocks(allowedListSingle, testDeductionTypeAdv);
+        when(batchDeductionService.getDeductionTypeComboList(isNull(), eq(0), isNull(), isNull(), isNull()))
+                .thenReturn(allowedListSingle);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_ADV))
+                .thenReturn(testDeductionTypeAdv);
 
         // When
         timecardImportService.saveDeductions(hourTimecardDto);
@@ -224,7 +204,10 @@ class TimecardImportServiceImplTest {
         HourTimecardDto hourTimecardDto = createBaseHourTimecardDto(0);
         ImportTimecardDeductionDto deduction = createImportDeduction(DEDUCTION_TYPE_ID_ADV, "ADV", new BigDecimal("500.00"));
         hourTimecardDto.setImportTimecardDeduction(Collections.singletonList(deduction));
-        setupNonEorMocks(allowedListSingle, testDeductionTypeAdv);
+        when(batchDeductionService.getDeductionTypeComboList(isNull(), eq(0), isNull(), isNull(), isNull()))
+                .thenReturn(allowedListSingle);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_ADV))
+                .thenReturn(testDeductionTypeAdv);
 
         // When
         timecardImportService.saveDeductions(hourTimecardDto);
@@ -243,7 +226,10 @@ class TimecardImportServiceImplTest {
         HourTimecardDto hourTimecardDto = createBaseHourTimecardDto(0);
         ImportTimecardDeductionDto deduction = createImportDeduction(DEDUCTION_TYPE_ID_ADV, "ADV", null);
         hourTimecardDto.setImportTimecardDeduction(Collections.singletonList(deduction));
-        setupNonEorMocks(allowedListSingle, testDeductionTypeAdv);
+        when(batchDeductionService.getDeductionTypeComboList(isNull(), eq(0), isNull(), isNull(), isNull()))
+                .thenReturn(allowedListSingle);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_ADV))
+                .thenReturn(testDeductionTypeAdv);
 
         // When
         timecardImportService.saveDeductions(hourTimecardDto);
@@ -262,7 +248,10 @@ class TimecardImportServiceImplTest {
         HourTimecardDto hourTimecardDto = createBaseHourTimecardDto(0);
         ImportTimecardDeductionDto deduction = createImportDeduction(DEDUCTION_TYPE_ID_ADV, "ADV", BigDecimal.ZERO);
         hourTimecardDto.setImportTimecardDeduction(Collections.singletonList(deduction));
-        setupNonEorMocks(allowedListSingle, testDeductionTypeAdv);
+        when(batchDeductionService.getDeductionTypeComboList(isNull(), eq(0), isNull(), isNull(), isNull()))
+                .thenReturn(allowedListSingle);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_ADV))
+                .thenReturn(testDeductionTypeAdv);
 
         // When
         timecardImportService.saveDeductions(hourTimecardDto);
@@ -283,7 +272,14 @@ class TimecardImportServiceImplTest {
         ImportTimecardDeductionDto deduction2 = createImportDeduction(DEDUCTION_TYPE_ID_MISC, "MISC", new BigDecimal("-250.00"));
         ImportTimecardDeductionDto deduction3 = createImportDeduction(DEDUCTION_TYPE_ID_LOAN, "LOAN", new BigDecimal("-100.00"));
         hourTimecardDto.setImportTimecardDeduction(Arrays.asList(deduction1, deduction2, deduction3));
-        setupNonEorMocks(allowedListMultiple, testDeductionTypeAdv, testDeductionTypeMisc, testDeductionTypeLoan);
+        when(batchDeductionService.getDeductionTypeComboList(isNull(), eq(0), isNull(), isNull(), isNull()))
+                .thenReturn(allowedListMultiple);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_ADV))
+                .thenReturn(testDeductionTypeAdv);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_MISC))
+                .thenReturn(testDeductionTypeMisc);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_LOAN))
+                .thenReturn(testDeductionTypeLoan);
 
         // When
         timecardImportService.saveDeductions(hourTimecardDto);
@@ -313,8 +309,12 @@ class TimecardImportServiceImplTest {
         ImportTimecardDeductionDto deduction = createImportDeduction(DEDUCTION_TYPE_ID_ADV, "ADV", new BigDecimal("-300.00"));
         hourTimecardDto.setImportTimecardDeduction(Collections.singletonList(deduction));
 
-        List<EorEmployeeDeductionDto> eorDeductions = Collections.emptyList();
-        setupEorMocks(EOR_EMPLOYEE_ID, eorDeductions, allowedListSingle, testDeductionTypeAdv);
+        when(eorEmployeeService.getEorEmployeeDeductionByEorEmployeeId(EOR_EMPLOYEE_ID))
+                .thenReturn(Collections.emptyList());
+        when(batchDeductionService.getDeductionTypeComboList(isNull(), eq(0), isNull(), isNull(), isNull()))
+                .thenReturn(allowedListSingle);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_ADV))
+                .thenReturn(testDeductionTypeAdv);
 
         // When
         timecardImportService.saveDeductions(hourTimecardDto);
@@ -335,10 +335,35 @@ class TimecardImportServiceImplTest {
         HourTimecardDto hourTimecardDto = createBaseHourTimecardDto(EOR_EMPLOYEE_ID);
         ImportTimecardDeductionDto deduction = createImportDeduction(DEDUCTION_TYPE_ID_ADV, "ADV", new BigDecimal("-500.00"));
         hourTimecardDto.setImportTimecardDeduction(Collections.singletonList(deduction));
-
         EorEmployeeDeductionDto eorDeduction = createEorEmployeeDeduction(DEDUCTION_TYPE_ID_ADV, new BigDecimal("500.00"), "F");
-        List<EorEmployeeDeductionDto> eorDeductions = Collections.singletonList(eorDeduction);
-        setupEorMocks(EOR_EMPLOYEE_ID, eorDeductions, allowedListSingle, testDeductionTypeAdv);
+        when(eorEmployeeService.getEorEmployeeDeductionByEorEmployeeId(EOR_EMPLOYEE_ID))
+                .thenReturn(Collections.singletonList(eorDeduction));
+        when(batchDeductionService.getDeductionTypeComboList(isNull(), eq(0), isNull(), isNull(), isNull()))
+                .thenReturn(allowedListSingle);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_ADV))
+                .thenReturn(testDeductionTypeAdv);
+
+        // When
+        timecardImportService.saveDeductions(hourTimecardDto);
+
+        // Then
+        verify(deductionService, never()).saveOrUpdateTimecardDeduction(any(TimecardDeductionDto.class));
+    }
+
+    @Test
+    @DisplayName("Should skip with warning when normalized rate mismatches EOR rate")
+    void shouldSkipWhenNormalizedRateMismatchesEor() throws Exception {
+        // Given
+        HourTimecardDto hourTimecardDto = createBaseHourTimecardDto(EOR_EMPLOYEE_ID);
+        ImportTimecardDeductionDto deduction = createImportDeduction(DEDUCTION_TYPE_ID_ADV, "ADV", new BigDecimal("-300.00"));
+        hourTimecardDto.setImportTimecardDeduction(Collections.singletonList(deduction));
+        EorEmployeeDeductionDto eorDeduction = createEorEmployeeDeduction(DEDUCTION_TYPE_ID_ADV, new BigDecimal("500.00"), "F");
+        when(eorEmployeeService.getEorEmployeeDeductionByEorEmployeeId(EOR_EMPLOYEE_ID))
+                .thenReturn(Collections.singletonList(eorDeduction));
+        when(batchDeductionService.getDeductionTypeComboList(isNull(), eq(0), isNull(), isNull(), isNull()))
+                .thenReturn(allowedListSingle);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_ADV))
+                .thenReturn(testDeductionTypeAdv);
 
         // When
         timecardImportService.saveDeductions(hourTimecardDto);
@@ -356,9 +381,16 @@ class TimecardImportServiceImplTest {
         ImportTimecardDeductionDto deduction2 = createImportDeduction(DEDUCTION_TYPE_ID_MISC, "MISC", new BigDecimal("-250.00"));
         ImportTimecardDeductionDto deduction3 = createImportDeduction(DEDUCTION_TYPE_ID_LOAN, "LOAN", new BigDecimal("-100.00"));
         hourTimecardDto.setImportTimecardDeduction(Arrays.asList(deduction1, deduction2, deduction3));
-
-        List<EorEmployeeDeductionDto> eorDeductions = Collections.emptyList();
-        setupEorMocks(EOR_EMPLOYEE_ID, eorDeductions, allowedListMultiple, testDeductionTypeAdv, testDeductionTypeMisc, testDeductionTypeLoan);
+        when(eorEmployeeService.getEorEmployeeDeductionByEorEmployeeId(EOR_EMPLOYEE_ID))
+                .thenReturn(Collections.emptyList());
+        when(batchDeductionService.getDeductionTypeComboList(isNull(), eq(0), isNull(), isNull(), isNull()))
+                .thenReturn(allowedListMultiple);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_ADV))
+                .thenReturn(testDeductionTypeAdv);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_MISC))
+                .thenReturn(testDeductionTypeMisc);
+        when(commonDao.getEntityById(DeductionType.class, DEDUCTION_TYPE_ID_LOAN))
+                .thenReturn(testDeductionTypeLoan);
 
         // When
         timecardImportService.saveDeductions(hourTimecardDto);
