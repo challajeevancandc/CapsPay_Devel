@@ -29,6 +29,43 @@ For 2025 and 2026, the CAPS payroll system had 2 issues related to the Supplemen
 1. A Billing record for Supplemental tax was created without a related Cost record.
 2. A Cost record was created for the related billing record but the Cost record was created with a $0 cost rate which then calculated and save a Cost amount of $0.
 
+## Data Quality Issue - State Column Inconsistencies
+
+**⚠️ CRITICAL: Billing Tax Table State Data Inconsistency**
+
+The `Tc_Timecard_Billing_Tax` table contains state-related columns (`State`, `Work_State`) that have **INCONSISTENT DATA**:
+- These columns were intended to store **resident state**, NOT tax state
+- Data quality issues exist in these columns (inconsistent values)
+- **These columns CANNOT be relied upon** for accurate tax state determination
+
+**Impact:**
+- Cannot use `Tc_Timecard_Billing_Tax.State` for tax processing
+- Cannot use `Tc_Timecard_Billing_Tax.Work_State` for tax processing
+- Must extract tax state from a reliable source
+
+**Solution Implemented:**
+- ✅ **Extract tax state from `Description` column** (last 2 characters contain state_num)
+- ✅ **Join with `Pr_Tax_States`** to get valid State_Code
+- ✅ **Use `tax_state` as single source** throughout cost record generation
+- ✅ **Ignore all other state columns** in Tc_Timecard_Billing_Tax
+
+**Why Description is Authoritative:**
+- Description is system-generated and follows consistent format
+- Format: `"SUPPLEMENTAL FUTA BCR - [STATE_NUM]"`
+- State_num in description accurately reflects the tax jurisdiction
+- No manual data entry errors or inconsistencies
+
+**Example:**
+```sql
+-- ❌ WRONG (unreliable data)
+SELECT Work_State FROM Tc_Timecard_Billing_Tax
+
+-- ✅ CORRECT (reliable data)
+SELECT ts.State_Code 
+FROM Tc_Timecard_Billing_Tax btax
+INNER JOIN Pr_Tax_States ts ON ts.State_Num = RIGHT(btax.Description, 2)
+```
+
 ## Technical Implementation Details
 
 ### Database Tables
@@ -43,9 +80,14 @@ Stores cost (liability) tax records per timecard.
 - `Timecard_Header_Id` - Links to Tc_Timecard_Header
 - `Timecard_Header_Void_Id` - Links to the void/reversal timecard if this is a reversal record
 - `Tax_Type_Id` - Links to Pr_Tax_Type (13341 for FUTA BCR)
-- `State` - State code (CA, CT, NY) - ⚠️ NOT "State_Code"
+- `State` - **TAX STATE ONLY** (CA, CT, NY) - ⚠️ NOT "State_Code", NOT resident state
+  - **✅ Contains:** Tax jurisdiction state (where tax is calculated)
+  - **✅ Source:** `Pr_Tax_States.State_Code` (extracted from billing tax Description)
+  - **✅ Purpose:** Determines which state's tax rules apply
+  - **❌ Does NOT contain:** Resident state or work state
+  - **Example:** Employee lives in CO, works CA → State = 'CA' (tax state)
 - `Amount` - Tax amount calculated - ⚠️ NOT "Tax_Amount"
-- `Amount_Calculated_On` - Subject wages (capped) - ⚠️ NOT "Cost_Calculated_On"
+- `Amount_Calculated_On` - Subject wages (capped at $7,000 per state) - ⚠️ NOT "Cost_Calculated_On"
 - `Taxable_Amount` - Taxable gross wages - ⚠️ NOT "Taxable_Gross"
 - `Tax_Rate` - Tax rate applied
 - `Pay_Year_Month` - Pay period (YYYYMM format)
@@ -71,17 +113,34 @@ Stores cost (liability) tax records per timecard.
 ##### Billing Table: `CapsPay.Tc_Timecard_Billing_Tax`
 Stores billing tax records per timecard.
 
+**⚠️ CRITICAL DATA QUALITY ISSUE:**
+- The `State` column in this table contains **INCONSISTENT RESIDENT STATE DATA**
+- This column **CANNOT BE TRUSTED** for tax state determination
+- **AUTHORITATIVE SOURCE:** Use `Description` column to extract tax state
+
 **Key Columns:**
 - `Timecard_Billing_Tax_Id` (PK) - Primary key
 - `Timecard_Header_Id` - Links to Tc_Timecard_Header
 - `Tax_Type_Id` - Links to Pr_Tax_Type
-- `Work_State` - Work state for billing - ⚠️ NOT "State" or "State_Code"
+- `Description` - Tax description containing state info - **✅ AUTHORITATIVE SOURCE for tax state**
+  - Format: `"SUPPLEMENTAL FUTA BCR - [STATE_NUM]"`
+  - Examples: `"SUPPLEMENTAL FUTA BCR - 06"` (CA), `"SUPPLEMENTAL FUTA BCR - 09"` (CT), `"SUPPLEMENTAL FUTA BCR - 36"` (NY)
+  - Last 2 characters contain `State_Num` used to join with `Pr_Tax_States`
+  - **This is the ONLY reliable source for tax state**
+- `State` - ⚠️ **DO NOT USE** - Contains resident state with data inconsistencies
+- `Work_State` - Work state column (may be more reliable but Description is authoritative)
 - `Amount` - Tax amount billed
 - `Amount_Billed_On` - Subject wages - ⚠️ NOT "Subject_Wages"
 - `Taxable_Amount` - Taxable gross wages
 - `Tax_Rate` - Tax rate applied
 - `Created_On` - Creation timestamp (used for chronological ordering)
 - `Is_Deleted` - Soft delete flag
+
+**Important Notes:**
+- **✅ USE:** `Description` column (last 2 chars) for tax state
+- **❌ DO NOT USE:** `State` column (has inconsistent resident state data)
+- **Reason:** `State` column contains resident state with data quality issues
+- **Solution:** Extract tax state from Description → join Pr_Tax_States → use tax_state
 
 ##### EOR Reference Table: `CapsPay.Aa_Eor`
 Employer of Record configuration.
@@ -96,8 +155,15 @@ Employer of Record configuration.
   - Key columns: `Timecard_Header_Id`, `Pay_Sheet_Id`, `Timecard_Header_Adjusted_From_Id` (for voids)
 - **Tax Type:** `CapsPay.Pr_Tax_Type` - Tax type definitions and configurations
   - Key columns: `Tax_Type_Id`, `Tax_Type`, `Is_Employer`, `Country`
-- **Tax States:** `CapsPay.Pr_Tax_States` - State tax code mappings
-  - Key columns: `State_Code`, `State_Num` (used for geocode generation)
+- **Tax States:** `CapsPay.Pr_Tax_States` - State tax code mappings **CRITICAL for state extraction**
+  - Key columns: `State_Code` (2-char code: CA, CT, NY), `State_Num` (2-char numeric: 06, 09, 36)
+  - **Purpose:** Maps state_num (from tax description) to state_code
+  - **Usage:** Joined on `State_Num = RIGHT(tax.Description, 2)`
+  - **Filtering:** Only states in `@P_State_Codes` parameter are processed
+  - **Example Mappings:**
+    - State_Num = '06' → State_Code = 'CA' (California)
+    - State_Num = '09' → State_Code = 'CT' (Connecticut)
+    - State_Num = '36' → State_Code = 'NY' (New York)
 - **Employee:** `CapsPay.Eo_Eor_Employee` - Employee records per EOR
   - Key columns: `Eor_Employee_Id`, `Eor_Employee_Master_Id`
   - Joins with: `Ps_Pay_Sheet` on `Eor_Employee_Id`
@@ -179,19 +245,28 @@ WHERE is_deleted = 0
 @P_Pay_Year INT,                -- Calendar year (2025 or 2026)
 @P_Wage_Limit DECIMAL(18, 2),  -- Wage cap ($7,000.00)
 @P_Updated_By INT,              -- User ID performing the operation (10347)
-@P_Execute_Insert BIT = 0       -- 0=Preview (default), 1=Execute
+@P_Execute_Insert BIT = 0,      -- 0=Preview (default), 1=Execute
+@P_State_Codes VARCHAR(100) = 'CA,CT,NY'  -- Comma-separated state codes to process (NEW)
 ```
+
+**State Determination (UPDATED):**
+- State is extracted from tax description field: `RIGHT(Description, 2)` gets state_num
+- Example: `"SUPPLEMENTAL FUTA BCR - 06"` → state_num `"06"` → State_Code `"CA"`
+- Joined with `Pr_Tax_States` table on `State_Num` to get `State_Code`
+- Only processes states in `@P_State_Codes` parameter (defaults to CA, CT, NY)
+- No EOR-specific logic - same state determination for all EORs
 
 **Example Usage:**
 ```sql
--- Preview mode for CA 2025 (CAPS EOR)
+-- Preview mode for CA, CT, NY states in 2025 (CAPS EOR)
 EXEC CapsPay.usp_insert_cost_records_based_on_billing
     @P_Eor_Id = 1,
     @P_Tax_Type_Id = 13341,
     @P_Pay_Year = 2025,
     @P_Wage_Limit = 7000.00,
     @P_Updated_By = 10347,
-    @P_Execute_Insert = 0;  -- Preview mode
+    @P_Execute_Insert = 0,  -- Preview mode
+    @P_State_Codes = 'CA,CT,NY';  -- Default states
 
 -- Execute mode for CA 2026 (CAPS EOR)
 EXEC CapsPay.usp_insert_cost_records_based_on_billing
@@ -200,7 +275,18 @@ EXEC CapsPay.usp_insert_cost_records_based_on_billing
     @P_Pay_Year = 2026,
     @P_Wage_Limit = 7000.00,
     @P_Updated_By = 10347,
-    @P_Execute_Insert = 1;  -- Execute mode
+    @P_Execute_Insert = 1,  -- Execute mode
+    @P_State_Codes = 'CA,CT,NY';
+
+-- Execute mode for CA only 2025 (CAPS EOR)
+EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    @P_Eor_Id = 1,
+    @P_Tax_Type_Id = 13341,
+    @P_Pay_Year = 2025,
+    @P_Wage_Limit = 7000.00,
+    @P_Updated_By = 10347,
+    @P_Execute_Insert = 1,
+    @P_State_Codes = 'CA';  -- CA only
 
 -- Execute mode for CA 2025 (PAI EOR)
 EXEC CapsPay.usp_insert_cost_records_based_on_billing
@@ -209,7 +295,8 @@ EXEC CapsPay.usp_insert_cost_records_based_on_billing
     @P_Pay_Year = 2025,
     @P_Wage_Limit = 7000.00,
     @P_Updated_By = 10347,
-    @P_Execute_Insert = 1;  -- Execute mode
+    @P_Execute_Insert = 1,
+    @P_State_Codes = 'CA,CT,NY';
 ```
 
 #### Stored Procedure Data Flow
@@ -235,31 +322,45 @@ The `usp_insert_cost_records_based_on_billing` stored procedure follows this pro
 **Step 1: Data Collection**
 - JOINs billing records through the proper table hierarchy:
   ```
-  Ps_Pay_Sheet → Pr_Invoice_Group → Tc_Timecard_Header → Tc_Timecard_Billing_Tax
+  Ps_Pay_Sheet → Pr_Invoice_Group → Tc_Timecard_Header → Tc_Timecard_Billing_Tax → Pr_Tax_States
   ```
+- **State Extraction (UPDATED):**
+  - Extracts state_num from last 2 characters of `Tc_Timecard_Billing_Tax.Description`
+  - Example: `"SUPPLEMENTAL FUTA BCR - 06"` → state_num `"06"`
+  - Joins with `Pr_Tax_States` on `State_Num = RIGHT(Description, 2)`
+  - Filters by `State_Code IN (@P_State_Codes)` (e.g., 'CA', 'CT', 'NY')
+  - No EOR-specific logic - consistent state determination for all EORs
 - Filters by:
   - `@P_Eor_Id` (from `Pr_Invoice_Group.Eor_Id`)
   - `@P_Tax_Type_Id` (Tax Type 13341)
   - `@P_Pay_Year` (via `YEAR(ig.Pay_Date)` from `Pr_Invoice_Group.Pay_Date`)
+  - `@P_State_Codes` (via `Pr_Tax_States.State_Code` - NEW)
   - Excludes records with existing cost records (after soft delete in execute mode, this filter is redundant)
 
 **Step 2: Chronological Ordering**
 - Orders records using `ROW_NUMBER() OVER` with exact sequence:
   1. `Eor_Id` (from `Pr_Invoice_Group`)
   2. `Eor_Employee_Id` (from `Ps_Pay_Sheet`)
+  3. `State_Code` (from `Pr_Tax_States` - extracted from tax description)
+  4. `Pay_Date` (from `Pr_Invoice_Group`)
+  5. `Timecard_Billing_Tax_Id` (from `Tc_Timecard_Billing_Tax`)
   3. `Timecard_Header_Id`
   4. `Created_On` (billing record timestamp from `Tc_Timecard_Billing_Tax`)
 
 **Step 3: Running Total Calculation**
-- Uses recursive CTE or window function to calculate running totals **PER STATE**:
-  - **Running_Total_Capped:** YTD cost subject wages (capped at $7,000 **PER STATE**)
+- Uses window function to calculate running totals **PER STATE**:
+  - **Running_Total_Before_Current:** YTD cost subject wages before current record
+  - **Cumulative_Amount_Billed_On:** Running total including current record
   - **Cost_Amount_Calculated_On:** Amount to add to cost (may be $0 if capped)
   - **Cost_Amount:** Tax amount (Cost_Amount_Calculated_On × Tax_Rate)
-- **CRITICAL:** Must partition by `Eor_Id`, `Eor_Employee_Id`, and `State` to enforce separate $7,000 caps per state
-- **State Value:** Populated from billing `Work_State` column
+- **CRITICAL:** Partitions by `Eor_Id`, `Eor_Employee_Id`, `Tax_Type_Id`, and `tax_state`
+  - `tax_state` is the ONLY state column, sourced from `Pr_Tax_States.State_Code`
+  - This enforces separate $7,000 caps per state
+  - Example: `PARTITION BY Eor_Id, Eor_Employee_Id, Tax_Type_Id, tax_state`
+- **Single State Column:** Uses only `tax_state` (no Work_State or resident_state columns)
 - Applies cap logic **per state**:
-  - If `Running_Total_Capped >= $7,000` for this state → Cost = $0
-  - If `Running_Total + Current Amount > $7,000` for this state → Cost = remaining amount to cap
+  - If `Running_Total_Before_Current >= $7,000` for this state → Cost = $0
+  - If `Running_Total_Before_Current + Current Amount > $7,000` for this state → Cost = remaining amount to cap
   - Otherwise → Cost = full billing amount
 - **Example:** Employee works CA and NY
   - CA running total tracks separately (up to $7,000)
@@ -1339,7 +1440,7 @@ All test cases have been renumbered sequentially from TC001 to TC058 with no gap
 | Test ID | Test Name | Description | Tags |
 |---------|-----------|-------------|------|
 | TC017 | Taxable_Gross_Continues_After_Cap | Verify Taxable_Amount continues to accumulate after cap reached | capping, taxable_gross, validation |
-| TC018 | Negative_Correction_Reversal_Test | Verify payment reversals adjust YTD correctly | edge_case, reversal, correction |
+| ~~TC018~~ | ~~Negative_Correction_Reversal_Test~~ | ~~REMOVED - Test was incorrect~~ | ~~removed~~ |
 | TC019 | Multi_EOR_Employee_Separate_Caps | Verify employee with multiple EORs has separate caps per EOR+State | multi_eor, separate_caps, validation |
 | TC020 | Large_Payment_Boundary_Test | Verify single payments >$7,000 are properly capped | edge_case, boundary, large_payment, capping |
 | TC021 | Payment_Processing_Order | Verify payments processed in correct chronological order | chronological, processing_order, validation |

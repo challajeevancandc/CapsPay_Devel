@@ -1,62 +1,80 @@
 # CPY-4767 Developer Quick Reference - State-Specific Caps
 
-**Version:** 2.3  
-**Date:** April 13, 2026  
-**Status:** Implementation Ready
+**Version:** 2.4  
+**Date:** April 15, 2026  
+**Status:** Implementation Ready - Updated for State Extraction from Tax Description
 
 ---
 
 ## 🎯 The Critical Fix
 
-### MUST partition running totals by STATE
+### MUST partition running totals by STATE (from Tax Description)
 
 ```sql
 -- ❌ WRONG (Missing State)
 PARTITION BY Eor_Id, Eor_Employee_Id
 
--- ✅ CORRECT (Includes State)
-PARTITION BY Eor_Id, Eor_Employee_Id, State
+-- ✅ CORRECT (Includes tax_state from Pr_Tax_States)
+PARTITION BY Eor_Id, Eor_Employee_Id, Tax_Type_Id, tax_state
 ```
 
 **Why?** Each state has a separate $7,000 cap.
+
+**State Source:** Single column `tax_state` from `Pr_Tax_States.State_Code` (extracted from tax description)
 
 ---
 
 ## 📝 Implementation Checklist
 
-### Step 1: Update Running Total Calculation
+### Step 1: Extract State from Tax Description
 
 ```sql
-;WITH running_totals AS (
-    SELECT *,
-        SUM(Amount_Billed_On) OVER (
-            PARTITION BY Eor_Id, Eor_Employee_Id, State  -- ← ADD State
-            ORDER BY Row_Num
-            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-        ) AS Running_Total
-    FROM billing_with_state
-)
+-- Join with Pr_Tax_States to get state from description
+INNER JOIN CapsPay.Pr_Tax_States tax_states
+    ON tax_states.State_Num = RIGHT(tax.Description, 2)
+       AND tax_states.State_Code IN (SELECT TRIM(value) FROM STRING_SPLIT(@P_State_Codes, ','))
 ```
 
-**Action:** Add `State` to PARTITION BY clause
+**Action:** Extract state_num from last 2 characters of Description field
+
+**Example:**
+- Description: `"SUPPLEMENTAL FUTA BCR - 06"`
+- Extracted: `RIGHT(Description, 2)` = `"06"`
+- Joined: `State_Num = '06'` → `State_Code = 'CA'`
 
 ---
 
-### Step 2: Populate State Column
+### Step 2: Update Running Total Calculation
+
+```sql
+SELECT *,
+    SUM(Amount_Billed_On) OVER (
+        PARTITION BY Eor_Id, Eor_Employee_Id, Tax_Type_Id, tax_state  -- ← Single tax_state column
+        ORDER BY Row_Sequence
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS Running_Total
+FROM base_data
+```
+
+**Action:** Add `tax_state` to PARTITION BY clause (from Pr_Tax_States.State_Code)
+
+---
+
+### Step 3: Populate State Column
 
 ```sql
 INSERT INTO Ps_Eor_Tax (..., State, ...)
 SELECT 
     ...,
-    billing.Work_State AS State,  -- ← Map Work_State to State
+    tax_state AS State,  -- ← Use tax_state from Pr_Tax_States (ONLY state column)
     ...
 ```
 
-**Action:** Ensure State column gets Work_State value
+**Action:** Use `tax_state` as the single state column (no Work_State, no resident_state)
 
 ---
 
-### Step 3: Test Multi-State Scenario
+### Step 4: Test Multi-State Scenario
 
 ```sql
 -- Test data: Employee works in CA and NY

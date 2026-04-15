@@ -1,8 +1,39 @@
-# CPY-4767 Documentation Index - Post Code Review Fixes
+# CPY-4767 Documentation Index - State Filtering Enhancement
 
-**Last Updated:** April 13, 2026  
-**Version:** 2.3  
-**Status:** ✅ Code Review Fixes Applied - Implementation Ready
+**Last Updated:** April 15, 2026  
+**Version:** 3.0  
+**Status:** ✅ State Filtering & Extraction Implementation Complete
+
+---
+
+## 🆕 What's New in v3.0 (April 15, 2026)
+
+### Stored Procedure Enhancement - State Filtering
+- **State Extraction from Tax Description** - Uses `RIGHT(Description, 2)` to get state_num
+- **Pr_Tax_States Integration** - Joins with Pr_Tax_States for state code validation
+- **New @P_State_Codes Parameter** - Flexible state filtering (defaults to 'CA,CT,NY')
+- **Removed EOR-Specific Logic** - Consistent state determination for all EORs
+- **Simplified State Assignment** - Single source of truth (tax description)
+
+### Test Suite Enhancements
+- **TC007A** - Validates only CA, CT, NY states in migrated data (NEW)
+- **TC007B** - Comprehensive CA 2025 tax rate validation - billing & cost (NEW)
+- **TC004-TC007** - Updated to validate actual database tax rates
+- **TC048** - Enhanced with cap-aware variance validation
+
+### Documentation Updates
+- **Main Specification** - Updated parameters, state extraction logic
+- **Environment Configuration** - Updated execution examples
+- **Developer Quick Reference** - Updated implementation guidance
+- **Comprehensive Changelog** - All changes documented
+
+### Critical Improvements
+✅ State filtering via parameter (no code changes needed)  
+✅ Tax description as authoritative state source  
+✅ Validation against Pr_Tax_States table  
+✅ Consistent behavior across all EORs  
+✅ Comprehensive test coverage for state filtering  
+✅ All documentation synchronized with implementation
 
 ---
 
@@ -24,7 +55,14 @@
 ✅ Test suite expanded from 34 to 44 tests (+29%)  
 ✅ Manual query expanded from 9 to 10 categories  
 
-### New Documentation Files
+### New Documentation Files (v3.0)
+- **📄 CPY-4767_DOCUMENTATION_UPDATE_CHANGELOG.md** - Complete changelog for v3.0 updates
+- **📄 STORED_PROCEDURE_STATE_FILTERING_UPDATE.md** - Detailed SP update documentation
+- **📄 STATE_FILTER_IMPLEMENTATION.md** - State filtering implementation guide
+- **📄 TAX_RATE_VALIDATION_TESTS_UPDATE.md** - Tax rate test updates (TC004-TC007)
+- **📄 TC007B_CA_2025_TAX_RATES_COMPREHENSIVE_VALIDATION.md** - TC007B test documentation
+
+### New Documentation Files (v2.3)
 - **📄 CPY-4767_CODE_REVIEW_REPORT_V2.md** - Comprehensive code review (rating: 8.5/10)
 - **📄 CPY-4767_CODE_REVIEW_FIXES_APPLIED.md** - Summary of all fixes applied
 - **📄 CPY-4767_DEVELOPER_QUICK_REF.md** - Quick reference for critical fixes

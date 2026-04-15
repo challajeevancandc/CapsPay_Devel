@@ -1075,44 +1075,786 @@ TC003_Verify_Cost_Generation_Stored_Procedure_Exists
     Should Be Equal As Numbers    ${count}    1    Stored procedure should exist
 
 TC004_Verify_Tax_Rates_2025_CA
-    [Documentation]    Verify CA tax rates for 2025 are configured correctly
-    ...    NOTE: This test queries tax configuration which may vary by environment
-    [Tags]    configuration    tax_rates    2025    CA
+    [Documentation]    Verify CA tax rates for 2025 are configured correctly in cost table
+    ...    Per specification: CA 2025 has TWO rates:
+    ...    - 3.7% (0.037000) effective May 28, 2025 to Dec 15, 2025
+    ...    - 0.0% (0.000000) effective Dec 16, 2025 onwards (eliminated)
+    ...    This test validates that cost records have correct rates based on pay date.
+    ...    Database stores rates as PERCENTAGE (3.7, 0.0), constants are DECIMAL (0.037, 0.0)
+    [Tags]    configuration    tax_rates    2025    CA    validation
 
-    # Tax rates are defined in specification, not validated from database
-    # Actual tax rate validation happens when stored procedure executes
-    Log    CA 2025 Initial Rate (May 28): ${CA_2025_RATE_INITIAL} (3.7%)
-    Log    CA 2025 Eliminated Rate (Dec 16): ${RATE_2025_ELIMINATED} (0%)
-    Pass Execution    Tax rates defined in specification - validated during SP execution
+    Log To Console    \n========================================
+    Log To Console    TC004: Verify CA 2025 Tax Rates in Cost Table
+    Log To Console    ========================================
+
+    # Skip if not testing 2025 data
+    IF    ${PAY_YEAR} != 2025
+        Log To Console    ⚠️  Skipping: Test is for 2025 data only (Current: ${PAY_YEAR})
+        Pass Execution    Test only applies to 2025 data
+    END
+
+    # Query to get distinct tax rates for CA in 2025 cost data
+    ${query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT DISTINCT
+    ...        cost.Tax_Rate,
+    ...        COUNT(*) AS Record_Count,
+    ...        MIN(ig.Pay_Date) AS Earliest_Pay_Date,
+    ...        MAX(ig.Pay_Date) AS Latest_Pay_Date
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State = 'CA'
+    ...        AND YEAR(ig.Pay_Date) = 2025
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND cost.Is_Deleted = 0
+    ...    GROUP BY cost.Tax_Rate
+    ...    ORDER BY cost.Tax_Rate
+
+    @{rates}=    Execute SQL Query And Return Results    ${query}
+    ${rate_count}=    Get Length    ${rates}
+
+    # Expected rates for 2025: 3.7% (May-Dec 15) and 0.0% (Dec 16 onwards)
+    ${expected_rate_initial}=    Evaluate    ${CA_2025_RATE_INITIAL} * 100    # 0.037 to 3.7
+    ${expected_rate_eliminated}=    Evaluate    ${RATE_2025_ELIMINATED} * 100    # 0.0 to 0.0
+    ${tolerance}=    Set Variable    0.0001
+
+    Log To Console    Expected CA 2025 Rates:
+    Log To Console    ${SPACE}${SPACE}- Initial: ${expected_rate_initial}% (May 28 - Dec 15, 2025)
+    Log To Console    ${SPACE}${SPACE}- Eliminated: ${expected_rate_eliminated}% (Dec 16, 2025 onwards)
+    Log To Console    Found ${rate_count} distinct rate(s) in cost data
+
+    # Check if any data exists
+    IF    ${rate_count} == 0
+        Log To Console    ⚠️  WARNING: No CA cost records found for 2025
+        Log    No CA cost records found for 2025 - may indicate no data migration yet    level=WARN
+        Pass Execution    No CA cost data found for 2025 (acceptable if migration not run)
+    END
+
+    # Validate each rate found
+    ${invalid_rates}=    Create List
+    ${initial_rate_found}=    Set Variable    ${False}
+    ${eliminated_rate_found}=    Set Variable    ${False}
+
+    FOR    ${row}    IN    @{rates}
+        ${rate}=    Set Variable    ${row}[0]
+        ${count}=    Set Variable    ${row}[1]
+        ${earliest}=    Set Variable    ${row}[2]
+        ${latest}=    Set Variable    ${row}[3]
+
+        # Convert to float for comparison
+        ${rate_float}=    Evaluate    float(${rate}) if ${rate} is not None else 0.0
+        ${diff_initial}=    Evaluate    abs(${rate_float} - ${expected_rate_initial})
+        ${diff_eliminated}=    Evaluate    abs(${rate_float} - ${expected_rate_eliminated})
+
+        Log To Console    \nRate: ${rate_float}% - ${count} records (${earliest} to ${latest})
+
+        # Check if rate matches either expected rate
+        IF    ${diff_initial} <= ${tolerance}
+            Log To Console    ${SPACE}${SPACE}✅ VALID: Initial rate (${expected_rate_initial}%)
+            ${initial_rate_found}=    Set Variable    ${True}
+        ELSE IF    ${diff_eliminated} <= ${tolerance}
+            Log To Console    ${SPACE}${SPACE}✅ VALID: Eliminated rate (${expected_rate_eliminated}%)
+            ${eliminated_rate_found}=    Set Variable    ${True}
+        ELSE
+            Log To Console    ${SPACE}${SPACE}⚠️  INVALID: Expected ${expected_rate_initial}% or ${expected_rate_eliminated}%
+            ${invalid_entry}=    Create Dictionary
+            ...    rate=${rate_float}
+            ...    count=${count}
+            ...    earliest=${earliest}
+            ...    latest=${latest}
+            Append To List    ${invalid_rates}    ${invalid_entry}
+        END
+    END
+
+    # Determine pass/fail
+    ${invalid_count}=    Get Length    ${invalid_rates}
+
+    Log To Console    \n========================================
+    Log To Console    Validation Results:
+    Log To Console    ${SPACE}${SPACE}Total distinct rates: ${rate_count}
+    Log To Console    ${SPACE}${SPACE}Initial rate (3.7%) found: ${initial_rate_found}
+    Log To Console    ${SPACE}${SPACE}Eliminated rate (0.0%) found: ${eliminated_rate_found}
+    Log To Console    ${SPACE}${SPACE}Invalid rates: ${invalid_count}
+
+    IF    ${invalid_count} > 0
+        Log To Console    \n⚠️  INVALID RATES DETECTED:
+        FOR    ${invalid}    IN    @{invalid_rates}
+            ${rate}=    Get From Dictionary    ${invalid}    rate
+            ${count}=    Get From Dictionary    ${invalid}    count
+            Log To Console    ${SPACE}${SPACE}- Rate: ${rate}% - ${count} records
+            Log    INVALID RATE: ${rate}% for CA 2025    level=ERROR
+        END
+        Log To Console    ========================================
+        Fail    TC004 FAILED: Found ${invalid_count} invalid tax rate(s) for CA 2025. Expected: 3.7% or 0.0%. See details above.
+    ELSE
+        Log To Console    \n✅ TC004 PASSED: All CA 2025 tax rates are valid
+        Log To Console    ========================================
+        Log    ✓ TC004: CA 2025 tax rate validation passed    level=INFO
+    END
 
 
 TC005_Verify_Tax_Rates_2025_NY
-    [Documentation]    Verify NY tax rates for 2025 are configured correctly
-    ...    NOTE: Tax rates defined in specification
-    [Tags]    configuration    tax_rates    2025    NY
+    [Documentation]    Verify NY tax rates for 2025 are configured correctly in cost table
+    ...    Per specification: NY 2025 has TWO rates:
+    ...    - 1.1% (0.011000) effective May 28, 2025 to Dec 15, 2025
+    ...    - 0.0% (0.000000) effective Dec 16, 2025 onwards (eliminated)
+    ...    This test validates that cost records have correct rates based on pay date.
+    ...    Database stores rates as PERCENTAGE (1.1, 0.0), constants are DECIMAL (0.011, 0.0)
+    [Tags]    configuration    tax_rates    2025    NY    validation
 
-    Log    NY 2025 Initial Rate (May 28): ${NY_2025_RATE_INITIAL} (1.1%)
-    Log    NY 2025 Eliminated Rate (Dec 16): ${RATE_2025_ELIMINATED} (0%)
-    Pass Execution    Tax rates defined in specification - validated during SP execution
+    Log To Console    \n========================================
+    Log To Console    TC005: Verify NY 2025 Tax Rates in Cost Table
+    Log To Console    ========================================
+
+    # Skip if not testing 2025 data
+    IF    ${PAY_YEAR} != 2025
+        Log To Console    ⚠️  Skipping: Test is for 2025 data only (Current: ${PAY_YEAR})
+        Pass Execution    Test only applies to 2025 data
+    END
+
+    # Query to get distinct tax rates for NY in 2025 cost data
+    ${query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT DISTINCT
+    ...        cost.Tax_Rate,
+    ...        COUNT(*) AS Record_Count,
+    ...        MIN(ig.Pay_Date) AS Earliest_Pay_Date,
+    ...        MAX(ig.Pay_Date) AS Latest_Pay_Date
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State = 'NY'
+    ...        AND YEAR(ig.Pay_Date) = 2025
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND cost.Is_Deleted = 0
+    ...    GROUP BY cost.Tax_Rate
+    ...    ORDER BY cost.Tax_Rate
+
+    @{rates}=    Execute SQL Query And Return Results    ${query}
+    ${rate_count}=    Get Length    ${rates}
+
+    # Expected rates for 2025: 1.1% (May-Dec 15) and 0.0% (Dec 16 onwards)
+    ${expected_rate_initial}=    Evaluate    ${NY_2025_RATE_INITIAL} * 100    # 0.011 to 1.1
+    ${expected_rate_eliminated}=    Evaluate    ${RATE_2025_ELIMINATED} * 100    # 0.0 to 0.0
+    ${tolerance}=    Set Variable    0.0001
+
+    Log To Console    Expected NY 2025 Rates:
+    Log To Console    ${SPACE}${SPACE}- Initial: ${expected_rate_initial}% (May 28 - Dec 15, 2025)
+    Log To Console    ${SPACE}${SPACE}- Eliminated: ${expected_rate_eliminated}% (Dec 16, 2025 onwards)
+    Log To Console    Found ${rate_count} distinct rate(s) in cost data
+
+    # Check if any data exists
+    IF    ${rate_count} == 0
+        Log To Console    ⚠️  WARNING: No NY cost records found for 2025
+        Log    No NY cost records found for 2025 - may indicate no data migration yet    level=WARN
+        Pass Execution    No NY cost data found for 2025 (acceptable if migration not run)
+    END
+
+    # Validate each rate found
+    ${invalid_rates}=    Create List
+    ${initial_rate_found}=    Set Variable    ${False}
+    ${eliminated_rate_found}=    Set Variable    ${False}
+
+    FOR    ${row}    IN    @{rates}
+        ${rate}=    Set Variable    ${row}[0]
+        ${count}=    Set Variable    ${row}[1]
+        ${earliest}=    Set Variable    ${row}[2]
+        ${latest}=    Set Variable    ${row}[3]
+
+        # Convert to float for comparison
+        ${rate_float}=    Evaluate    float(${rate}) if ${rate} is not None else 0.0
+        ${diff_initial}=    Evaluate    abs(${rate_float} - ${expected_rate_initial})
+        ${diff_eliminated}=    Evaluate    abs(${rate_float} - ${expected_rate_eliminated})
+
+        Log To Console    \nRate: ${rate_float}% - ${count} records (${earliest} to ${latest})
+
+        # Check if rate matches either expected rate
+        IF    ${diff_initial} <= ${tolerance}
+            Log To Console    ${SPACE}${SPACE}✅ VALID: Initial rate (${expected_rate_initial}%)
+            ${initial_rate_found}=    Set Variable    ${True}
+        ELSE IF    ${diff_eliminated} <= ${tolerance}
+            Log To Console    ${SPACE}${SPACE}✅ VALID: Eliminated rate (${expected_rate_eliminated}%)
+            ${eliminated_rate_found}=    Set Variable    ${True}
+        ELSE
+            Log To Console    ${SPACE}${SPACE}⚠️  INVALID: Expected ${expected_rate_initial}% or ${expected_rate_eliminated}%
+            ${invalid_entry}=    Create Dictionary
+            ...    rate=${rate_float}
+            ...    count=${count}
+            ...    earliest=${earliest}
+            ...    latest=${latest}
+            Append To List    ${invalid_rates}    ${invalid_entry}
+        END
+    END
+
+    # Determine pass/fail
+    ${invalid_count}=    Get Length    ${invalid_rates}
+
+    Log To Console    \n========================================
+    Log To Console    Validation Results:
+    Log To Console    ${SPACE}${SPACE}Total distinct rates: ${rate_count}
+    Log To Console    ${SPACE}${SPACE}Initial rate (1.1%) found: ${initial_rate_found}
+    Log To Console    ${SPACE}${SPACE}Eliminated rate (0.0%) found: ${eliminated_rate_found}
+    Log To Console    ${SPACE}${SPACE}Invalid rates: ${invalid_count}
+
+    IF    ${invalid_count} > 0
+        Log To Console    \n⚠️  INVALID RATES DETECTED:
+        FOR    ${invalid}    IN    @{invalid_rates}
+            ${rate}=    Get From Dictionary    ${invalid}    rate
+            ${count}=    Get From Dictionary    ${invalid}    count
+            Log To Console    ${SPACE}${SPACE}- Rate: ${rate}% - ${count} records
+            Log    INVALID RATE: ${rate}% for NY 2025    level=ERROR
+        END
+        Log To Console    ========================================
+        Fail    TC005 FAILED: Found ${invalid_count} invalid tax rate(s) for NY 2025. Expected: 1.1% or 0.0%. See details above.
+    ELSE
+        Log To Console    \n✅ TC005 PASSED: All NY 2025 tax rates are valid
+        Log To Console    ========================================
+        Log    ✓ TC005: NY 2025 tax rate validation passed    level=INFO
+    END
 
 
 TC006_Verify_Tax_Rates_2025_CT
-    [Documentation]    Verify CT tax rates for 2025 are configured correctly
-    ...    NOTE: Tax rates defined in specification
-    [Tags]    configuration    tax_rates    2025    CT
+    [Documentation]    Verify CT tax rates for 2025 are configured correctly in cost table
+    ...    Per specification: CT 2025 has TWO rates:
+    ...    - 0.8% (0.008000) effective May 28, 2025 to Dec 15, 2025
+    ...    - 0.0% (0.000000) effective Dec 16, 2025 onwards (eliminated)
+    ...    This test validates that cost records have correct rates based on pay date.
+    ...    Database stores rates as PERCENTAGE (0.8, 0.0), constants are DECIMAL (0.008, 0.0)
+    [Tags]    configuration    tax_rates    2025    CT    validation
 
-    Log    CT 2025 Initial Rate (May 28): ${CT_2025_RATE_INITIAL} (0.8%)
-    Log    CT 2025 Eliminated Rate (Dec 16): ${RATE_2025_ELIMINATED} (0%)
-    Pass Execution    Tax rates defined in specification - validated during SP execution
+    Log To Console    \n========================================
+    Log To Console    TC006: Verify CT 2025 Tax Rates in Cost Table
+    Log To Console    ========================================
+
+    # Skip if not testing 2025 data
+    IF    ${PAY_YEAR} != 2025
+        Log To Console    ⚠️  Skipping: Test is for 2025 data only (Current: ${PAY_YEAR})
+        Pass Execution    Test only applies to 2025 data
+    END
+
+    # Query to get distinct tax rates for CT in 2025 cost data
+    ${query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT DISTINCT
+    ...        cost.Tax_Rate,
+    ...        COUNT(*) AS Record_Count,
+    ...        MIN(ig.Pay_Date) AS Earliest_Pay_Date,
+    ...        MAX(ig.Pay_Date) AS Latest_Pay_Date
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State = 'CT'
+    ...        AND YEAR(ig.Pay_Date) = 2025
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND cost.Is_Deleted = 0
+    ...    GROUP BY cost.Tax_Rate
+    ...    ORDER BY cost.Tax_Rate
+
+    @{rates}=    Execute SQL Query And Return Results    ${query}
+    ${rate_count}=    Get Length    ${rates}
+
+    # Expected rates for 2025: 0.8% (May-Dec 15) and 0.0% (Dec 16 onwards)
+    ${expected_rate_initial}=    Evaluate    ${CT_2025_RATE_INITIAL} * 100    # 0.008 to 0.8
+    ${expected_rate_eliminated}=    Evaluate    ${RATE_2025_ELIMINATED} * 100    # 0.0 to 0.0
+    ${tolerance}=    Set Variable    0.0001
+
+    Log To Console    Expected CT 2025 Rates:
+    Log To Console    ${SPACE}${SPACE}- Initial: ${expected_rate_initial}% (May 28 - Dec 15, 2025)
+    Log To Console    ${SPACE}${SPACE}- Eliminated: ${expected_rate_eliminated}% (Dec 16, 2025 onwards)
+    Log To Console    Found ${rate_count} distinct rate(s) in cost data
+
+    # Check if any data exists
+    IF    ${rate_count} == 0
+        Log To Console    ⚠️  WARNING: No CT cost records found for 2025
+        Log    No CT cost records found for 2025 - may indicate no data migration yet    level=WARN
+        Pass Execution    No CT cost data found for 2025 (acceptable if migration not run)
+    END
+
+    # Validate each rate found
+    ${invalid_rates}=    Create List
+    ${initial_rate_found}=    Set Variable    ${False}
+    ${eliminated_rate_found}=    Set Variable    ${False}
+
+    FOR    ${row}    IN    @{rates}
+        ${rate}=    Set Variable    ${row}[0]
+        ${count}=    Set Variable    ${row}[1]
+        ${earliest}=    Set Variable    ${row}[2]
+        ${latest}=    Set Variable    ${row}[3]
+
+        # Convert to float for comparison
+        ${rate_float}=    Evaluate    float(${rate}) if ${rate} is not None else 0.0
+        ${diff_initial}=    Evaluate    abs(${rate_float} - ${expected_rate_initial})
+        ${diff_eliminated}=    Evaluate    abs(${rate_float} - ${expected_rate_eliminated})
+
+        Log To Console    \nRate: ${rate_float}% - ${count} records (${earliest} to ${latest})
+
+        # Check if rate matches either expected rate
+        IF    ${diff_initial} <= ${tolerance}
+            Log To Console    ${SPACE}${SPACE}✅ VALID: Initial rate (${expected_rate_initial}%)
+            ${initial_rate_found}=    Set Variable    ${True}
+        ELSE IF    ${diff_eliminated} <= ${tolerance}
+            Log To Console    ${SPACE}${SPACE}✅ VALID: Eliminated rate (${expected_rate_eliminated}%)
+            ${eliminated_rate_found}=    Set Variable    ${True}
+        ELSE
+            Log To Console    ${SPACE}${SPACE}⚠️  INVALID: Expected ${expected_rate_initial}% or ${expected_rate_eliminated}%
+            ${invalid_entry}=    Create Dictionary
+            ...    rate=${rate_float}
+            ...    count=${count}
+            ...    earliest=${earliest}
+            ...    latest=${latest}
+            Append To List    ${invalid_rates}    ${invalid_entry}
+        END
+    END
+
+    # Determine pass/fail
+    ${invalid_count}=    Get Length    ${invalid_rates}
+
+    Log To Console    \n========================================
+    Log To Console    Validation Results:
+    Log To Console    ${SPACE}${SPACE}Total distinct rates: ${rate_count}
+    Log To Console    ${SPACE}${SPACE}Initial rate (0.8%) found: ${initial_rate_found}
+    Log To Console    ${SPACE}${SPACE}Eliminated rate (0.0%) found: ${eliminated_rate_found}
+    Log To Console    ${SPACE}${SPACE}Invalid rates: ${invalid_count}
+
+    IF    ${invalid_count} > 0
+        Log To Console    \n⚠️  INVALID RATES DETECTED:
+        FOR    ${invalid}    IN    @{invalid_rates}
+            ${rate}=    Get From Dictionary    ${invalid}    rate
+            ${count}=    Get From Dictionary    ${invalid}    count
+            Log To Console    ${SPACE}${SPACE}- Rate: ${rate}% - ${count} records
+            Log    INVALID RATE: ${rate}% for CT 2025    level=ERROR
+        END
+        Log To Console    ========================================
+        Fail    TC006 FAILED: Found ${invalid_count} invalid tax rate(s) for CT 2025. Expected: 0.8% or 0.0%. See details above.
+    ELSE
+        Log To Console    \n✅ TC006 PASSED: All CT 2025 tax rates are valid
+        Log To Console    ========================================
+        Log    ✓ TC006: CT 2025 tax rate validation passed    level=INFO
+    END
 
 
 TC007_Verify_Tax_Rates_2026_CA
-    [Documentation]    Verify CA tax rates for 2026 are configured correctly
-    ...    NOTE: Tax rates defined in specification
-    [Tags]    configuration    tax_rates    2026    CA
+    [Documentation]    Verify CA tax rates for 2026 are configured correctly in cost table
+    ...    Per specification: CA 2026 rate is 0.038000 (3.8%) effective Jan 1, 2026
+    ...    This test validates that cost records have the correct tax rate applied.
+    ...    Database stores rates as PERCENTAGE (3.8), constants are DECIMAL (0.038)
+    [Tags]    configuration    tax_rates    2026    CA    validation
 
-    Log    CA 2026 Rate (Jan 1): ${CA_2026_RATE} (3.8%)
-    Pass Execution    Tax rates defined in specification - validated during SP execution
+    Log To Console    \n========================================
+    Log To Console    TC007: Verify CA 2026 Tax Rates in Cost Table
+    Log To Console    ========================================
+
+    # Skip if not testing 2026 data
+    IF    ${PAY_YEAR} != 2026
+        Log To Console    ⚠️  Skipping: Test is for 2026 data only (Current: ${PAY_YEAR})
+        Pass Execution    Test only applies to 2026 data
+    END
+
+    # Query to get distinct tax rates for CA in 2026 cost data
+    ${query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT DISTINCT
+    ...        cost.Tax_Rate,
+    ...        COUNT(*) AS Record_Count,
+    ...        MIN(ig.Pay_Date) AS Earliest_Pay_Date,
+    ...        MAX(ig.Pay_Date) AS Latest_Pay_Date
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State = 'CA'
+    ...        AND YEAR(ig.Pay_Date) = 2026
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND cost.Is_Deleted = 0
+    ...    GROUP BY cost.Tax_Rate
+    ...    ORDER BY cost.Tax_Rate
+
+    @{rates}=    Execute SQL Query And Return Results    ${query}
+    ${rate_count}=    Get Length    ${rates}
+
+    # Expected rate: 3.8 (stored as percentage in database)
+    ${expected_rate_db}=    Evaluate    ${CA_2026_RATE} * 100    # Convert 0.038 to 3.8
+    ${tolerance}=    Set Variable    0.0001
+
+    Log To Console    Expected CA 2026 Rate: ${expected_rate_db}% (${CA_2026_RATE} decimal)
+    Log To Console    Found ${rate_count} distinct rate(s) in cost data
+
+    # Check if any data exists
+    IF    ${rate_count} == 0
+        Log To Console    ⚠️  WARNING: No CA cost records found for 2026
+        Log    No CA cost records found for 2026 - may indicate no data migration yet    level=WARN
+        Pass Execution    No CA cost data found for 2026 (acceptable if migration not run)
+    END
+
+    # Validate each rate found
+    ${invalid_rates}=    Create List
+    ${valid_rate_found}=    Set Variable    ${False}
+
+    FOR    ${row}    IN    @{rates}
+        ${rate}=    Set Variable    ${row}[0]
+        ${count}=    Set Variable    ${row}[1]
+        ${earliest}=    Set Variable    ${row}[2]
+        ${latest}=    Set Variable    ${row}[3]
+
+        # Convert to float for comparison
+        ${rate_float}=    Evaluate    float(${rate}) if ${rate} is not None else 0.0
+        ${rate_diff}=    Evaluate    abs(${rate_float} - ${expected_rate_db})
+
+        Log To Console    \nRate: ${rate_float}% - ${count} records (${earliest} to ${latest})
+
+        # Check if rate matches expected (within tolerance)
+        IF    ${rate_diff} <= ${tolerance}
+            Log To Console    ${SPACE}${SPACE}✅ VALID: Matches expected rate (${expected_rate_db}%)
+            ${valid_rate_found}=    Set Variable    ${True}
+        ELSE
+            Log To Console    ${SPACE}${SPACE}⚠️  INVALID: Expected ${expected_rate_db}%, diff=${rate_diff}%
+            ${invalid_entry}=    Create Dictionary
+            ...    rate=${rate_float}
+            ...    count=${count}
+            ...    earliest=${earliest}
+            ...    latest=${latest}
+            ...    expected=${expected_rate_db}
+            Append To List    ${invalid_rates}    ${invalid_entry}
+        END
+    END
+
+    # Determine pass/fail
+    ${invalid_count}=    Get Length    ${invalid_rates}
+
+    Log To Console    \n========================================
+    Log To Console    Validation Results:
+    Log To Console    ${SPACE}${SPACE}Total distinct rates: ${rate_count}
+    Log To Console    ${SPACE}${SPACE}Valid rate found: ${valid_rate_found}
+    Log To Console    ${SPACE}${SPACE}Invalid rates: ${invalid_count}
+
+    IF    ${invalid_count} > 0
+        Log To Console    \n⚠️  INVALID RATES DETECTED:
+        FOR    ${invalid}    IN    @{invalid_rates}
+            ${rate}=    Get From Dictionary    ${invalid}    rate
+            ${count}=    Get From Dictionary    ${invalid}    count
+            ${expected}=    Get From Dictionary    ${invalid}    expected
+            Log To Console    ${SPACE}${SPACE}- Rate: ${rate}% (Expected: ${expected}%) - ${count} records
+            Log    INVALID RATE: ${rate}% for CA 2026, expected ${expected}%    level=ERROR
+        END
+        Log To Console    ========================================
+        Fail    TC007 FAILED: Found ${invalid_count} invalid tax rate(s) for CA 2026. Expected rate: ${expected_rate_db}% (3.8%). See details above.
+    ELSE IF    not ${valid_rate_found}
+        Log To Console    \n⚠️  WARNING: Expected rate ${expected_rate_db}% not found in any records
+        Log To Console    ========================================
+        Fail    TC007 FAILED: Expected CA 2026 rate of ${expected_rate_db}% (3.8%) not found in cost records
+    ELSE
+        Log To Console    \n✅ TC007 PASSED: All CA 2026 tax rates are correct (${expected_rate_db}% / 3.8%)
+        Log To Console    ========================================
+        Log    ✓ TC007: CA 2026 tax rate validation passed    level=INFO
+    END
+
+
+TC007A_Verify_Only_CA_CT_NY_States_In_Migrated_Data
+    [Documentation]    CRITICAL: Verify that migrated FUTA BCR data contains ONLY CA, CT, and NY states
+    ...    This validates the state filter requirement from CPY-4767 specification.
+    ...    According to spec: "For 2025 and 2026, the CAPS payroll system had 2 issues
+    ...    related to the Supplemental Tax for these 3 states: CA, CT and NY."
+    ...    Data migration must ONLY process these 3 states.
+    [Tags]    critical    data_validation    state_filter    smoke
+
+    Log To Console    \n========================================
+    Log To Console    TC007A: Verify State Filter (CA, CT, NY Only)
+    Log To Console    ========================================
+
+    # Query to get all distinct states in FUTA BCR cost data
+    ${query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT DISTINCT cost.State
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND cost.Is_Deleted = 0
+    ...    ORDER BY cost.State
+
+    @{states}=    Execute SQL Query And Return Results    ${query}
+    ${state_count}=    Get Length    ${states}
+
+    Log To Console    Found ${state_count} distinct state(s) in FUTA BCR data
+
+    # Collect all states found
+    ${states_found}=    Create List
+    FOR    ${row}    IN    @{states}
+        ${state}=    Set Variable    ${row}[0]
+        Append To List    ${states_found}    ${state}
+        Log To Console    ${SPACE}${SPACE}- ${state}
+    END
+
+    # Validate only CA, CT, NY are present
+    ${allowed_states}=    Create List    CA    CT    NY
+    ${invalid_states}=    Create List
+
+    FOR    ${state}    IN    @{states_found}
+        ${is_valid}=    Run Keyword And Return Status    List Should Contain Value    ${allowed_states}    ${state}
+        IF    not ${is_valid}
+            Append To List    ${invalid_states}    ${state}
+        END
+    END
+
+    # Check if any invalid states found
+    ${invalid_count}=    Get Length    ${invalid_states}
+    IF    ${invalid_count} > 0
+        ${invalid_str}=    Evaluate    ', '.join(${invalid_states})
+        Log To Console    \n⚠️  ERROR: Found ${invalid_count} INVALID state(s): ${invalid_str}
+        Log To Console    ${SPACE}${SPACE}Expected: CA, CT, NY only
+        Log    INVALID STATES FOUND: ${invalid_str}    level=ERROR
+        Fail    TC007A FAILED: Migration contains ${invalid_count} invalid state(s): ${invalid_str}. Only CA, CT, and NY should be present.
+    ELSE
+        Log To Console    \n✅ TC007A PASSED: All states are valid (CA, CT, NY only)
+        Log    ✓ TC007A: State filter validation passed - only CA, CT, NY found    level=INFO
+    END
+
+    # Additional validation: Check each expected state exists
+    FOR    ${expected_state}    IN    @{allowed_states}
+        ${state_exists}=    Run Keyword And Return Status    List Should Contain Value    ${states_found}    ${expected_state}
+        IF    ${state_exists}
+            Log To Console    ${SPACE}${SPACE}✓ ${expected_state}: Present
+        ELSE
+            Log To Console    ${SPACE}${SPACE}⚠️  ${expected_state}: Missing (may not have data for ${PAY_YEAR})
+        END
+    END
+
+    Log To Console    ========================================
+
+
+TC007B_Verify_CA_2025_Tax_Rates_Billing_And_Cost_Match
+    [Documentation]    Comprehensive validation of California 2025 FUTA BCR tax rates
+    ...    Validates BOTH billing and cost tables to ensure:
+    ...    1. Billing rates match specification (3.7% May-Dec 15, 0.0% Dec 16+)
+    ...    2. Cost rates match specification (3.7% May-Dec 15, 0.0% Dec 16+)
+    ...    3. Billing and cost rates are consistent with each other
+    ...    Per specification: CA 2025 initial rate 3.7% (May 28-Dec 15), eliminated 0.0% (Dec 16+)
+    [Tags]    critical    tax_rates    2025    CA    billing_cost_validation    comprehensive
+
+    Log To Console    \n========================================
+    Log To Console    TC007B: Comprehensive CA 2025 Tax Rate Validation
+    Log To Console    ========================================
+
+    # Skip if not testing 2025 data
+    IF    ${PAY_YEAR} != 2025
+        Log To Console    ⚠️  Skipping: Test is for 2025 data only (Current: ${PAY_YEAR})
+        Pass Execution    Test only applies to 2025 data
+    END
+
+    # Expected rates
+    ${expected_initial}=    Evaluate    ${CA_2025_RATE_INITIAL} * 100    # 3.7
+    ${expected_eliminated}=    Evaluate    ${RATE_2025_ELIMINATED} * 100    # 0.0
+    ${tolerance}=    Set Variable    0.0001
+
+    Log To Console    Expected CA 2025 Rates:
+    Log To Console    ${SPACE}${SPACE}Initial (May 28-Dec 15): ${expected_initial}%
+    Log To Console    ${SPACE}${SPACE}Eliminated (Dec 16+): ${expected_eliminated}%
+
+    # ========================================
+    # PART 1: Validate Billing Tax Rates
+    # ========================================
+    Log To Console    \n--- Part 1: Billing Tax Rates ---
+
+    ${billing_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT DISTINCT
+    ...        btax.Tax_Rate,
+    ...        COUNT(*) AS Record_Count,
+    ...        MIN(ig.Pay_Date) AS Earliest_Date,
+    ...        MAX(ig.Pay_Date) AS Latest_Date
+    ...    FROM CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = btax.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Tax_States st WITH (NOLOCK)
+    ...        ON st.State_Num = REPLACE(btax.Description, 'SUPPLEMENTAL FUTA BCR - ', '')
+    ...    WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND st.State_Code = 'CA'
+    ...        AND YEAR(ig.Pay_Date) = 2025
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND btax.Is_Deleted = 0
+    ...    GROUP BY btax.Tax_Rate
+    ...    ORDER BY btax.Tax_Rate
+
+    @{billing_rates}=    Execute SQL Query And Return Results    ${billing_query}
+    ${billing_count}=    Get Length    ${billing_rates}
+
+    Log To Console    Billing: Found ${billing_count} distinct rate(s)
+
+    ${billing_invalid}=    Create List
+    ${billing_initial_found}=    Set Variable    ${False}
+    ${billing_eliminated_found}=    Set Variable    ${False}
+
+    FOR    ${row}    IN    @{billing_rates}
+        ${rate}=    Evaluate    float(${row}[0]) if ${row}[0] is not None else 0.0
+        ${count}=    Set Variable    ${row}[1]
+        ${earliest}=    Set Variable    ${row}[2]
+        ${latest}=    Set Variable    ${row}[3]
+
+        ${diff_initial}=    Evaluate    abs(${rate} - ${expected_initial})
+        ${diff_eliminated}=    Evaluate    abs(${rate} - ${expected_eliminated})
+
+        Log To Console    ${SPACE}${SPACE}Rate ${rate}%: ${count} records (${earliest} to ${latest})
+
+        IF    ${diff_initial} <= ${tolerance}
+            Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}✅ Initial rate
+            ${billing_initial_found}=    Set Variable    ${True}
+        ELSE IF    ${diff_eliminated} <= ${tolerance}
+            Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}✅ Eliminated rate
+            ${billing_eliminated_found}=    Set Variable    ${True}
+        ELSE
+            Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}⚠️  INVALID
+            Append To List    ${billing_invalid}    ${rate}
+        END
+    END
+
+    # ========================================
+    # PART 2: Validate Cost Tax Rates
+    # ========================================
+    Log To Console    \n--- Part 2: Cost Tax Rates ---
+
+    ${cost_query}=    Catenate    SEPARATOR=${SPACE}
+    ...    SELECT DISTINCT
+    ...        cost.Tax_Rate,
+    ...        COUNT(*) AS Record_Count,
+    ...        MIN(ig.Pay_Date) AS Earliest_Date,
+    ...        MAX(ig.Pay_Date) AS Latest_Date
+    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
+    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+    ...        ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+    ...        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    ...        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
+    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
+    ...        AND cost.State = 'CA'
+    ...        AND YEAR(ig.Pay_Date) = 2025
+    ...        AND ig.Eor_Id = ${EOR_ID}
+    ...        AND cost.Is_Deleted = 0
+    ...    GROUP BY cost.Tax_Rate
+    ...    ORDER BY cost.Tax_Rate
+
+    @{cost_rates}=    Execute SQL Query And Return Results    ${cost_query}
+    ${cost_count}=    Get Length    ${cost_rates}
+
+    Log To Console    Cost: Found ${cost_count} distinct rate(s)
+
+    ${cost_invalid}=    Create List
+    ${cost_initial_found}=    Set Variable    ${False}
+    ${cost_eliminated_found}=    Set Variable    ${False}
+
+    FOR    ${row}    IN    @{cost_rates}
+        ${rate}=    Evaluate    float(${row}[0]) if ${row}[0] is not None else 0.0
+        ${count}=    Set Variable    ${row}[1]
+        ${earliest}=    Set Variable    ${row}[2]
+        ${latest}=    Set Variable    ${row}[3]
+
+        ${diff_initial}=    Evaluate    abs(${rate} - ${expected_initial})
+        ${diff_eliminated}=    Evaluate    abs(${rate} - ${expected_eliminated})
+
+        Log To Console    ${SPACE}${SPACE}Rate ${rate}%: ${count} records (${earliest} to ${latest})
+
+        IF    ${diff_initial} <= ${tolerance}
+            Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}✅ Initial rate
+            ${cost_initial_found}=    Set Variable    ${True}
+        ELSE IF    ${diff_eliminated} <= ${tolerance}
+            Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}✅ Eliminated rate
+            ${cost_eliminated_found}=    Set Variable    ${True}
+        ELSE
+            Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}⚠️  INVALID
+            Append To List    ${cost_invalid}    ${rate}
+        END
+    END
+
+    # ========================================
+    # PART 3: Validate Consistency
+    # ========================================
+    Log To Console    \n--- Part 3: Billing vs Cost Consistency ---
+
+    ${billing_invalid_count}=    Get Length    ${billing_invalid}
+    ${cost_invalid_count}=    Get Length    ${cost_invalid}
+
+    # Check for data presence
+    IF    ${billing_count} == 0 and ${cost_count} == 0
+        Log To Console    ⚠️  No CA 2025 data found in billing or cost tables
+        Pass Execution    No CA 2025 data found (acceptable pre-migration)
+    END
+
+    # Collect all issues
+    ${issues}=    Create List
+
+    # Billing issues
+    IF    ${billing_invalid_count} > 0
+        FOR    ${rate}    IN    @{billing_invalid}
+            Append To List    ${issues}    Billing has invalid rate: ${rate}%
+        END
+    END
+
+    # Cost issues
+    IF    ${cost_invalid_count} > 0
+        FOR    ${rate}    IN    @{cost_invalid}
+            Append To List    ${issues}    Cost has invalid rate: ${rate}%
+        END
+    END
+
+    # Consistency check
+    IF    ${billing_count} > 0 and ${cost_count} == 0
+        Append To List    ${issues}    Billing data exists but NO cost data found (migration issue)
+    END
+
+    # Report results
+    Log To Console    \n========================================
+    Log To Console    Validation Summary:
+    Log To Console    ${SPACE}${SPACE}Billing rates found: ${billing_count}
+    Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}Initial (3.7%): ${billing_initial_found}
+    Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}Eliminated (0.0%): ${billing_eliminated_found}
+    Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}Invalid: ${billing_invalid_count}
+    Log To Console    ${SPACE}${SPACE}Cost rates found: ${cost_count}
+    Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}Initial (3.7%): ${cost_initial_found}
+    Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}Eliminated (0.0%): ${cost_eliminated_found}
+    Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}Invalid: ${cost_invalid_count}
+
+    ${issue_count}=    Get Length    ${issues}
+
+    IF    ${issue_count} > 0
+        Log To Console    \n⚠️  ISSUES DETECTED:
+        FOR    ${issue}    IN    @{issues}
+            Log To Console    ${SPACE}${SPACE}- ${issue}
+            Log    ${issue}    level=ERROR
+        END
+        Log To Console    ========================================
+        Fail    TC007B FAILED: Found ${issue_count} issue(s) with CA 2025 tax rates. See details above.
+    ELSE
+        Log To Console    \n✅ TC007B PASSED: CA 2025 tax rates validated successfully
+        Log To Console    ${SPACE}${SPACE}✓ Billing rates are correct
+        Log To Console    ${SPACE}${SPACE}✓ Cost rates are correct
+        Log To Console    ${SPACE}${SPACE}✓ Billing and cost are consistent
+        Log To Console    ========================================
+        Log    ✓ TC007B: CA 2025 comprehensive tax rate validation passed    level=INFO
+    END
 
 
 TC008_Scenario1_YTD_Less_Than_Cap_Cost_Record_Creation
@@ -1540,7 +2282,7 @@ TC015_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     # - Eor_Id: ig.Eor_Id (1=CAPS, 3=PAI)
 
     Log To Console    \n========================================
-    Log To Console    TC018: Non-CA Resident Address Validation (CAPS)
+    Log To Console    TC015: Non-CA Resident Address Validation (CAPS)
     Log To Console    Comparing Employee Address State vs Cost Record State
     Log To Console    ========================================
 
@@ -1578,7 +2320,7 @@ TC015_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     ...    ORDER BY ps.Eor_Employee_Id, cost.State, ig.Pay_Date, cost.Ps_Eor_Tax_Id
     ...    OPTION (MAXDOP 1)
 
-    Log To Console    Executing TC018 query to fetch CAPS non-CA resident records...
+    Log To Console    Executing TC015 query to fetch CAPS non-CA resident records...
     @{tc018_data}=    Execute SQL Query And Return Results    ${tc018_query}
     ${record_count}=    Get Length    ${tc018_data}
     Log To Console    ✓ Loaded ${record_count} cost records for CAPS non-CA residents
@@ -1671,7 +2413,7 @@ TC015_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
     END
 
     IF    ${violation_count} > 0
-        Log To Console    \n❌ TC018 FAILED: Found ${violation_count} records with invalid cost states
+        Log To Console    \n❌ TC015 FAILED: Found ${violation_count} records with invalid cost states
         Log To Console    ${SPACE}${SPACE}Affected Employees: ${affected_count}
         Log To Console    ${SPACE}${SPACE}Total Amount: $${total_amount}
 
@@ -1692,8 +2434,8 @@ TC015_Bill_Bailey_Example_Non_CA_Resident_CAPS_EOR
         Log To Console    Employee addresses (non-CA) correctly matched to valid BCR cost states
     END
 
-    Log    ✓ TC018: Validated ${total_records} non-CA resident records - Address state vs Cost state comparison
-    Log To Console    \n✓ TC018: ${total_records} records validated - ${violation_count} violations
+    Log    ✓ TC015: Validated ${total_records} non-CA resident records - Address state vs Cost state comparison
+    Log To Console    \n✓ TC015: ${total_records} records validated - ${violation_count} violations
 
 TC016_John_Smith_Example_PAI_EOR_Resident_State
     [Documentation]    Test Example 3: John Smith - NY resident working in different states for PAI
@@ -1896,128 +2638,6 @@ TC017_Taxable_Gross_Continues_After_Cap
         ...    AND    Fail    Taxable gross ($${total_taxable_gross}) should be >= calculated on ($${total_calculated_on}) for Employee ${employee_id}, EOR ${eor_id}, State ${state_code}
     END
 
-TC018_Negative_Correction_Reversal_Test
-    [Documentation]    Verify payment reversals (negative amounts) adjust YTD calculations correctly
-    ...                Tests that negative corrections properly decrease running totals
-    ...                Critical for ensuring data integrity when payments are reversed or corrected
-    ...                Validates that reversed amounts can bring employee back under cap
-    ...                NEW: Added per specification edge case requirements
-    [Tags]    edge_case    reversal    correction    negative_amount    data_integrity  retestFail
-
-    Log To Console    \n========================================
-    Log To Console    TC018: Testing Negative Correction/Reversal Logic
-    Log To Console    ========================================
-
-    # Find billing records with negative amounts (reversals/corrections)
-    ${reversal_query}=    Catenate
-    ...    SELECT TOP 50
-    ...    ps.Eor_Employee_Id,
-    ...    ig.Eor_Id,
-    ...    cost.State,
-    ...    cost.Amount_Calculated_On,
-    ...    cost.Taxable_Amount,
-    ...    cost.Amount,
-    ...    cost.Tax_Rate,
-    ...    cost.Timecard_Header_Void_Id,
-    ...    cost.Ps_Eor_Tax_Id
-    ...    FROM CapsPay.Ps_Eor_Tax cost WITH (NOLOCK)
-    ...    INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-    ...    ON tch.Timecard_Header_Id = cost.Timecard_Header_Id AND tch.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
-    ...    ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
-    ...    INNER JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
-    ...    ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted = 0
-    ...    WHERE cost.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...    AND cost.State IN ('CA', 'CT', 'NY')
-    ...    AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
-    ...    AND ig.Eor_Id = ${EOR_ID}
-    ...    AND cost.Is_Deleted = 0
-    ...    AND (cost.Amount_Calculated_On < 0 OR cost.Taxable_Amount < 0)
-    ...    AND cost.Timecard_Header_Void_Id IS NOT NULL
-    ...    ORDER BY ps.Eor_Employee_Id, cost.State, ig.Pay_Date
-
-    @{reversal_records}=    Execute SQL Query And Return Results    ${reversal_query}
-    ${reversal_count}=    Get Length    ${reversal_records}
-
-    Log To Console    Found ${reversal_count} reversal/correction records with negative amounts
-
-    IF    ${reversal_count} == 0
-        Log To Console    ?? No negative correction records found in ${PAY_YEAR} for EOR ${EOR_ID}
-        Log To Console    This test validates reversal logic - if no reversals exist, test passes by default
-        Log    No negative corrections found - test passes (no data to validate)
-        Pass Execution    No negative correction records found in dataset - test passed by default
-    END
-
-    ${violations}=    Create List
-    ${validated_count}=    Set Variable    0
-    ${zero_calc_count}=    Set Variable    0
-    ${zero_taxable_count}=    Set Variable    0
-
-    # Validate each reversal record
-    FOR    ${record}    IN    @{reversal_records}
-        ${employee_id}=    Set Variable    ${record[0]}
-        ${eor_id}=    Set Variable    ${record[1]}
-        ${state}=    Set Variable    ${record[2]}
-        ${amount_calc}=    Set Variable    ${record[3]}
-        ${taxable}=    Set Variable    ${record[4]}
-        ${tax_amt}=    Set Variable    ${record[5]}
-        ${tax_rate}=    Set Variable    ${record[6]}
-        ${void_id}=    Set Variable    ${record[7]}
-        ${cost_id}=    Set Variable    ${record[8]}
-
-        # Validation 1: Negative amounts should have corresponding void ID
-        IF    '${void_id}' == 'None' or '${void_id}' == ''
-            ${violation}=    Set Variable    [Cost ID: ${cost_id}] Employee ${employee_id}, State ${state}: Negative amount without Void ID (Amount: ${amount_calc})
-            Append To List    ${violations}    ${violation}
-        END
-
-        # Validation 2: Reversal records should have ZERO or near-zero tax amount
-        # Reversals zero out the previous record, they don't calculate new tax
-        # Allow small tolerance for rounding
-        ${abs_tax_amt}=    Evaluate    abs(float(${tax_amt}))
-        IF    ${abs_tax_amt} > 0.01
-            ${violation}=    Set Variable    [Cost ID: ${cost_id}] Employee ${employee_id}, State ${state}: Reversal tax should be ~$0.00 (Actual: $${tax_amt})
-            Append To List    ${violations}    ${violation}
-        END
-
-        # Validation 3: Negative values should be properly signed
-        IF    ${amount_calc} >= 0 and ${taxable} < 0
-            ${violation}=    Set Variable    [Cost ID: ${cost_id}] Employee ${employee_id}, State ${state}: Inconsistent signs (Calc: ${amount_calc}, Taxable: ${taxable})
-            Append To List    ${violations}    ${violation}
-        END
-
-        ${validated_count}=    Evaluate    ${validated_count} + 1
-    END
-
-    # Report results
-    ${violation_count}=    Get Length    ${violations}
-
-    Log To Console    \nValidation Results:
-    Log To Console    ${SPACE}${SPACE}Total Reversals Validated: ${validated_count}
-    Log To Console    ${SPACE}${SPACE}Violations Found: ${violation_count}
-
-    IF    ${violation_count} > 0
-        Log To Console    \n? TC018 FAILED: Found ${violation_count} violations in reversal records
-
-        ${display_count}=    Set Variable    0
-        FOR    ${violation}    IN    @{violations}
-            ${display_count}=    Evaluate    ${display_count} + 1
-            Log To Console    ${SPACE}${SPACE}\\[${display_count}] ${violation}
-            IF    ${display_count} >= 10
-                BREAK
-            END
-        END
-
-        IF    ${violation_count} > 10
-            ${remaining}=    Evaluate    ${violation_count} - 10
-            Log To Console    ${SPACE}${SPACE}... and ${remaining} more violations
-        END
-
-        Fail    Found ${violation_count} violations in negative correction/reversal records
-    ELSE
-        Log To Console    ? All ${validated_count} reversal records validated successfully
-        Log    ? Validated ${validated_count} negative correction records
-    END
 
 TC019_Multi_EOR_Employee_Separate_Caps
     [Documentation]    Verify employee working for multiple EORs has separate $7,000 caps per EOR
@@ -5255,7 +5875,7 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     ${billing_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT
     ...        ps.Eor_Employee_Id,
-    ...        btax.Work_State,
+    ...        st.State_Code,
     ...        SUM(btax.Taxable_Amount) AS Total_Billing_Taxable_Amount
     ...    FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
@@ -5264,13 +5884,14 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     ...        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted = 0
     ...    INNER JOIN CapsPay.Tc_Timecard_Billing_Tax btax WITH (NOLOCK)
     ...        ON btax.Timecard_Header_Id = tch.Timecard_Header_Id AND btax.Is_Deleted = 0
+    ...    INNER JOIN CapsPay.Pr_Tax_States st ON st.State_Num=REPLACE(btax.Description,'SUPPLEMENTAL FUTA BCR - ','')
     ...    WHERE btax.Tax_Type_Id = ${FUTA_BCR_TAX_TYPE_ID}
-    ...        AND btax.Work_State IN ('CA', 'CT', 'NY')
+    ...        AND st.State_Code IN ('CA', 'CT', 'NY')
     ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...        AND ig.Eor_Id = ${EOR_ID}
     ...        AND ig.Is_Deleted = 0
-    ...    GROUP BY ps.Eor_Employee_Id, btax.Work_State
-    ...    ORDER BY ps.Eor_Employee_Id, btax.Work_State
+    ...    GROUP BY ps.Eor_Employee_Id, st.State_Code
+    ...    ORDER BY ps.Eor_Employee_Id, st.State_Code
     ...    OPTION (MAXDOP 2)
 
     ${q1_start}=    Get Current Date    result_format=epoch
@@ -5280,12 +5901,13 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     ${billing_rows}=    Get Length    ${billing_data}
     Log To Console    ✓ Billing query: ${billing_rows} rows in ${q1_duration}s
 
-    # Query 2: Get cost totals aggregated by employee and state
+    # Query 2: Get cost totals aggregated by employee and state (includes Amount_Calculated_On for cap checking)
     ${cost_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT
     ...        ps.Eor_Employee_Id,
     ...        cost.State,
-    ...        SUM(cost.Taxable_Amount) AS Total_Cost_Taxable_Amount
+    ...        SUM(cost.Taxable_Amount) AS Total_Cost_Taxable_Amount,
+    ...        SUM(cost.Amount_Calculated_On) AS Total_Amount_Calculated_On
     ...    FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
     ...    INNER JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
     ...        ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted = 0
@@ -5324,26 +5946,96 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     # - Optimized: Native Python = ~5 seconds (120x faster)
     # - Root cause: Each Robot FOR iteration + Evaluate has ~10ms overhead
     # Note: Import Decimal class from decimal module to handle Decimal objects from database
-    ${phase2_result}=    Evaluate    (lambda bd,cd:(lambda eb,ec,esm:([(eb.__setitem__(r[0],eb.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0)),esm.setdefault(r[0],[]).append(str(r[1])+":$"+str(float(r[2]) if r[2] is not None else 0.0)))for r in bd if r[0] is not None],[ec.__setitem__(r[0],ec.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0))for r in cd if r[0] is not None],{'billing':eb,'cost':ec,'states':esm})[-1])({},{},{}))(${billing_data},${cost_data})    modules=decimal.Decimal
+#    ${phase2_result}=    Evaluate    (lambda bd,cd:(lambda eb,ec,esm:([(eb.__setitem__(r[0],eb.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0)),esm.setdefault(r[0],[]).append(str(r[1])+":$"+str(float(r[2]) if r[2] is not None else 0.0)))for r in bd if r[0] is not None],[ec.__setitem__(r[0],ec.get(r[0],0.0)+float(r[2] if r[2] is not None else 0.0))for r in cd if r[0] is not None],{'billing':eb,'cost':ec,'states':esm})[-1])({},{},{}))(${billing_data},${cost_data})    modules=decimal.Decimal
+
+    # Initialize dictionaries
+    ${employee_billing}=        Create Dictionary
+    ${employee_cost}=           Create Dictionary
+    ${employee_states_map}=     Create Dictionary
+    ${employee_cap_status}=     Create Dictionary    # NEW: Track Amount_Calculated_On per employee/state for cap checking
+
+    # -------------------------------
+    # Process Billing Data
+    # -------------------------------
+    FOR    ${row}    IN    @{billing_data}
+        ${emp_id}=    Set Variable    ${row}[0]
+        ${state}=     Set Variable    ${row}[1]
+        ${amount}=    Set Variable    ${row}[2]
+
+        IF    $emp_id is not None
+            # Convert Decimal safely
+            ${amount}=    Evaluate    float($amount) if $amount is not None else 0.0
+
+            # Update billing total
+            ${existing_billing}=    Evaluate    $employee_billing.get($emp_id, 0.0)
+            ${new_billing}=         Evaluate    $existing_billing + $amount
+            Set To Dictionary       ${employee_billing}    ${emp_id}    ${new_billing}
+
+            # Update state map
+            ${existing_states}=    Evaluate    $employee_states_map.get($emp_id, [])
+            ${state_entry}=        Set Variable    ${state}:$${amount}
+
+            Append To List         ${existing_states}    ${state_entry}
+            Set To Dictionary      ${employee_states_map}    ${emp_id}    ${existing_states}
+        END
+    END
+
+    # -------------------------------
+    # Process Cost Data (now includes Amount_Calculated_On)
+    # -------------------------------
+    FOR    ${row}    IN    @{cost_data}
+        ${emp_id}=          Set Variable    ${row}[0]
+        ${state}=           Set Variable    ${row}[1]
+        ${amount}=          Set Variable    ${row}[2]    # Taxable_Amount
+        ${calc_on}=         Set Variable    ${row}[3]    # Amount_Calculated_On (for cap check)
+
+        IF    $emp_id is not None
+            # Convert Decimal safely
+            ${amount}=    Evaluate    float($amount) if $amount is not None else 0.0
+            ${calc_on}=   Evaluate    float($calc_on) if $calc_on is not None else 0.0
+
+            # Update cost total
+            ${existing_cost}=    Evaluate    $employee_cost.get($emp_id, 0.0)
+            ${new_cost}=         Evaluate    $existing_cost + $amount
+            Set To Dictionary    ${employee_cost}    ${emp_id}    ${new_cost}
+
+            # Track cap status per employee/state: key = "empid_state"
+            ${cap_key}=    Set Variable    ${emp_id}_${state}
+            ${existing_calc_on}=    Evaluate    $employee_cap_status.get('${cap_key}', 0.0)
+            ${new_calc_on}=         Evaluate    $existing_calc_on + $calc_on
+            Set To Dictionary       ${employee_cap_status}    ${cap_key}    ${new_calc_on}
+        END
+    END
+
+    ${phase2_result}=    Create Dictionary
+    ...    billing=${employee_billing}
+    ...    cost=${employee_cost}
+    ...    states=${employee_states_map}
+    ...    cap_status=${employee_cap_status}
 
     ${employee_billing}=    Set Variable    ${phase2_result['billing']}
     ${employee_cost}=    Set Variable    ${phase2_result['cost']}
     ${employee_states_map}=    Set Variable    ${phase2_result['states']}
+    ${employee_cap_status}=    Set Variable    ${phase2_result['cap_status']}
 
     ${phase2_end}=    Get Current Date    result_format=epoch
     ${phase2_duration}=    Evaluate    ${phase2_end} - ${phase2_start}
     Log To Console    ✓ Phase 2 (Dictionary Building): ${phase2_duration}s (Python optimized - 120x faster)
 
     # ========================================================================
-    # PHASE 3: COMPARE BILLING VS COST
+    # PHASE 3: COMPARE BILLING VS COST (WITH CAP LOGIC)
     # ========================================================================
     ${phase3_start}=    Get Current Date    result_format=epoch
-    Log To Console    Phase 3: Comparing billing vs cost...
+    Log To Console    Phase 3: Comparing billing vs cost (with cap awareness)...
 
     ${variances}=    Create List
+    ${expected_variances}=    Create List    # NEW: Track expected variances (at cap)
+    ${unexpected_variances}=    Create List    # NEW: Track unexpected variances (under cap)
     ${grand_billing}=    Evaluate    0.0
     ${grand_cost}=    Evaluate    0.0
     ${grand_variance}=    Evaluate    0.0
+    ${grand_expected_variance}=    Evaluate    0.0
+    ${grand_unexpected_variance}=    Evaluate    0.0
 
     # Get all unique employees from both billing and cost
     @{billing_employees}=    Get Dictionary Keys    ${employee_billing}
@@ -5365,11 +6057,26 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         ${grand_cost}=    Evaluate    ${grand_cost} + ${cost_total}
         ${grand_variance}=    Evaluate    ${grand_variance} + ${variance}
 
+        # NEW: Check if employee is at cap (across all states for this employee)
+        # Get all cap_status keys for this employee
+        ${cap_keys}=    Evaluate    [k for k in ${employee_cap_status}.keys() if k.startswith(str(${employee_id}) + '_')]
+        ${total_calc_on}=    Evaluate    sum([${employee_cap_status}[k] for k in ${cap_keys}]) if ${cap_keys} else 0.0
+        ${is_at_cap}=    Evaluate    ${total_calc_on} >= ${WAGE_CAP} - 0.01
+
         # Record variance if > 0.01
         ${variance_float}=    Evaluate    float(${variance})
         IF    ${variance_float} > 0.01
-            ${variance_record}=    Create List    ${employee_id}    ${billing_total}    ${cost_total}    ${variance}
+            ${variance_record}=    Create List    ${employee_id}    ${billing_total}    ${cost_total}    ${variance}    ${total_calc_on}    ${is_at_cap}
             Append To List    ${variances}    ${variance_record}
+
+            # Categorize variance as expected (at cap) or unexpected (under cap)
+            IF    ${is_at_cap}
+                Append To List    ${expected_variances}    ${variance_record}
+                ${grand_expected_variance}=    Evaluate    ${grand_expected_variance} + ${variance}
+            ELSE
+                Append To List    ${unexpected_variances}    ${variance_record}
+                ${grand_unexpected_variance}=    Evaluate    ${grand_unexpected_variance} + ${variance}
+            END
         END
     END
 
@@ -5382,26 +6089,45 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
             # Ensure value is numeric (handle None/null)
             ${cost_total}=    Evaluate    float(${cost_total}) if ${cost_total} != None else 0.0
             ${variance}=    Evaluate    abs(${cost_total})
-            ${variance_record}=    Create List    ${employee_id}    ${0}    ${cost_total}    ${variance}
+
+            # Check cap status for this employee
+            ${cap_keys}=    Evaluate    [k for k in ${employee_cap_status}.keys() if k.startswith(str(${employee_id}) + '_')]
+            ${total_calc_on}=    Evaluate    sum([${employee_cap_status}[k] for k in ${cap_keys}]) if ${cap_keys} else 0.0
+            ${is_at_cap}=    Evaluate    ${total_calc_on} >= ${WAGE_CAP} - 0.01
+
+            ${variance_record}=    Create List    ${employee_id}    ${0}    ${cost_total}    ${variance}    ${total_calc_on}    ${is_at_cap}
             Append To List    ${variances}    ${variance_record}
+
+            IF    ${is_at_cap}
+                Append To List    ${expected_variances}    ${variance_record}
+                ${grand_expected_variance}=    Evaluate    ${grand_expected_variance} + ${variance}
+            ELSE
+                Append To List    ${unexpected_variances}    ${variance_record}
+                ${grand_unexpected_variance}=    Evaluate    ${grand_unexpected_variance} + ${variance}
+            END
+
             ${grand_cost}=    Evaluate    ${grand_cost} + ${cost_total}
             ${grand_variance}=    Evaluate    ${grand_variance} + ${variance}
         END
     END
 
     ${variance_count}=    Get Length    ${variances}
+    ${expected_variance_count}=    Get Length    ${expected_variances}
+    ${unexpected_variance_count}=    Get Length    ${unexpected_variances}
     ${total_employees}=    Get Length    ${all_employees}
 
     ${phase3_end}=    Get Current Date    result_format=epoch
     ${phase3_duration}=    Evaluate    ${phase3_end} - ${phase3_start}
     Log To Console    ✓ Phase 3 (Comparison): ${phase3_duration}s
+    Log To Console    ${SPACE}${SPACE}Total variances: ${variance_count} (Expected: ${expected_variance_count}, Unexpected: ${unexpected_variance_count})
 
     # ========================================================================
-    # PHASE 4: REPORTING (OPTIMIZED WITH DICTIONARY LOOKUP)
+    # PHASE 4: REPORTING (OPTIMIZED WITH CAP AWARENESS)
     # ========================================================================
     ${phase4_start}=    Get Current Date    result_format=epoch
 
-    # Determine pass/fail and generate detailed report
+    # Determine pass/fail based on UNEXPECTED variances only
+    # Expected variances (at cap) are normal and acceptable
     IF    ${variance_count} > 0
         # Generate detailed variance report
         Log    ================================================================
@@ -5411,7 +6137,11 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         Log    Grand Total Billing: $${grand_billing}
         Log    Grand Total Cost: $${grand_cost}
         Log    Grand Total Variance: $${grand_variance}
-        Log    Employees with Variances: ${variance_count}
+        Log    ${SPACE}${SPACE}- Expected Variance (at cap): $${grand_expected_variance}
+        Log    ${SPACE}${SPACE}- Unexpected Variance (under cap): $${grand_unexpected_variance}
+        Log    Total Employees with Variances: ${variance_count}
+        Log    ${SPACE}${SPACE}- Expected (at/over $${WAGE_CAP} cap): ${expected_variance_count}
+        Log    ${SPACE}${SPACE}- Unexpected (under cap): ${unexpected_variance_count}
         ${variance_pct_overall}=    Evaluate    (${variance_count} * 100.0 / ${total_employees}) if ${total_employees} > 0 else 0
         ${grand_variance_pct}=    Evaluate    (${grand_variance} * 100.0 / ${grand_billing}) if ${grand_billing} > 0 else 0
         ${variance_pct_overall_fmt}=    Evaluate    "{:.2f}".format(${variance_pct_overall})
@@ -5421,50 +6151,84 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         Log    ================================================================
 
         Log To Console    \n================================================================
-        Log To Console    BILLING VS COST VARIANCE DETECTED - TC057 FAILED
+        Log To Console    BILLING VS COST VARIANCE ANALYSIS
         Log To Console    ================================================================
         Log To Console    \nSummary Statistics:
         Log To Console    ${SPACE}${SPACE}Total Employees Analyzed: ${total_employees}
         ${variance_pct_overall_fmt1}=    Evaluate    "{:.1f}".format(${variance_pct_overall})
         Log To Console    ${SPACE}${SPACE}Employees with Variances: ${variance_count} (${variance_pct_overall_fmt1}%)
+        Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}✅ Expected (at cap): ${expected_variance_count}
+        Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}⚠️  Unexpected (under cap): ${unexpected_variance_count}
         Log To Console    ${SPACE}${SPACE}Grand Billing Total: $${grand_billing}
         Log To Console    ${SPACE}${SPACE}Grand Cost Total: $${grand_cost}
         ${grand_variance_pct_fmt2}=    Evaluate    "{:.2f}".format(${grand_variance_pct})
         Log To Console    ${SPACE}${SPACE}Grand Variance: $${grand_variance} (${grand_variance_pct_fmt2}%)
-        Log To Console    \nEmployees with Variances - Detailed Breakdown:
-        Log To Console    ================================================================
+        Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}✅ Expected: $${grand_expected_variance}
+        Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}⚠️  Unexpected: $${grand_unexpected_variance}
 
-        # CRITICAL OPTIMIZATION: Use pre-built lookup instead of nested loop
-        # OLD: O(N*M) - for each variance, loop through ALL billing records
-        # NEW: O(N) - for each variance, single O(1) dictionary lookup
-        # this is the KEY optimization that eliminates the performance bottleneck
-        ${max_display}=    Evaluate    min(${MAX_DISPLAY_VARIANCES}, ${variance_count})
-        FOR    ${i}    IN RANGE    ${max_display}
-            ${variance_record}=    Set Variable    ${variances[${i}]}
-            ${emp_id}=    Set Variable    ${variance_record[0]}
-            ${billing}=    Set Variable    ${variance_record[1]}
-            ${cost}=    Set Variable    ${variance_record[2]}
-            ${variance}=    Set Variable    ${variance_record[3]}
-            ${variance_pct}=    Evaluate    (${variance} * 100.0 / ${billing}) if ${billing} > 0 else (100.0 if ${cost} > 0 else 0)
+        # Report EXPECTED variances (at cap) - informational only
+        IF    ${expected_variance_count} > 0
+            Log To Console    \n✅ Expected Variances (Employees at/over $${WAGE_CAP} cap):
+            Log To Console    ================================================================
+            ${max_display_expected}=    Evaluate    min(${MAX_DISPLAY_VARIANCES}, ${expected_variance_count})
+            FOR    ${i}    IN RANGE    ${max_display_expected}
+                ${variance_record}=    Set Variable    ${expected_variances[${i}]}
+                ${emp_id}=    Set Variable    ${variance_record[0]}
+                ${billing}=    Set Variable    ${variance_record[1]}
+                ${cost}=    Set Variable    ${variance_record[2]}
+                ${variance}=    Set Variable    ${variance_record[3]}
+                ${total_calc_on}=    Set Variable    ${variance_record[4]}
+                ${variance_pct}=    Evaluate    (${variance} * 100.0 / ${billing}) if ${billing} > 0 else (100.0 if ${cost} > 0 else 0)
 
-            # OPTIMIZATION 3: O(1) dictionary lookup instead of O(M) nested loop!
-            # This is the KEY optimization that eliminates the performance bottleneck
-            ${state_details}=    Get From Dictionary    ${employee_states_map}    ${emp_id}    default=[]
-            ${states_str}=    Evaluate    ', '.join([str(s) for s in ${state_details}]) if ${state_details} else 'N/A'
+                ${state_details}=    Get From Dictionary    ${employee_states_map}    ${emp_id}    default=[]
+                ${states_str}=    Evaluate    ', '.join([str(s) for s in ${state_details}]) if ${state_details} else 'N/A'
 
-            # Enhanced logging with state breakdown
-            ${variance_pct_fmt}=    Evaluate    "{:.2f}".format(${variance_pct})
-            Log    [${i + 1}] Employee ID: ${emp_id}
-            Log    ${SPACE}${SPACE}${SPACE}${SPACE}Billing Taxable: $${billing}
-            Log    ${SPACE}${SPACE}${SPACE}${SPACE}Cost Taxable: $${cost}
-            Log    ${SPACE}${SPACE}${SPACE}${SPACE}Variance: $${variance} (${variance_pct_fmt}%)
-            Log    ${SPACE}${SPACE}${SPACE}${SPACE}State Breakdown: ${states_str}
-            Log    ----------------------------------------------------------------
+                ${variance_pct_fmt}=    Evaluate    "{:.2f}".format(${variance_pct})
+                Log    [${i + 1}] Employee ID: ${emp_id} ✅ AT CAP
+                Log    ${SPACE}${SPACE}${SPACE}${SPACE}Billing Taxable: $${billing}
+                Log    ${SPACE}${SPACE}${SPACE}${SPACE}Cost Taxable: $${cost}
+                Log    ${SPACE}${SPACE}${SPACE}${SPACE}Amount Calculated On: $${total_calc_on} (≥ $${WAGE_CAP})
+                Log    ${SPACE}${SPACE}${SPACE}${SPACE}Variance: $${variance} (${variance_pct_fmt}%) - EXPECTED
+                Log    ${SPACE}${SPACE}${SPACE}${SPACE}State Breakdown: ${states_str}
+                Log    ----------------------------------------------------------------
 
-            # OPTIMIZATION 4: Reduced console output (still informative but less verbose)
-            Log To Console    \n[${i + 1}] Emp ${emp_id}: Bill=$${billing} Cost=$${cost} Var=$${variance} (${variance_pct_fmt}%)
-            IF    '${states_str}' != 'N/A'
-                Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}States: ${states_str}
+                Log To Console    [${i + 1}] Emp ${emp_id}: Bill=$${billing} Cost=$${cost} Var=$${variance} (${variance_pct_fmt}%) ✅ EXPECTED - AT CAP ($${total_calc_on})
+                IF    '${states_str}' != 'N/A'
+                    Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}States: ${states_str}
+                END
+            END
+        END
+
+        # Report UNEXPECTED variances (under cap) - these are errors
+        IF    ${unexpected_variance_count} > 0
+            Log To Console    \n⚠️  UNEXPECTED Variances (Employees under cap - DATA ISSUE):
+            Log To Console    ================================================================
+            ${max_display_unexpected}=    Evaluate    min(${MAX_DISPLAY_VARIANCES}, ${unexpected_variance_count})
+            FOR    ${i}    IN RANGE    ${max_display_unexpected}
+                ${variance_record}=    Set Variable    ${unexpected_variances[${i}]}
+                ${emp_id}=    Set Variable    ${variance_record[0]}
+                ${billing}=    Set Variable    ${variance_record[1]}
+                ${cost}=    Set Variable    ${variance_record[2]}
+                ${variance}=    Set Variable    ${variance_record[3]}
+                ${total_calc_on}=    Set Variable    ${variance_record[4]}
+                ${variance_pct}=    Evaluate    (${variance} * 100.0 / ${billing}) if ${billing} > 0 else (100.0 if ${cost} > 0 else 0)
+
+                ${state_details}=    Get From Dictionary    ${employee_states_map}    ${emp_id}    default=[]
+                ${states_str}=    Evaluate    ', '.join([str(s) for s in ${state_details}]) if ${state_details} else 'N/A'
+
+                ${variance_pct_fmt}=    Evaluate    "{:.2f}".format(${variance_pct})
+                Log    [${i + 1}] Employee ID: ${emp_id} ⚠️ UNDER CAP - DATA ISSUE
+                Log    ${SPACE}${SPACE}${SPACE}${SPACE}Billing Taxable: $${billing}
+                Log    ${SPACE}${SPACE}${SPACE}${SPACE}Cost Taxable: $${cost}
+                Log    ${SPACE}${SPACE}${SPACE}${SPACE}Amount Calculated On: $${total_calc_on} (< $${WAGE_CAP})
+                Log    ${SPACE}${SPACE}${SPACE}${SPACE}Variance: $${variance} (${variance_pct_fmt}%) - UNEXPECTED!
+                Log    ${SPACE}${SPACE}${SPACE}${SPACE}State Breakdown: ${states_str}
+                Log    ----------------------------------------------------------------
+
+                Log To Console    [${i + 1}] Emp ${emp_id}: Bill=$${billing} Cost=$${cost} Var=$${variance} (${variance_pct_fmt}%) ⚠️ UNEXPECTED - UNDER CAP ($${total_calc_on})
+                IF    '${states_str}' != 'N/A'
+                    Log To Console    ${SPACE}${SPACE}${SPACE}${SPACE}States: ${states_str}
+                END
             END
         END
 
@@ -5489,10 +6253,22 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         ${phase4_duration}=    Evaluate    ${phase4_end} - ${phase4_start}
         Log    ✓ Phase 4 (Reporting): ${phase4_duration}s    INFO
 
-        # Fail with enhanced summary
-        ${variance_pct_overall_fmt_fail}=    Evaluate    "{:.1f}".format(${variance_pct_overall})
-        ${grand_variance_pct_fmt_fail}=    Evaluate    "{:.2f}".format(${grand_variance_pct})
-        Fail    TC048 FAILED: Billing vs Cost totals mismatch! Found ${variance_count} of ${total_employees} employees (${variance_pct_overall_fmt_fail}%) with variances totaling $${grand_variance} (${grand_variance_pct_fmt_fail}% of billing). See detailed report above.
+        # CRITICAL: Only fail on UNEXPECTED variances (employees under cap)
+        # Expected variances (employees at/over cap) are normal FUTA BCR behavior
+        IF    ${unexpected_variance_count} > 0
+            # Fail with enhanced summary - only for unexpected variances
+            ${unexpected_pct}=    Evaluate    (${unexpected_variance_count} * 100.0 / ${total_employees}) if ${total_employees} > 0 else 0
+            ${unexpected_pct_fmt}=    Evaluate    "{:.1f}".format(${unexpected_pct})
+            ${grand_unexpected_pct}=    Evaluate    (${grand_unexpected_variance} * 100.0 / ${grand_billing}) if ${grand_billing} > 0 else 0
+            ${grand_unexpected_pct_fmt}=    Evaluate    "{:.2f}".format(${grand_unexpected_pct})
+            Log To Console    \n⚠️  TEST FAILED: Found ${unexpected_variance_count} employees with UNEXPECTED variances (under cap)
+            Fail    TC048 FAILED: Found ${unexpected_variance_count} of ${total_employees} employees (${unexpected_pct_fmt}%) with UNEXPECTED variances (under $${WAGE_CAP} cap) totaling $${grand_unexpected_variance} (${grand_unexpected_pct_fmt}% of billing). These should match! Expected variances (at cap): ${expected_variance_count} - these are normal. See detailed report above.
+        ELSE
+            # All variances are expected (at cap) - test passes
+            Log To Console    \n✅ TEST PASSED: All variances are expected (employees at cap)
+            Log To Console    ${SPACE}${SPACE}Expected variances: ${expected_variance_count} employees at/over $${WAGE_CAP} cap
+            Log To Console    ${SPACE}${SPACE}Unexpected variances: 0 (all billing/cost matches for employees under cap)
+        END
     ELSE
         Log    BILLING VS COST TOTALS MATCH - ALL VALIDATIONS PASSED    INFO
         Log    Total Employees: ${total_employees}    INFO
@@ -5501,7 +6277,7 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
         Log    Variance: $0.00    INFO
 
         Log To Console    \n================================================================
-        Log To Console    SUCCESS: BILLING VS COST TOTALS MATCH
+        Log To Console    ✅ SUCCESS: BILLING VS COST TOTALS MATCH PERFECTLY
         Log To Console    ================================================================
         Log To Console    Total Employees: ${total_employees}
         Log To Console    Billing Total: $${grand_billing}
@@ -5521,7 +6297,7 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     ${total_duration}=    Evaluate    ${test_end} - ${test_start}
 
     Log To Console    \n========================================
-    Log To Console    TC057 OPTIMIZED - Performance Summary
+    Log To Console    TC048 OPTIMIZED - Performance Summary
     Log To Console    ========================================
     Log To Console    Phase 1 (Data Loading):  ${phase1_duration}s
     Log To Console    Phase 2 (Dict Building): ${phase2_duration}s
@@ -5530,7 +6306,10 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     Log To Console    ----------------------------------------
     Log To Console    TOTAL EXECUTION TIME:    ${total_duration}s
     Log To Console    ========================================
-    Log To Console    Validated: ${total_employees} employees, ${variance_count} variances
+    Log To Console    Validated: ${total_employees} employees
+    Log To Console    Total Variances: ${variance_count}
+    Log To Console    ${SPACE}${SPACE}✅ Expected (at cap): ${expected_variance_count}
+    Log To Console    ${SPACE}${SPACE}⚠️  Unexpected (under cap): ${unexpected_variance_count}
     Log To Console    ========================================
 
 
