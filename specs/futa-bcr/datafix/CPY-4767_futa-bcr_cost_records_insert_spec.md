@@ -1,10 +1,11 @@
 # FUTA BCR Cost Records - CPY-4767
 
-**Version:** 2.4  
-**Last Updated:** April 13, 2026  
-**Status:** ✅ Complete Test Case Catalog (TC001-TC058)
+**Version:** 2.5  
+**Last Updated:** April 16, 2026  
+**Status:** ✅ Complete Test Case Catalog (TC001-TC058) | ✅ Current Rate Data Updated
 
 ## Version History
+- **v2.5 (April 16, 2026):** Updated with current FUTA BCR rates from database (as of April 16, 2026), added complete rate change history for CA 2026 Record #120 with temporal tracking details
 - **v2.4 (April 13, 2026):** Test case renumbering (TC001-TC058 sequential), complete test case catalog added, all documentation updated
 - **v2.3 (April 13, 2026):** State-specific cap implementation guidance, Example 5 (multi-state), TC037-TC048, SQL samples, indexes
 - **v2.2 (April 13, 2026):** Stored procedure performance & accuracy improvements, manual verification query added
@@ -380,27 +381,55 @@ The `usp_insert_cost_records_based_on_billing` stored procedure follows this pro
 FUTA BCR (Supplemental BCR) tax rates by state and year:
 
 #### 2025 Tax Rates
-| State | Year | Rate | Effective Date | Notes |
-|-------|------|------|----------------|-------|
-| CA | 2025 | 0.037000 (3.7%) | 2025-05-28 | Initial rate |
-| NY | 2025 | 0.011000 (1.1%) | 2025-05-28 | Initial rate |
-| CT | 2025 | 0.008000 (0.8%) | 2025-05-28 | Initial rate |
-| CA | 2025 | 0.000000 (0.0%) | 2025-12-16 | Rate eliminated |
-| CT | 2025 | 0.000000 (0.0%) | 2025-12-16 | Rate eliminated |
-| NY | 2025 | 0.000000 (0.0%) | 2025-12-16 | Rate eliminated |
+| State | Year | Rate | Effective Date | BCR Billing ID | Created On | Created By | Notes |
+|-------|------|------|----------------|----------------|------------|------------|-------|
+| CA | 2025 | 0.037000 (3.7%) | 2025-05-28 | 114 | 2025-05-28T07:15:00.827 | User 31 | Initial rate |
+| NY | 2025 | 0.011000 (1.1%) | 2025-05-28 | 115 | 2025-05-28T07:15:08.317 | User 31 | Initial rate |
+| CT | 2025 | 0.008000 (0.8%) | 2025-05-28 | 116 | 2025-05-28T07:15:16.037 | User 31 | Initial rate |
+| CA | 2025 | 0.000000 (0.0%) | 2025-12-16 | 117 | 2025-12-15T12:03:00.210 | User 31 | Rate eliminated |
+| CT | 2025 | 0.000000 (0.0%) | 2025-12-16 | 118 | 2025-12-15T12:03:05.687 | User 31 | Rate eliminated |
+| NY | 2025 | 0.000000 (0.0%) | 2025-12-16 | 119 | 2025-12-15T12:03:10.380 | User 31 | Rate eliminated |
 
 #### 2026 Tax Rates
-| State | Year | Rate | Effective Date |
-|-------|------|------|----------------|
-| CA | 2026 | 0.038000 (3.8%) | 2026-01-01 |
+| State | Year | Rate | Effective Date | BCR Billing ID | Last Updated | Updated By | Update Count | Notes |
+|-------|------|------|----------------|----------------|--------------|------------|--------------|-------|
+| CA | 2026 | 0.038000 (3.8%) | 2026-01-01 | 120 | 2026-03-31T11:50:00.243 | User 58409 | 6 | Current rate (as of April 16, 2026) |
+
+**Current Active Rates (as of April 16, 2026):**
+- **California (CA):** 3.8% for 2026 (effective January 1, 2026)
+- **New York (NY):** No 2026 rate configured yet
+- **Connecticut (CT):** No 2026 rate configured yet
+
+**Rate Change History - CA 2026 (Record #120):**
+
+The California 2026 rate (Record #120) underwent multiple changes on March 31, 2026:
+
+| Version | Valid Period | Rate | Effective Date | Change Description | Updated By |
+|---------|-------------|------|----------------|-------------------|------------|
+| 1 | 2026-01-18 05:33 → 2026-03-23 08:22 | 3.7% | 2026-01-18 | Original creation | User 31 |
+| 2 | 2026-03-23 08:22 → 2026-03-31 18:35 | **3.8%** | **2026-01-01** | Rate increased, date backdated | User 55229 |
+| 3 | 2026-03-31 18:35 → 2026-03-31 18:37 | 3.7% | 2026-01-01 | Rate rolled back | User 58409 |
+| 4 | 2026-03-31 18:37 → 2026-03-31 18:41 | 3.7% | 2026-01-01 | No visible changes | User 58409 |
+| 5 | 2026-03-31 18:41 → 2026-03-31 18:42 | 3.7% | 2026-03-01 | Effective date changed | User 58409 |
+| 6 | 2026-03-31 18:42 → 2026-03-31 18:50 | 3.7% | 2026-01-01 | Effective date reverted | User 58409 |
+| 7 | 2026-03-31 18:50 → Present | **3.8%** | **2026-01-01** | **CURRENT** - Rate increased | User 58409 |
+
+**Key Observations:**
+- Record #120 has Update_Count = 6, indicating 6 modifications since creation
+- Multiple rapid corrections occurred on March 31, 2026 (5 updates in ~15 minutes)
+- User 58409 made several adjustments before settling on final values
+- Rate started at 3.7%, increased to 3.8%, rolled back to 3.7%, then back to 3.8%
+- Effective date was backdated from 01-18 to 01-01, briefly changed to 03-01, then reverted to 01-01
 
 **Important Notes:**
-- **Each state has a different tax rate:** CA = 3.7%, NY = 1.1%, CT = 0.8% (for 2025)
+- **Each state has a different tax rate:** CA = 3.7%, NY = 1.1%, CT = 0.8% (for 2025); CA = 3.8% (for 2026)
 - Tax rates are applied to the subject wages up to the **$7,000 cap per STATE per calendar year**
 - For 2025, rates were initially set on May 28, 2025, then eliminated (set to 0%) on December 16, 2025
+- For 2026, only California has a configured rate as of April 16, 2026
 - Data fix scripts must account for rate changes within the same calendar year when calculating taxes
 - The effective date determines which rate applies to transactions on or after that date
 - **The $7,000 cap is per STATE** - an employee working in multiple states (CA, CT, NY) would have separate $7,000 caps for each state
+- Rate history is maintained through temporal tables with Valid_From and Valid_To timestamps
 
 ## Data Fixes Required
 
@@ -1550,6 +1579,7 @@ robot --variable PAY_YEAR:2026 --variable EOR_ID:1 --include critical futa_bcr_c
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
+| 2.5 | April 16, 2026 | Data Analysis Team | Updated with current FUTA BCR rates from database (as of April 16, 2026), added complete rate change history for CA 2026 Record #120 with temporal tracking, added BCR Billing IDs and user tracking information |
 | 2.4 | April 13, 2026 | Test Suite Update | Renumbered all test cases sequentially (TC001-TC058), added complete test case catalog, updated all test case references throughout specification |
 | 2.3 | April 13, 2026 | Code Review Implementation | Added state-specific cap implementation guidance, Example 5 (multi-state employee), Category 8 test cases (TC037-TC048), SQL code samples for state partitioning, performance indexes |
 | 2.2 | April 11, 2026 | Technical Team | Clarified year filtering uses `YEAR(ig.Pay_Date)` from `Pr_Invoice_Group.Pay_Date` instead of `Pay_Year_Month` for both soft delete and data collection steps |
@@ -1559,7 +1589,7 @@ robot --variable PAY_YEAR:2026 --variable EOR_ID:1 --include critical futa_bcr_c
 
 ---
 
-*Document Version: 2.4*  
-*Last Updated: April 13, 2026*  
-*Status: Complete Test Case Catalog - All 58 Test Cases Renumbered (TC001-TC058)*
+*Document Version: 2.5*  
+*Last Updated: April 16, 2026*  
+*Status: Complete Test Case Catalog - All 58 Test Cases (TC001-TC058) | Current Rate Data Updated*
 
