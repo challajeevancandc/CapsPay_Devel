@@ -742,6 +742,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		List<Map<String, Object>> officeList = new ArrayList<>();
 		DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
+		projectDetails = projectDao.checkProjectId(batchDto.getProjectId());
+			
 		batchDto.setMessage(null);
 
 		if ("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
@@ -753,6 +755,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			MporOtApprovalStatusDto mporOtApprovalStatusDto = isLineProducerAndMpApproved(batchDto.getProjectId());
 			batchDto.setIs111MpApproved(mporOtApprovalStatusDto.getClIs111MpApproved());
 			batchDto.setIs111LineProducerOtApproved(mporOtApprovalStatusDto.getClIs111LineProducerOtApproved());
+
+			if (projectDetails != null && projectDetails.containsKey("isPaySheetPerTimecard")
+					&& projectDetails.get("isPaySheetPerTimecard") != null) {
+				batchDto.setIsPaySheetPerTimecard(
+						CommonUtil.nullCheck(Integer.valueOf(projectDetails.get("isPaySheetPerTimecard").toString()))
+				);
+			}
+
 		} else {
 			String currentDate = LocalDate.now().format(dateFormatter);
 			if(EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getFirstEarnedDate()))){
@@ -761,7 +771,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if(EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getLastEarnedDate()))){
 				batchDto.setLastEarnedDate(currentDate);
 			}
-			projectDetails = projectDao.checkProjectId(batchDto.getProjectId());
+			
 			if (projectDetails != null) {
 				sow = (String) projectDetails.get("timecardSow");
 			}
