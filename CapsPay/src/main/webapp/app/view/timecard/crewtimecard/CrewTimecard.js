@@ -1370,7 +1370,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -1379,7 +1379,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -1397,7 +1402,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
@@ -1462,7 +1473,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -1471,7 +1482,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -1489,7 +1505,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
@@ -1554,7 +1576,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -1563,7 +1585,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -1581,7 +1608,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
@@ -1646,7 +1679,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -1655,7 +1688,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -1673,7 +1711,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
@@ -1715,7 +1759,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						listeners : {
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -1724,7 +1768,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -1733,13 +1782,23 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								if (!e || !e.getKey) return;
 								var ctrl = field.lookupController();
 								if (e.getKey() === Ext.event.Event.ENTER) {
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
 									var editor = field.up('editor');
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										if (editor) editor.allowCommit = false;
+										return;
+									}
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 								if (e.getKey() === Ext.event.Event.TAB) {
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
 									var editor = field.up('editor');
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										if (editor) editor.allowCommit = false;
+										return;
+									}
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
 							}
@@ -1762,7 +1821,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled: false,
 						maxValue: 24,
 						mouseWheelEnabled: false,
-						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						msgTarget: 'side',
 						validateOnBlur: true,
 						validateOnChange: true,
 						validator: function(value) {
@@ -1791,42 +1850,57 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 
                             blur: function (field) {
                                 var ctrl = field.lookupController();
-                                // FORMAT FIRST
-                                ctrl.formatTimeEntry(field);
-                                // THEN VALIDATE
+                                var editor = field.up('editor');
+
                                 var result = ctrl.validateTimeEntry(field.getValue(), field);
                                 if (result !== true) {
                                     field.markInvalid(result);
+                                    if (editor) editor.allowCommit = false;
+                                    return;
+                                }
+
+                                var fmtResult = ctrl.formatTimeEntry(field);
+                                if (fmtResult && fmtResult !== true) {
+                                    field.markInvalid(fmtResult);
+                                    if (editor) editor.allowCommit = false;
                                     return;
                                 }
                                 field.clearInvalid();
+
+                                if (editor && editor.completeEdit) editor.completeEdit();
                             },
                             specialkey: function(field, e) {
                                 if (!e || !e.getKey) return;
-
                                 var ctrl = field.lookupController();
+                                var editor = field.up('editor');
+
                                 if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
-                                    // FORMAT FIRST
-                                    ctrl.formatTimeEntry(field);
-                                    // THEN VALIDATE
                                     var result = ctrl.validateTimeEntry(field.getValue(), field);
                                     if (result !== true) {
                                         field.markInvalid(result);
+                                        e.stopEvent();
+                                        if (editor) editor.allowCommit = false;
+                                        return;
+                                    }
+                                    var fmtResult = ctrl.formatTimeEntry(field);
+                                    if (fmtResult && fmtResult !== true) {
+                                        field.markInvalid(fmtResult);
+                                        e.stopEvent();
+                                        if (editor) editor.allowCommit = false;
                                         return;
                                     }
                                     field.clearInvalid();
+                                    if (editor && editor.completeEdit) editor.completeEdit();
                                 }
                             },
 							beforeeditcomplete: function(editor, value, startValue) {
-								// Prevent commit if marked invalid
 								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
 									return false;
 								}
-								// Prevent commit if our flag says invalid
 								if (editor.allowCommit === false) {
 									return false;
 								}
-								return true; // ✅ allow commit normally
+								return true;
 							}
 						}
 					}
@@ -1855,7 +1929,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled: false,
 						maxValue : 36,
 						mouseWheelEnabled: false,
-						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						msgTarget: 'side',
 						validateOnBlur: true,
 						validateOnChange: true,
 						validator: function(value) {
@@ -1886,7 +1960,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -1895,7 +1969,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -1909,12 +1988,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									var result = ctrl.validateTimeEntry(field.getValue(), field);
 									if (result !== true) {
 										field.markInvalid(result);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
+								}
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true;
 							}
 						}
 					},
@@ -1935,7 +2031,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled: false,
 						maxValue : 36,
 						mouseWheelEnabled: false,
-						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						msgTarget: 'side',
 						validateOnBlur: true,
 						validateOnChange: true,
 						validator: function(value) {
@@ -1966,7 +2062,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -1975,7 +2071,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -1989,12 +2090,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									var result = ctrl.validateTimeEntry(field.getValue(), field);
 									if (result !== true) {
 										field.markInvalid(result);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
+								}
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true;
 							}
 						}
 					},
@@ -2025,7 +2143,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled: false,
 						maxValue: 99,
 						mouseWheelEnabled: false,
-						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						msgTarget: 'side',
 						validateOnBlur: true,
 						validateOnChange: true,
 						validator: function(value) {
@@ -2056,7 +2174,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -2065,7 +2183,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -2079,12 +2202,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									var result = ctrl.validateTimeEntry(field.getValue(), field);
 									if (result !== true) {
 										field.markInvalid(result);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
+								}
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true;
 							}
 						}
 					},
@@ -2106,7 +2246,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled: false,
 						maxValue: 99,
 						mouseWheelEnabled: false,
-						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						msgTarget: 'side',
 						validateOnBlur: true,
 						validateOnChange: true,
 						validator: function(value) {
@@ -2137,7 +2277,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -2146,7 +2286,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -2160,12 +2305,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									var result = ctrl.validateTimeEntry(field.getValue(), field);
 									if (result !== true) {
 										field.markInvalid(result);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
+								}
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true;
 							}
 						}
 					}
@@ -2200,7 +2362,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled: false,
 						maxValue: 99,
 						mouseWheelEnabled: false,
-						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						msgTarget: 'side',
 						validateOnBlur: true,
 						validateOnChange: true,
 						validator: function(value) {
@@ -2231,7 +2393,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -2240,7 +2402,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -2254,12 +2421,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									var result = ctrl.validateTimeEntry(field.getValue(), field);
 									if (result !== true) {
 										field.markInvalid(result);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
+								}
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true;
 							}
 						}
 					},
@@ -2279,7 +2463,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled: false,
 						maxValue: 99,
 						mouseWheelEnabled: false,
-						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						msgTarget: 'side',
 						validateOnBlur: true,
 						validateOnChange: true,
 						validator: function(value) {
@@ -2310,7 +2494,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -2319,7 +2503,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -2333,12 +2522,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									var result = ctrl.validateTimeEntry(field.getValue(), field);
 									if (result !== true) {
 										field.markInvalid(result);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
+								}
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true;
 							}
 						}
 					},
@@ -2388,7 +2594,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled: false,
 						maxValue: 99,
 						mouseWheelEnabled: false,
-						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						msgTarget: 'side',
 						validateOnBlur: true,
 						validateOnChange: true,
 						validator: function(value) {
@@ -2416,30 +2622,57 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
                             blur: function (field) {
                                 var ctrl = field.lookupController();
-                                // FORMAT FIRST
-                                ctrl.formatTimeEntry(field);
-                                // THEN VALIDATE
+                                var editor = field.up('editor');
+
                                 var result = ctrl.validateTimeEntry(field.getValue(), field);
                                 if (result !== true) {
                                     field.markInvalid(result);
+                                    if (editor) editor.allowCommit = false;
+                                    return;
+                                }
+
+                                var fmtResult = ctrl.formatTimeEntry(field);
+                                if (fmtResult && fmtResult !== true) {
+                                    field.markInvalid(fmtResult);
+                                    if (editor) editor.allowCommit = false;
                                     return;
                                 }
                                 field.clearInvalid();
+
+                                if (editor && editor.completeEdit) editor.completeEdit();
                             },
                             specialkey: function(field, e) {
                                 if (!e || !e.getKey) return;
                                 var ctrl = field.lookupController();
+                                var editor = field.up('editor');
+
                                 if (e.getKey() === Ext.event.Event.ENTER || e.getKey() === Ext.event.Event.TAB) {
-                                    // FORMAT FIRST
-                                    ctrl.formatTimeEntry(field);
-                                    // THEN VALIDATE
                                     var result = ctrl.validateTimeEntry(field.getValue(), field);
                                     if (result !== true) {
                                         field.markInvalid(result);
+                                        e.stopEvent();
+                                        if (editor) editor.allowCommit = false;
+                                        return;
+                                    }
+                                    var fmtResult = ctrl.formatTimeEntry(field);
+                                    if (fmtResult && fmtResult !== true) {
+                                        field.markInvalid(fmtResult);
+                                        e.stopEvent();
+                                        if (editor) editor.allowCommit = false;
                                         return;
                                     }
                                     field.clearInvalid();
+                                    if (editor && editor.completeEdit) editor.completeEdit();
                                 }
+                            },
+                            beforeeditcomplete: function(editor, value, startValue) {
+                                if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+                                    return false;
+                                }
+                                if (editor.allowCommit === false) {
+                                    return false;
+                                }
+                                return true;
                             }
 						}
 					}
@@ -2696,7 +2929,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled: false,
 						maxValue: 99,
 						mouseWheelEnabled: false,
-						msgTarget: 'side', // show tooltip on the side (like your screenshot)
+						msgTarget: 'side',
 						validateOnBlur: true,
 						validateOnChange: true,
 						validator: function(value) {
@@ -2727,7 +2960,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -2736,7 +2969,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -2750,12 +2988,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									var result = ctrl.validateTimeEntry(field.getValue(), field);
 									if (result !== true) {
 										field.markInvalid(result);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										if (editor) editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
+							},
+							beforeeditcomplete: function(editor, value, startValue) {
+								if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+									return false;
+								}
+								if (editor.allowCommit === false) {
+									return false;
+								}
+								return true;
 							}
 						}
 					},
@@ -2806,7 +3061,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -2815,7 +3070,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -2833,7 +3093,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
@@ -2898,7 +3164,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -2907,7 +3173,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -2925,7 +3196,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
@@ -2988,7 +3265,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -2997,7 +3274,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -3015,7 +3297,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
@@ -3076,7 +3364,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							},
 							blur: function (field, e) {
 								var ctrl = field.lookupController();
-								var editor = field.getEditor && field.getEditor();
+								var editor = field.up('editor');
 
 								var result = ctrl.validateTimeEntry(field.getValue(), field);
 								if (result !== true) {
@@ -3085,7 +3373,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									return;
 								}
 
-								ctrl.formatTimeEntry(field);
+								var fmtResult = ctrl.formatTimeEntry(field);
+								if (fmtResult && fmtResult !== true) {
+									field.markInvalid(fmtResult);
+									if (editor) editor.allowCommit = false;
+									return;
+								}
 								field.clearInvalid();
 
 								if (editor && editor.completeEdit) editor.completeEdit();
@@ -3103,7 +3396,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										editor.allowCommit = false;
 										return;
 									}
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										e.stopEvent();
+										editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 									if (editor && editor.completeEdit) editor.completeEdit();
 								}
@@ -3239,7 +3538,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							keyNavEnabled: false,
 							maxValue: 999,
 							mouseWheelEnabled: false,
-							msgTarget: 'side', // show tooltip on the side (like your screenshot)
+							msgTarget: 'side',
 							validateOnBlur: true,
 							validateOnChange: true,
 							validator: function(value) {
@@ -3270,7 +3569,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								},
 								blur: function (field, e) {
 									var ctrl = field.lookupController();
-									var editor = field.getEditor && field.getEditor();
+									var editor = field.up('editor');
 
 									var result = ctrl.validateTimeEntry(field.getValue(), field);
 									if (result !== true) {
@@ -3279,7 +3578,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										return;
 									}
 
-									ctrl.formatTimeEntry(field);
+									var fmtResult = ctrl.formatTimeEntry(field);
+									if (fmtResult && fmtResult !== true) {
+										field.markInvalid(fmtResult);
+										if (editor) editor.allowCommit = false;
+										return;
+									}
 									field.clearInvalid();
 
 									if (editor && editor.completeEdit) editor.completeEdit();
@@ -3293,12 +3597,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										var result = ctrl.validateTimeEntry(field.getValue(), field);
 										if (result !== true) {
 											field.markInvalid(result);
+											e.stopEvent();
+											if (editor) editor.allowCommit = false;
 											return;
 										}
-										ctrl.formatTimeEntry(field);
+										var fmtResult = ctrl.formatTimeEntry(field);
+										if (fmtResult && fmtResult !== true) {
+											field.markInvalid(fmtResult);
+											e.stopEvent();
+											if (editor) editor.allowCommit = false;
+											return;
+										}
 										field.clearInvalid();
 										if (editor && editor.completeEdit) editor.completeEdit();
 									}
+								},
+								beforeeditcomplete: function(editor, value, startValue) {
+									if (editor.field && editor.field.isValid && !editor.field.isValid()) {
+										return false;
+									}
+									if (editor.allowCommit === false) {
+										return false;
+									}
+									return true;
 								}
 							}
 						},

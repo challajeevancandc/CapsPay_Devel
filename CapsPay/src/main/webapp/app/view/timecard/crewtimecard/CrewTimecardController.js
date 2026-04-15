@@ -5466,6 +5466,60 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		// write code here to save the crew timecard
 		var me = this;
 		try {
+			// Close any active cell editor so its blur handler runs formatTimeEntry
+			// before we validate the store. This prevents a raw unformatted value
+			// (e.g. "1024") from bypassing the chart check.
+			var grid = me.lookupReference('crewTimecardGrid');
+			if (grid) {
+				var plugins = grid.getPlugins ? grid.getPlugins() : [];
+				for (var pi = 0; pi < plugins.length; pi++) {
+					if (plugins[pi] && plugins[pi].completeEdit) {
+						plugins[pi].completeEdit();
+						break;
+					}
+				}
+			}
+
+			// Guard: scan every store record for invalid decimal time values
+			var toggle = me.lookupReference('crewTimeFormatToggle');
+			var toggleVal = toggle ? toggle.getValue() : null;
+			if (Ext.isArray(toggleVal)) toggleVal = toggleVal[0];
+			if (toggleVal != 1) {
+				var timecardStore = me.lookupReference('crewTimecardGrid').getStore();
+				var timeFields = ['timeIn', 'ndbTimeOut', 'ndbTimeIn', 'meal1TimeOut', 'meal1TimeIn',
+					'meal2TimeOut', 'meal2TimeIn', 'timeOut', 'unPaidTravelHoursFrom', 'travelHours',
+					'unPaidTravelHoursTo', 'sagMakeUpWardToIn', 'sagMakeUpWardToOut', 'sagMakeUpWardFromIn',
+					'sagMakeUpWardFromOut', 'travelFromLeave', 'travelToLeave', 'travelFromArrive', 'travelToArrive'];
+				var allowedDecimalParts = [
+					"00","02","03","05","07","08","10","12","13","15","17","18","20","22","23",
+					"25","27","28","30","32","33","35","37","38","40","42","43","45","47","48",
+					"50","52","53","55","57","58","60","62","63","65","67","68","70","72","73",
+					"75","77","78","80","82","83","85","87","88","90","92","93","95","97","98"
+				];
+				var hasInvalidTime = false;
+				timecardStore.each(function(record) {
+					timeFields.forEach(function(fieldName) {
+						var val = record.get(fieldName);
+						if (val && val !== '') {
+							var parts = String(val).split('.');
+							if (parts.length === 2) {
+								var dec = parts[1];
+								if (dec.length === 1) dec += '0';
+								if (allowedDecimalParts.indexOf(dec) === -1) {
+									hasInvalidTime = true;
+								}
+							}
+						}
+					});
+				});
+				if (hasInvalidTime) {
+					Helper.showMessage('Invalid Time Entry',
+						'One or more time fields contain an invalid decimal value. Please refer to the Time conversion chart and correct before saving.',
+						null, Ext.MessageBox.ERROR);
+					return;
+				}
+			}
+
 			me.retainColumns = false;
 			me.isRetainColumnsChecked();
 			var headerBatchCombo = Helper.getCurrentBatchData();
@@ -8534,9 +8588,27 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				"75","77","78","80","82","83","85","87","88","90","92","93","95","97","98"
 			];
 
+			// Validate 3-digit integers during typing (e.g. "831" -> last 2 digits "31" not in chart)
+			if (/^\d{3}$/.test(value)) {
+				var dp = value.slice(-2);
+				if (allowedMinuteDecimals.indexOf(dp) === -1) {
+					return "Invalid Time Format.";
+				}
+				return true;
+			}
+
+			// Validate 4-digit integers during typing (e.g. "1024" -> last 2 digits "24" not in chart)
+			if (/^\d{4}$/.test(value)) {
+				var dp2 = value.substr(2, 2);
+				if (allowedMinuteDecimals.indexOf(dp2) === -1) {
+					return "Invalid Time Format.";
+				}
+				return true;
+			}
+
 			var parts = value.split('.');
 
-			// ✅ Only validate minutes if decimal part exists
+			// Only validate minutes if decimal part exists
 			if (parts.length === 2) {
 				var decimalPart = parts[1];
 
@@ -8590,7 +8662,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (parseInt(m, 10) > 59) {
 				// Invalid minutes, don't format
 				field.markInvalid("Invalid Time Format.");
-				return false;
+				return "Invalid Time Format.";
 			}
 			// Military Minutes: add leading zero and colon
 			val = '0' + h + ':' + m;
@@ -8663,21 +8735,30 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var hourPart = parseInt(parts[0], 10);
 				var minutePart = parts.length > 1 ? parseInt(parts[1], 10) : 0;
 
-				// ✅ Check if hour exceeds max
+				// Check if hour exceeds max
 				if (hourPart > max) {
 					field.setValue('');
+					if (editor && editor.context && editor.context.record) {
+						editor.context.record.set(editor.context.field, '');
+					}
 					return "Invalid Time Format.";
 				}
 
-				// ✅ Check if minutes are valid (00–59)
+				// Check if minutes are valid (00–59)
 				if (!isNaN(minutePart) && minutePart > 59) {
 					field.setValue('');
+					if (editor && editor.context && editor.context.record) {
+						editor.context.record.set(editor.context.field, '');
+					}
 					return "Invalid Time Format.";
 				}
 
-				// ✅ If hour = max, minutes must be 00 (since 24:00 is the limit)
+				// If hour = max, minutes must be 00 (since 24:00 is the limit)
 				if (hourPart === max && minutePart > 0) {
 					field.setValue('');
+					if (editor && editor.context && editor.context.record) {
+						editor.context.record.set(editor.context.field, '');
+					}
 					return "Invalid Time Format.";
 				}
 			}
@@ -8689,15 +8770,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 
 			if (val.indexOf('.') === -1) {
-				// Only auto-format if user entered a complete value
-				if (val.length === 2) {
-					// e.g. 12 -> 12.00
+				if (val.length >= 5) {
+					// 5+ digits (e.g. Drive Time "99900" -> "999.00")
+					var digits = val.replace(/\D/g, '');
+					var h = digits.slice(0, digits.length - 2);
+					var m = digits.slice(-2);
+					val = h + '.' + m;
+				} else if (val.length === 2) {
 					val = parseInt(val, 10) + '.00';
 				} else if (val.length === 1 && val !== "") {
-					// single digit -> 8 -> 08.00
 					val = '0' + val + '.00';
 				}
-				// If empty or partial, don't auto-fill
 			} else {
                 var num = parseFloat(val);
 
@@ -8716,16 +8799,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 }
 			}
 
-			field.setValue(val);
-            // update record so renderer gets correct value
-            var editor = field.up('editor');
-            if (editor && editor.context && editor.context.record) {
-                editor.context.record.set(editor.context.field, val);
-            }
+			var editor = field.up('editor');
 			var parts = val.split('.');
 			var max = field && (field.maxValue || (field.initialConfig && field.initialConfig.maxValue));
 
-			// Always validate decimal part against conversion chart (regardless of maxValue)
+			// Validate decimal part against conversion chart BEFORE updating field/record
 			var allowedMinuteDecimals = [
 				"00", "02", "03", "05", "07", "08", "10", "12", "13", "15", "17", "18", "20", "22", "23",
 				"25", "27", "28", "30", "32", "33", "35", "37", "38", "40", "42", "43", "45", "47", "48",
@@ -8733,14 +8811,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				"75", "77", "78", "80", "82", "83", "85", "87", "88", "90", "92", "93", "95", "97", "98"
 			];
 
+			// Update field and record with formatted value
+			field.setValue(val);
+			if (editor && editor.context && editor.context.record) {
+				editor.context.record.set(editor.context.field, val);
+			}
+
 			if (parts.length === 2) {
 				var minutePart = parts[1];
-				// Normalize single-digit decimals to 2 digits (e.g. "5" → "50")
+				// Normalize single-digit decimals to 2 digits (e.g. "5" -> "50")
 				if (minutePart.length === 1) minutePart += "0";
 				// Reject any decimal not in the time conversion chart
 				if (allowedMinuteDecimals.indexOf(minutePart) === -1) {
 					field.setValue('');
-					field.markInvalid("Invalid time entry, Please refer to the Time conversion chart");
+					if (editor && editor.context && editor.context.record) {
+						editor.context.record.set(editor.context.field, '');
+					}
+					if (editor) editor.allowCommit = false;
+					field.markInvalid("Invalid Time Format.");
 					return "Invalid Time Format.";
 				}
 			}
@@ -8753,12 +8841,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				// Check if hour exceeds max
 				if (hourPart > max) {
 					field.setValue('');
+					if (editor && editor.context && editor.context.record) {
+						editor.context.record.set(editor.context.field, '');
+					}
 					return "Invalid Time Format.";
 				}
 
 				// If hour == max, ensure decimal part is "00" (e.g. 24.00)
 				if (hourPart === max && hourMinutePart !== "00") {
 					field.setValue('');
+					if (editor && editor.context && editor.context.record) {
+						editor.context.record.set(editor.context.field, '');
+					}
 					return "Invalid Time Format.";
 				}
 			}
@@ -8769,12 +8863,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (!value) return '';
 		value = String(value).trim();
 
-		// already has ":" → return as is
 		if (value.indexOf(':') !== -1) {
-			return value;
+			var parts = value.split(':');
+			return Ext.String.leftPad(parts[0], 2, '0') + ':' + (parts[1] || '00');
 		}
 
-		// fallback: if digits only, append :00
 		return Ext.String.leftPad(value, 2, '0') + ':00';
 	},
 
