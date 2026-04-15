@@ -853,7 +853,7 @@ $F{remit_Country} + "<br>" +
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<returnValue subreportVariable="subReportTotal" toVariable="ReportTotal"/>
-				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "invoice-sub_report_clientparent.jasper"]]></subreportExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "invoice-sub_report_Clientparent.jasper"]]></subreportExpression>
 			</subreport>
 		</band>
 	</detail>
