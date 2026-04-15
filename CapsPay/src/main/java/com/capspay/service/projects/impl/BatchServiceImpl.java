@@ -759,7 +759,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if (projectDetails != null && projectDetails.containsKey("isPaySheetPerTimecard")
 					&& projectDetails.get("isPaySheetPerTimecard") != null) {
 				batchDto.setIsPaySheetPerTimecard(
-						CommonUtil.nullCheck(Integer.valueOf(projectDetails.get("isPaySheetPerTimecard").toString()))
+						CommonUtil.nullCheck(Integer.valueOf(projectDetails.get("isPaySheetPerTimecard")+""))
 				);
 			}
 
