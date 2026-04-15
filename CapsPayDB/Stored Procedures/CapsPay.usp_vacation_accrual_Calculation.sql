@@ -546,12 +546,12 @@ WHERE
 			ps.Vacation_Balance = CONVERT(
 											   DECIMAL(18, 2),
 											   CASE
-												   WHEN (ISNULL(histemp.Vacation_Balance,0.00) + cal.Running_Balance) - ( ISNULL(histemp.Vacation_Taken,0.00) + cal.Running_Pay_Sheet_Taken ) > vapd.Cap_Hours
+												   WHEN (ISNULL(histemp.Vacation_Accrued,0.00) + cal.Running_Balance) - ( ISNULL(histemp.Vacation_Taken,0.00) + cal.Running_Pay_Sheet_Taken ) > vapd.Cap_Hours
 														AND vapd.Cap_Hours > 0
 													   THEN
-													   vapd.Cap_Hours - ( ISNULL(histemp.Vacation_Taken,0.00) + cal.Running_Pay_Sheet_Taken )
+													   vapd.Cap_Hours
 												   ELSE
-											   (ISNULL(histemp.Vacation_Balance,0.00) + cal.Running_Balance) - cal.Running_Pay_Sheet_Taken
+											   (ISNULL(histemp.Vacation_Accrued,0.00) + cal.Running_Balance) - (ISNULL(histemp.Vacation_Taken,0.00) + cal.Running_Pay_Sheet_Taken )
 											   END
 										   ),
 			ps.Vacation_Qualified_Hours = ISNULL(histemp.Vacation_Qualified_Hours,0.00) +ISNULL(cal.Running_workedHours,0.00),
@@ -562,7 +562,7 @@ WHERE
 												   WHEN (ISNULL(histemp.Vacation_Accrued,0.00) + cal.Running_Balance) - ( ISNULL(histemp.Vacation_Taken,0.00) + cal.Running_Pay_Sheet_Taken ) > vapd.Cap_Hours
 														AND vapd.Cap_Hours > 0
 													   THEN
-													   vapd.Cap_Hours
+													   vapd.Cap_Hours + (ISNULL(histemp.Vacation_Taken,0.00) + cal.Running_Pay_Sheet_Taken)
 												   ELSE
 											   (ISNULL(histemp.Vacation_Accrued,0.00) + ISNULL(cal.Running_Balance,0.00)) 
 											   END
