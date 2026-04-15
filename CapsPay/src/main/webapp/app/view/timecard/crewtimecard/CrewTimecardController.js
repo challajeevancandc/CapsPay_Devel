@@ -8589,9 +8589,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			];
 
 			// Validate 3-digit integers during typing (e.g. "831" -> last 2 digits "31" not in chart)
-			// Skip for Drive Time (maxValue >= 100) where "999" is a valid hour prefix of "99900"
-			var fieldMaxVal = field && (field.maxValue || (field.initialConfig && field.initialConfig.maxValue));
-			if (/^\d{3}$/.test(value) && (!fieldMaxVal || fieldMaxVal < 100)) {
+			if (/^\d{3}$/.test(value)) {
 				var dp = value.slice(-2);
 				if (allowedMinuteDecimals.indexOf(dp) === -1) {
 					return "Invalid Time Format.";
@@ -8813,22 +8811,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				"75", "77", "78", "80", "82", "83", "85", "87", "88", "90", "92", "93", "95", "97", "98"
 			];
 
+			// Update field and record with formatted value
+			field.setValue(val);
+			if (editor && editor.context && editor.context.record) {
+				editor.context.record.set(editor.context.field, val);
+			}
+
 			if (parts.length === 2) {
 				var minutePart = parts[1];
 				// Normalize single-digit decimals to 2 digits (e.g. "5" -> "50")
 				if (minutePart.length === 1) minutePart += "0";
 				// Reject any decimal not in the time conversion chart
 				if (allowedMinuteDecimals.indexOf(minutePart) === -1) {
+					field.setValue('');
+					if (editor && editor.context && editor.context.record) {
+						editor.context.record.set(editor.context.field, '');
+					}
 					if (editor) editor.allowCommit = false;
 					field.markInvalid("Invalid Time Format.");
 					return "Invalid Time Format.";
 				}
-			}
-
-			// Decimal is valid -- update field and record
-			field.setValue(val);
-			if (editor && editor.context && editor.context.record) {
-				editor.context.record.set(editor.context.field, val);
 			}
 
 			if (max && parts.length >= 1) {
@@ -8861,12 +8863,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (!value) return '';
 		value = String(value).trim();
 
-		// already has ":" → return as is
 		if (value.indexOf(':') !== -1) {
-			return value;
+			var parts = value.split(':');
+			return Ext.String.leftPad(parts[0], 2, '0') + ':' + (parts[1] || '00');
 		}
 
-		// fallback: if digits only, append :00
 		return Ext.String.leftPad(value, 2, '0') + ':00';
 	},
 
