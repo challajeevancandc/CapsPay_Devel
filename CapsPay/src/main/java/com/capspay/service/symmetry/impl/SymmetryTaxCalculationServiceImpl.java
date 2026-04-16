@@ -1062,7 +1062,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (preTaxDeductions.isEmpty()) return;
 
 		//  Step 2: PA Resident Rule (NO PRE-TAX AT ALL)
-		if ("42".equals(residentState)) {
+		/*if ("42".equals(residentState)) {
 
 			commonDao.saveAPILog("loadPreTaxDeductions - PA_RULE",
 					"Skipping ALL pre-tax for PA resident",
@@ -1071,7 +1071,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					"");
 
 			return; // ❗ HARD STOP (requirement)
-		}
+		}*/
 
 		// Step 3: Process each deduction
 		for (BenefitType deductionType : preTaxDeductions.keySet()) {
@@ -1104,7 +1104,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 				// Reciprocity Hook (IMPORTANT)
 				// If reciprocity applies → skip work state, use resident instead
-				if (isReciprocal(residentState, workState)) {
+				/*if (isReciprocal(residentState, workState)) {
 
 					commonDao.saveAPILog("loadPreTaxDeductions - RECIPROCITY",
 							"Skipping work state due to reciprocity",
@@ -1114,13 +1114,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							"");
 
 					continue;
-				}
+				}*/
 
 				//  NJ Rule (example: allow pre-tax but depends on config)
-				if ("34".equals(residentState)) {
+				/*if ("34".equals(residentState)) {
 					// NJ specific handling (currently allow normal flow)
 					// can be extended later if needed
-				}
+				}*/
 
 				BigDecimal stateWages = stateDetail.getStateWages();
 
@@ -1175,6 +1175,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 		}
 	}
+
 	private boolean isReciprocal(String resident, String work) {
 
 		Map<String, Set<String>> reciprocityMap = new HashMap<>();
