@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="557"/>
+	<property name="ireport.y" value="48"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -88,7 +88,7 @@
 	</parameter>
 	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_Invoice_ClientParent
+		<![CDATA[EXEC capspay.rp_invoice_client_parent
 $P{pOffice},
 $P{pClient_from},
 $P{pProject_from},
@@ -192,7 +192,9 @@ $F{Addr_Country} + "<br>" +
 $F{billTo_Addr_Line_1} + ($F{billTo_Addr_Line_2} != null ? " " + $F{billTo_Addr_Line_2} : "") + "<br>" +
 $F{billTo_Addr_City} + " " + $F{billTo_Addr_State} + " " + $F{billTo_Addr_Zip} + "<br>" +
 $F{billTo_Addr_Country} + "<br>" +
-"Attn: " + $F{billTo_contact} + "</span><br>"
+($F{billTo_contact} != null && !$F{billTo_contact}.trim().isEmpty()
+ ? "Attn: " + $F{billTo_contact} + "<br>"
+ : "") + "</span><br>"
 )]]></variableExpression>
 		<initialValueExpression><![CDATA[]]></initialValueExpression>
 	</variable>
