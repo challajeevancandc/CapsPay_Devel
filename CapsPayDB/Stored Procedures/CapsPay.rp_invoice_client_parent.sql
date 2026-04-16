@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-Create PROCEDURE [CapsPay].[rp_invoice_client_parent]  @P_Office              TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_invoice_client_parent]  @P_Office              TINYINT,
                                         @P_Client_Id           VARCHAR(MAX),
                                         @P_Project_Id          VARCHAR(MAX),
                                         @P_Invoice_Group_From  BIGINT,
@@ -329,25 +329,15 @@ AS
                  '' AS remit_email,
                  parentCli.client_id AS idclient,
                  parentCli.am_customer_num AS am_customer_num,
-                 CASE
-                   WHEN isnull(clAddr.production_company, '') != '' THEN
-                     clAddr.production_company
-                   ELSE
-                     parentCli.client_name
-                 END AS Client_Name,
+                 isnull(parentCli.client_name,'')  Client_Name,
                  hg.contract_type AS client_type,
-                 COALESCE(pjAddr.addr_line_1, clAddr.addr_line_1, '') AS billTo_Addr_Line_1,
-                 COALESCE(pjAddr.addr_line_2, clAddr.addr_line_2, '') AS billTo_Addr_Line_2,
-                 COALESCE(pjAddr.city, clAddr.city, '') AS billTo_Addr_City,
-                 COALESCE(pjAddr.state, clAddr.state, '') AS billTo_Addr_State,
-                 COALESCE(pjAddr.zip, clAddr.zip, '') AS billTo_Addr_Zip,
-                 COALESCE(pjAddr.country, clAddr.country, '') AS billTo_Addr_Country,
-                 CASE
-                   WHEN pjAddr.contact_first_name IS NOT NULL THEN
-                     concat(isnull(concat(pjAddr.contact_first_name, ' '), ''), isnull(pjAddr.contact_last_name, ''))
-                   ELSE
-                     concat(isnull(concat(clAddr.contact_first_name, ' '), ''), isnull(clAddr.contact_last_name, ''))
-                 END AS billTo_contact,
+                 isnull(clAddr.addr_line_1, '') AS billTo_Addr_Line_1,
+                 isnull(clAddr.addr_line_2, '') AS billTo_Addr_Line_2,
+                 isnull(clAddr.city, '') AS billTo_Addr_City,
+                 isnull(clAddr.state, '') AS billTo_Addr_State,
+                 isnull(clAddr.zip, '') AS billTo_Addr_Zip,
+                 isnull(clAddr.country, '') AS billTo_Addr_Country,
+                 concat(isnull(concat(clAddr.contact_first_name, ' '), ''), isnull(clAddr.contact_last_name, '')) AS billTo_contact,
                  REPLACE((STUFF((SELECT DISTINCT
                                         concat(',', proj3.proj_name)
                                  FROM   Capspay.Cl_Project proj3
@@ -663,41 +653,15 @@ AS
         isnull(office_remit.fax, ''),
         parentCli.client_id,
         parentCli.am_customer_num,
-        CASE
-          WHEN isnull(clAddr.production_company, '') != '' THEN
-            clAddr.production_company
-          ELSE
-            parentCli.client_name
-        END,
+        isnull(parentCli.client_name,''),
         hg.contract_type,
-        COALESCE(pjAddr.addr_line_1, clAddr.addr_line_1, ''),
-        COALESCE(pjAddr.addr_line_2, clAddr.addr_line_2, ''),
-        COALESCE(pjAddr.city, clAddr.city, ''),
-        COALESCE(pjAddr.state, clAddr.state, ''),
-        COALESCE(pjAddr.zip, clAddr.zip, ''),
-        COALESCE(pjAddr.country, clAddr.country, ''),
-        CASE
-          WHEN pjAddr.contact_first_name IS NOT NULL THEN
-            concat(isnull(concat(pjAddr.contact_first_name, ' '), ''), isnull(pjAddr.contact_last_name, ''))
-          ELSE
-            concat(isnull(concat(clAddr.contact_first_name, ' '), ''), isnull(clAddr.contact_last_name, ''))
-        END,
-        --REPLACE((STUFF((SELECT DISTINCT
-        --                       concat(',', proj3.Proj_Name)
-        --                FROM   CapsPay.Cl_Project proj3
-        --                WHERE  batch.Project_Id = proj3.Project_Id
-        --                FOR XML PATH ('')), 1, 1, '')), '&amp;', '&'),
-        --STUFF((SELECT DISTINCT
-        --              concat(',', proj3.job_number)
-        --       FROM   CapsPay.Cl_Project proj3
-        --       WHERE  batch.Project_Id = proj3.Project_Id
-        --       FOR XML PATH ('')), 1, 1, ''),
-        --STUFF((SELECT DISTINCT
-        --              concat(',', batch1.Batch_Id)
-        --       FROM   CapsPay.Pa_Batch batch1
-        --       WHERE  inv.Invoice_Id = batch1.Invoice_Id
-        --              AND batch.Is_Deleted = 0
-        --       FOR XML PATH ('')), 1, 1, ''),
+        isnull(clAddr.addr_line_1, ''),
+        isnull(clAddr.addr_line_2, ''),
+        isnull(clAddr.city, ''),
+        isnull(clAddr.state, ''),
+        isnull(clAddr.zip, ''),
+        isnull(clAddr.country, ''),
+        concat(isnull(concat(clAddr.contact_first_name, ' '), ''), isnull(clAddr.contact_last_name, '')),
         inv_grp.invoice_group_id,
         inv_grp.pay_date,
         inv.invoice_id,
