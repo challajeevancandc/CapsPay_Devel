@@ -6300,6 +6300,7 @@ TC048_Validate_Billing_Vs_Cost_Totals_With_Employee_Report
     ...                OPTIMIZED: Individual queries with single-pass aggregation and efficient data structures
     ...                INDEPENDENT: Does NOT use suite-level data - executes own queries for complete independence
     [Tags]    skip  validation    totals    billing_cost_comparison    reporting    optimized retestFail
+    [Timeout]    30 minutes
 
     # ========================================================================
     # PERFORMANCE INSTRUMENTATION
@@ -7598,17 +7599,18 @@ TC057_State_Change_Mid_Year
 
 TC058_Multiple_States_Same_Timecard
     [Documentation]    LOW: Verify rare case of multiple states in same timecard
-    ...    Test Scenario: Single timecard with work in multiple states
+    ...    Test Scenario: Single timecard with work in multiple states (CA, CT, NY only)
     ...    Expected: Separate cost records per state, each with own cap
-    ...    Validates: State separation at record level
+    ...    Validates: State separation at record level for migrated states only
+    ...    Note: Only CA, CT, NY states are included per FUTA BCR migration specifications
     [Tags]    multi_state    state_cap    edge_case     skip
 
     Log To Console    \n========================================
-    Log To Console    TC058: Multiple States Same Timecard
+    Log To Console    TC058: Multiple States Same Timecard (CA, CT, NY only)
     Log To Console    ========================================
 
-    # Step 1: Find timecard with billing in multiple states
-    Log To Console    \n[1/3] Querying billing data for multi-state timecards...
+    # Step 1: Find timecard with billing in multiple states (CA, CT, NY only)
+    Log To Console    \n[1/3] Querying billing data for multi-state timecards (CA, CT, NY only)...
     ${billing_query}=    Catenate    SEPARATOR=${SPACE}
     ...    SELECT TOP 1
     ...        tch.Timecard_Header_Id,
@@ -7626,6 +7628,7 @@ TC058_Multiple_States_Same_Timecard
     ...        AND ig.Eor_Id = ${EOR_ID}
     ...        AND YEAR(ig.Pay_Date) = ${PAY_YEAR}
     ...        AND tch.Is_Deleted = 0
+    ...        AND bt.Work_State IN ('CA', 'CT', 'NY')
     ...    GROUP BY tch.Timecard_Header_Id, ps.Eor_Employee_Id
     ...    HAVING COUNT(DISTINCT bt.Work_State) > 1
     ...    ORDER BY COUNT(DISTINCT bt.Work_State) DESC;
@@ -7634,8 +7637,8 @@ TC058_Multiple_States_Same_Timecard
     ${billing_row_count}=    Get Length    ${billing_result}
 
     IF    ${billing_row_count} == 0
-        Log    ⚠ No timecards found with multiple states
-        Log To Console    \n⚠ TC058: SKIP - Rare case: No timecard with multiple states
+        Log    ⚠ No timecards found with multiple states (CA, CT, NY)
+        Log To Console    \n⚠ TC058: SKIP - Rare case: No timecard with multiple states in CA, CT, or NY
         Pass Execution    No suitable test data (rare scenario)
     END
 
@@ -7669,11 +7672,23 @@ TC058_Multiple_States_Same_Timecard
     Log To Console    ═══════════════════════════════════════
 
     # Cost should have same number of states as billing
-    Should Be Equal As Numbers    ${cost_state_count}    ${billing_state_count}
-    ...    Cost states should match billing states
+    ${validation_passed}=    Run Keyword And Return Status
+    ...    Should Be Equal As Numbers    ${cost_state_count}    ${billing_state_count}
 
-    Log    ✓ Multiple states in same timecard handled correctly
-    Log To Console    \n✓ TC058 PASS: Multi-state timecard validated
+    IF    ${validation_passed}
+        Log    ✓ Multiple states in same timecard handled correctly
+        Log To Console    \n✓ TC058 PASS: Multi-state timecard validated
+    ELSE
+        ${failure_timestamp}=    Get Current Date
+        Log    ✗ TC058 FAILED: Cost states (${cost_state_count}) do not match billing states (${billing_state_count})    level=ERROR
+        Log To Console    \n✗ TC058 FAILED: State count mismatch
+        Log To Console    ${SPACE}${SPACE}Expected Cost States: ${billing_state_count} (matching billing: ${billing_states})
+        Log To Console    ${SPACE}${SPACE}Actual Cost States: ${cost_state_count} (found: ${cost_states})
+        Log To Console    ${SPACE}${SPACE}Timecard ID: ${timecard_id}
+        Log To Console    ${SPACE}${SPACE}Employee ID: ${employee_id}
+        Log To Console    ${SPACE}${SPACE}Failure Timestamp: ${failure_timestamp}
+        Fail    Cost states should match billing states: Expected ${billing_state_count}, got ${cost_state_count}
+    END
 
 
 
