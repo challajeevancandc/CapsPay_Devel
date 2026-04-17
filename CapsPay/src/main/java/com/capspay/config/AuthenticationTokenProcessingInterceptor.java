@@ -86,7 +86,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			UserDto userDto = redisTokenService.validateToken(token);
 
 			if (userDto == null) {
-				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				logger.info("Long waiting session out 2");
 				commonDao.saveAPILog("preHandle","Long waiting session out", "Long waiting session out 2", "");
 				return false;
