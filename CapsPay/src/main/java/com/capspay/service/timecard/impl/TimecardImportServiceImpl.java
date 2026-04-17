@@ -1312,6 +1312,10 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     deductionList = batchDeductionService.getDeductionTypeComboList(null, 0, null, null, null);
 
                     for (ImportTimecardDeductionDto deduction : hourTimecardDto.getImportTimecardDeduction()) {
+
+                        BigDecimal normalizedRate = CommonUtil.nullCheck(deduction.getRate()).abs();
+                        deduction.setRate(normalizedRate);
+
                         DeductionType deductionType;
                         List<DeductionTypeDto> allowedDeduction = new ArrayList<>();
                         String calcBy;
@@ -1410,6 +1414,9 @@ public class TimecardImportServiceImpl implements TimecardImportService {
                     deductionList = batchDeductionService.getDeductionTypeComboList(null, 0, null, null, null);
 
                     for (ImportTimecardDeductionDto deduction : hourTimecardDto.getImportTimecardDeduction()) {
+
+                        BigDecimal normalizedRate = CommonUtil.nullCheck(deduction.getRate()).abs();
+                        deduction.setRate(normalizedRate);
 
                         Integer deductionTypeId = deduction.getDeductionTypeId();
                         String deductionTypeName = deduction.getDeductionType();
