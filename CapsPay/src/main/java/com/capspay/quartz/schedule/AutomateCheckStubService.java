@@ -213,7 +213,9 @@ public class AutomateCheckStubService {
 		params.put("reportSubmitType", "UserSubmitted");
 		params.put("userViewable", "1");
 		params.put("exportDirectory", "1");
-		return this.submitReportService.buildReportForFMS(params);
+		return submitReportService.executorWithTimeout(
+				() -> submitReportService.buildReportForFMS(params), "buildReportForFMS"
+		);
 	}
 
 	private Map<String, Object> prepareUploadEmployeeCheckMetaData(CheckstubFmsDto checkstubFmsDto) throws ParseException{

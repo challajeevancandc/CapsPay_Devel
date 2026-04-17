@@ -3,6 +3,7 @@ package com.capspay.service.reports;
 import java.io.File;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -25,6 +26,8 @@ public interface SubmitReportService {
 	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String reportCode, String filter, String searchValue, String parameterId, Integer eorId) throws Exception;
 
 	Map<String, String> buildReport(Map<String, String> parameters) throws Exception;
+
+	<T> T executorWithTimeout(Callable<T> task, String method) throws Exception ;
 
 	File displayReport(String tcReportName, Integer userId,Long invoiceNumber,String requestFrom,Long eorId, HttpServletResponse response,String rptExt, PrintJobDto job, boolean fromPayroll);
 	

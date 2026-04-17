@@ -256,4 +256,7 @@ public class ApplicationConstants {
 	public static final	String TRAVEL_PAY_TYPE_CODE = "TRVD";
 	// Error message for Zero Net Check validation
 	public static final String ZERO_NET_CHECK_PRETAX_ERROR = "Zero Net Check cannot be enabled for employees with Pretax 401(k) or Pretax insurance (S125) deductions.";
+
+	public static final int REPORT_TIMEOUT_MILLISECONDS = 1500000;
+	public static final int REPORT_TIMEOUT_SECONDS = 1500;
 }

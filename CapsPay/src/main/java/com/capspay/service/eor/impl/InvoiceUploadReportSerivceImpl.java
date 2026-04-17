@@ -169,8 +169,10 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 						parameters.put("userViewable", "1");
 						parameters.put("reportName", fileName);
 						parameters.put("outputFileName", fileName);
-						
-						submitReportService.buildReport(parameters);
+
+						submitReportService.executorWithTimeout(
+								() -> submitReportService.buildReport(parameters), "buildReport"
+						);
 						
 						preInvoiceAuditDto.setRpName(fileName);
 						fileDetailsVo.setFileName(fileName);
@@ -526,7 +528,9 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),preInvoiceAuditDto.getRpName() + ".pdf");
 		if (!resultFile.exists()) {
-			submitReportService.buildReport(parameterMap);
+			submitReportService.executorWithTimeout(
+					() -> submitReportService.buildReport(parameterMap), "buildReport"
+			);
 			resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),preInvoiceAuditDto.getRpName() + ".pdf");
 			File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"),preInvoiceAuditDto.getRpName() + ".jprint");
 			JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
