@@ -96,27 +96,19 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'float'
 	}, {
 		name : 'scaleOtRate',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'hourlyPayRate',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'hourlyScaleRate',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'hourlyOtRate',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'otPremiumBasedOn',
@@ -126,9 +118,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'int'
 	}, {
 		name : 'guaranteeHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'isWaiveMp1',
@@ -201,9 +191,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 
 	{
 		name : 'travelToLeave',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	},
 	/*
@@ -212,9 +200,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 
 	{
 		name : 'travelToArrive',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	},
 	/*
@@ -222,33 +208,23 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 	 */
 	{
 		name : 'unPaidTravelHoursTo',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'sagMakeUpWardToIn',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'sagMakeUpWardToOut',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'sagMakeUpWardFromIn',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'sagMakeUpWardFromOut',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'timeIn',
@@ -268,27 +244,19 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'int'
 	}, {
 		name : 'ndbTimeIn',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'ndbTimeOut',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'meal1TimeOut',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'meal1TimeIn',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'isWalkingMeal1',
@@ -298,15 +266,11 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'int'
 	}, {
 		name : 'meal2TimeOut',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'meal2TimeIn',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'isWalkingMeal2',
@@ -316,81 +280,55 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'int'
 	}, {
 		name : 'timeSetDismissal',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'timeOut',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'travelHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'unPaidTravelHoursFrom',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'travelFromLeave',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'travelFromArrive',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'sagWardrobe',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'sagStuntAdjustment',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'sagSmokePay',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'sagWetPay',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'sagNudePay',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'rvHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'rvHoursOverride',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'isWet',
@@ -448,21 +386,15 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'int'
 	}, {
 		name : 'bump',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'allowance',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'otherAdjustment',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	},
 	/*
@@ -474,128 +406,90 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'int'
 	}, {
 		name : 'pensionHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'actualUnPaidTravelHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'isCalcProdFee',
 		type : 'int'
 	}, {
 		name : 'unWorkedPaidHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'isWorkTotalIncludeTravel',
 		type : 'int'
 	}, {
 		name : 'venueHighHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'venueHighMaintenance',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'venueConstructHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'venueConstructMaintenance',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'venueRiggingHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'venueRiggingMaintenance',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'venueLoading100',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	},
 
 	{
 		name : 'venueLoading150',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'venueLoading200',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'isTruckLoadingBump',
 		type : 'int'
 	}, {
 		name : 'job100',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'job150',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'job200',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'punchTimeIn',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'punchTimeMeal1Out',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'punchTimeMeal1In',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'punchTimeOut',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'isVenueMealPaid',
@@ -605,45 +499,31 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'int'
 	}, {
 		name : 'venueBaseMaintenance100',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'venueBaseMaintenance150',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'venueBaseMaintenance200',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'worked1xHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'workedAllHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'paid1xHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'paidAllHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'isHourcardDay',
@@ -665,9 +545,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'string'
 	}, {
 		name : 'sickOrVacationHours',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'otRuleId',
@@ -728,15 +606,11 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'int'
 	}, {
 		name : 'pensionGross',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	}, {
 		name : 'pensionUnits',
-		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},
+		convert : Helper.timecardInputConverter,
 		type : 'float'
 	},{
 		name : 'crewCallTime',

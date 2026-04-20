@@ -722,7 +722,8 @@ Ext.define('CapsPay.util.Helper', {
 		) {
 			value = "";
 		}
-		return !Ext.isNumeric(value) ? "" : Ext.util.Format.number(value, "0.00");
+		// Return empty string if value is null, 0, or not numeric
+		return (value == null || value == 0 || !Ext.isNumeric(value)) ? "" : Ext.util.Format.number(value, "0.00");
 	} , 
 	
 	capsPayLogout : function(){
