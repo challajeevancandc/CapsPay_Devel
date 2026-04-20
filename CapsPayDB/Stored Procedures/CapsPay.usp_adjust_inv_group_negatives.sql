@@ -534,7 +534,9 @@ AS
                                 AND ISNULL(tcha.is_void_check, 0) = 1
                      GROUP      BY
                       tch.pay_sheet_id,
-                      tch_old.pay_sheet_id
+                      tch_old.pay_sheet_id,
+                      tcha.Adjustment_Type,
+                      tcha.Is_Void_Check
                       --)
 
 
