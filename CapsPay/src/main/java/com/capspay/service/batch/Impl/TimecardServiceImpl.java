@@ -42,6 +42,7 @@ import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
+import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.dto.timecard.GrossDto;
@@ -778,6 +779,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				}
 			}
 			projectEmployeeDao.matchNewEmployee(batchId, projectEmployeeId, oldProjectEmployeeDto.getClientEmployeeId(), newProjectEmployeeId, timecardHeaderId, updateUser);
+			// CPY-4353: Auto-update homestate location after match
+			try {
+				autoUpdateHomestateAfterMatch(timecardHeaderId, oldProjectEmployeeDto.getProjectId(), newEorEmployeeId, updateUser);
+			} catch (Exception e) {
+				logger.error("CPY-4353 homestate auto-update failed for timecardHeaderId: " + timecardHeaderId + " - " + e.getMessage());
+			}
 			// #18350 - TEAM:Recalculate fringes in Match functionality
 			Integer recalculateFringes = fringeDao.calculateFringesFor401k(newEorEmployeeId, timecardHeaderId);
 			if (CommonUtil.nullCheck(recalculateFringes)== 1) {
@@ -791,7 +798,32 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		}
 		return "Success";
 	}
-	
+
+	private void autoUpdateHomestateAfterMatch(Long timecardHeaderId, Integer projectId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
+		List<ImportTimecardMessageDto> timecardIssues = hourTimecardDao.getHourTimecardIssues(timecardHeaderId);
+		List<ImportTimecardMessageDto> homestateErrors = timecardIssues.stream()
+				.filter(msg -> CommonUtil.nullCheck(msg.getIsResolved()) == 0
+						&& msg.getMessage() != null
+						&& msg.getMessage().toLowerCase().contains("home state"))
+				.collect(Collectors.toList());
+
+		if (homestateErrors.isEmpty()) {
+			return;
+		}
+
+		HomeStateDto homeStateDto = new HomeStateDto();
+		homeStateDto.setProjectId(projectId);
+		homeStateDto.setEorEmployeeId(newEorEmployeeId);
+		homeStateDto = hourTimecardService.validateHomeState(homeStateDto);
+
+		if (homeStateDto.getIsError() == 0) {
+			timecardDao.updateHomestateLocationAfterMatch(timecardHeaderId, homeStateDto.getLocationId(),
+					homeStateDto.getProjectLocationId(), homeStateDto.getState(), updateUser);
+			homestateErrors.forEach(err -> err.setUpdateUser(updateUser));
+			hourTimecardService.resolveHourtimecardErrors(homestateErrors);
+		}
+	}
+
 	private Integer createProjectAndOccupations(Integer newClientEmployeeId, ProjectEmployeeDto oldProjectEmployeeDto, List<ProjectEmployeeOccupationDto> projectEmployeeOccupationList, Integer updateUser) throws Exception {
 		Integer newProjectEmployeeId = null;
 		// create only Project Employee

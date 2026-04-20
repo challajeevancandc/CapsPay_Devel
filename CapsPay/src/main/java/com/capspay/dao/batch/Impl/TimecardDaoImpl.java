@@ -295,6 +295,20 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
+	public void updateHomestateLocationAfterMatch(Long timecardHeaderId, Integer locationId, Integer projectLocationId, String workState, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> updateHomestateLocationAfterMatch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("locationId", locationId);
+		params.put("projectLocationId", projectLocationId);
+		params.put("workState", workState);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("timecardSqlMap.updateHomestateLocationForTimecardHeader", params);
+		sessionTemplate.update("timecardSqlMap.updateHomestateLocationForTimecardDay", params);
+		sessionTemplate.update("timecardSqlMap.updateHomestateLocationForTimecardGross", params);
+	}
+
+	@Override
 	public List<LookupEmployeeData> getLookupEmployeeSearchList(final String sscn, final String lastName, final String firstName, final Integer projectId, final int isVenue) {
 		logger.info("TimecardDaoImpl -> getLookupEmployeeSearchList");
 		List<LookupEmployeeData> employeeSearchList = new ArrayList<LookupEmployeeData>();

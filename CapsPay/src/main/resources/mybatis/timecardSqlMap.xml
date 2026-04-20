@@ -355,7 +355,57 @@
      
      </update>
      
-     <select id="getLookupEmployeeSearchList" parameterType = "java.util.Map" resultType="com.capspay.dto.batch.LookupEmployeeData" > 
+     <update id="updateHomestateLocationForTimecardHeader" parameterType="java.util.Map">
+
+		UPDATE CapsPay.Tc_Timecard_Header
+		SET    location_id = #{locationId},
+		       project_location_id = #{projectLocationId},
+		       update_count = update_count + 1,
+		       updated_on = GETDATE(),
+		       updated_by = #{updateUser},
+		       Is_Calc_Error = CASE WHEN timecard_type_id = 5 THEN 0 ELSE 1 END
+		WHERE  timecard_header_id = #{timecardHeaderId}
+		       AND location_id IS NULL
+		       AND is_deleted = 0
+
+     </update>
+
+     <update id="updateHomestateLocationForTimecardDay" parameterType="java.util.Map">
+
+		UPDATE  tcd
+		SET     tcd.location_id = ( CASE WHEN tch.Timecard_Type_Id = 3 THEN NULL
+		                                 ELSE #{locationId}
+		                            END ),
+		        tcd.project_location_id = ( CASE WHEN tch.Timecard_Type_Id = 3 THEN NULL
+		                                         ELSE #{projectLocationId}
+		                                    END ),
+		        tcd.update_count = tcd.update_count + 1,
+		        tcd.updated_on = GETDATE(),
+		        tcd.updated_by = #{updateUser}
+		FROM    CapsPay.Tc_Timecard_Day tcd
+		        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
+		                                                     AND tch.is_deleted = 0
+		WHERE   tcd.Timecard_Header_Id = #{timecardHeaderId}
+		        AND tcd.location_id IS NULL
+
+     </update>
+
+     <update id="updateHomestateLocationForTimecardGross" parameterType="java.util.Map">
+
+		UPDATE  CapsPay.Tc_Timecard_Gross
+		SET     location_id = #{locationId},
+		        project_location_id = #{projectLocationId},
+		        work_state = #{workState},
+		        update_count = update_count + 1,
+		        updated_on = GETDATE(),
+		        updated_by = #{updateUser}
+		WHERE   timecard_header_id = #{timecardHeaderId}
+		        AND location_id IS NULL
+		        AND is_deleted = 0
+
+     </update>
+
+     <select id="getLookupEmployeeSearchList" parameterType = "java.util.Map" resultType="com.capspay.dto.batch.LookupEmployeeData" >
 
 		SELECT  temp.projectId,
 		        temp.sorter,
