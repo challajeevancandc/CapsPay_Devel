@@ -64,7 +64,7 @@ AS
 		clientId           BIGINT,
 		clientName         VARCHAR(200),
 		amCustomerNum      VARCHAR(50),
-		invoiceNumber      BIGINT,
+		invoiceNumber      NVARCHAR(MAX),
 		payeeSSN           VARCHAR(20),
 		payeeName          VARCHAR(200),
 		payeeCorp          VARCHAR(200),
@@ -102,7 +102,7 @@ AS
 		clientId           BIGINT,
 		clientName         VARCHAR(200),
 		amCustomerNum      VARCHAR(50),
-		invoiceNumber      BIGINT,
+		invoiceNumber      NVARCHAR(MAX),
 		payeeSSN           VARCHAR(20),
 		payeeName          VARCHAR(200),
 		payeeCorp          VARCHAR(200),
@@ -189,7 +189,7 @@ AS
 		(
 		Pay_Sheet_Id BIGINT,
 		Check_Number INT,
-		Batch_Type VARCHAR(25),
+		Batch_Type VARCHAR(250),
 		Batch_Id BIGINT,
 		invoice_id BIGINT
 		)
@@ -757,7 +757,7 @@ AS
           0 AS clientId,
           '' AS clientName,
           '' AS amCustomerNum,
-          0 AS invoiceNumber,
+          '' AS invoiceNumber,
           NULL AS payeeSSN,
           NULL AS payeeName,
           NULL AS payeeCorp,
