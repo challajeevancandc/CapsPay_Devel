@@ -747,6 +747,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			
 		batchDto.setMessage(null);
 
+		if (projectDetails != null && projectDetails.containsKey("isPaySheetPerTimecard")
+					&& projectDetails.get("isPaySheetPerTimecard") != null) {
+				Boolean isPaySheetPerTimecard = (Boolean) projectDetails.get("isPaySheetPerTimecard");
+                batchDto.setIsPaySheetPerTimecard(isPaySheetPerTimecard==true? 1:0);
+			}
+
 		if ("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
 			batchDto.setIsExternalUser(1);
 			batchDto.setIsInternalUse(0);
@@ -756,12 +762,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			MporOtApprovalStatusDto mporOtApprovalStatusDto = isLineProducerAndMpApproved(batchDto.getProjectId());
 			batchDto.setIs111MpApproved(mporOtApprovalStatusDto.getClIs111MpApproved());
 			batchDto.setIs111LineProducerOtApproved(mporOtApprovalStatusDto.getClIs111LineProducerOtApproved());
-
-			if (projectDetails != null && projectDetails.containsKey("isPaySheetPerTimecard")
-					&& projectDetails.get("isPaySheetPerTimecard") != null) {
-				Boolean isPaySheetPerTimecard = (Boolean) projectDetails.get("isPaySheetPerTimecard");
-                batchDto.setIsPaySheetPerTimecard(isPaySheetPerTimecard==true? 1:0);
-			}
 
 		} else {
 			String currentDate = LocalDate.now().format(dateFormatter);
