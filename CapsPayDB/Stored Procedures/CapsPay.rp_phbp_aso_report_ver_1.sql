@@ -1458,7 +1458,8 @@ GROUP BY   tw.cfname,
                         td.work_end_date
 
      
-  
+  UPDATE #tfinal
+  SET fringe_rate = CASE WHEN (npaid<550 AND nf001amt=55.00 AND fringe_rate = 0.100000) THEN 55 ELSE fringe_rate END  
 
   --  ------	final, sorted resultset	
     SELECT
@@ -1488,19 +1489,19 @@ GROUP BY   tw.cfname,
         am_ccompany,
         am_ctitle,
         paramstr,
-        CASE WHEN (npaid<550 AND nf001amt=55.00 AND fringe_rate = 0.100000) THEN 55 ELSE fringe_rate END AS fringe_rate,
+        fringe_rate,
 		batch_id,
 		invoice_num
     FROM
         #tfinal
 	GROUP BY
 		invoice_num,
+		fringe_rate,
 		batch_id,
 		cfname,
         clname,
         ISNULL(empemail, ''),
-        cminitial,
-		CASE WHEN (npaid<550 AND nf001amt=55.00 AND fringe_rate = 0.100000) THEN 55 ELSE fringe_rate END,
+        cminitial,		
         cssn,
         cbirthdate,
         caddr1,
@@ -1511,8 +1512,7 @@ GROUP BY   tw.cfname,
         ccompany,
         cperftype,
         cperfdesc,
-        cjobname,
-		nf001amt,
+        cjobname,		
 		am_creportuser,
         am_ccompany,
         am_ctitle,
