@@ -1,8 +1,11 @@
 package com.capspay.Kafka.service;
 
 import com.capspay.dao.client.ClientEmployeeDao;
+import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeEventDto;
+import com.capspay.model.eor.EorEmployeeData;
+import com.capspay.utils.ApplicationConstants;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,13 +15,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThatNoException;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class EorEmployeeEventProducerFPSProxyTest {
@@ -29,103 +33,193 @@ class EorEmployeeEventProducerFPSProxyTest {
     @Mock
     private ClientEmployeeDao clientEmployeeDao;
 
+    @Mock
+    private EorEmployeeDao eorEmployeeDao;
+
     @InjectMocks
     private EorEmployeeEventProducerFPSProxy eorEmployeeEventProducerFPSProxy;
 
     private EorEmployeeEventDto testDto;
+    private EorEmployeeData testEorEmployeeCapsPayOneData;
+    private EorEmployeeData testEorEmployeeCapsPayData;
 
     @BeforeEach
     void setUp() {
-        // Create test DTO
         testDto = new EorEmployeeEventDto(123);
+
+        testEorEmployeeCapsPayOneData = new EorEmployeeData();
+        testEorEmployeeCapsPayOneData.setEorEmployeeId(123);
+        testEorEmployeeCapsPayOneData.setSource(ApplicationConstants.CapsPayOneSource);
+
+        testEorEmployeeCapsPayData = new EorEmployeeData();
+        testEorEmployeeCapsPayData.setEorEmployeeId(123);
+        testEorEmployeeCapsPayData.setSource("CAPSPAY");
+    }
+
+    @Test
+    void sendEvent_shouldReturnEarly_whenDtoIsNull() {
+        eorEmployeeEventProducerFPSProxy.sendEvent(null, ActionType.CREATE);
+
+        verifyNoInteractions(eorEmployeeDao, clientEmployeeDao, eorEmployeeEventProducer);
+    }
+
+    @Test
+    void sendEvent_shouldReturnEarly_whenEorEmployeeIdIsNull() {
+        EorEmployeeEventDto dtoWithNullId = new EorEmployeeEventDto(null);
+
+        eorEmployeeEventProducerFPSProxy.sendEvent(dtoWithNullId, ActionType.CREATE);
+
+        verifyNoInteractions(eorEmployeeDao, clientEmployeeDao, eorEmployeeEventProducer);
     }
 
     @ParameterizedTest
     @EnumSource(ActionType.class)
-    void sendEvent_shouldSendEvent_whenClientEmployeesWithFPSProjectsExist(ActionType actionType) {
-        // Given
+    void sendEvent_shouldSendEvent_whenClientEmployeesWithFPSProjectsExist_forCapsPaySource(ActionType actionType) {
         List<ClientEmployeeDto> clientEmployeesWithFPSProjects = Arrays.asList(
                 createClientEmployeeDto(1, "John", "Doe"),
                 createClientEmployeeDto(2, "Jane", "Smith")
         );
 
+        when(eorEmployeeDao.getEorEmployeeDataById(123)).thenReturn(testEorEmployeeCapsPayData);
         when(clientEmployeeDao.getClientEmployeesWithFPSProjectsByEorEmployeeId(123))
                 .thenReturn(clientEmployeesWithFPSProjects);
 
-        // When
         eorEmployeeEventProducerFPSProxy.sendEvent(testDto, actionType);
 
-        // Then
+        verify(eorEmployeeDao).getEorEmployeeDataById(123);
         verify(clientEmployeeDao).getClientEmployeesWithFPSProjectsByEorEmployeeId(123);
         verify(eorEmployeeEventProducer).sendEvent(testDto, actionType);
     }
 
     @Test
     void sendEvent_shouldNotSendEvent_whenClientEmployeesWithFPSProjectsIsEmpty() {
-        // Given
-        List<ClientEmployeeDto> emptyList = new ArrayList<>();
-
+        when(eorEmployeeDao.getEorEmployeeDataById(123)).thenReturn(testEorEmployeeCapsPayData);
         when(clientEmployeeDao.getClientEmployeesWithFPSProjectsByEorEmployeeId(123))
-                .thenReturn(emptyList);
+                .thenReturn(Collections.emptyList());
 
-        // When
         eorEmployeeEventProducerFPSProxy.sendEvent(testDto, ActionType.UPDATE);
 
-        // Then
+        verify(eorEmployeeDao).getEorEmployeeDataById(123);
         verify(clientEmployeeDao).getClientEmployeesWithFPSProjectsByEorEmployeeId(123);
         verifyNoInteractions(eorEmployeeEventProducer);
     }
 
     @Test
     void sendEvent_shouldNotSendEvent_whenClientEmployeesWithFPSProjectsIsNull() {
-        // Given
+        when(eorEmployeeDao.getEorEmployeeDataById(123)).thenReturn(testEorEmployeeCapsPayData);
         when(clientEmployeeDao.getClientEmployeesWithFPSProjectsByEorEmployeeId(123))
                 .thenReturn(null);
 
-        // When
         eorEmployeeEventProducerFPSProxy.sendEvent(testDto, ActionType.DELETE);
 
-        // Then
+        verify(eorEmployeeDao).getEorEmployeeDataById(123);
+        verify(clientEmployeeDao).getClientEmployeesWithFPSProjectsByEorEmployeeId(123);
+        verifyNoInteractions(eorEmployeeEventProducer);
+    }
+
+    @ParameterizedTest
+    @EnumSource(ActionType.class)
+    void sendEvent_shouldSendEvent_whenSourceIsCapsPayOne_andClientEmployeeDaoIsNotCalled(ActionType actionType) {
+        when(eorEmployeeDao.getEorEmployeeDataById(123)).thenReturn(testEorEmployeeCapsPayOneData);
+
+        eorEmployeeEventProducerFPSProxy.sendEvent(testDto, actionType);
+
+        verify(eorEmployeeDao).getEorEmployeeDataById(123);
+        verifyNoInteractions(clientEmployeeDao);
+        verify(eorEmployeeEventProducer).sendEvent(testDto, actionType);
+    }
+
+    @ParameterizedTest
+    @EnumSource(ActionType.class)
+    void sendEvent_shouldSendEvent_whenSourceComparisonIsCaseInsensitive(ActionType actionType) {
+        EorEmployeeData mixedCaseSourceData = new EorEmployeeData();
+        mixedCaseSourceData.setEorEmployeeId(123);
+        mixedCaseSourceData.setSource(ApplicationConstants.CapsPayOneSource.toLowerCase());
+
+        when(eorEmployeeDao.getEorEmployeeDataById(123)).thenReturn(mixedCaseSourceData);
+
+        eorEmployeeEventProducerFPSProxy.sendEvent(testDto, actionType);
+
+        verify(eorEmployeeDao).getEorEmployeeDataById(123);
+        verifyNoInteractions(clientEmployeeDao);
+        verify(eorEmployeeEventProducer).sendEvent(testDto, actionType);
+    }
+
+    @Test
+    void sendEvent_shouldNotSendEvent_whenEorEmployeeDataIsNull_andNoFpsProjectsExist() {
+        when(eorEmployeeDao.getEorEmployeeDataById(123)).thenReturn(null);
+        when(clientEmployeeDao.getClientEmployeesWithFPSProjectsByEorEmployeeId(123))
+                .thenReturn(Collections.emptyList());
+
+        eorEmployeeEventProducerFPSProxy.sendEvent(testDto, ActionType.CREATE);
+
+        verify(eorEmployeeDao).getEorEmployeeDataById(123);
         verify(clientEmployeeDao).getClientEmployeesWithFPSProjectsByEorEmployeeId(123);
         verifyNoInteractions(eorEmployeeEventProducer);
     }
 
     @Test
-    void sendEvent_shouldNotThrowException_whenDaoThrowsException() {
-        // Given
+    void sendEvent_shouldNotSendEvent_whenEorEmployeeSourceIsNull_andNoFpsProjectsExist() {
+        EorEmployeeData eorEmployeeDataWithNullSource = new EorEmployeeData();
+        eorEmployeeDataWithNullSource.setEorEmployeeId(123);
+        eorEmployeeDataWithNullSource.setSource(null);
+
+        when(eorEmployeeDao.getEorEmployeeDataById(123)).thenReturn(eorEmployeeDataWithNullSource);
+        when(clientEmployeeDao.getClientEmployeesWithFPSProjectsByEorEmployeeId(123))
+                .thenReturn(Collections.emptyList());
+
+        eorEmployeeEventProducerFPSProxy.sendEvent(testDto, ActionType.CREATE);
+
+        verify(eorEmployeeDao).getEorEmployeeDataById(123);
+        verify(clientEmployeeDao).getClientEmployeesWithFPSProjectsByEorEmployeeId(123);
+        verifyNoInteractions(eorEmployeeEventProducer);
+    }
+
+    @Test
+    void sendEvent_shouldNotThrowException_whenEorEmployeeDaoThrowsException() {
         RuntimeException testException = new RuntimeException("Database connection failed");
 
-        when(clientEmployeeDao.getClientEmployeesWithFPSProjectsByEorEmployeeId(123))
-                .thenThrow(testException);
+        when(eorEmployeeDao.getEorEmployeeDataById(123)).thenThrow(testException);
 
-        // When & Then
         assertThatNoException().isThrownBy(() ->
                 eorEmployeeEventProducerFPSProxy.sendEvent(testDto, ActionType.CREATE)
         );
 
+        verify(eorEmployeeDao).getEorEmployeeDataById(123);
+        verifyNoInteractions(clientEmployeeDao, eorEmployeeEventProducer);
+    }
+
+    @Test
+    void sendEvent_shouldNotThrowException_whenClientEmployeeDaoThrowsException() {
+        RuntimeException testException = new RuntimeException("Database connection failed");
+
+        when(eorEmployeeDao.getEorEmployeeDataById(123)).thenReturn(testEorEmployeeCapsPayData);
+        when(clientEmployeeDao.getClientEmployeesWithFPSProjectsByEorEmployeeId(123))
+                .thenThrow(testException);
+
+        assertThatNoException().isThrownBy(() ->
+                eorEmployeeEventProducerFPSProxy.sendEvent(testDto, ActionType.CREATE)
+        );
+
+        verify(eorEmployeeDao).getEorEmployeeDataById(123);
         verify(clientEmployeeDao).getClientEmployeesWithFPSProjectsByEorEmployeeId(123);
         verifyNoInteractions(eorEmployeeEventProducer);
     }
 
     @Test
     void sendEvent_shouldNotThrowException_whenEventProducerThrowsException() {
-        // Given
-        List<ClientEmployeeDto> clientEmployeesWithFPSProjects = Collections.singletonList(
-                createClientEmployeeDto(1, "John", "Doe")
-        );
         RuntimeException testException = new RuntimeException("Kafka connection failed");
 
-        when(clientEmployeeDao.getClientEmployeesWithFPSProjectsByEorEmployeeId(123))
-                .thenReturn(clientEmployeesWithFPSProjects);
-        doThrow(testException)
+        when(eorEmployeeDao.getEorEmployeeDataById(123)).thenReturn(testEorEmployeeCapsPayOneData);
+        org.mockito.Mockito.doThrow(testException)
                 .when(eorEmployeeEventProducer).sendEvent(testDto, ActionType.CREATE);
 
-        // When & Then
         assertThatNoException().isThrownBy(() ->
                 eorEmployeeEventProducerFPSProxy.sendEvent(testDto, ActionType.CREATE)
         );
 
-        verify(clientEmployeeDao).getClientEmployeesWithFPSProjectsByEorEmployeeId(123);
+        verify(eorEmployeeDao).getEorEmployeeDataById(123);
+        verifyNoInteractions(clientEmployeeDao);
         verify(eorEmployeeEventProducer).sendEvent(testDto, ActionType.CREATE);
     }
 
