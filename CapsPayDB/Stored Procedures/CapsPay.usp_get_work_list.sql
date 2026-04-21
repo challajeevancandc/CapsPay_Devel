@@ -31,7 +31,37 @@ AS
 
         DECLARE @office VARCHAR(30);
 		DECLARE @clientIds VARCHAR(500);
-		
+
+		IF OBJECT_ID('tempdb..#tmp_additional_coord') IS NOT NULL
+			DROP TABLE #tmp_additional_coord;
+
+		CREATE TABLE #tmp_additional_coord
+		(
+			Client_Id           INT         NOT NULL,
+			Coordinator_User_Id INT         NULL,
+			Coordinator_Type    VARCHAR(1)  NULL,
+			CONSTRAINT PK_tmp_additional_coord PRIMARY KEY CLUSTERED (Client_Id)
+		);
+
+		IF @P_Is_To_Include_Additional = 1
+		BEGIN
+			INSERT INTO #tmp_additional_coord (Client_Id, Coordinator_User_Id, Coordinator_Type)
+			SELECT  cc.Client_Id,
+					cc.Coordinator_User_Id,
+					CAST('A' AS VARCHAR(1))
+			FROM    CapsPay.Cl_Client_Coordinators cc
+					INNER JOIN (
+						SELECT  Client_Id,
+								MIN(Coordinator_Id) AS Min_Coordinator_Id
+						FROM    CapsPay.Cl_Client_Coordinators
+						WHERE   Is_Deleted = 0
+							AND Coordinator_Type = 'A'
+						GROUP BY Client_Id
+					) m
+					  ON m.Client_Id = cc.Client_Id
+					 AND m.Min_Coordinator_Id = cc.Coordinator_Id;
+		END
+
 		;WITH offices
 		AS ( SELECT DISTINCT ofc.Office_Id AS office
 			 FROM   CapsPay.Cl_Client_Coordinators ccl
@@ -163,10 +193,7 @@ AS
                    INNER JOIN CapsPay.Cl_Client_Coordinators coor ON coor.Client_Id = cl.Client_Id
                                                                      AND coor.Is_Deleted = 0
 																	 AND coor.Coordinator_Type = 'M'
-				   LEFT JOIN CapsPay.Cl_Client_Coordinators addcoor ON addcoor.Client_Id = cl.Client_Id
-                                                                     AND addcoor.Is_Deleted = 0
-																	 AND addcoor.Coordinator_Type = 'A'
-																	 AND @P_Is_To_Include_Additional = 1
+				   LEFT JOIN #tmp_additional_coord addcoor ON addcoor.Client_Id = cl.Client_Id
                    LEFT JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
                                                        AND ofc.Is_Deleted = 0
                    LEFT JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id=pb.Payroll_Soruce_Id
@@ -344,10 +371,7 @@ AS
                    INNER JOIN CapsPay.Cl_Client_Coordinators coor ON coor.Client_Id = cl.Client_Id
                                                                      AND coor.Is_Deleted = 0
 																	 AND coor.Coordinator_Type = 'M'
-					LEFT JOIN CapsPay.Cl_Client_Coordinators addcoor ON addcoor.Client_Id = cl.Client_Id
-                                                                     AND addcoor.Is_Deleted = 0 
-																	 AND addcoor.Coordinator_Type = 'A' 
-																	 AND @P_Is_To_Include_Additional = 1 
+					LEFT JOIN #tmp_additional_coord addcoor ON addcoor.Client_Id = cl.Client_Id
                    LEFT JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
                                                        AND ofc.Is_Deleted = 0
                    LEFT JOIN CapsPay.Payroll_Source ps  ON ps.Payroll_Source_Id = pb.Payroll_Soruce_Id
@@ -694,13 +718,19 @@ AS finalresults
 ORDER BY
 CASE WHEN detailType='03-Totals' THEN 99
 	 WHEN detailType='02-History' THEN 98 ELSE 0 END,
-dueDate asc,	
+dueDate asc,
 batchArrivalDate ASC,
 CASE WHEN batchStatus='Open' THEN 1 ELSE 99 END,
-batchStatus asc
+batchStatus asc;
+
+		IF OBJECT_ID('tempdb..#tmp_additional_coord') IS NOT NULL
+			DROP TABLE #tmp_additional_coord;
 
  END TRY
         BEGIN CATCH
+            IF OBJECT_ID('tempdb..#tmp_additional_coord') IS NOT NULL
+                DROP TABLE #tmp_additional_coord;
+
             SELECT
                 ERROR_NUMBER()    AS Errornumber,
                 ERROR_SEVERITY()  AS Errorseverity,
