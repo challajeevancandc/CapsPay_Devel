@@ -393,7 +393,7 @@ WHERE
 	DROP TABLE IF EXISTS #maxVacation_Accrual_Employee;
 	SELECT
 			vacdata.Vacation_Accrual_Employee_Id,
-			MAX(vacdata.Created_On) AS Record_Inserted_Date
+            MAX(vacdata.Pay_Sheet_Id) AS max_Pay_Sheet_Id
 	INTO    #maxVacation_Accrual_Employee
 	FROM
 		   #tmp  t
@@ -411,14 +411,12 @@ WHERE
 				   on vacdata.Pay_Sheet_Id = ps.Pay_Sheet_Id
 				   AND vacdata.Is_Deleted = 0
 				   AND ps.Is_Deleted = 0
-				 /*  AND NOT EXISTS (
+				   AND NOT EXISTS (
 							SELECT 1
 							FROM CapsPay.Vacation_Accrual_Process_Data v
 							WHERE v.Vacation_Accrual_Processed_Data_Void_From_Id
 								  = vacdata.Vacation_Accrual_Processed_Data_Id
-						  )*/
-				AND vacdata.Vacation_Accrual_Processed_Data_Void_From_Id IS NULL
-           WHERE ig.Is_Finalized = 1
+						  )
 	GROUP BY
 			 vacdata.Vacation_Accrual_Employee_Id;
 
@@ -436,12 +434,11 @@ WHERE
 			#maxVacation_Accrual_Employee  ps
 		JOIN
 		   CapsPay.Vacation_Accrual_Process_Data AS vapd
-				   ON  vapd.Created_On = ps.Record_Inserted_Date
-				   AND vapd.Vacation_Accrual_Employee_Id = ps.Vacation_Accrual_Employee_Id
+			    on vapd.Vacation_Accrual_Employee_Id = ps.Vacation_Accrual_Employee_Id
 				   AND vapd.Is_Deleted = 0
 		JOIN
 			CapsPay.Ps_Pay_Sheet                  pps
-				ON pps.Pay_Sheet_Id = vapd.Pay_Sheet_Id
+                ON pps.Pay_Sheet_Id = ps.max_Pay_Sheet_Id
 				   AND pps.Is_Deleted = 0
 
 	INSERT INTO CapsPay.Vacation_Accrual_Process_Data
