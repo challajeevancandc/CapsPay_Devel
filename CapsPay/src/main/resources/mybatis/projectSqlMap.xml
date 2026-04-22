@@ -261,7 +261,8 @@
 	
 	<select id="checkProjectId" parameterType="java.lang.Integer" resultType="java.util.Map">
 		SELECT proj.Is_Active AS isActive,
-			   cl.Time_Card_Sow AS timecardSow
+			   cl.Time_Card_Sow AS timecardSow,
+			   isnull(proj.Is_Pay_Sheet_Per_Timecard,0) isPaySheetPerTimecard
 		FROM CapsPay.Cl_Project proj WITH(NOLOCK)
 				 JOIN CapsPay.Cl_Client cl WITH(NOLOCK) ON cl.Client_Id = proj.Client_Id and cl.Is_Deleted=0
 		WHERE proj.Project_id=#{projectId}
