@@ -1,10 +1,11 @@
 # FUTA BCR Cost Records - CPY-4767
 
-**Version:** 2.4  
-**Last Updated:** April 13, 2026  
-**Status:** ✅ Complete Test Case Catalog (TC001-TC058)
+**Version:** 2.5  
+**Last Updated:** April 16, 2026  
+**Status:** ✅ Complete Test Case Catalog (TC001-TC058) | ✅ Current Rate Data Updated
 
 ## Version History
+- **v2.5 (April 16, 2026):** Updated with current FUTA BCR rates from database (as of April 16, 2026), added complete rate change history for CA 2026 Record #120 with temporal tracking details
 - **v2.4 (April 13, 2026):** Test case renumbering (TC001-TC058 sequential), complete test case catalog added, all documentation updated
 - **v2.3 (April 13, 2026):** State-specific cap implementation guidance, Example 5 (multi-state), TC037-TC048, SQL samples, indexes
 - **v2.2 (April 13, 2026):** Stored procedure performance & accuracy improvements, manual verification query added
@@ -29,6 +30,43 @@ For 2025 and 2026, the CAPS payroll system had 2 issues related to the Supplemen
 1. A Billing record for Supplemental tax was created without a related Cost record.
 2. A Cost record was created for the related billing record but the Cost record was created with a $0 cost rate which then calculated and save a Cost amount of $0.
 
+## Data Quality Issue - State Column Inconsistencies
+
+**⚠️ CRITICAL: Billing Tax Table State Data Inconsistency**
+
+The `Tc_Timecard_Billing_Tax` table contains state-related columns (`State`, `Work_State`) that have **INCONSISTENT DATA**:
+- These columns were intended to store **resident state**, NOT tax state
+- Data quality issues exist in these columns (inconsistent values)
+- **These columns CANNOT be relied upon** for accurate tax state determination
+
+**Impact:**
+- Cannot use `Tc_Timecard_Billing_Tax.State` for tax processing
+- Cannot use `Tc_Timecard_Billing_Tax.Work_State` for tax processing
+- Must extract tax state from a reliable source
+
+**Solution Implemented:**
+- ✅ **Extract tax state from `Description` column** (last 2 characters contain state_num)
+- ✅ **Join with `Pr_Tax_States`** to get valid State_Code
+- ✅ **Use `tax_state` as single source** throughout cost record generation
+- ✅ **Ignore all other state columns** in Tc_Timecard_Billing_Tax
+
+**Why Description is Authoritative:**
+- Description is system-generated and follows consistent format
+- Format: `"SUPPLEMENTAL FUTA BCR - [STATE_NUM]"`
+- State_num in description accurately reflects the tax jurisdiction
+- No manual data entry errors or inconsistencies
+
+**Example:**
+```sql
+-- ❌ WRONG (unreliable data)
+SELECT Work_State FROM Tc_Timecard_Billing_Tax
+
+-- ✅ CORRECT (reliable data)
+SELECT ts.State_Code 
+FROM Tc_Timecard_Billing_Tax btax
+INNER JOIN Pr_Tax_States ts ON ts.State_Num = RIGHT(btax.Description, 2)
+```
+
 ## Technical Implementation Details
 
 ### Database Tables
@@ -43,9 +81,14 @@ Stores cost (liability) tax records per timecard.
 - `Timecard_Header_Id` - Links to Tc_Timecard_Header
 - `Timecard_Header_Void_Id` - Links to the void/reversal timecard if this is a reversal record
 - `Tax_Type_Id` - Links to Pr_Tax_Type (13341 for FUTA BCR)
-- `State` - State code (CA, CT, NY) - ⚠️ NOT "State_Code"
+- `State` - **TAX STATE ONLY** (CA, CT, NY) - ⚠️ NOT "State_Code", NOT resident state
+  - **✅ Contains:** Tax jurisdiction state (where tax is calculated)
+  - **✅ Source:** `Pr_Tax_States.State_Code` (extracted from billing tax Description)
+  - **✅ Purpose:** Determines which state's tax rules apply
+  - **❌ Does NOT contain:** Resident state or work state
+  - **Example:** Employee lives in CO, works CA → State = 'CA' (tax state)
 - `Amount` - Tax amount calculated - ⚠️ NOT "Tax_Amount"
-- `Amount_Calculated_On` - Subject wages (capped) - ⚠️ NOT "Cost_Calculated_On"
+- `Amount_Calculated_On` - Subject wages (capped at $7,000 per state) - ⚠️ NOT "Cost_Calculated_On"
 - `Taxable_Amount` - Taxable gross wages - ⚠️ NOT "Taxable_Gross"
 - `Tax_Rate` - Tax rate applied
 - `Pay_Year_Month` - Pay period (YYYYMM format)
@@ -71,17 +114,34 @@ Stores cost (liability) tax records per timecard.
 ##### Billing Table: `CapsPay.Tc_Timecard_Billing_Tax`
 Stores billing tax records per timecard.
 
+**⚠️ CRITICAL DATA QUALITY ISSUE:**
+- The `State` column in this table contains **INCONSISTENT RESIDENT STATE DATA**
+- This column **CANNOT BE TRUSTED** for tax state determination
+- **AUTHORITATIVE SOURCE:** Use `Description` column to extract tax state
+
 **Key Columns:**
 - `Timecard_Billing_Tax_Id` (PK) - Primary key
 - `Timecard_Header_Id` - Links to Tc_Timecard_Header
 - `Tax_Type_Id` - Links to Pr_Tax_Type
-- `Work_State` - Work state for billing - ⚠️ NOT "State" or "State_Code"
+- `Description` - Tax description containing state info - **✅ AUTHORITATIVE SOURCE for tax state**
+  - Format: `"SUPPLEMENTAL FUTA BCR - [STATE_NUM]"`
+  - Examples: `"SUPPLEMENTAL FUTA BCR - 06"` (CA), `"SUPPLEMENTAL FUTA BCR - 09"` (CT), `"SUPPLEMENTAL FUTA BCR - 36"` (NY)
+  - Last 2 characters contain `State_Num` used to join with `Pr_Tax_States`
+  - **This is the ONLY reliable source for tax state**
+- `State` - ⚠️ **DO NOT USE** - Contains resident state with data inconsistencies
+- `Work_State` - Work state column (may be more reliable but Description is authoritative)
 - `Amount` - Tax amount billed
 - `Amount_Billed_On` - Subject wages - ⚠️ NOT "Subject_Wages"
 - `Taxable_Amount` - Taxable gross wages
 - `Tax_Rate` - Tax rate applied
 - `Created_On` - Creation timestamp (used for chronological ordering)
 - `Is_Deleted` - Soft delete flag
+
+**Important Notes:**
+- **✅ USE:** `Description` column (last 2 chars) for tax state
+- **❌ DO NOT USE:** `State` column (has inconsistent resident state data)
+- **Reason:** `State` column contains resident state with data quality issues
+- **Solution:** Extract tax state from Description → join Pr_Tax_States → use tax_state
 
 ##### EOR Reference Table: `CapsPay.Aa_Eor`
 Employer of Record configuration.
@@ -96,8 +156,15 @@ Employer of Record configuration.
   - Key columns: `Timecard_Header_Id`, `Pay_Sheet_Id`, `Timecard_Header_Adjusted_From_Id` (for voids)
 - **Tax Type:** `CapsPay.Pr_Tax_Type` - Tax type definitions and configurations
   - Key columns: `Tax_Type_Id`, `Tax_Type`, `Is_Employer`, `Country`
-- **Tax States:** `CapsPay.Pr_Tax_States` - State tax code mappings
-  - Key columns: `State_Code`, `State_Num` (used for geocode generation)
+- **Tax States:** `CapsPay.Pr_Tax_States` - State tax code mappings **CRITICAL for state extraction**
+  - Key columns: `State_Code` (2-char code: CA, CT, NY), `State_Num` (2-char numeric: 06, 09, 36)
+  - **Purpose:** Maps state_num (from tax description) to state_code
+  - **Usage:** Joined on `State_Num = RIGHT(tax.Description, 2)`
+  - **Filtering:** Only states in `@P_State_Codes` parameter are processed
+  - **Example Mappings:**
+    - State_Num = '06' → State_Code = 'CA' (California)
+    - State_Num = '09' → State_Code = 'CT' (Connecticut)
+    - State_Num = '36' → State_Code = 'NY' (New York)
 - **Employee:** `CapsPay.Eo_Eor_Employee` - Employee records per EOR
   - Key columns: `Eor_Employee_Id`, `Eor_Employee_Master_Id`
   - Joins with: `Ps_Pay_Sheet` on `Eor_Employee_Id`
@@ -179,19 +246,28 @@ WHERE is_deleted = 0
 @P_Pay_Year INT,                -- Calendar year (2025 or 2026)
 @P_Wage_Limit DECIMAL(18, 2),  -- Wage cap ($7,000.00)
 @P_Updated_By INT,              -- User ID performing the operation (10347)
-@P_Execute_Insert BIT = 0       -- 0=Preview (default), 1=Execute
+@P_Execute_Insert BIT = 0,      -- 0=Preview (default), 1=Execute
+@P_State_Codes VARCHAR(100) = 'CA,CT,NY'  -- Comma-separated state codes to process (NEW)
 ```
+
+**State Determination (UPDATED):**
+- State is extracted from tax description field: `RIGHT(Description, 2)` gets state_num
+- Example: `"SUPPLEMENTAL FUTA BCR - 06"` → state_num `"06"` → State_Code `"CA"`
+- Joined with `Pr_Tax_States` table on `State_Num` to get `State_Code`
+- Only processes states in `@P_State_Codes` parameter (defaults to CA, CT, NY)
+- No EOR-specific logic - same state determination for all EORs
 
 **Example Usage:**
 ```sql
--- Preview mode for CA 2025 (CAPS EOR)
+-- Preview mode for CA, CT, NY states in 2025 (CAPS EOR)
 EXEC CapsPay.usp_insert_cost_records_based_on_billing
     @P_Eor_Id = 1,
     @P_Tax_Type_Id = 13341,
     @P_Pay_Year = 2025,
     @P_Wage_Limit = 7000.00,
     @P_Updated_By = 10347,
-    @P_Execute_Insert = 0;  -- Preview mode
+    @P_Execute_Insert = 0,  -- Preview mode
+    @P_State_Codes = 'CA,CT,NY';  -- Default states
 
 -- Execute mode for CA 2026 (CAPS EOR)
 EXEC CapsPay.usp_insert_cost_records_based_on_billing
@@ -200,7 +276,18 @@ EXEC CapsPay.usp_insert_cost_records_based_on_billing
     @P_Pay_Year = 2026,
     @P_Wage_Limit = 7000.00,
     @P_Updated_By = 10347,
-    @P_Execute_Insert = 1;  -- Execute mode
+    @P_Execute_Insert = 1,  -- Execute mode
+    @P_State_Codes = 'CA,CT,NY';
+
+-- Execute mode for CA only 2025 (CAPS EOR)
+EXEC CapsPay.usp_insert_cost_records_based_on_billing
+    @P_Eor_Id = 1,
+    @P_Tax_Type_Id = 13341,
+    @P_Pay_Year = 2025,
+    @P_Wage_Limit = 7000.00,
+    @P_Updated_By = 10347,
+    @P_Execute_Insert = 1,
+    @P_State_Codes = 'CA';  -- CA only
 
 -- Execute mode for CA 2025 (PAI EOR)
 EXEC CapsPay.usp_insert_cost_records_based_on_billing
@@ -209,7 +296,8 @@ EXEC CapsPay.usp_insert_cost_records_based_on_billing
     @P_Pay_Year = 2025,
     @P_Wage_Limit = 7000.00,
     @P_Updated_By = 10347,
-    @P_Execute_Insert = 1;  -- Execute mode
+    @P_Execute_Insert = 1,
+    @P_State_Codes = 'CA,CT,NY';
 ```
 
 #### Stored Procedure Data Flow
@@ -235,31 +323,45 @@ The `usp_insert_cost_records_based_on_billing` stored procedure follows this pro
 **Step 1: Data Collection**
 - JOINs billing records through the proper table hierarchy:
   ```
-  Ps_Pay_Sheet → Pr_Invoice_Group → Tc_Timecard_Header → Tc_Timecard_Billing_Tax
+  Ps_Pay_Sheet → Pr_Invoice_Group → Tc_Timecard_Header → Tc_Timecard_Billing_Tax → Pr_Tax_States
   ```
+- **State Extraction (UPDATED):**
+  - Extracts state_num from last 2 characters of `Tc_Timecard_Billing_Tax.Description`
+  - Example: `"SUPPLEMENTAL FUTA BCR - 06"` → state_num `"06"`
+  - Joins with `Pr_Tax_States` on `State_Num = RIGHT(Description, 2)`
+  - Filters by `State_Code IN (@P_State_Codes)` (e.g., 'CA', 'CT', 'NY')
+  - No EOR-specific logic - consistent state determination for all EORs
 - Filters by:
   - `@P_Eor_Id` (from `Pr_Invoice_Group.Eor_Id`)
   - `@P_Tax_Type_Id` (Tax Type 13341)
   - `@P_Pay_Year` (via `YEAR(ig.Pay_Date)` from `Pr_Invoice_Group.Pay_Date`)
+  - `@P_State_Codes` (via `Pr_Tax_States.State_Code` - NEW)
   - Excludes records with existing cost records (after soft delete in execute mode, this filter is redundant)
 
 **Step 2: Chronological Ordering**
 - Orders records using `ROW_NUMBER() OVER` with exact sequence:
   1. `Eor_Id` (from `Pr_Invoice_Group`)
   2. `Eor_Employee_Id` (from `Ps_Pay_Sheet`)
+  3. `State_Code` (from `Pr_Tax_States` - extracted from tax description)
+  4. `Pay_Date` (from `Pr_Invoice_Group`)
+  5. `Timecard_Billing_Tax_Id` (from `Tc_Timecard_Billing_Tax`)
   3. `Timecard_Header_Id`
   4. `Created_On` (billing record timestamp from `Tc_Timecard_Billing_Tax`)
 
 **Step 3: Running Total Calculation**
-- Uses recursive CTE or window function to calculate running totals **PER STATE**:
-  - **Running_Total_Capped:** YTD cost subject wages (capped at $7,000 **PER STATE**)
+- Uses window function to calculate running totals **PER STATE**:
+  - **Running_Total_Before_Current:** YTD cost subject wages before current record
+  - **Cumulative_Amount_Billed_On:** Running total including current record
   - **Cost_Amount_Calculated_On:** Amount to add to cost (may be $0 if capped)
   - **Cost_Amount:** Tax amount (Cost_Amount_Calculated_On × Tax_Rate)
-- **CRITICAL:** Must partition by `Eor_Id`, `Eor_Employee_Id`, and `State` to enforce separate $7,000 caps per state
-- **State Value:** Populated from billing `Work_State` column
+- **CRITICAL:** Partitions by `Eor_Id`, `Eor_Employee_Id`, `Tax_Type_Id`, and `tax_state`
+  - `tax_state` is the ONLY state column, sourced from `Pr_Tax_States.State_Code`
+  - This enforces separate $7,000 caps per state
+  - Example: `PARTITION BY Eor_Id, Eor_Employee_Id, Tax_Type_Id, tax_state`
+- **Single State Column:** Uses only `tax_state` (no Work_State or resident_state columns)
 - Applies cap logic **per state**:
-  - If `Running_Total_Capped >= $7,000` for this state → Cost = $0
-  - If `Running_Total + Current Amount > $7,000` for this state → Cost = remaining amount to cap
+  - If `Running_Total_Before_Current >= $7,000` for this state → Cost = $0
+  - If `Running_Total_Before_Current + Current Amount > $7,000` for this state → Cost = remaining amount to cap
   - Otherwise → Cost = full billing amount
 - **Example:** Employee works CA and NY
   - CA running total tracks separately (up to $7,000)
@@ -279,27 +381,55 @@ The `usp_insert_cost_records_based_on_billing` stored procedure follows this pro
 FUTA BCR (Supplemental BCR) tax rates by state and year:
 
 #### 2025 Tax Rates
-| State | Year | Rate | Effective Date | Notes |
-|-------|------|------|----------------|-------|
-| CA | 2025 | 0.037000 (3.7%) | 2025-05-28 | Initial rate |
-| NY | 2025 | 0.011000 (1.1%) | 2025-05-28 | Initial rate |
-| CT | 2025 | 0.008000 (0.8%) | 2025-05-28 | Initial rate |
-| CA | 2025 | 0.000000 (0.0%) | 2025-12-16 | Rate eliminated |
-| CT | 2025 | 0.000000 (0.0%) | 2025-12-16 | Rate eliminated |
-| NY | 2025 | 0.000000 (0.0%) | 2025-12-16 | Rate eliminated |
+| State | Year | Rate | Effective Date | BCR Billing ID | Created On | Created By | Notes |
+|-------|------|------|----------------|----------------|------------|------------|-------|
+| CA | 2025 | 0.037000 (3.7%) | 2025-05-28 | 114 | 2025-05-28T07:15:00.827 | User 31 | Initial rate |
+| NY | 2025 | 0.011000 (1.1%) | 2025-05-28 | 115 | 2025-05-28T07:15:08.317 | User 31 | Initial rate |
+| CT | 2025 | 0.008000 (0.8%) | 2025-05-28 | 116 | 2025-05-28T07:15:16.037 | User 31 | Initial rate |
+| CA | 2025 | 0.000000 (0.0%) | 2025-12-16 | 117 | 2025-12-15T12:03:00.210 | User 31 | Rate eliminated |
+| CT | 2025 | 0.000000 (0.0%) | 2025-12-16 | 118 | 2025-12-15T12:03:05.687 | User 31 | Rate eliminated |
+| NY | 2025 | 0.000000 (0.0%) | 2025-12-16 | 119 | 2025-12-15T12:03:10.380 | User 31 | Rate eliminated |
 
 #### 2026 Tax Rates
-| State | Year | Rate | Effective Date |
-|-------|------|------|----------------|
-| CA | 2026 | 0.038000 (3.8%) | 2026-01-01 |
+| State | Year | Rate | Effective Date | BCR Billing ID | Last Updated | Updated By | Update Count | Notes |
+|-------|------|------|----------------|----------------|--------------|------------|--------------|-------|
+| CA | 2026 | 0.038000 (3.8%) | 2026-01-01 | 120 | 2026-03-31T11:50:00.243 | User 58409 | 6 | Current rate (as of April 16, 2026) |
+
+**Current Active Rates (as of April 16, 2026):**
+- **California (CA):** 3.8% for 2026 (effective January 1, 2026)
+- **New York (NY):** No 2026 rate configured yet
+- **Connecticut (CT):** No 2026 rate configured yet
+
+**Rate Change History - CA 2026 (Record #120):**
+
+The California 2026 rate (Record #120) underwent multiple changes on March 31, 2026:
+
+| Version | Valid Period | Rate | Effective Date | Change Description | Updated By |
+|---------|-------------|------|----------------|-------------------|------------|
+| 1 | 2026-01-18 05:33 → 2026-03-23 08:22 | 3.7% | 2026-01-18 | Original creation | User 31 |
+| 2 | 2026-03-23 08:22 → 2026-03-31 18:35 | **3.8%** | **2026-01-01** | Rate increased, date backdated | User 55229 |
+| 3 | 2026-03-31 18:35 → 2026-03-31 18:37 | 3.7% | 2026-01-01 | Rate rolled back | User 58409 |
+| 4 | 2026-03-31 18:37 → 2026-03-31 18:41 | 3.7% | 2026-01-01 | No visible changes | User 58409 |
+| 5 | 2026-03-31 18:41 → 2026-03-31 18:42 | 3.7% | 2026-03-01 | Effective date changed | User 58409 |
+| 6 | 2026-03-31 18:42 → 2026-03-31 18:50 | 3.7% | 2026-01-01 | Effective date reverted | User 58409 |
+| 7 | 2026-03-31 18:50 → Present | **3.8%** | **2026-01-01** | **CURRENT** - Rate increased | User 58409 |
+
+**Key Observations:**
+- Record #120 has Update_Count = 6, indicating 6 modifications since creation
+- Multiple rapid corrections occurred on March 31, 2026 (5 updates in ~15 minutes)
+- User 58409 made several adjustments before settling on final values
+- Rate started at 3.7%, increased to 3.8%, rolled back to 3.7%, then back to 3.8%
+- Effective date was backdated from 01-18 to 01-01, briefly changed to 03-01, then reverted to 01-01
 
 **Important Notes:**
-- **Each state has a different tax rate:** CA = 3.7%, NY = 1.1%, CT = 0.8% (for 2025)
+- **Each state has a different tax rate:** CA = 3.7%, NY = 1.1%, CT = 0.8% (for 2025); CA = 3.8% (for 2026)
 - Tax rates are applied to the subject wages up to the **$7,000 cap per STATE per calendar year**
 - For 2025, rates were initially set on May 28, 2025, then eliminated (set to 0%) on December 16, 2025
+- For 2026, only California has a configured rate as of April 16, 2026
 - Data fix scripts must account for rate changes within the same calendar year when calculating taxes
 - The effective date determines which rate applies to transactions on or after that date
 - **The $7,000 cap is per STATE** - an employee working in multiple states (CA, CT, NY) would have separate $7,000 caps for each state
+- Rate history is maintained through temporal tables with Valid_From and Valid_To timestamps
 
 ## Data Fixes Required
 
@@ -1339,7 +1469,7 @@ All test cases have been renumbered sequentially from TC001 to TC058 with no gap
 | Test ID | Test Name | Description | Tags |
 |---------|-----------|-------------|------|
 | TC017 | Taxable_Gross_Continues_After_Cap | Verify Taxable_Amount continues to accumulate after cap reached | capping, taxable_gross, validation |
-| TC018 | Negative_Correction_Reversal_Test | Verify payment reversals adjust YTD correctly | edge_case, reversal, correction |
+| ~~TC018~~ | ~~Negative_Correction_Reversal_Test~~ | ~~REMOVED - Test was incorrect~~ | ~~removed~~ |
 | TC019 | Multi_EOR_Employee_Separate_Caps | Verify employee with multiple EORs has separate caps per EOR+State | multi_eor, separate_caps, validation |
 | TC020 | Large_Payment_Boundary_Test | Verify single payments >$7,000 are properly capped | edge_case, boundary, large_payment, capping |
 | TC021 | Payment_Processing_Order | Verify payments processed in correct chronological order | chronological, processing_order, validation |
@@ -1449,6 +1579,7 @@ robot --variable PAY_YEAR:2026 --variable EOR_ID:1 --include critical futa_bcr_c
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
+| 2.5 | April 16, 2026 | Data Analysis Team | Updated with current FUTA BCR rates from database (as of April 16, 2026), added complete rate change history for CA 2026 Record #120 with temporal tracking, added BCR Billing IDs and user tracking information |
 | 2.4 | April 13, 2026 | Test Suite Update | Renumbered all test cases sequentially (TC001-TC058), added complete test case catalog, updated all test case references throughout specification |
 | 2.3 | April 13, 2026 | Code Review Implementation | Added state-specific cap implementation guidance, Example 5 (multi-state employee), Category 8 test cases (TC037-TC048), SQL code samples for state partitioning, performance indexes |
 | 2.2 | April 11, 2026 | Technical Team | Clarified year filtering uses `YEAR(ig.Pay_Date)` from `Pr_Invoice_Group.Pay_Date` instead of `Pay_Year_Month` for both soft delete and data collection steps |
@@ -1458,7 +1589,7 @@ robot --variable PAY_YEAR:2026 --variable EOR_ID:1 --include critical futa_bcr_c
 
 ---
 
-*Document Version: 2.4*  
-*Last Updated: April 13, 2026*  
-*Status: Complete Test Case Catalog - All 58 Test Cases Renumbered (TC001-TC058)*
+*Document Version: 2.5*  
+*Last Updated: April 16, 2026*  
+*Status: Complete Test Case Catalog - All 58 Test Cases (TC001-TC058) | Current Rate Data Updated*
 

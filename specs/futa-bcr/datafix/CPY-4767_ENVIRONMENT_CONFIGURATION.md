@@ -186,15 +186,23 @@ GO
 -- Server: cpas-db-dev1.dev.aws.castandcrew.com
 -- Database: Caps_Pay_Payroll_Dev_Redesign
 
--- Preview mode (safe)
+-- Preview mode (safe) - Default states (CA, CT, NY)
 EXEC CapsPay.usp_insert_cost_records_based_on_billing 
     @P_Eor_Id=1, @P_Tax_Type_Id=13341, @P_Pay_Year=2025, 
-    @P_Wage_Limit=7000.00, @P_Updated_By=10347, @P_Execute_Insert=0;
+    @P_Wage_Limit=7000.00, @P_Updated_By=10347, @P_Execute_Insert=0,
+    @P_State_Codes='CA,CT,NY';
 
--- Execute mode (after review)
+-- Preview mode - Single state (CA only)
 EXEC CapsPay.usp_insert_cost_records_based_on_billing 
     @P_Eor_Id=1, @P_Tax_Type_Id=13341, @P_Pay_Year=2025, 
-    @P_Wage_Limit=7000.00, @P_Updated_By=10347, @P_Execute_Insert=1;
+    @P_Wage_Limit=7000.00, @P_Updated_By=10347, @P_Execute_Insert=0,
+    @P_State_Codes='CA';
+
+-- Execute mode (after review) - All three states
+EXEC CapsPay.usp_insert_cost_records_based_on_billing 
+    @P_Eor_Id=1, @P_Tax_Type_Id=13341, @P_Pay_Year=2025, 
+    @P_Wage_Limit=7000.00, @P_Updated_By=10347, @P_Execute_Insert=1,
+    @P_State_Codes='CA,CT,NY';
 ```
 
 ### TEST Environment Testing
@@ -206,12 +214,14 @@ EXEC CapsPay.usp_insert_cost_records_based_on_billing
 -- Preview mode (safe)
 EXEC CapsPay.usp_insert_cost_records_based_on_billing 
     @P_Eor_Id=1, @P_Tax_Type_Id=13341, @P_Pay_Year=2025, 
-    @P_Wage_Limit=7000.00, @P_Updated_By=10347, @P_Execute_Insert=0;
+    @P_Wage_Limit=7000.00, @P_Updated_By=10347, @P_Execute_Insert=0,
+    @P_State_Codes='CA,CT,NY';
 
 -- Execute mode (after review)
 EXEC CapsPay.usp_insert_cost_records_based_on_billing 
     @P_Eor_Id=1, @P_Tax_Type_Id=13341, @P_Pay_Year=2025, 
-    @P_Wage_Limit=7000.00, @P_Updated_By=10347, @P_Execute_Insert=1;
+    @P_Wage_Limit=7000.00, @P_Updated_By=10347, @P_Execute_Insert=1,
+    @P_State_Codes='CA,CT,NY';
 ```
 
 ---

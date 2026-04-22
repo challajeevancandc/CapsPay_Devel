@@ -4,7 +4,8 @@ CREATE PROCEDURE CapsPay.usp_insert_cost_records_based_on_billing
     @P_Pay_Year INT,
     @P_Wage_Limit DECIMAL(18, 2),
     @P_Updated_By INT,
-    @P_Execute_Insert BIT = 0  -- 0 = Preview mode (SELECT only), 1 = Execute mode (INSERT)
+    @P_Execute_Insert BIT = 0,  -- 0 = Preview mode (SELECT only), 1 = Execute mode (INSERT)
+    @P_State_Codes VARCHAR(100) = 'CA,CT,NY'  -- Comma-separated list of state codes to process
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -71,6 +72,12 @@ BEGIN
     IF @P_Execute_Insert NOT IN (0, 1)
         BEGIN
             RAISERROR('Invalid execution mode. Must be 0 (Preview) or 1 (Execute)', 16, 1);
+            RETURN -1;
+        END
+
+    IF @P_State_Codes IS NULL OR LTRIM(RTRIM(@P_State_Codes)) = ''
+        BEGIN
+            RAISERROR('Parameter @P_State_Codes cannot be NULL or empty', 16, 1);
             RETURN -1;
         END
 
@@ -166,8 +173,7 @@ BEGIN
             Tax_Type_Id INT,
             Is_Employer BIT,
             Country VARCHAR(50),
-            Work_State VARCHAR(50),
-            resident_state VARCHAR(50),
+            tax_state VARCHAR(50),
             Bill_Amount DECIMAL(18, 2),
             Amount_Billed_On DECIMAL(18, 2),
             Taxable_Amount DECIMAL(18, 2),
@@ -182,18 +188,15 @@ BEGIN
             Row_Sequence BIGINT
         );
 
-        -- FIX #2: For PAI (EOR_ID != 1), use employee resident state when billing tax state is null
-        INSERT INTO #BaseData (Eor_Id, Timecard_Header_Id, Tax_Type_Id, Is_Employer, Country, Work_State, resident_state, Bill_Amount, Amount_Billed_On, Taxable_Amount, Tax_Rate, Tax_Type, Pay_Year_Month, Bill_Record_Created_On, Eor_Employee_Id, Client_Id, Timecard_Header_Void_Id, Geocode, Row_Sequence)
+        -- Extract state from tax description (last 2 characters) and join with pr_tax_states
+        -- Filter only specified states (e.g., CA, CT, NY)
+        INSERT INTO #BaseData (Eor_Id, Timecard_Header_Id, Tax_Type_Id, Is_Employer, Country, tax_state, Bill_Amount, Amount_Billed_On, Taxable_Amount, Tax_Rate, Tax_Type, Pay_Year_Month, Bill_Record_Created_On, Eor_Employee_Id, Client_Id, Timecard_Header_Void_Id, Geocode, Row_Sequence)
         SELECT tch.Eor_Id,
                tch.Timecard_Header_Id,
                tax.Tax_Type_Id,
                pt.Is_Employer,
                pt.Country,
-               tax.Work_State,
-               CASE
-                   WHEN tch.Eor_Id = 1 THEN tax.state  -- CAPS: use billing tax state
-                   ELSE COALESCE(tax.state, tch.Employee_Resident_State,tax.work_state)  -- PAI: fallback to employee address
-                   END AS resident_state,
+               tax_states.State_Code AS tax_state,  -- Single state column from pr_tax_states
                ISNULL(tax.Amount, 0.00) AS Bill_Amount,
                ISNULL(tax.Amount_Billed_On, 0.00) AS Amount_Billed_On,
                ISNULL(tax.Taxable_Amount, 0.00) AS Taxable_Amount,
@@ -205,10 +208,10 @@ BEGIN
                tch.Client_Id,
                tch.Timecard_Header_Void_Id,
                CONCAT(ISNULL(tax_states.State_Num, '00'), @DEFAULT_GEOCODE_SUFFIX) AS Geocode,
-               -- FIX #1: Added STATE dimension to PARTITION BY for per-state wage caps ($7K per state)
-               -- CPY-4767: Order by EOR → Employee → State → Invoice Date → Billing Tax ID
+               -- Order by EOR → Employee → State → Invoice Date → Billing Tax ID
+               -- Partition by state for per-state wage caps ($7K per state)
                ROW_NUMBER() OVER (
-                   PARTITION BY tch.Eor_Id, tch.Eor_Employee_Id, tax.Tax_Type_Id
+                   PARTITION BY tch.Eor_Id, tch.Eor_Employee_Id, tax.Tax_Type_Id, tax_states.State_Code
                    ORDER BY tch.pay_date, tax.Timecard_Billing_Tax_Id
                    ) AS Row_Sequence
         FROM #tch_keys tch
@@ -218,8 +221,10 @@ BEGIN
                  INNER JOIN CapsPay.Pr_Tax_Type pt
                             ON tax.Tax_Type_Id = pt.Tax_Type_Id
                                 AND pt.Is_Deleted = 0
-                 LEFT JOIN CapsPay.Pr_Tax_States tax_states
-                           ON tax_states.State_Code = iif(tch.eor_id=1,tax.Work_State,COALESCE(tax.state, tch.Employee_Resident_State))
+                 -- Extract state_num from last 2 characters of tax description
+                 INNER JOIN CapsPay.Pr_Tax_States tax_states
+                           ON tax_states.State_Num = RIGHT(tax.Description, 2)
+                              AND tax_states.State_Code IN (SELECT TRIM(value) FROM STRING_SPLIT(@P_State_Codes, ','))
         WHERE tax.Tax_Type_Id = @P_Tax_Type_Id;
 
         CREATE NONCLUSTERED INDEX IX_BaseData_Sequence
@@ -244,8 +249,7 @@ BEGIN
             Tax_Type_Id,
             Is_Employer,
             Country,
-            Work_State,
-            resident_state,
+            tax_state,
             Bill_Amount,
             Amount_Billed_On,
             Taxable_Amount,
@@ -262,8 +266,7 @@ BEGIN
             -- Partition by state for per-state wage caps
             ISNULL(
                     SUM(Amount_Billed_On) OVER (
-                        PARTITION BY Eor_Id, Eor_Employee_Id, Tax_Type_Id,
-                        iif(Eor_Id=1, Work_State, resident_state)
+                        PARTITION BY Eor_Id, Eor_Employee_Id, Tax_Type_Id, tax_state
                         ORDER BY Row_Sequence
                         ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
                         ),
@@ -272,8 +275,7 @@ BEGIN
             -- Calculate cumulative total INCLUDING current record
             -- This continues to accumulate even above the wage cap to handle reversals properly
             SUM(Amount_Billed_On) OVER (
-                PARTITION BY Eor_Id, Eor_Employee_Id, Tax_Type_Id,
-                iif(Eor_Id=1, Work_State, resident_state)
+                PARTITION BY Eor_Id, Eor_Employee_Id, Tax_Type_Id, tax_state
                 ORDER BY Row_Sequence
                 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
                 ) AS Cumulative_Amount_Billed_On
@@ -288,10 +290,10 @@ BEGIN
             Tax_Type_Id,
             NULL AS State_W4_Effective_Date,
             CASE WHEN Is_Employer = 1 THEN 0 ELSE 1 END AS Is_Employee_Tax,
-            0 AS Is_Supplemental_Pay,
+            0 as Is_Supplemental_Pay,
             0 AS Is_Pending,
             Country,
-            iif(Eor_Id=1, Work_State, isnull(resident_state, Work_State)) AS State,
+            tax_state AS State,  -- Use tax_state from pr_tax_states (extracted from description)
             -- Calculate Cost_Amount_Calculated_On (amount to apply tax rate to)
             CASE
                 -- Always process reversals (negative amounts) in full
