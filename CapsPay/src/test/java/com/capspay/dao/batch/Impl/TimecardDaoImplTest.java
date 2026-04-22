@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -521,5 +522,40 @@ class TimecardDaoImplTest {
         assertThat(result).isEmpty();
     }
 
+    @Test
+    void updateHomestateLocationAfterMatch_callsAllThreeSqlStatements() {
+        //GIVEN
+        Long timecardHeaderId = 12345L;
+        Integer locationId = 27;
+        Integer projectLocationId = 5;
+        String workState = "WA";
+        Integer updateUser = 100;
+
+        //WHEN
+        timecardDao.updateHomestateLocationAfterMatch(timecardHeaderId, locationId, projectLocationId, workState, updateUser);
+
+        //THEN
+        verify(sessionTemplate).update(eq("timecardSqlMap.updateHomestateLocationForTimecardHeader"), anyMap());
+        verify(sessionTemplate).update(eq("timecardSqlMap.updateHomestateLocationForTimecardDay"), anyMap());
+        verify(sessionTemplate).update(eq("timecardSqlMap.updateHomestateLocationForTimecardGross"), anyMap());
+    }
+
+    @Test
+    void updateHomestateLocationAfterMatch_propagatesExceptionFromSessionTemplate() {
+        //GIVEN
+        Long timecardHeaderId = 12345L;
+        Integer locationId = 27;
+        Integer projectLocationId = 5;
+        String workState = "WA";
+        Integer updateUser = 100;
+
+        when(sessionTemplate.update(eq("timecardSqlMap.updateHomestateLocationForTimecardHeader"), anyMap()))
+                .thenThrow(new RuntimeException("Database error updating homestate"));
+
+        //WHEN-THEN
+        assertThatThrownBy(() -> timecardDao.updateHomestateLocationAfterMatch(timecardHeaderId, locationId, projectLocationId, workState, updateUser))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Database error updating homestate");
+    }
 
 }

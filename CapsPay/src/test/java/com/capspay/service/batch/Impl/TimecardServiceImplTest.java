@@ -22,6 +22,11 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.TimecardDto;
+import com.capspay.dto.client.ClientEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.projects.ProjectEmployeeDto;
+import com.capspay.dto.timecard.HomeStateDto;
+import com.capspay.dto.timecard.ImportTimecardMessageDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.setup.ContractUnionScheduleService;
@@ -35,6 +40,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +48,8 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -907,5 +915,109 @@ class TimecardServiceImplTest {
         assertThat(result).isEmpty();
     }
 
+    // --- CPY-4353: matchEorEmployeeToTimecard homestate auto-update tests ---
+
+    private void setupCommonMatchMocks(Integer projectEmployeeId, Long timecardHeaderId) throws Exception {
+        ProjectEmployeeDto oldPe = new ProjectEmployeeDto();
+        oldPe.setProjectId(500);
+        oldPe.setClientId(10);
+        oldPe.setClientEmployeeId(99);
+        oldPe.setContractId(1);
+        oldPe.setContractUnionId(2);
+        oldPe.setContractUnionScheduleId(3);
+
+        ClientEmployeeDto existingCe = new ClientEmployeeDto();
+        existingCe.setClientEmployeeId(55);
+
+        when(projectEmployeeDao.getProjectEmployeeOccupationList(projectEmployeeId)).thenReturn(new ArrayList<>());
+        when(projectEmployeeDao.getProjectEmployeeById(projectEmployeeId)).thenReturn(oldPe);
+        when(eorEmployeeDao.getEorEmployeeDataDetails(anyInt(), anyInt(), anyInt()))
+                .thenReturn(Collections.singletonList(new EorEmployeeDataDto()));
+        when(clientEmployeeDao.getClientEmployeeByClientIdAndEorEmployeeId(anyInt(), anyInt())).thenReturn(existingCe);
+        when(projectEmployeeDao.getProjectEmployeeIdByContractId(anyInt(), anyInt(), anyInt(), anyInt(), anyInt())).thenReturn(200);
+        when(fringeDao.calculateFringesFor401k(anyInt(), anyLong())).thenReturn(0);
+    }
+
+    @Test
+    void matchEorEmployeeToTimecard_noHomestateErrors_skipsLocationUpdate() throws Exception {
+        //GIVEN
+        Integer projectEmployeeId = 1;
+        Long timecardHeaderId = 99001L;
+        setupCommonMatchMocks(projectEmployeeId, timecardHeaderId);
+        when(hourTimecardDao.getHourTimecardIssues(timecardHeaderId)).thenReturn(new ArrayList<>());
+
+        //WHEN
+        String result = timecardServiceImpl.matchEorEmployeeToTimecard(1, 100L, timecardHeaderId, projectEmployeeId, 99, 200, 1, 10);
+
+        //THEN
+        assertThat(result).isEqualTo("Success");
+        verify(timecardDao, never()).updateHomestateLocationAfterMatch(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void matchEorEmployeeToTimecard_withHomestateErrors_andValidHomestate_updatesLocationAndResolvesErrors() throws Exception {
+        //GIVEN
+        Integer projectEmployeeId = 1;
+        Long timecardHeaderId = 99002L;
+        setupCommonMatchMocks(projectEmployeeId, timecardHeaderId);
+
+        ImportTimecardMessageDto homestateMsg = new ImportTimecardMessageDto("Please add the Employee to CAPS and then select their Home State for this timecard", 0, 0);
+        homestateMsg.setIsResolved(0);
+        when(hourTimecardDao.getHourTimecardIssues(timecardHeaderId)).thenReturn(Collections.singletonList(homestateMsg));
+
+        HomeStateDto validatedDto = new HomeStateDto();
+        validatedDto.setIsError(0);
+        validatedDto.setLocationId(27);
+        validatedDto.setProjectLocationId(5);
+        validatedDto.setState("WA");
+        when(hourTimecardService.validateHomeState(any(HomeStateDto.class))).thenReturn(validatedDto);
+
+        //WHEN
+        String result = timecardServiceImpl.matchEorEmployeeToTimecard(1, 100L, timecardHeaderId, projectEmployeeId, 99, 200, 1, 10);
+
+        //THEN
+        assertThat(result).isEqualTo("Success");
+        verify(timecardDao).updateHomestateLocationAfterMatch(eq(timecardHeaderId), eq(27), eq(5), eq("WA"), eq(1));
+        verify(hourTimecardService).resolveHourtimecardErrors(anyList());
+    }
+
+    @Test
+    void matchEorEmployeeToTimecard_withHomestateErrors_andInvalidHomestate_skipsLocationUpdate() throws Exception {
+        //GIVEN
+        Integer projectEmployeeId = 1;
+        Long timecardHeaderId = 99003L;
+        setupCommonMatchMocks(projectEmployeeId, timecardHeaderId);
+
+        ImportTimecardMessageDto homestateMsg = new ImportTimecardMessageDto("Please add the Employee to CAPS and then select their Home State for this timecard", 0, 0);
+        homestateMsg.setIsResolved(0);
+        when(hourTimecardDao.getHourTimecardIssues(timecardHeaderId)).thenReturn(Collections.singletonList(homestateMsg));
+
+        HomeStateDto errorDto = new HomeStateDto();
+        errorDto.setIsError(1);
+        when(hourTimecardService.validateHomeState(any(HomeStateDto.class))).thenReturn(errorDto);
+
+        //WHEN
+        String result = timecardServiceImpl.matchEorEmployeeToTimecard(1, 100L, timecardHeaderId, projectEmployeeId, 99, 200, 1, 10);
+
+        //THEN
+        assertThat(result).isEqualTo("Success");
+        verify(timecardDao, never()).updateHomestateLocationAfterMatch(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void matchEorEmployeeToTimecard_homestateExceptionSwallowed_matchStillSucceeds() throws Exception {
+        //GIVEN
+        Integer projectEmployeeId = 1;
+        Long timecardHeaderId = 99004L;
+        setupCommonMatchMocks(projectEmployeeId, timecardHeaderId);
+        when(hourTimecardDao.getHourTimecardIssues(timecardHeaderId)).thenThrow(new RuntimeException("Unexpected DB failure"));
+
+        //WHEN
+        String result = timecardServiceImpl.matchEorEmployeeToTimecard(1, 100L, timecardHeaderId, projectEmployeeId, 99, 200, 1, 10);
+
+        //THEN
+        assertThat(result).isEqualTo("Success");
+        verify(timecardDao, never()).updateHomestateLocationAfterMatch(any(), any(), any(), any(), any());
+    }
 
 }
