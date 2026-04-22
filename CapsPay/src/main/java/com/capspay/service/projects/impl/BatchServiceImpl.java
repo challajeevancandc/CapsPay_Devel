@@ -741,7 +741,15 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		List<Map<String, Object>> officeList = new ArrayList<>();
 		DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
+		projectDetails = projectDao.checkProjectId(batchDto.getProjectId());
+			
 		batchDto.setMessage(null);
+
+		if (projectDetails != null && projectDetails.containsKey("isPaySheetPerTimecard")
+					&& projectDetails.get("isPaySheetPerTimecard") != null) {
+				Boolean isPaySheetPerTimecard = (Boolean) projectDetails.get("isPaySheetPerTimecard");
+                batchDto.setIsPaySheetPerTimecard(isPaySheetPerTimecard==true? 1:0);
+			}
 
 		if ("CapsPayOne".equalsIgnoreCase(batchDto.getSource())) {
 			batchDto.setIsExternalUser(1);
