@@ -70,7 +70,7 @@ public class EorEmployeeData implements Serializable {
 	@Column(name = "Check_Memo")
 	private String checkMemo;
 	
-	@Column(name = "Source")
+	@Column(name = "Source", updatable = false)
 	private String source;
 	
 	@Column(name = "Is_Deleted")
