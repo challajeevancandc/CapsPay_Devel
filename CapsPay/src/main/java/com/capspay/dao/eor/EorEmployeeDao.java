@@ -241,4 +241,6 @@ public interface EorEmployeeDao {
 	List<EorEmployeeDto> getEorEmployeeMatchList(String firstName, String lastName, String sscn, Integer eorId, Integer alternateClientEmployeeId, String taxId);
 
 	Integer getLatestEorEmployeeIdByPaySheet(Integer eorId, String ssn);
+
+	EorEmployeeData getFreshEorEmployeeDataById(Integer eorEmployeeId);
 }

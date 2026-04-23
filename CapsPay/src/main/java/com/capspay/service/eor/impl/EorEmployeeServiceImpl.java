@@ -1927,9 +1927,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeDataDto.setAlternateEmployeeID("");
 			}
 			
-			else {
-				eorEmployeeData.setSource(eorEmployeeDataDto.getSource());
-			}
 			int ssnExists = 0;
 //			Boolean alternateIDExists = null;
 			// duplicate SSN can exist if only one is active
@@ -3582,8 +3579,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 			if (eorEmployeeDataDto.getAlternateEmployeeID() == null) {
 				eorEmployeeDataDto.setAlternateEmployeeID("");
-			} else {
-				eorEmployeeData.setSource(eorEmployeeDataDto.getSource());
 			}
 			int ssnExists = 0;
 			if (eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() < 1) {

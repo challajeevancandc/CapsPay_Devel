@@ -1096,4 +1096,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return eorEmpId;
 	}
 
+	@Override
+	public EorEmployeeData getFreshEorEmployeeDataById(Integer eorEmployeeId) {
+		EorEmployeeData entity = entityManager.find(EorEmployeeData.class, eorEmployeeId);
+		if (entity != null) {
+			entityManager.detach(entity);
+		}
+		return entityManager.find(EorEmployeeData.class, eorEmployeeId);
+	}
 }

@@ -37,7 +37,7 @@ public class EorEmployeeEventProducerFPSProxy implements EventProducer<EorEmploy
         Integer eorEmployeeId = dto.getEorEmployeeId();
 
         try {
-            EorEmployeeData eorEmployeeData = eorEmployeeDao.getEorEmployeeDataById(eorEmployeeId);
+            EorEmployeeData eorEmployeeData = eorEmployeeDao.getFreshEorEmployeeDataById(eorEmployeeId);
             boolean isCapsPayOneSource = ApplicationConstants.CapsPayOneSource.equalsIgnoreCase(getSafeEorEmployeeSource(eorEmployeeData));
 
             boolean hasFpsProjects = false;
