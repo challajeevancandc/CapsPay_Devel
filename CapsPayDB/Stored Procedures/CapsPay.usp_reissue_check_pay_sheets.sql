@@ -54,7 +54,12 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                      inv.invoice_group_id AS reissue_invoice_group_id,
                      tch.timecard_header_id AS reissue_timecard_header_id,
                      tch_Orig.timecard_header_id AS orig_timecard_header_id,
-                     0 AS is_void
+                     0 AS is_void,
+                     invg.Client_Id,
+                     origSheet.pay_sheet_id,
+                     origSheet.Paysheet_Vacation_Hours,
+                     origSheet.Paysheet_Vacation_Accrued,
+                      origSheet.Paysheet_Vacation_Taken
           INTO       #tmp_all_keys
           FROM       Capspay.Pr_Invoice inv
           INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
@@ -66,8 +71,65 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                                  AND pb_orig.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice inv_orig ON inv_orig.invoice_id = pb_orig.invoice_id
                                                     AND inv_orig.is_deleted = 0
+          INNER JOIN Capspay.Ps_Pay_Sheet origSheet ON origSheet.pay_sheet_id = tch_Orig.pay_sheet_id
+          INNER JOIN CapsPay.Pr_Invoice_Group AS invg ON invg.Invoice_Group_Id = inv_orig.Invoice_Group_Id
           WHERE      inv.invoice_group_id = @P_Invoice_Group_Id
                      AND inv.is_deleted = 0
+
+        DROP TABLE IF EXISTS #max_pay_sheet_Id
+        SELECT vae.Client_Id, vae.Eor_Employee_Id, MAX(pps.Pay_Sheet_Id) AS Pay_Sheet_Id
+        INTO    #max_pay_sheet_Id
+        FROM    #tmp_all_keys AS zps
+        INNER JOIN CapsPay.Vacation_Accrual_Employee AS vae 
+                ON vae.Client_Id = zps.Client_Id
+                        AND vae.Eor_Employee_Id = zps.Eor_Employee_Id 
+                        AND vae.Is_Deleted = 0
+        INNER JOIN CapsPay.Ps_Pay_Sheet AS pps
+                ON pps.Eor_Employee_Id = vae.Eor_Employee_Id
+                  AND pps.Is_Deleted = 0
+        GROUP BY vae.Client_Id, vae.Eor_Employee_Id
+
+        DROP TABLE IF EXISTS #max_pay_sheet_vac_details
+        SELECT  maxps.Client_Id,
+                pps.Eor_Employee_Id, 
+                pps.Vacation_Qualified_Hours,
+                pps.Vacation_Accrued,
+                pps.Vacation_Taken,
+                pps.Vacation_Balance,
+                pps.Pay_Sheet_Id
+        INTO #max_pay_sheet_vac_details
+        FROM #max_pay_sheet_Id maxps
+        INNER JOIN CapsPay.Ps_Pay_Sheet AS pps
+                ON pps.Pay_Sheet_Id = maxps.Pay_Sheet_Id
+        WHERE pps.Is_Deleted = 0;
+
+
+        UPDATE ps
+        SET   ps.vacation_balance = (maxpay.vacation_balance - zpay.Paysheet_Vacation_Accrued)  + zpay.Paysheet_Vacation_Taken,
+              ps.Vacation_Accrued = maxpay.Vacation_Accrued - zpay.Paysheet_Vacation_Accrued,
+              ps.Vacation_Taken = maxpay.Vacation_Taken	  - zpay.Paysheet_Vacation_Taken,
+              ps.Vacation_Qualified_Hours = maxpay.Vacation_Qualified_Hours - zpay.Paysheet_Vacation_Hours
+        from #max_pay_sheet_vac_details AS maxpay 
+        INNER JOIN CapsPay.Ps_Pay_Sheet AS ps 
+            ON ps.Pay_Sheet_Id = maxpay.Pay_Sheet_Id
+        INNER JOIN #tmp_all_keys AS zpay 
+            ON maxpay.Client_Id = zpay.Client_Id
+        AND maxpay.Eor_Employee_Id = zpay.Eor_Employee_Id
+        WHERE ps.Is_Deleted = 0
+
+
+
+        SELECT  ps.vacation_balance,ps.Vacation_Accrued, ps.Vacation_Taken,ps.Vacation_Qualified_Hours,
+                maxpay.Client_Id, maxpay.Eor_Employee_Id
+        INTO #max_pay_sheet_Id_detail
+        from #max_pay_sheet_vac_details AS maxpay 
+        INNER JOIN CapsPay.Ps_Pay_Sheet AS ps 
+            ON ps.Pay_Sheet_Id = maxpay.Pay_Sheet_Id
+        INNER JOIN #tmp_all_keys AS zpay 
+            ON maxpay.Client_Id = zpay.Client_Id
+        AND maxpay.Eor_Employee_Id = zpay.Eor_Employee_Id
+        WHERE ps.Is_Deleted = 0
+
 
           INSERT INTO Capspay.Ps_Pay_Sheet
                       (invoice_group_id,
@@ -116,7 +178,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 								       Paysheet_Vacation_Hours ,
 								       Paysheet_Vacation_Accrued ,
 								       Paysheet_Vacation_Taken
-								 )
+                       )
           SELECT    DISTINCT
                     @P_Invoice_Group_Id,
                     ps.eor_employee_id,
@@ -165,17 +227,18 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                     GETDATE() AS created_on,
                     GETDATE() AS updated_on,
                     @P_User_Id AS updated_by,
-                    ps.is_paper_less AS is_paper_less,
-					          ps.Check_Memo,
-					          ps.Vacation_Qualified_Hours,
-					          ps.Vacation_Accrued,
-					          ps.Vacation_Taken,
-					          ps.Vacation_Balance,
-							      ps.Paysheet_Vacation_Hours ,
-							      ps.Paysheet_Vacation_Accrued ,
-							      ps.Paysheet_Vacation_Taken
+                    ps.is_paper_less AS is_paper_less, 
+					          ps.Check_Memo ,
+					          maxdet.Vacation_Qualified_Hours+ tak.Paysheet_Vacation_Hours,
+					          maxdet.Vacation_Accrued + tak.Paysheet_Vacation_Accrued,
+					          maxdet.Vacation_Taken  + tak.Paysheet_Vacation_Taken,
+					          maxdet.Vacation_Balance + tak.Paysheet_Vacation_Accrued -  tak.Paysheet_Vacation_Taken,
+                    tak.Paysheet_Vacation_Hours,
+                    tak.Paysheet_Vacation_Accrued,
+                    tak.Paysheet_Vacation_Taken
           FROM      Capspay.Ps_Pay_Sheet ps
           JOIN      #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.pay_sheet_id
+          JOIN #tmp_all_keys AS tak ON tak.orig_pay_sheet_id = ps.Pay_Sheet_Id
 		INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted=0
           INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
 		LEFT JOIN Capspay.Eo_Eor_Employee_Address res_address ON res_address.eor_employee_id = ps.eor_employee_id
@@ -188,6 +251,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                                                     AND mail_address.addr_type = 'M'
 																	AND mail_address.is_mailing_active = 1
           LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc_corp ON loc_corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id AND loc_corp.Is_Deleted=0
+          LEFT JOIN #max_pay_sheet_Id_detail maxdet ON maxdet.Client_Id = tak.Client_Id AND maxdet.Eor_Employee_Id = tak.Eor_Employee_Id
 		WHERE     ps.is_deleted = 0
 
 		INSERT INTO CapsPay.Vacation_Accrual_Process_Data
