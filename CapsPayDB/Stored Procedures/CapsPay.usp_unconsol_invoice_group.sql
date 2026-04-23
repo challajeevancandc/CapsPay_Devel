@@ -618,6 +618,14 @@ IIF(tcb.update_count = 0 and ucr.is_negative_adjustment=1 and ucr.batch_type = '
 				 INNER JOIN #tmp_unconsol_rows unsheet ON unsheet.pay_sheet_id = sick_ps.pay_sheet_id
 		  WHERE  sick_ps.is_deleted = 0
 
+               UPDATE vacc_pross
+               SET    vacc_pross.is_deleted = 1,
+                     vacc_pross.updated_by = @P_User_Id,
+                     vacc_pross.updated_On = GETDATE()
+               FROM   Capspay.Vacation_Accrual_Process_Data vacc_pross
+                     INNER JOIN #tmp_unconsol_rows unsheet ON unsheet.pay_sheet_id = vacc_pross.pay_sheet_id
+               WHERE  vacc_pross.is_deleted = 0
+
 
           IF OBJECT_ID('tempdb..#tmp_timecard_deduction') IS NOT NULL
             DROP TABLE #tmp_timecard_deduction
